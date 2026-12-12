@@ -1,0 +1,207 @@
+// Gạch được lát theo mm thật lên từng mặt (canvas 2D) rồi chiếu vào phòng theo phối cảnh. Không cần card đồ hoạ.
+// Đơn vị: phòng tính bằng mét, mặt lát tính bằng mm. Gốc (0,0,0) = góc trái, sát tường trong, mặt sàn.
+(function () {
+'use strict';
+
+/* ================= 1. LÁT GẠCH LÊN MỘT MẶT ================= */
+var khoAnh = {};
+function taiAnh(url) {
+  if (!khoAnh[url]) khoAnh[url] = new Promise(function (ok) {
+    var i = new Image(); i.crossOrigin = 'anonymous';
+    i.onload = function () { ok(i); };
+    i.onerror = function () { delete khoAnh[url]; ok(null); };
+    i.src = url;
+  });
+  return khoAnh[url];
+}
+function taiGach(g) { return Promise.all(g.anh.map(taiAnh)).then(function (a) { return a.filter(Boolean); }); }
+
+var RON = { trang: '#ECEAE4', xam: '#9B9B98', den: '#3B3B3B' };
+function mauRon(g, ron) {
+  if (RON[ron]) return RON[ron];
+  return 'rgb(' + g.rgb.map(function (v) { return Math.round(v * 0.86); }).join(',') + ')';
+}
+// Trộn mặt vân cố định theo vị trí, hai viên kề nhau không trùng mặt
+function matThu(i, j, n) { if (n < 2) return 0; var v = (i * 2 + j + ((i * 7 + j * 13) % 5 === 0 ? 1 : 0)) % n; return (v + n) % n; }
+
+function veVien(c, anh, g, x, y, w, h, i, j, r) {
+  x += r / 2; y += r / 2; w -= r; h -= r;
+  if (w <= 0 || h <= 0) return;
+  var im = anh[matThu(i, j, anh.length)];
+  if (!im) { c.fillStyle = 'rgb(' + g.rgb.join(',') + ')'; c.fillRect(x, y, w, h); return; }
+  var anhDung = im.naturalHeight > im.naturalWidth * 1.1, vienNgang = w > h * 1.1;
+  var lech = g.rong !== g.dai && anhDung === vienNgang;
+  if (lech) { c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(Math.PI / 2); c.drawImage(im, -h / 2, -w / 2, h, w); c.restore(); }
+  else c.drawImage(im, x, y, w, h);
+}
+
+// o = {x,y,w,h} tính bằng mm trên mặt; s = px/mm; opt = {kieu, ngang, ron}
+function lat(c, s, o, g, anh, opt, tuDay) {
+  var L = g.dai * s, S = g.rong * s, w = opt.ngang ? L : S, h = opt.ngang ? S : L;
+  var X = o.x * s, Y = o.y * s, W = o.w * s, H = o.h * s, r = Math.max(2 * s, 1.15), i, j;
+  c.save(); c.beginPath(); c.rect(X, Y, W, H); c.clip();
+  c.fillStyle = mauRon(g, opt.ron); c.fillRect(X, Y, W, H);
+  if (opt.kieu === 'cheo' || opt.kieu === 'xuongca') {
+    c.translate(X + W / 2, Y + H / 2); c.rotate(Math.PI / 4);
+    var R = Math.hypot(W, H) / 2 + L;
+    if (opt.kieu === 'cheo') {
+      for (i = Math.floor(-R / h); i * h < R; i++) for (j = Math.floor(-R / w); j * w < R; j++) veVien(c, anh, g, j * w, i * h, w, h, i, j, r);
+    } else {
+      // Ô lặp gồm 1 viên ngang + 1 viên dọc, hai bước lặp (S,S) và (L,-L): khít với mọi tỉ lệ dài/rộng
+      var a = Math.ceil(R / S) + 1, b = Math.ceil(R / L) + 1;
+      for (i = -a; i <= a; i++) for (j = -b; j <= b; j++) {
+        var px = i * S + j * L, py = i * S - j * L;
+        if (px > R || px < -R - 2 * L || py > R + L || py < -R - L) continue;
+        veVien(c, anh, g, px, py, L, S, i, j, r);
+        veVien(c, anh, g, px + L, py + S - L, S, L, i + 1, j, r);
+      }
+    }
+  } else {
+    var phan = opt.kieu === 'sole2' ? 2 : opt.kieu === 'sole3' ? 3 : 1, doc = h > w * 1.1;
+    var soH = Math.ceil(H / h) + 2, soC = Math.ceil(W / w) + 2;
+    for (i = -1; i < soH; i++) for (j = -1; j < soC; j++) {
+      var dx = doc ? 0 : ((i + phan) % phan) * w / phan, dy = doc ? ((j + phan) % phan) * h / phan : 0;
+      veVien(c, anh, g, X + j * w + dx, tuDay ? Y + H - (i + 1) * h + dy : Y + i * h + dy, w, h, i, j, r);
+    }
+  }
+  c.restore();
+}
+
+/* ================= 2. CÁC PHÒNG ================= */
+// vung(): trả về danh sách ô lát trên từng mặt. Mặt: san (x, z), sau (tường trong), trai, phai.
+// lech = hạ khung hình xuống mà không cúi máy, nhờ vậy cạnh tường luôn thẳng đứng
+var PHONG = {
+  khach: {
+    ten: 'Phòng khách', R: [5.6, 2.8, 5.6], cam: [2.8, 1.35, 5.4], nhin: [2.8, 1.35, 0], goc: 74, lech: 0.16, tuong: [0.93, 0.925, 0.91],
+    o: function () { return [{ v: 'nen', m: 'san', x: 0, y: 0, w: 5600, h: 5600 }, { v: 'nhan', m: 'sau', x: 1600, y: 0, w: 2400, h: 2800 }]; }
+  },
+  ngu: {
+    ten: 'Phòng ngủ', R: [4.6, 2.8, 5.6], cam: [2.3, 1.4, 5.4], nhin: [2.3, 1.4, 0], goc: 74, lech: 0.16, tuong: [0.925, 0.915, 0.895],
+    o: function () { return [{ v: 'nen', m: 'san', x: 0, y: 0, w: 4600, h: 5600 }, { v: 'nhan', m: 'sau', x: 0, y: 0, w: 4600, h: 2800 }]; }
+  },
+  bep: {
+    ten: 'Phòng bếp', R: [4.2, 2.7, 3.9], cam: [2.75, 1.42, 3.75], nhin: [1.75, 1.42, 0], goc: 74, lech: 0.10, tuong: [0.95, 0.95, 0.94],
+    o: function () { return [{ v: 'nen', m: 'san', x: 0, y: 0, w: 4200, h: 3900 }, { v: 'duoi', m: 'sau', x: 0, y: 0, w: 4200, h: 2700 }, { v: 'duoi', m: 'trai', x: 0, y: 0, w: 3900, h: 2700 }, { v: 'duoi', m: 'phai', x: 0, y: 0, w: 3900, h: 2700 }]; }
+  },
+  tam: {
+    ten: 'Phòng tắm', R: [2.8, 2.6, 3.2], cam: [1.4, 1.35, 3.1], nhin: [1.4, 1.35, 0], goc: 80, lech: 0.12, tuong: [0.95, 0.95, 0.94],
+    o: function (B) {
+      var r = [{ v: 'nen', m: 'san', x: 0, y: 0, w: 2800, h: 3200 }], H = 2600;
+      var day = 1200, cv = B.vien ? (B.vien.ngang ? B.vien.g.rong : B.vien.g.dai) : 0;
+      if (B.duoi && B.duoi.g) { var hg = B.duoi.ngang ? B.duoi.g.rong : B.duoi.g.dai; day = Math.max(1, Math.round(1200 / hg)) * hg; }
+      [['sau', 2800], ['trai', 3200], ['phai', 3200]].forEach(function (t) {
+        r.push({ v: 'duoi', m: t[0], x: 0, y: H - day, w: t[1], h: day });
+        if (cv) r.push({ v: 'vien', m: t[0], x: 0, y: H - day - cv, w: t[1], h: cv });
+        r.push({ v: 'tren', m: t[0], x: 0, y: 0, w: t[1], h: H - day - cv });
+      });
+      if (B.nhan) { r.push({ v: 'nhan', m: 'sau', x: 1850, y: 0, w: 950, h: H }); r.push({ v: 'nhan', m: 'phai', x: 0, y: 0, w: 1200, h: H }); }
+      else { r.push({ v: 'nhan', m: 'sau', x: 1850, y: 0, w: 950, h: H, an: 1 }); r.push({ v: 'nhan', m: 'phai', x: 0, y: 0, w: 1200, h: H, an: 1 }); }
+      return r;
+    }
+  }
+};
+var MAT = ['san', 'sau', 'trai', 'phai'];
+function coMat(P, m) { var R = P.R; return m === 'san' ? [R[0], R[2]] : m === 'sau' ? [R[0], R[1]] : [R[2], R[1]]; }
+
+/* ================= 3. GHÉP GẠCH VÀO PHÒNG ================= */
+// Nội thất, bóng đổ, phản chiếu đã dựng sẵn thành ảnh (thư mục phong/).
+// App chỉ chiếu mặt gạch theo phối cảnh rồi nhân ánh sáng, nên chạy nhanh cả trên điện thoại yếu.
+var GOC = { trai: -0.3, giua: 0, phai: 0.3 }, TEN_GOC = ['trai', 'giua', 'phai'];
+function mayQuay(P, y) {
+  var c = P.cam, n = P.nhin, dx = n[0] - c[0], dy = n[1] - c[1], dz = n[2] - c[2], cs = Math.cos(y), sn = Math.sin(y);
+  var fx = dx * cs - dz * sn, fz = dx * sn + dz * cs, l = Math.hypot(fx, dy, fz), f = [fx / l, dy / l, fz / l];
+  var rl = Math.hypot(f[2], f[0]), r = [-f[2] / rl, 0, f[0] / rl];
+  return { c: c, r: r, u: [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], f: f, F: 1 / Math.tan(P.goc * Math.PI / 360), R: P.R, le: P.lech };
+}
+function BoVe(cv) { this.cv = cv; this.phong = 'khach'; this.goc = 1; this.mat = {}; this.o = []; this.luot = 0; this.lop = null; }
+// Các bản thu nhỏ dần của mặt lát, để gạch ở xa không bị răng cưa
+function thuNho(c) {
+  var r = [], k = c;
+  for (;;) {
+    var d = k.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, k.width, k.height); r.push({ w: k.width, h: k.height, d: d.data });
+    if (r.length > 6 || Math.min(k.width, k.height) < 16) return r;
+    var n = document.createElement('canvas'); n.width = k.width >> 1; n.height = k.height >> 1; n.getContext('2d', { willReadFrequently: true }).drawImage(k, 0, 0, n.width, n.height); k = n;
+  }
+}
+function taiLop(ma, goc) { return Promise.all(['sang', 'phan', 'do'].map(function (t) { return taiAnh('phong/' + ma + '-' + TEN_GOC[goc] + '-' + t + '.webp'); })); }
+// B = { vùng: {g, kieu, ngang, ron} }. Trả về danh sách mã không tải được ảnh, hoặc false nếu có lượt mới hơn.
+BoVe.prototype.lat = function (ma, B) {
+  var P = PHONG[ma], self = this, lan = ++this.luot, o = P.o(B), ten = Object.keys(B).filter(function (v) { return B[v]; });
+  return Promise.all([Promise.all(ten.map(function (v) { return taiGach(B[v].g); })), taiLop(ma, this.goc)]).then(function (r) {
+    if (lan !== self.luot) return false;
+    var ds = r[0], anh = {}; ten.forEach(function (v, i) { anh[v] = ds[i]; });
+    self.phong = ma; self.o = o; self.B = B; self.lop = r[1];
+    MAT.forEach(function (m) {
+      var kt = coMat(P, m), s = Math.min(0.5, 2048 / (Math.max(kt[0], kt[1]) * 1000)), c = document.createElement('canvas');
+      c.width = Math.round(kt[0] * 1000 * s); c.height = Math.round(kt[1] * 1000 * s);
+      var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+      x.fillStyle = 'rgb(' + P.tuong.map(function (v) { return Math.round(v * 255); }).join(',') + ')'; x.fillRect(0, 0, c.width, c.height);
+      o.forEach(function (r) { if (r.m === m && B[r.v] && !r.an) lat(x, s, r, B[r.v].g, anh[r.v], B[r.v], m !== 'san'); });
+      self.mat[m] = thuNho(c);
+    });
+    return ten.filter(function (v) { return !anh[v].length; }).map(function (v) { return B[v].g.ma; });
+  });
+};
+BoVe.prototype.xoay = function (goc) { var self = this, ma = this.phong; this.goc = goc; return taiLop(ma, goc).then(function (L) { if (self.goc !== goc || self.phong !== ma) return false; self.lop = L; return true; }); };
+function diemAnh(im, W, H) { var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H); return x.getImageData(0, 0, W, H).data; }
+BoVe.prototype.ve = function (W, H) {
+  W = Math.round(W); H = Math.round(H); var cv = this.cv, x = cv.getContext('2d'); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  var L = this.lop, du = L && L[0] && L[1] && L[2], kh = this.phong + this.goc + W + 'x' + H + !!du;
+  if (this.kh !== kh) { this.kh = kh; this.px = du ? L.map(function (i) { return diemAnh(i, W, H); }) : null; } // chưa có ảnh dựng sẵn thì vẽ phòng trống
+  var px = this.px, S = px && px[0], Ph = px && px[1], D = px && px[2], im = x.createImageData(W, H), out = im.data;
+  var q = mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), r = q.r, u = q.u, f = q.f, F = q.F, c = q.c, R = q.R, M = MAT.map(function (m) { return this.mat[m]; }, this);
+  var B = this.B || {}, bg = function (z) { return !z ? 0 : z.g.men === 'BÓNG' || z.g.men === 'DOUBLE_CHARGE' ? 1 : 0.12; }, b0 = bg(B.nen), b1 = this.phong === 'tam' || this.phong === 'bep' ? bg(B.tren || B.duoi) * 0.8 : 0;
+  var st = 2 / W, ax = [r[0] * st, r[1] * st, r[2] * st], ay = [-u[0] * st, -u[1] * st, -u[2] * st];
+  // trục ngang, trục dọc của từng mặt lát: [chiều u, chiều v, trục vuông góc]
+  var TR = [[0, 2, 1], [0, 1, 2], [2, 1, 0], [2, 1, 0]];
+  for (var j = 0, o = 0; j < H; j++) for (var i = 0; i < W; i++, o += 4) {
+    var al = D ? D[o + 3] / 255 : 0, cr = 242, cg = 242, cb = 240, bo = 0;
+    if (al < 0.999) {
+      var a = (i + 0.5) * st - 1, b = (H / 2 - j - 0.5) * st - q.le;
+      var dx = r[0] * a + u[0] * b + f[0] * F, dy = r[1] * a + u[1] * b + f[1] * F, dz = r[2] * a + u[2] * b + f[2] * F;
+      dx = dx || 1e-9; dy = dy || 1e-9; dz = dz || -1e-9; // tia nhìn song song với tường, sàn thì tránh chia cho 0
+      var tx = dx > 0 ? (R[0] - c[0]) / dx : -c[0] / dx, ty = dy > 0 ? (R[1] - c[1]) / dy : -c[1] / dy, tz = dz > 0 ? (R[2] - c[2]) / dz : -c[2] / dz, t, id;
+      if (tx < ty && tx < tz) { t = tx; id = dx > 0 ? 3 : 2; } else if (ty < tz) { t = ty; id = dy > 0 ? 4 : 0; } else { t = tz; id = dz > 0 ? 5 : 1; }
+      if (id < 4) {
+        var T = TR[id], d = [dx, dy, dz], n = T[2], mm = M[id], m0 = mm[0], su = m0.w / R[T[0]], sv = m0.h / R[T[1]];
+        var U = (c[T[0]] + d[T[0]] * t) * su, V = (c[T[1]] + d[T[1]] * t) * sv; if (id === 2) { U = m0.w - U; su = -su; } if (id) { V = m0.h - V; sv = -sv; }
+        var ka = ax[n] / d[n], kb = ay[n] / d[n];
+        var ux = (ax[T[0]] - d[T[0]] * ka) * t * su, vx = (ax[T[1]] - d[T[1]] * ka) * t * sv, uy = (ay[T[0]] - d[T[0]] * kb) * t * su, vy = (ay[T[1]] - d[T[1]] * kb) * t * sv;
+        var lx = Math.sqrt(ux * ux + vx * vx), ly = Math.sqrt(uy * uy + vy * vy), dai = lx > ly, ln = dai ? lx : ly, nh = Math.max(dai ? ly : lx, ln / 8, 0.5);
+        var N = Math.min(8, Math.max(1, Math.ceil(ln / nh))), gu = dai ? ux : uy, gv = dai ? vx : vy, lv = Math.max(0, Math.min(mm.length - 1, Math.round(Math.log2(nh) + 0.1))), e = mm[lv], kx = e.w / m0.w, ky = e.h / m0.h, E = e.d, ew = e.w, eh = e.h;
+        cr = cg = cb = 0;
+        for (var k = 0; k < N; k++) {
+          var w = (k + 0.5) / N - 0.5, X = (U + gu * w) * kx - 0.5, Y = (V + gv * w) * ky - 0.5;
+          if (X < 0) X = 0; else if (X > ew - 1.001) X = ew - 1.001; if (Y < 0) Y = 0; else if (Y > eh - 1.001) Y = eh - 1.001;
+          var xi = X | 0, yi = Y | 0, fx = X - xi, fy = Y - yi, p = (yi * ew + xi) * 4, p2 = p + ew * 4, w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
+          cr += E[p] * w0 + E[p + 4] * w1 + E[p2] * w2 + E[p2 + 4] * w3; cg += E[p + 1] * w0 + E[p + 5] * w1 + E[p2 + 1] * w2 + E[p2 + 5] * w3; cb += E[p + 2] * w0 + E[p + 6] * w1 + E[p2 + 2] * w2 + E[p2 + 6] * w3;
+        }
+        cr /= N; cg /= N; cb /= N;
+        bo = id === 0 ? b0 : b1;
+        if (bo) { var co = 1 - Math.abs(d[n]) / Math.sqrt(dx * dx + dy * dy + dz * dz); bo *= 0.12 + 0.7 * co * co * co * co; }
+        if (!S) { var g = id === 0 ? 0.97 : id === 1 ? 0.99 : 0.93; cr *= g; cg *= g; cb *= g; bo = 0; }
+      } else if (id === 4) { cr = 246; cg = 246; cb = 244; }
+      if (S) { // ảnh "sang" lưu ánh sáng chia 1,25 để giữ được chỗ sáng hơn trắng
+        cr *= S[o] / 204; cg *= S[o + 1] / 204; cb *= S[o + 2] / 204;
+        var mx = Math.max(cr, cg, cb); if (mx > 222) { var nen = (255 - 33 * Math.exp((222 - mx) / 33)) / mx; cr *= nen; cg *= nen; cb *= nen; } // nén chỗ sáng để vân và ron không bị cháy trắng
+        if (bo) { cr += (Ph[o] - cr) * bo; cg += (Ph[o + 1] - cg) * bo; cb += (Ph[o + 2] - cb) * bo; }
+      }
+    }
+    out[o] = al ? D[o] * al + cr * (1 - al) : cr; out[o + 1] = al ? D[o + 1] * al + cg * (1 - al) : cg; out[o + 2] = al ? D[o + 2] * al + cb * (1 - al) : cb; out[o + 3] = 255;
+  }
+  x.putImageData(im, 0, 0); return true;
+};
+// Chạm vào hình (x,y từ 0 đến 1) -> tên vùng
+BoVe.prototype.cham = function (x, y) {
+  var q = mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), tl = this.cv.height / this.cv.width, a = (x - 0.5) * 2, b = (0.5 - y) * 2 * tl - q.le, d = [0, 1, 2].map(function (i) { return q.r[i] * a + q.u[i] * b + q.f[i] * q.F; });
+  var t = d.map(function (v, i) { return v > 0 ? (q.R[i] - q.c[i]) / v : v < 0 ? -q.c[i] / v : 1e9; }), m = Math.min.apply(null, t), k = t.indexOf(m);
+  var p = d.map(function (v, i) { return (q.c[i] + v * m) * 1000; }), H = q.R[1] * 1000, D = q.R[2] * 1000;
+  var mat = k === 0 ? (d[0] > 0 ? 'phai' : 'trai') : k === 1 ? (d[1] > 0 ? '' : 'san') : d[2] > 0 ? '' : 'sau';
+  if (!mat) return null;
+  var u = mat === 'san' || mat === 'sau' ? p[0] : mat === 'trai' ? D - p[2] : p[2], v = mat === 'san' ? p[2] : H - p[1], kq = null;
+  this.o.forEach(function (r) { if (!r.an && r.m === mat && u >= r.x && u <= r.x + r.w && v >= r.y && v <= r.y + r.h) kq = r.v; });
+  return kq;
+};
+
+window.VePhong = { BoVe: BoVe, GOC: GOC, mayQuay: mayQuay, PHONG: PHONG, lat: lat, taiGach: taiGach };
+})();
