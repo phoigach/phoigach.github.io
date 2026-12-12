@@ -267,6 +267,21 @@ dialog.lon .dong{align-self:flex-end;float:none;margin:-10px -6px -34px 0}
  #tv-ds{grid-template-columns:1fr}
 }
 @media(min-width:1000px){ main{grid-template-rows:minmax(0,1fr)} #phong{max-height:100%} }
+
+.tim-to{position:relative;margin-bottom:10px;flex:none}
+.tim-to svg{position:absolute;left:16px;top:15px;color:var(--mo)}
+.tim-to input{width:100%;min-height:52px;border:1.5px solid var(--ke);border-radius:999px;padding:8px 16px 8px 48px;background:#fff;font-size:16px}
+.tim-to input:focus{border-color:var(--dat);outline:0}
+#tt-kq{overflow-y:auto;display:grid;gap:4px;align-content:start}
+.tt-dong{display:flex;gap:12px;padding:10px 6px;border-bottom:1px solid var(--ke);align-items:flex-start}
+.tt-dong .o{width:58px;height:58px;border-radius:12px}
+.tt-dong>div{min-width:0;flex:1}
+.tt-dong b{display:flex;align-items:center;gap:6px;font-size:15px}
+.tt-dong>div>small{display:block;color:var(--mo);font-size:12.5px;margin-bottom:6px}
+.tt-dong .chip{min-height:34px;font-size:13px;padding:0 11px}
+.tt-dong .phu-chip{background:var(--kem);border-color:transparent}
+.tt-anh{display:inline-flex;align-items:center;gap:2px;color:var(--dat);font-size:11.5px}.tt-anh svg{width:13px;height:13px}
+#d-tim{height:min(720px,92vh)}
 @media(prefers-reduced-motion:no-preference){.goi,.chip,#vung button,#phong button,#tab-p button{transition:border-color .15s,background-color .15s,color .15s}}
 </style>
 </head>
@@ -288,7 +303,8 @@ dialog.lon .dong{align-self:flex-end;float:none;margin:-10px -6px -34px 0}
 
 <header>
  <div class="logo"><svg class="dau-logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 42 15 24 24 6 15z" fill="#E7C3AA"/><path d="M6 21l18 9 18-9v6L24 36 6 27z" fill="#C97A52"/><path d="M6 31l18 9 18-9v4L24 44 6 35z" fill="#9A4E2E"/></svg><span><b class="serif" id="ten-app">Phối Gạch</b><small>Phối gạch trực tuyến · Xem trước không gian · Tính chi phí</small></span></div>
- <button class="nut-dau" id="nut-tv" aria-label="Thư viện mẫu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="an-nho-di">Thư viện mẫu</span></button>
+ <button class="nut-dau" id="nut-tim" aria-label="Tìm nhanh mã gạch" title="Tìm nhanh (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="an-nho-di">Tìm mã</span></button>
+ <button class="nut-dau an-nho-di" id="nut-tv" aria-label="Thư viện mẫu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="an-nho-di">Thư viện mẫu</span></button>
  <button class="nut-dau" id="nut-luu" aria-label="Bộ phối đã lưu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="an-nho-di">Đã lưu</span><span class="so" id="so-luu"></span></button>
  <button class="nut-dau an-nho-di" id="nut-cai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Cài app</span></button>
  <span id="chu-tk" aria-hidden="true"></span>
@@ -332,6 +348,7 @@ dialog.lon .dong{align-self:flex-end;float:none;margin:-10px -6px -34px 0}
  <div class="hang"><button class="nut phu" id="c-anh" style="flex:1">1. Lưu ảnh phối</button><button class="nut" id="c-zalo" style="flex:1">2. Mở Zalo</button></div>
  <p class="ghi">Nội dung được chép sẵn. Trong Zalo, bạn chọn người nhận, dán nội dung, đính kèm ảnh vừa lưu rồi gửi.</p></dialog>
 <dialog id="d-cach" class="lon"><button class="dong" aria-label="Đóng">×</button><h2 class="serif">Thư viện phong cách</h2><p class="ghi" style="margin:-4px 0 12px">Chọn phòng, chọn phong cách, rồi bấm "Phối gạch theo mẫu này" để mở ngay trong công cụ phối.</p><div id="tv-phong" role="tablist"></div><div id="tv-ds"></div></dialog>
+<dialog id="d-tim" class="lon"><button class="dong" aria-label="Đóng">×</button><h2>Tìm nhanh mã gạch</h2><div class="tim-to"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="tt-o" type="search" placeholder="Mã, khổ, màu, vân… ví dụ BARI, 60x60, vân gỗ" aria-label="Tìm mã gạch" autocomplete="off"></div><div id="tt-kq"></div></dialog>
 <dialog id="d-luu"><button class="dong" aria-label="Đóng">×</button><h2>Bộ phối đã lưu</h2><div id="ds-luu"></div></dialog>
 <dialog id="d-cai"><button class="dong" aria-label="Đóng">×</button><h2>Cài app vào máy</h2><p><b>Android (Chrome):</b> bấm dấu ba chấm, chọn <b>Thêm vào màn hình chính</b>.</p><p style="margin-top:8px"><b>iPhone (Safari):</b> bấm nút Chia sẻ, chọn <b>Thêm vào MH chính</b>.</p><p style="margin-top:8px"><b>Máy tính (Chrome, Edge):</b> bấm biểu tượng cài đặt ở cuối thanh địa chỉ.</p></dialog>
 <div id="bao" role="status" hidden></div>
