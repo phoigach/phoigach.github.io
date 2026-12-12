@@ -1,2 +1,2 @@
-{"name":"Phối Gạch","short_name":"Phối Gạch","description":"Phối gạch cho phòng khách, phòng ngủ, phòng tắm","lang":"vi","start_url":"./","scope":"./","display":"standalone","background_color":"#EEF1F2","theme_color":"#17456B",
+{"name":"Phối Gạch","short_name":"Phối Gạch","description":"Phối gạch cho phòng khách, phòng ngủ, phòng tắm, sân vườn","lang":"vi","start_url":"./","scope":"./","display":"standalone","background_color":"#EEF1F2","theme_color":"#102A3E",
 "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-mask-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

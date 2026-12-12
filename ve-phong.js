@@ -135,7 +135,7 @@ BoVe.prototype.lat = function (ma, B) {
       var kt = coMat(P, m), s = Math.min(0.5, 2048 / (Math.max(kt[0], kt[1]) * 1000)), c = document.createElement('canvas');
       c.width = Math.round(kt[0] * 1000 * s); c.height = Math.round(kt[1] * 1000 * s);
       var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
-      x.fillStyle = 'rgb(' + P.tuong.map(function (v) { return Math.round(v * 255); }).join(',') + ')'; x.fillRect(0, 0, c.width, c.height);
+      x.fillStyle = 'rgb(' + (self.tuong || P.tuong).map(function (v) { return Math.round(v * 255); }).join(',') + ')'; x.fillRect(0, 0, c.width, c.height);
       o.forEach(function (r) { if (r.m === m && B[r.v] && !r.an) lat(x, s, r, B[r.v].g, anh[r.v], B[r.v], m !== 'san'); });
       self.mat[m] = thuNho(c);
     });

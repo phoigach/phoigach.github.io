@@ -12,8 +12,14 @@ function lab(g) {
 }
 // An toàn là điều kiện cứng: gạch ốp tường không lát nền, nền phòng tắm không dùng men bóng.
 function hopVung(g, phong, vung) {
-  var c = g.congNang, vuon = g.tinhNang === 'SÂN_VƯỜN' || SAN_VUON.test(g.ma) || /CỎ|SỎI/.test(g.van);
-  if (vuon || c === 'HỒ_BƠI') return false;
+  var c = g.congNang, vuon = g.tinhNang === 'SÂN_VƯỜN' || SAN_VUON.test(g.ma) || /CỎ|SỎI/.test(g.van), tag = g.phong || [];
+  if (c === 'HỒ_BƠI') return false;
+  // Sân vườn: nền phải chống trượt hoặc dành cho sân; tường là gạch ốp ngoại thất
+  if (phong === 'vuon') {
+    if (vung === 'nen') return c !== 'ỐP_TƯỜNG' && c !== 'TRANG_TRÍ' && c !== 'GẠCH_GỖ' && g.rong >= 150 && g.men !== 'BÓNG' && g.men !== 'DOUBLE_CHARGE' && (vuon || g.tinhNang === 'CHỐNG_TRƯỢT' || tag.indexOf('Sân vườn') >= 0);
+    return c !== 'LÁT_NỀN' && c !== 'GẠCH_GỖ' && (tag.indexOf('Tường ngoại thất') >= 0 || (vuon && c === 'ỐP_TƯỜNG') || /ROCK|STONE/.test(g.ma));
+  }
+  if (vuon || g.chiAnh) return false;
   if (vung === 'nen') {
     if (!/ỐP_LÁT|LÁT_NỀN|GẠCH_GỖ/.test(c) || g.rong < 200) return false;
     return phong !== 'tam' || ((g.men === 'MỜ' || g.tinhNang === 'CHỐNG_TRƯỢT') && g.rong <= 600 && g.dai <= 800);
@@ -49,7 +55,7 @@ function xep(ds, nen, kieu) { return locDong(ds.map(function (g) { return { g: g
 function sacTen(g) { var l = lab(g), s = l[0] > 88 ? 'sáng' : l[0] > 62 ? 'vừa' : 'đậm', c = Math.hypot(l[1], l[2]); return (c < 5 ? 'trung tính' : l[2] > 3 ? 'ấm' : 'lạnh') + ', ' + s; }
 
 function goiY(ds, phong, nen, vong) {
-  var tg = phong === 'bep' ? 'duoi' : 'nhan', bo = function (g) { var B = {}; B[tg] = g; return B; };
+  var tg = phong === 'bep' ? 'duoi' : phong === 'vuon' ? 'tuong' : 'nhan', bo = function (g) { var B = {}; B[tg] = g; return B; };
   var kq = [], T = function (v) { return ds.filter(function (g) { return hopVung(g, phong, v) && g.ma !== nen.ma; }); };
   var lay = function (a) { return a.length ? a[vong % a.length] : null; };
   if (phong !== 'tam') {

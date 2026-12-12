@@ -1,5 +1,9 @@
 # Phối Gạch
 
-App phối mẫu gạch Đồng Tâm: chọn gạch cho phòng khách, phòng ngủ, phòng bếp, phòng tắm, xem hình và tạm tính theo giá bán lẻ.
+App phối mẫu gạch Đồng Tâm: chọn gạch cho phòng khách, phòng ngủ, phòng bếp, phòng tắm, sân vườn, xem hình và ảnh phối thực tế và tạm tính theo giá bán lẻ.
 
 Nội thất, chất liệu và ảnh cảnh vườn: polyhaven.com (CC0).
+
+Chỉ người có tài khoản trong `tai-khoan.js` mới vào được. Tạo tài khoản mới bằng trang `quan-ly-tai-khoan.html`.
+
+Mỗi phòng có 4 phong cách (Modern, Scandinavian, Indochine, Luxury): bộ gạch và màu sơn trong `BO_CACH`, `PHONG_CACH` ở `app.js`, ảnh mẫu ở `phong-cach/`. Thư viện mẫu mở từ nút "Thư viện mẫu".
