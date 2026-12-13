@@ -248,7 +248,7 @@ function phongKhac(ds) {
 }
 function dungO(g, p, v) {
   if (p !== phong) { phong = p; vong = 0; }
-  vung = v; loai = 'tat'; BO[p][v] = dat(g, v, BO[p][v]); if (v === 'nen') vong = 0;
+  vung = v; loai = 'tat'; BO[p][v] = dat(g, v, BO[p][v]); ghim(p, v, g); if (v === 'nen') vong = 0;
   if (anhCua(g).length) { cheDo = 'anh'; iAnh = 0; } else cheDo = 'phong';
   hien = 8; doi(v === 'nen'); bao('Đã dùng ' + g.ma + ' cho ' + tenVung(p, v).toLowerCase() + ', ' + tenPhong(p).toLowerCase());
 }
@@ -300,10 +300,23 @@ function mo1(o, p) {
 function doi(moiGoi) { veHet(moiGoi); ghiTam(); return dungHinh(); }
 function cachCua(p) { return Object.keys(PHONG_CACH).filter(function (st) { return BO_CACH[st][p]; }); }
 function boCach(st, p) { var o = {}; Object.keys(BO_CACH[st][p]).forEach(function (v) { var g = tim(BO_CACH[st][p][v]); if (g && GoiY.hopVung(g, p, v)) o[v] = dat(g, v, null); }); return o; }
+// Mẫu đang giữ: mã nền + mã tường khách đã chọn, giữ nguyên khi đổi phong cách hoặc đổi phòng, đến khi bỏ chọn
+var GHIM = nho('ghim') || {}, TUONG_CHINH = { khach: 'nhan', ngu: 'nhan', bep: 'duoi', tam: 'duoi', vuon: 'tuong' };
+function loaiGhim(p, v) { return v === 'nen' ? 'nen' : TUONG_CHINH[p] === v ? 'tuong' : null; }
+function ghim(p, v, g) { var k = loaiGhim(p, v); if (!k) return; if (g) GHIM[k] = g.ma; else delete GHIM[k]; nho('ghim', GHIM); }
+function apGhim(p) {
+  var lo = [];
+  ['nen', 'tuong'].forEach(function (k) {
+    if (!GHIM[k]) return; var v = k === 'nen' ? 'nen' : TUONG_CHINH[p], g = THEO[GHIM[k]] || tim(GHIM[k]);
+    if (g && GoiY.hopVung(g, p, v)) { BO[p][v] = dat(g, v, BO[p][v]); if (v === 'duoi') delete BO[p].tren; } else if (g) lo.push(g.ma);
+  });
+  return lo;
+}
+function baoGhim(p, lo) { if (lo.length) bao(lo.join(', ') + ' không hợp ' + tenPhong(p).toLowerCase() + ', tạm dùng gạch của phòng. Qua phòng khác vẫn giữ mẫu đã chọn.'); }
 function apDung(st, p) {
-  phong = p; BO[p] = boCach(st, p); M2[p] = {}; CACH[p] = st; vung = 'nen'; vong = 0; iAnh = 0; cheDo = 'phong';
+  phong = p; BO[p] = boCach(st, p); var loG = apGhim(p); M2[p] = {}; CACH[p] = st; vung = 'nen'; vong = 0; iAnh = 0; cheDo = 'phong';
   if ($('d-cach').open) $('d-cach').close();
-  doi(true); bao('Đã áp dụng phong cách ' + PHONG_CACH[st].ten + ' cho ' + tenPhong(p).toLowerCase() + '. Bạn đổi tiếp từng vùng nếu muốn.');
+  doi(true); bao('Đã áp dụng phong cách ' + PHONG_CACH[st].ten + ' cho ' + tenPhong(p).toLowerCase() + (GHIM.nen || GHIM.tuong ? ', giữ mẫu gạch bạn đã chọn.' : '. Bạn đổi tiếp từng vùng nếu muốn.')); baoGhim(p, loG);
   if (window.innerWidth < 1100) $('khung').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 function chamMau(m) { return '<span class="cham">' + m.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span>'; }
@@ -412,7 +425,7 @@ function veLuu() {
 function gan() {
   $('nut-sang').onclick = function () { var h = document.documentElement, on = !h.classList.contains('sang'); h.classList.toggle('sang', on); try { localStorage.setItem('pg_sang', on ? '1' : '0'); } catch (e) {} bao(on ? 'Đã chuyển sang giao diện sáng' : 'Đã chuyển sang giao diện tối'); };
   $('tab-cc').onclick = function (e) { var b = e.target.closest('[data-t]'); if (!b) return; document.querySelector('main').dataset.t = b.dataset.t; $('tab-cc').querySelectorAll('[data-t]').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); };
-  $('phong').onclick = function (e) { var b = e.target.closest('[data-p]'); if (!b || b.dataset.p === phong) return; phong = b.dataset.p; vung = 'nen'; loai = 'tat'; vong = 0; hien = 8; iAnh = 0; doi(true); };
+  $('phong').onclick = function (e) { var b = e.target.closest('[data-p]'); if (!b || b.dataset.p === phong) return; phong = b.dataset.p; vung = 'nen'; loai = 'tat'; vong = 0; hien = 8; iAnh = 0; var loG = apGhim(phong); if (GHIM.nen || GHIM.tuong) cheDo = 'phong'; doi(true); baoGhim(phong, loG); };
   $('vung').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; if (b.dataset.v === 'tat') { loai = 'tat'; vung = 'nen'; hien = 8; veChon(); veVung(); veLoc(); veGach(); } else chonVung(b.dataset.v); };
   $('dang-chon').onclick = function (e) {
     var b = e.target.closest('[data-k]'); if (!b) return; var k = b.dataset.k, o = BO[phong][vung];
@@ -422,7 +435,7 @@ function gan() {
   $('ds-thich').onclick = function (e) {
     var b = e.target.closest('[data-ma]'); if (!b) return; if (e.target.closest('.thich')) return doiThich(b.dataset.ma);
     var g = THEO[b.dataset.ma]; if (hopPhong(g)) { loai = 'tat'; vung = vungCho(g); } if (!GoiY.hopVung(g, phong, vung)) return bao('Mẫu ' + g.ma + ' không dùng cho ' + tenVung(phong, vung).toLowerCase() + ' của ' + tenPhong(phong).toLowerCase() + '.');
-    BO[phong][vung] = dat(g, vung, BO[phong][vung]); if (vung === 'nen') vong = 0;
+    BO[phong][vung] = dat(g, vung, BO[phong][vung]); ghim(phong, vung, g); if (vung === 'nen') vong = 0;
     if (anhCua(g).length) { cheDo = 'anh'; iAnh = 0; } else cheDo = 'phong';
     $('d-thich').close(); doi(vung === 'nen'); bao('Đã dùng ' + g.ma + ' cho ' + tenVung(phong, vung).toLowerCase());
   };
@@ -436,13 +449,13 @@ function gan() {
   $('tt-kq').onclick = function (e) {
     var b = e.target.closest('[data-g]'); if (!b) return; var g = THEO[b.dataset.g], p = b.dataset.p, v = b.dataset.v;
     if (p !== phong) { phong = p; vong = 0; }
-    vung = v; loai = 'tat'; BO[p][v] = dat(g, v, BO[p][v]); if (v === 'nen') vong = 0;
+    vung = v; loai = 'tat'; BO[p][v] = dat(g, v, BO[p][v]); ghim(p, v, g); if (v === 'nen') vong = 0;
     if (anhCua(g).length) { cheDo = 'anh'; iAnh = 0; } else cheDo = 'phong';
     $('d-tim').close(); hien = 8; doi(v === 'nen'); bao('Đã dùng ' + g.ma + ' cho ' + tenVung(p, v).toLowerCase() + ', ' + tenPhong(p).toLowerCase());
   };
     $('nut-to').onclick = function () { var k = $('khung'); if (document.fullscreenElement) document.exitFullscreen(); else if (k.requestFullscreen) k.requestFullscreen().catch(function () { bao('Máy này không hỗ trợ xem toàn màn hình.'); }); else bao('Máy này không hỗ trợ xem toàn màn hình.'); };
   document.addEventListener('fullscreenchange', function () { setTimeout(veLai, 120); });
-  $('nut-lai').onclick = function () { var o = {}; Object.keys(MAC_DINH[phong]).forEach(function (v) { var g = tim(MAC_DINH[phong][v]); if (g) o[v] = dat(g, v, null); }); BO[phong] = o; M2[phong] = {}; CACH[phong] = null; vung = 'nen'; vong = 0; iAnh = 0; doi(true); bao('Đã đặt lại ' + tenPhong(phong).toLowerCase() + ' về bộ mẫu ban đầu'); };
+  $('nut-lai').onclick = function () { var o = {}; Object.keys(MAC_DINH[phong]).forEach(function (v) { var g = tim(MAC_DINH[phong][v]); if (g) o[v] = dat(g, v, null); }); BO[phong] = o; M2[phong] = {}; CACH[phong] = null; GHIM = {}; nho('ghim', GHIM); vung = 'nen'; vong = 0; iAnh = 0; doi(true); bao('Đã đặt lại ' + tenPhong(phong).toLowerCase() + ' về bộ mẫu ban đầu'); };
   $('nut-tai').onclick = function () { bao('Đang tạo ảnh…'); luuAnh(); };
   $('ds-gach').onclick = function (e) {
     var c = e.target.closest('[data-g]'); if (c) return dungO(THEO[c.dataset.g], c.dataset.p, c.dataset.v);
@@ -454,6 +467,7 @@ function gan() {
       if (tr && tr.g.ma !== g.ma) BO[phong][vung] = tr;
       else if (vung !== 'nen' && vung !== 'duoi') delete BO[phong][vung];
       else { var md = tim(MAC_DINH[phong][vung]); BO[phong][vung] = dat(md && md.ma !== g.ma ? md : DS.find(function (x) { return x.ma !== g.ma && GoiY.hopVung(x, phong, vung); }), vung, null); }
+      ghim(phong, vung, null);
       if (cheDo === 'anh' && !gomAnh().length) cheDo = 'phong';
       veVung(); veChon(); veGoi(vung === 'nen'); veBang(); ghiTam(); dungHinh();
       $('ds-gach').querySelectorAll('[data-ma]').forEach(function (x) { x.setAttribute('aria-pressed', dangDung(THEO[x.dataset.ma])); });
@@ -461,7 +475,7 @@ function gan() {
     }
     vung = vungCho(g); var cu = BO[phong][vung];
     if (cu) (TRUOC[phong + vung] = TRUOC[phong + vung] || []).push(cu);
-    BO[phong][vung] = dat(g, vung, cu);
+    BO[phong][vung] = dat(g, vung, cu); ghim(phong, vung, g);
     if (vung === 'nen') vong = 0;
     // giữ nguyên danh sách để khách không bị nhảy chỗ khi đang lướt
     $('ds-gach').querySelectorAll('[data-ma]').forEach(function (x) { x.setAttribute('aria-pressed', dangDung(THEO[x.dataset.ma])); });
