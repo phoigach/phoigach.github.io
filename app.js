@@ -2,11 +2,11 @@
 'use strict';
 var $ = function (id) { return document.getElementById(id); };
 var VUNG = {
-  khach: [['nen', 'Nền'], ['nhan', 'Tường tivi']],
-  ngu: [['nen', 'Nền'], ['nhan', 'Tường đầu giường']],
-  bep: [['nen', 'Nền'], ['duoi', 'Tường bếp']],
+  khach: [['nen', 'Nền'], ['nhan', 'Gạch ốp tường']],
+  ngu: [['nen', 'Nền'], ['nhan', 'Gạch ốp tường']],
+  bep: [['nen', 'Nền'], ['duoi', 'Gạch ốp tường']],
   tam: [['nen', 'Nền'], ['duoi', 'Tường dưới'], ['vien', 'Viền'], ['tren', 'Tường trên'], ['nhan', 'Khu tắm']],
-  vuon: [['nen', 'Sân, lối đi'], ['tuong', 'Tường ốp']]
+  vuon: [['nen', 'Sân, lối đi'], ['tuong', 'Gạch ốp tường']]
 };
 var MAC_DINH = {
   khach: { nen: '8080NAPOLEON014', nhan: '4080CARARAS001' },
