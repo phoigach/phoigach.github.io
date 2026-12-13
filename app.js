@@ -171,7 +171,16 @@ function xoay(d) {
 }
 
 /* ---------- giao diện ---------- */
+var NHOM_PHONG = [['Sinh hoạt', ['khach', 'ngu']], ['Bếp & phòng tắm', ['bep', 'tam']], ['Ngoài trời', ['vuon']]];
 function vePhongTab() {
+  if (document.documentElement.classList.contains('cao-cap')) {
+    $('phong').innerHTML = NHOM_PHONG.map(function (n) {
+      return '<p class="nhom">' + n[0] + '</p>' + n[1].filter(function (p) { return VUNG[p]; }).map(function (p) {
+        return '<button role="tab" data-p="' + p + '" aria-selected="' + (p === phong) + '"><span class="anh-p" style="background-image:url(phong-cach/' + (CACH[p] || 'modern') + '-' + p + '.webp)"></span><span>' + tenPhong(p) + '<small>' + VUNG[p].map(function (x) { return x[1]; }).join(' · ') + '</small></span></button>';
+      }).join('');
+    }).join('');
+    return;
+  }
   $('phong').innerHTML = Object.keys(VUNG).map(function (p) { return '<button role="tab" data-p="' + p + '" aria-selected="' + (p === phong) + '">' + icon(ICON_PHONG[p]) + '<span>' + tenPhong(p) + '</span></button>'; }).join('');
 }
 function veVung() {
@@ -250,7 +259,7 @@ function boDung(x) { return VUNG[phong].every(function (v) { v = v[0]; if (v ===
 function veGoi(moi) {
   var nen = BO[phong].nen; if (!nen) return;
   if (moi) { goi = GoiY.goiY(DS, phong, nen.g, vong).slice(0, 4); goiChon = Math.max(0, goi.findIndex(boDung)); }
-  $('goi-ten').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7zM19 15l.9 2.3 2.1.7-2.1.8L19 21l-.9-2.2-2.1-.8 2.1-.7z"/></svg><span>Bộ phối gợi ý với <b>' + esc(nen.g.ma) + '</b></span>';
+  $('goi-ten').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7zM19 15l.9 2.3 2.1.7-2.1.8L19 21l-.9-2.2-2.1-.8 2.1-.7z"/></svg><span>Bộ phối gợi ý <b>' + esc(nen.g.ma) + '</b></span>';
   $('goi-tab').innerHTML = goi.map(function (x, i) { return '<button role="tab" data-i="' + i + '" aria-selected="' + (i === goiChon) + '">Bộ ' + (i + 1) + (boDung(x) ? ' <i>✓</i>' : '') + '</button>'; }).join('') + '<button class="lam" id="goi-khac" title="Gợi ý bộ khác" aria-label="Gợi ý bộ khác">↻</button>';
   var x = goi[goiChon];
   if (!x) { $('goi-ct').innerHTML = '<p class="ghi">Chưa có bộ gợi ý cho mẫu nền này.</p>'; return; }
@@ -299,7 +308,7 @@ function chamMau(m) { return '<span class="cham">' + m.map(function (c) { return
 function veCach() {
   $('ds-cach').innerHTML = Object.keys(PHONG_CACH).map(function (st) {
     var c = PHONG_CACH[st];
-    return '<button class="cach" data-st="' + st + '" aria-pressed="' + (CACH[phong] === st) + '"><i style="background-image:url(phong-cach/' + st + '-' + phong + '.webp)"></i><b>' + c.ten + '</b>' + chamMau(c.mau) + '</button>';
+    return '<button class="cach" data-st="' + st + '" aria-pressed="' + (CACH[phong] === st) + '"><i style="background-image:url(phong-cach/' + st + '-' + phong + '.webp)"></i><b>' + c.ten + '</b><small class="mo-cach">' + c.mo + '</small>' + chamMau(c.mau) + '</button>';
   }).join('');
 }
 var thuVien = 'khach';
@@ -399,6 +408,8 @@ function veLuu() {
 
 /* ---------- sự kiện ---------- */
 function gan() {
+  $('nut-sang').onclick = function () { var h = document.documentElement, on = !h.classList.contains('sang'); h.classList.toggle('sang', on); try { localStorage.setItem('pg_sang', on ? '1' : '0'); } catch (e) {} bao(on ? 'Đã chuyển sang giao diện sáng' : 'Đã chuyển sang giao diện tối'); };
+  $('tab-cc').onclick = function (e) { var b = e.target.closest('[data-t]'); if (!b) return; document.querySelector('main').dataset.t = b.dataset.t; $('tab-cc').querySelectorAll('[data-t]').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); };
   $('phong').onclick = function (e) { var b = e.target.closest('[data-p]'); if (!b || b.dataset.p === phong) return; phong = b.dataset.p; vung = 'nen'; loai = 'tat'; vong = 0; hien = 8; iAnh = 0; doi(true); };
   $('vung').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; if (b.dataset.v === 'tat') { loai = 'tat'; vung = 'nen'; hien = 8; veChon(); veVung(); veLoc(); veGach(); } else chonVung(b.dataset.v); };
   $('dang-chon').onclick = function (e) {
@@ -527,12 +538,47 @@ function gan() {
 
 $('ten-app').textContent = CAU_HINH.ten;
 function lay(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+// Dữ liệu mã gạch trên Google Sheet: lấy bản mới (chờ tối đa 3,5 giây), không được thì dùng bản lần trước, rồi tới bản trong app
+function docCsv(t) {
+  var hang = [], o = [''], q = false, i, c;
+  for (i = 0; i < t.length; i++) {
+    c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { o[o.length - 1] += '"'; i++; } else q = false; } else o[o.length - 1] += c; }
+    else if (c === '"') q = true; else if (c === ',') o.push(''); else if (c === '\n') { hang.push(o); o = ['']; } else if (c !== '\r') o[o.length - 1] += c;
+  }
+  if (o.length > 1 || o[0]) hang.push(o); return hang;
+}
+function laySheet() {
+  var cu = null; try { cu = localStorage.getItem('pg_sheet'); } catch (e) {}
+  if (!CAU_HINH.sheet || !window.fetch) return Promise.resolve(cu);
+  var u = 'https://docs.google.com/spreadsheets/d/' + CAU_HINH.sheet + '/gviz/tq?tqx=out:csv&sheet=MaGach&t=' + Date.now();
+  var cho = new Promise(function (ok) { setTimeout(function () { ok(cu); }, 3500); });
+  var moi = fetch(u).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+    if (!/^"?M/.test(t) || t.length < 200) throw 0; try { localStorage.setItem('pg_sheet', t); } catch (e) {} return t;
+  }).catch(function () { return cu; });
+  return Promise.race([moi, cho]);
+}
+function apSheet(ds, t) {
+  if (!t) return ds;
+  var h = docCsv(t), theo = {}, an = {}, ma = function (x) { return (x || '').trim().replace(/\s+/g, '_'); };
+  ds.forEach(function (g) { theo[g.ma] = g; });
+  h.slice(1).forEach(function (r) {
+    var g = theo[(r[0] || '').trim()]; if (!g) return;
+    if (/x/i.test(r[8] || '')) { an[g.ma] = 1; return; }
+    var gia = +String(r[1] || '').replace(/[^\d]/g, ''), rong = +r[2], dai = +r[3];
+    g.gia = gia || 0; if (rong > 0) g.rong = rong; if (dai > 0) g.dai = dai;
+    if (r[4] !== undefined) g.men = ma(r[4]); if (r[5] !== undefined) g.mau = ma(r[5]); if (r[6] !== undefined) g.van = ma(r[6]); if ((r[7] || '').trim()) g.xuong = r[7].trim();
+  });
+  return ds.filter(function (g) { return !an[g.ma]; });
+}
 DangNhap.cho().then(function (tk) {
-  TK = tk; $('chu-tk').textContent = (tk.ten || tk.u).trim().split(/\s+/).pop().charAt(0).toUpperCase(); $('chu-tk').title = tk.ten || tk.u;
-  return Promise.all([lay('gach.json'), lay('anh-phoi.json').catch(function () { return { bo: [], them: [] }; })]);
+  TK = tk; var cc = !!(tk.caoCap || tk.quyen === 'quan-ly'); document.documentElement.classList.toggle('cao-cap', cc); try { localStorage.setItem('pg_cc', cc ? '1' : ''); } catch (e) {}
+  var sg = null; try { sg = localStorage.getItem('pg_sang'); } catch (e) {} document.documentElement.classList.toggle('sang', cc && sg !== '0');
+  $('chu-tk').textContent = (tk.ten || tk.u).trim().split(/\s+/).pop().charAt(0).toUpperCase(); $('chu-tk').title = tk.ten || tk.u;
+  return Promise.all([lay('gach.json'), lay('anh-phoi.json').catch(function () { return { bo: [], them: [] }; }), laySheet()]);
 }).then(function (r) {
   var d = r[0], a = r[1];
-  DS = d.gach.concat(a.them || []); BO_HANG = d.boHang || []; DS.forEach(function (g) { THEO[g.ma] = g; });
+  DS = apSheet(d.gach.concat(a.them || []), r[2]); BO_HANG = d.boHang || []; DS.forEach(function (g) { THEO[g.ma] = g; });
   (a.bo || []).forEach(function (b) { ANH[b.ma] = b.anh; });
   THICH = (nho('thich') || []).filter(function (m) { return THEO[m]; }); tinhTien = !!nho('tinhTien');
   var cu = nho('dang'), lk = null;

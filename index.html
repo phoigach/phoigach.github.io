@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Phối Gạch">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<script>try{var s=JSON.parse(localStorage.getItem('pg_tk'));if(s&&s.han>Date.now())document.documentElement.classList.add('da-vao')}catch(e){}</script>
+<script>try{var s=JSON.parse(localStorage.getItem('pg_tk'));if(s&&s.han>Date.now()){document.documentElement.classList.add('da-vao');if(localStorage.getItem('pg_cc')){document.documentElement.classList.add('cao-cap');if(localStorage.getItem('pg_sang')!=='0')document.documentElement.classList.add('sang')}}}catch(e){}</script>
 <style>
 :root{--nen:#0A1512;--the:rgba(13,27,22,.84);--the-2:rgba(20,38,31,.9);--o:rgba(255,255,255,.035);--chu:#EEE6D3;--mo:#A39B87;--vang:#D7B57B;--vang-2:#C29A5B;--vang-sang:#F0D9A4;--ke:rgba(215,181,123,.28);--ke-2:rgba(215,181,123,.55);--kim:linear-gradient(180deg,#F3DDAA 0%,#D9B678 45%,#B48848 100%);--toi:#10201A;--zalo:#0068FF;--do:#E07A5F;--bong:0 10px 40px rgba(0,0,0,.35);--bo:18px}
 *{box-sizing:border-box;margin:0}
@@ -394,6 +394,7 @@ dialog.lon .dong{align-self:flex-end;float:none;margin:-10px -6px -34px 0}
  .goi-o .o{aspect-ratio:16/8}
 }
 </style>
+<link rel="stylesheet" href="cao-cap.css">
 </head>
 <body>
 <section id="vao" aria-label="Đăng nhập">
@@ -416,12 +417,14 @@ dialog.lon .dong{align-self:flex-end;float:none;margin:-10px -6px -34px 0}
  <nav id="menu" aria-label="Mục chính"><button id="m-chu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg><span>Trang chủ</span></button><button id="m-phoi" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span>Phối gạch</span></button><button id="m-tv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Bộ sưu tập</span></button><button id="m-sp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Sản phẩm</span></button><button id="m-tien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1M12 11h1M16 11h0M8 15h1M12 15h1M8 18h1M12 18h1M16 15v3"/></svg><span>Tính chi phí</span></button><button id="m-thich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Yêu thích</span><b id="so-thich"></b></button></nav>
   <button class="tron" id="nut-tim" aria-label="Tìm nhanh mã gạch" title="Tìm nhanh (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
  <button class="tron" id="nut-luu" aria-label="Bộ phối đã lưu" title="Bộ phối đã lưu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="so" id="so-luu"></span></button>
+ <button class="tron" id="nut-sang" aria-label="Đổi giao diện sáng hoặc tối" title="Sáng / Tối"><svg class="mat-troi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="mat-trang" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
  <button id="nut-cai" aria-label="Cài app vào máy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Cài app</span></button>
  <button class="tron" id="chu-tk" aria-label="Tài khoản"></button>
  <button class="tron" id="nut-thoat" aria-label="Đăng xuất" title="Đăng xuất"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></button>
 </header>
-<main>
+<main data-t="vl">
  <div id="trai">
+  <nav id="tab-cc" role="tablist" aria-label="Bảng điều khiển"><button role="tab" data-t="vl" aria-selected="true">Vật liệu</button><button role="tab" data-t="pc" aria-selected="false">Phong cách</button><button role="tab" data-t="bp" aria-selected="false">Bộ phối</button><button role="tab" data-t="cp" aria-selected="false">Chi phí</button></nav>
   <section class="buoc" id="b1">
    <h2><span class="so-buoc">1</span>Chọn mã gạch <em>(Ưu tiên)</em></h2>
    <div class="tim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="tim" type="search" placeholder="Tìm mã gạch, ví dụ BARI, 60x60, vân gỗ" aria-label="Tìm mã gạch" autocomplete="off"></div>

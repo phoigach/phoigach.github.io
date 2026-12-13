@@ -1,0 +1,301 @@
+/* ===== Giao diện CAO CẤP (showroom + phần mềm thiết kế 3D) =====
+   Chỉ áp dụng khi <html class="cao-cap"> (tài khoản có caoCap: 1 hoặc quản lý).
+   Nguyên tắc: nền than chì trung tính, ít viền, nhiều khoảng thở; vàng chỉ làm điểm nhấn. */
+.cao-cap{--nen:#0D0E10;--the:#15171A;--the-2:#1B1E22;--o:rgba(255,255,255,.035);--chu:#ECEAE6;--mo:#8C9097;--vang:#C8A46A;--vang-2:#B08D55;--vang-sang:#E2C998;--ke:rgba(255,255,255,.07);--ke-2:rgba(255,255,255,.16);--kim:#C8A46A;--toi:#121212;--bong:0 1px 0 rgba(255,255,255,.03) inset;--bo:14px;--nhat:rgba(200,164,106,.12)}
+.cao-cap body{background:radial-gradient(1200px 600px at 60% -10%,#1A1C20 0%,var(--nen) 60%) fixed;letter-spacing:.003em}
+.cao-cap ::selection{background:rgba(200,164,106,.3)}
+.cao-cap *{scrollbar-color:rgba(255,255,255,.14) transparent}
+.cao-cap :focus-visible{outline:1.5px solid var(--vang);outline-offset:2px}
+
+/* ---- đầu trang: mảnh, như thanh công cụ phần mềm ---- */
+.cao-cap body>header{background:rgba(13,14,16,.86);border-bottom:1px solid var(--ke);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:8px 14px}
+.cao-cap .logo .dau-logo{width:34px;height:34px;filter:none}
+.cao-cap .logo b{font-size:19px;background:none;color:var(--chu);letter-spacing:.01em}
+.cao-cap .logo small{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mo);opacity:1}
+.cao-cap #menu button{flex-direction:row;min-width:0;padding:8px 14px;border-radius:8px;font-size:13.5px;gap:8px;color:var(--mo);border:0}
+.cao-cap #menu button svg{width:18px;height:18px;color:currentColor}
+.cao-cap #menu button:hover{background:var(--o);color:var(--chu)}
+.cao-cap #menu button:hover svg{color:var(--chu)}
+.cao-cap #menu button[aria-current=true]{background:none;box-shadow:none;color:var(--chu)}
+.cao-cap #menu button[aria-current=true]:after{content:"";position:absolute;left:14px;right:14px;bottom:-9px;height:2px;border-radius:2px;background:var(--vang)}
+.cao-cap #menu b{background:var(--vang);top:2px;right:2px}
+.cao-cap .tron{width:38px;height:38px;border:0;background:var(--o)}
+.cao-cap .tron:hover{background:rgba(255,255,255,.08);color:var(--chu)}
+.cao-cap .tron svg{width:18px;height:18px}
+.cao-cap .tron .so{background:var(--vang)}
+.cao-cap #chu-tk{background:var(--the-2);color:var(--vang-sang);border:1px solid var(--ke-2);font-size:14px}
+.cao-cap #nut-cai{height:38px;border:1px solid var(--ke-2);background:none;color:var(--chu);font-weight:500;font-size:13px}
+.cao-cap #nut-cai:hover{background:var(--o)}
+.cao-cap .nhan-cc{display:inline-flex}
+
+/* ---- khối, tiêu đề mục: phẳng, chữ nhỏ in hoa như bảng điều khiển ---- */
+.cao-cap .buoc,.cao-cap .the-k{background:var(--the);border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:var(--bo);padding:18px}
+.cao-cap .buoc h2,.cao-cap .the-k h3{font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mo);gap:10px;margin-bottom:14px}
+.cao-cap .buoc h2 em{color:var(--vang);letter-spacing:.1em;font-size:10.5px}
+.cao-cap .so-buoc{width:20px;height:20px;font-size:11px;background:none;color:var(--vang);box-shadow:none;border:1px solid rgba(200,164,106,.5);letter-spacing:0}
+.cao-cap .lien{color:var(--mo);font-size:12.5px}
+.cao-cap .lien:hover{color:var(--chu)}
+
+/* ---- khung xem: như cửa sổ dựng hình ---- */
+.cao-cap #khung{background:#08090A}
+.cao-cap #dang,.cao-cap #meo,.cao-cap #at-nhan{background:rgba(10,11,12,.66);border:0;color:var(--chu);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.cao-cap .mui{background:rgba(10,11,12,.5);border:0;color:var(--chu);width:42px;height:42px;margin-top:-21px;font-size:22px}
+.cao-cap .mui:hover{background:rgba(10,11,12,.75);color:#fff}
+.cao-cap #che-do{gap:2px;padding:4px;border-radius:14px;background:rgba(10,11,12,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.cao-cap #che-do button{width:56px;height:56px;border-radius:10px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--mo);font-size:10.5px}
+.cao-cap #che-do button svg{width:20px;height:20px}
+.cao-cap #che-do button:hover{background:rgba(255,255,255,.06);color:var(--chu)}
+.cao-cap #che-do button[aria-selected=true]{background:rgba(255,255,255,.1);color:var(--chu)}
+.cao-cap #che-do button[aria-selected=true] svg{color:var(--vang)}
+.cao-cap #che-do b{background:var(--vang);color:var(--toi);border:0}
+.cao-cap #che-do button[aria-selected=true] b{background:var(--vang);color:var(--toi)}
+.cao-cap #anh-that{background:#08090A}
+.cao-cap #at-nho button{border:0;border-radius:6px;opacity:.6}
+.cao-cap #at-nho button[aria-current=true]{outline:1.5px solid var(--vang);outline-offset:1px;opacity:1;border:0}
+
+/* ---- 1. thư viện vật liệu ---- */
+.cao-cap .tim input{border:0;background:var(--the-2);border-radius:10px;min-height:44px;font-size:14px}
+.cao-cap .tim svg{top:12px;color:var(--mo)}
+.cao-cap .tim input:focus,.cao-cap .loc select:focus{box-shadow:0 0 0 1.5px rgba(200,164,106,.6);border:0}
+.cao-cap #vung{gap:18px;border-bottom:1px solid var(--ke);margin-bottom:12px}
+.cao-cap #vung button{flex:none;min-height:38px;padding:0 1px;border:0;border-radius:0;background:none;color:var(--mo);font-size:13px;position:relative}
+.cao-cap #vung button:hover{color:var(--chu)}
+.cao-cap #vung button[aria-selected=true]{background:none;color:var(--chu);box-shadow:none;font-weight:600}
+.cao-cap #vung button[aria-selected=true]:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--vang);border-radius:2px}
+.cao-cap .loc{gap:6px}
+.cao-cap .loc select{border:0;background-color:var(--the-2);border-radius:8px;min-height:36px;font-size:12.5px;color:var(--chu);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C9097' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+.cao-cap .loc select option{background:#1B1E22}
+.cao-cap .hang-loc small b{color:var(--chu)}
+.cao-cap .luoi{gap:16px 12px}
+.cao-cap .the{text-align:left;border-radius:10px}
+.cao-cap .the i{border-radius:8px;border:0;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 20px rgba(0,0,0,.35);transition:transform .2s,box-shadow .2s}
+.cao-cap .the:hover i{transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,0,0,.45)}
+.cao-cap .the[aria-pressed=true] i{border:0;box-shadow:0 0 0 1.5px var(--vang),0 10px 24px rgba(0,0,0,.45)}
+.cao-cap .the[aria-pressed=true]:after{width:20px;height:20px;font-size:11px;background:var(--vang);box-shadow:none}
+.cao-cap .the b{font-size:12px;font-weight:600;margin-top:9px;letter-spacing:.01em}
+.cao-cap .the small{font-size:11px}
+.cao-cap .the .gia{color:var(--chu);font-weight:500;opacity:.9}
+.cao-cap .dau-anh{background:rgba(10,11,12,.7);border:0;color:var(--chu)}
+.cao-cap .dau-anh svg{color:var(--vang)}
+.cao-cap .thich{background:rgba(10,11,12,.7);border:0}
+.cao-cap .thich[aria-pressed=true]{background:var(--vang);color:var(--toi)}
+.cao-cap .chip{border:0;background:var(--the-2);color:var(--chu)}
+.cao-cap .chip:hover{background:#23272C}
+.cao-cap .chip[aria-pressed=true]{background:var(--nhat);color:var(--vang-sang);font-weight:500;box-shadow:inset 0 0 0 1px rgba(200,164,106,.45)}
+.cao-cap .xem-them{border:0;background:var(--the-2);color:var(--chu)}
+.cao-cap .xem-them:hover{background:#23272C;color:#fff}
+.cao-cap #tuy{border:0;background:var(--the-2);border-radius:10px}
+.cao-cap #tuy summary:after{color:var(--mo)}
+.cao-cap .khac-phong{border-top:1px solid var(--ke)}
+.cao-cap .ten b{color:var(--chu)}
+
+/* ---- 2. phong cách: thẻ ảnh lớn, tên đè lên ảnh ---- */
+.cao-cap #ds-cach{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cao-cap .cach{padding:0;border:0;background:none;border-radius:10px;overflow:hidden;gap:0;align-items:stretch}
+.cao-cap .cach i{aspect-ratio:16/10;border-radius:10px;transition:transform .35s}
+.cao-cap .cach:hover i{transform:scale(1.03)}
+.cao-cap .cach:before{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.72));z-index:1;pointer-events:none}
+.cao-cap .cach b{position:absolute;left:12px;bottom:9px;z-index:2;font-size:13.5px;font-weight:600;color:#fff;padding:0;letter-spacing:.02em}
+.cao-cap .cach[aria-pressed=true]{border:0;background:none;box-shadow:0 0 0 1.5px var(--vang)}
+.cao-cap .cach[aria-pressed=true]:after{z-index:2;width:20px;height:20px;font-size:11px;background:var(--vang);box-shadow:none;right:8px;top:8px}
+
+/* ---- 3. không gian: nhóm phòng, thẻ có ảnh ---- */
+.cao-cap #phong{display:flex;flex-direction:column;gap:4px}
+.cao-cap #phong .nhom{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mo);margin:12px 2px 6px}
+.cao-cap #phong .nhom:first-child{margin-top:0}
+.cao-cap #phong button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:0;padding:6px;border:0;border-radius:10px;background:none;font-size:13.5px;color:var(--chu);text-align:left}
+.cao-cap #phong button svg{display:none}
+.cao-cap #phong button .anh-p{width:64px;height:44px;border-radius:7px;background:#222 center/cover;flex:none;opacity:.85}
+.cao-cap #phong button small{display:block;font-size:11px;color:var(--mo);font-weight:400;margin-top:1px}
+.cao-cap #phong button:hover{background:var(--o)}
+.cao-cap #phong button[aria-selected=true]{border:0;background:var(--the-2);color:var(--chu);box-shadow:inset 2px 0 0 var(--vang)}
+.cao-cap #phong button[aria-selected=true] .anh-p{opacity:1}
+
+/* ---- bộ phối gợi ý ---- */
+.cao-cap #goi-ten{font-size:14px;color:var(--chu);text-transform:none;letter-spacing:0;font-weight:500}
+.cao-cap #goi-ten svg{width:18px;height:18px}
+.cao-cap #goi-ten b{color:var(--chu)}
+.cao-cap #goi-tab{border:0;background:var(--the-2);border-radius:9px;padding:3px}
+.cao-cap #goi-tab button{border-radius:7px;min-height:28px;font-size:12.5px;padding:0 12px;color:var(--mo)}
+.cao-cap #goi-tab button:hover{color:var(--chu)}
+.cao-cap #goi-tab button[aria-selected=true]{background:#2A2E34;color:var(--chu)}
+.cao-cap #goi-tab .lam{color:var(--mo)}
+.cao-cap .goi-o .o{border:0;border-radius:6px;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.cao-cap .goi-ly b{color:var(--chu)}
+.cao-cap .o{border:0}
+
+/* ---- 4. bảng chi phí riêng: số liệu rõ, tinh tế ---- */
+.cao-cap #tien-ten{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mo);font-weight:600}
+.cao-cap #tien-ten svg{width:18px;height:18px;color:var(--vang)}
+.cao-cap .cong-tac span{background:#2A2E34;border:0}
+.cao-cap .cong-tac span:after{background:#9AA0A8}
+.cao-cap .cong-tac input:checked+span{background:var(--vang)}
+.cao-cap .cong-tac input:checked+span:after{background:#fff}
+.cao-cap .gia-ds{gap:0}
+.cao-cap .gia-ds li{padding:9px 0;border-bottom:1px solid var(--ke)}
+.cao-cap .gia-ds li:last-child{border-bottom:0}
+.cao-cap .gia-ds li em{color:var(--chu);font-variant-numeric:tabular-nums;font-weight:500}
+.cao-cap .gia-ds li em small{color:var(--mo)}
+.cao-cap .m2{border:0;background:var(--the-2);border-radius:7px}
+.cao-cap .m2:focus{box-shadow:0 0 0 1.5px rgba(200,164,106,.6)}
+.cao-cap .tong-dong{border-top:1px solid var(--ke-2)}
+.cao-cap .tong-dong span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mo)}
+.cao-cap .tong-dong b{background:none;color:var(--chu);font-weight:600;font-size:28px}
+.cao-cap td,.cao-cap th{border-bottom:1px solid var(--ke)}
+.cao-cap th{text-transform:uppercase;letter-spacing:.12em;font-size:10.5px}
+.cao-cap tr.tong td{background:var(--the-2)}
+.cao-cap tr.tong td:last-child{color:var(--chu)}
+
+/* ---- nút ---- */
+.cao-cap .nut{background:var(--vang);color:#15130F;box-shadow:none;border-radius:10px;font-weight:600}
+.cao-cap .nut:hover{filter:brightness(1.08)}
+.cao-cap .nut.phu,.cao-cap .nut.vien{background:var(--the-2);border:0;color:var(--chu)}
+.cao-cap .nut.phu:hover,.cao-cap .nut.vien:hover{background:#23272C;color:#fff}
+.cao-cap #day{background:rgba(13,14,16,.94);border-top:1px solid var(--ke)}
+.cao-cap #day p b{color:var(--chu)}
+
+/* ---- hộp thoại ---- */
+.cao-cap dialog{background:#141619;border:1px solid var(--ke);border-radius:16px;box-shadow:0 40px 100px rgba(0,0,0,.7)}
+.cao-cap dialog h2{color:var(--chu)}
+.cao-cap dialog .dong:hover{color:var(--chu)}
+.cao-cap .form input,.cao-cap .form textarea,.cao-cap .tim-to input{border:0;background:var(--the-2)}
+.cao-cap #xem-tin,.cao-cap #xem-chia{border:0;background:var(--the-2)}
+.cao-cap .tv-the{background:var(--the-2);border:0;border-radius:14px}
+.cao-cap .tv-the h3{color:var(--chu)}
+.cao-cap #tv-phong button{border:0;background:var(--the-2);border-radius:9px}
+.cao-cap #tv-phong button svg{color:var(--mo)}
+.cao-cap #tv-phong button[aria-selected=true]{background:#2A2E34;color:var(--chu)}
+.cao-cap #tv-phong button[aria-selected=true] svg{color:var(--vang)}
+.cao-cap .tt-dong{border-bottom:1px solid var(--ke)}
+.cao-cap .tt-anh{color:var(--mo)}
+.cao-cap #bao{background:#1B1E22;border:0;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.cao-cap #ds-luu>div{border:0;background:var(--the-2)}
+
+/* ---- điện thoại: phòng thành dải thẻ trượt ngang ---- */
+@media(max-width:1099px){
+ .cao-cap .buoc,.cao-cap .the-k{margin:10px 8px 0;padding:16px}
+ .cao-cap #phong{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:8px;padding-bottom:2px}
+ .cao-cap #phong::-webkit-scrollbar{display:none}
+ .cao-cap #phong .nhom{display:none}
+ .cao-cap #phong button{flex-direction:column;align-items:flex-start;gap:6px;flex:none;width:118px;padding:0;font-size:12.5px;background:none}
+ .cao-cap #phong button .anh-p{width:118px;height:80px;border-radius:9px}
+ .cao-cap #phong button small{display:none}
+ .cao-cap #phong button[aria-selected=true]{background:none;box-shadow:none;color:var(--vang-sang)}
+ .cao-cap #phong button[aria-selected=true] .anh-p{box-shadow:0 0 0 1.5px var(--vang)}
+ .cao-cap #ds-cach{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .cao-cap .luoi{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
+ .cao-cap #che-do button{width:44px;height:44px}
+}
+
+/* thẻ bảng điều khiển, mô tả phong cách: chỉ hiện ở giao diện cao cấp */
+#tab-cc,.mo-cach{display:none}
+.cao-cap #duoi #tien-ten,.cao-cap #duoi #goi-ten{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mo);font-weight:600}
+.cao-cap #goi-ten b{letter-spacing:.04em}
+.cao-cap .goi-ds{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));justify-content:start;gap:12px}
+.cao-cap .goi-o{align-items:flex-start;text-align:left;max-width:none}
+.cao-cap .goi-o .o{aspect-ratio:3/2;margin-bottom:7px}
+.cao-cap .goi-o small{font-size:11px;color:var(--mo);opacity:1}
+.cao-cap .goi-o b{font-size:12.5px}
+@media(max-width:1099px){.cao-cap #che-do button{font-size:0;gap:0;width:46px;height:46px}.cao-cap #che-do button svg{width:20px;height:20px}}
+
+/* ---- máy tính: như phần mềm dựng hình 3D ----
+   [phòng] | [khung dựng chiếm trọn chiều cao, thanh nút nổi trên hình] | [bảng điều khiển có thẻ] */
+@media(min-width:1100px){
+ .cao-cap body>header{padding:4px 16px;min-height:52px}
+ .cao-cap main{max-width:none;display:grid;grid-template-columns:216px minmax(0,1fr) 392px;grid-template-rows:auto minmax(0,1fr);gap:0;padding:0}
+ .cao-cap #trai,.cao-cap #phai,.cao-cap #duoi{display:contents}
+ /* cột phòng */
+ .cao-cap #b3{grid-column:1;grid-row:1 / 3;overflow-y:auto;margin:0;border-radius:0;background:#0F1012;border-right:1px solid var(--ke);padding:18px 10px!important}
+ .cao-cap #b3 h2{padding:0 6px}
+ .cao-cap #b3 h2 .so-buoc{display:none}
+ /* khung dựng */
+ .cao-cap #khung{grid-column:2;grid-row:1 / 3;position:relative;top:auto;aspect-ratio:auto;border-radius:0;min-height:0;container-type:size;background:#060708}
+ .cao-cap #khung canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100cqw,133.34cqh);height:auto;aspect-ratio:4/3}
+ .cao-cap #che-do{right:18px;top:18px;transform:none;flex-direction:row}
+ .cao-cap #g-phai,.cao-cap #at-phai{right:18px}
+ .cao-cap #meo{bottom:96px}
+ .cao-cap #at-nho{right:0;bottom:92px}
+ .cao-cap #day{grid-column:2;grid-row:2;align-self:end;justify-self:center;position:relative;z-index:6;margin:0 0 20px;padding:6px;gap:6px;border-radius:16px;background:rgba(14,15,17,.72);border:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+ .cao-cap #day p{display:none}
+ .cao-cap #day .nut{min-height:44px;font-size:13.5px;border-radius:11px}
+ .cao-cap #day .nut.phu,.cao-cap #day .nut.vien{flex:none;width:auto;max-width:none;padding:0 16px;background:none}
+ .cao-cap #day .nut.phu:hover,.cao-cap #day .nut.vien:hover{background:rgba(255,255,255,.07)}
+ .cao-cap #day #nut-ct{flex:none;max-width:none;padding:0 20px;font-size:13.5px;min-height:44px}
+ /* bảng điều khiển */
+ .cao-cap #tab-cc{display:flex;grid-column:3;grid-row:1;gap:22px;padding:14px 22px 0;background:#121315;border-left:1px solid var(--ke);border-bottom:1px solid var(--ke)}
+ .cao-cap #tab-cc button{position:relative;padding:8px 0 13px;font-size:13px;font-weight:500;color:var(--mo)}
+ .cao-cap #tab-cc button:hover{color:var(--chu)}
+ .cao-cap #tab-cc button[aria-selected=true]{color:var(--chu)}
+ .cao-cap #tab-cc button[aria-selected=true]:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--vang)}
+ .cao-cap #b1,.cao-cap #b2,.cao-cap #goi-khoi,.cao-cap #tien-khoi{grid-column:3;grid-row:2;min-height:0;overflow-y:auto;margin:0!important;border-radius:0!important;background:#121315!important;border-left:1px solid var(--ke)!important;padding:20px 22px!important;display:none}
+ .cao-cap main[data-t=vl] #b1,.cao-cap main[data-t=pc] #b2,.cao-cap main[data-t=bp] #goi-khoi,.cao-cap main[data-t=cp] #tien-khoi{display:block}
+ .cao-cap #b1>h2,.cao-cap #b2 .dau-muc h2{display:none}
+ .cao-cap #b2 .dau-muc{justify-content:flex-end;margin:-6px 0 8px}
+ .cao-cap .luoi{grid-template-columns:repeat(3,minmax(0,1fr))}
+ /* phong cách: thẻ lớn có mô tả, như catalogue */
+ .cao-cap #b2 #ds-cach{grid-template-columns:1fr;gap:14px}
+ .cao-cap #b2 .cach i{aspect-ratio:16/9}
+ .cao-cap #b2 .cach b{font-size:17px;bottom:30px;left:16px;font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spacing:.01em}
+ .cao-cap #b2 .mo-cach{display:block;position:absolute;left:16px;right:16px;bottom:11px;z-index:2;color:rgba(255,255,255,.75);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ /* bộ phối, chi phí trong thẻ */
+ .cao-cap #goi-dau{flex-direction:column;align-items:flex-start;gap:12px}
+ .cao-cap #goi-tab{width:100%;justify-content:space-between}
+ .cao-cap .goi-ds{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0}
+ .cao-cap .goi-ly{display:block!important}
+ .cao-cap .goi-chan{position:static!important;margin-top:16px}
+ .cao-cap #tien-khoi .tong-dong b{font-size:32px}
+ .cao-cap #bao{top:70px;bottom:auto}
+}
+@media(min-width:1600px){.cao-cap main{grid-template-columns:240px minmax(0,1fr) 440px}.cao-cap .luoi{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1100px){.cao-cap #che-do button{width:62px;white-space:nowrap}}
+.cao-cap .mo-cach{text-align:left}
+/* ---- Hướng B: phòng trưng bày sáng (nền đá kem, nhiều khoảng trắng) ---- */
+.cao-cap.sang{--nen:#F3F0EA;--the:#FFFFFF;--the-2:#F1EDE6;--o:rgba(0,0,0,.04);--chu:#1E1D1B;--mo:#7D776E;--vang:#A9844C;--vang-sang:#8E6C38;--ke:rgba(0,0,0,.07);--ke-2:rgba(0,0,0,.14);--toi:#fff;--nhat:rgba(169,132,76,.12)}
+.cao-cap.sang,.cao-cap.sang body{background:#F3F0EA}
+.cao-cap.sang body>header{background:rgba(250,248,244,.9);border-bottom:1px solid var(--ke)}
+.cao-cap.sang .logo b{color:#1E1D1B;font-family:"Playfair Display",Georgia,serif}
+.cao-cap.sang #chu-tk{background:#1E1D1B;color:#F3F0EA;border:0}
+.cao-cap.sang .tron{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.cao-cap.sang #nut-cai{background:#fff}
+.cao-cap.sang #b3,.cao-cap.sang #tab-cc,.cao-cap.sang #b1,.cao-cap.sang #b2,.cao-cap.sang #goi-khoi,.cao-cap.sang #tien-khoi{background:#FAF8F4!important}
+.cao-cap.sang .buoc,.cao-cap.sang .the-k{background:#fff}
+.cao-cap.sang #khung,.cao-cap.sang #anh-that{background:#E9E4DB}
+.cao-cap.sang .loc select option{background:#fff;color:#1E1D1B}
+.cao-cap.sang .loc select{background-color:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.07) inset}
+.cao-cap.sang .tim input{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08) inset}
+.cao-cap.sang .the i{box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 18px rgba(60,40,10,.08)}
+.cao-cap.sang .the:hover i{box-shadow:0 14px 28px rgba(60,40,10,.14)}
+.cao-cap.sang .the[aria-pressed=true] i{box-shadow:0 0 0 2px var(--vang),0 10px 22px rgba(60,40,10,.14)}
+.cao-cap.sang .chip,.cao-cap.sang .xem-them,.cao-cap.sang #tuy{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.07) inset}
+.cao-cap.sang .chip:hover,.cao-cap.sang .xem-them:hover{background:#F7F4EE;color:#1E1D1B}
+.cao-cap.sang #goi-tab{background:#F1EDE6}
+.cao-cap.sang #goi-tab button[aria-selected=true]{background:#fff;color:#1E1D1B;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.cao-cap.sang .m2{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.1) inset}
+.cao-cap.sang .cong-tac span{background:#DDD7CD}
+.cao-cap.sang #phong button[aria-selected=true]{background:#fff;box-shadow:inset 2px 0 0 var(--vang),0 1px 3px rgba(0,0,0,.06)}
+.cao-cap.sang .nut{background:#1E1D1B;color:#F6F2EA}
+.cao-cap.sang .nut.phu,.cao-cap.sang .nut.vien{background:none;color:#fff}
+.cao-cap.sang #day{background:rgba(255,255,255,.18)}
+.cao-cap.sang #day .nut.phu,.cao-cap.sang #day .nut.vien{color:#1E1D1B}
+.cao-cap.sang #day{background:rgba(250,248,244,.86);border:1px solid rgba(0,0,0,.06);box-shadow:0 18px 50px rgba(60,40,10,.18)}
+.cao-cap.sang #day .nut.phu:hover,.cao-cap.sang #day .nut.vien:hover{background:rgba(0,0,0,.05)}
+.cao-cap.sang #day #nut-ct{background:#1E1D1B;color:#F6F2EA}
+.cao-cap.sang #che-do{background:rgba(250,248,244,.86)}
+.cao-cap.sang #che-do button{color:#7D776E}
+.cao-cap.sang #che-do button[aria-selected=true]{background:#fff;color:#1E1D1B;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.cao-cap.sang .mui{background:rgba(250,248,244,.8);color:#1E1D1B}
+.cao-cap.sang #meo,.cao-cap.sang #dang,.cao-cap.sang #at-nhan{background:rgba(250,248,244,.86);color:#1E1D1B}
+.cao-cap.sang dialog{background:#FAF8F4;color:#1E1D1B}
+.cao-cap.sang #bao{background:#1E1D1B;color:#F6F2EA}
+.cao-cap.sang .dau-anh,.cao-cap.sang .thich{background:rgba(255,255,255,.88);color:#1E1D1B}
+.cao-cap.sang .tong-dong b{color:#1E1D1B}
+
+/* nút đổi Sáng/Tối: chỉ có ở giao diện cao cấp */
+#nut-sang{display:none}
+.cao-cap #nut-sang{display:grid}
+.cao-cap #nut-sang .mat-trang{display:none}
+.cao-cap.sang #nut-sang .mat-troi{display:none}
+.cao-cap.sang #nut-sang .mat-trang{display:block}
+@media(max-width:560px){.cao-cap body>header{gap:5px}.cao-cap .tron,.cao-cap #nut-cai,.cao-cap #chu-tk{width:34px;height:34px;padding:0;justify-content:center}.cao-cap .logo b{font-size:17px}.cao-cap .logo .dau-logo{width:28px;height:28px}}
