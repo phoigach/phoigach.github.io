@@ -4,6 +4,9 @@
 'use strict';
 
 /* ================= 1. LÁT GẠCH LÊN MỘT MẶT ================= */
+// Điện thoại: mặt lát và số mẫu lấy mẫu nhỏ hơn để vẽ nhanh
+var NHE = (self.matchMedia && matchMedia('(pointer: coarse)').matches) || (self.innerWidth || 1200) < 1000;
+var KT_MAT = NHE ? 1024 : 2048, MAU_TOI_DA = NHE ? 4 : 8;
 var khoAnh = {};
 function taiAnh(url) {
   if (!khoAnh[url]) khoAnh[url] = new Promise(function (ok) {
@@ -132,7 +135,7 @@ BoVe.prototype.lat = function (ma, B) {
     var ds = r[0], anh = {}; ten.forEach(function (v, i) { anh[v] = ds[i]; });
     self.phong = ma; self.o = o; self.B = B; self.lop = r[1];
     MAT.forEach(function (m) {
-      var kt = coMat(P, m), s = Math.min(0.5, 2048 / (Math.max(kt[0], kt[1]) * 1000)), c = document.createElement('canvas');
+      var kt = coMat(P, m), s = Math.min(0.5, KT_MAT / (Math.max(kt[0], kt[1]) * 1000)), c = document.createElement('canvas');
       c.width = Math.round(kt[0] * 1000 * s); c.height = Math.round(kt[1] * 1000 * s);
       var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
       x.fillStyle = 'rgb(' + (self.tuong || P.tuong).map(function (v) { return Math.round(v * 255); }).join(',') + ')'; x.fillRect(0, 0, c.width, c.height);
@@ -147,7 +150,7 @@ function diemAnh(im, W, H) { var c = document.createElement('canvas'); c.width =
 BoVe.prototype.ve = function (W, H) {
   W = Math.round(W); H = Math.round(H); var cv = this.cv, x = cv.getContext('2d'); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   var L = this.lop, du = L && L[0] && L[1] && L[2], kh = this.phong + this.goc + W + 'x' + H + !!du;
-  if (this.kh !== kh) { this.kh = kh; this.px = du ? L.map(function (i) { return diemAnh(i, W, H); }) : null; } // chưa có ảnh dựng sẵn thì vẽ phòng trống
+  if (this.kh !== kh) { this.kh = kh; if (!this.kho || this.khoLop !== L) { this.kho = {}; this.khoLop = L; } this.px = this.kho[kh] || (this.kho[kh] = du ? L.map(function (i) { return diemAnh(i, W, H); }) : null); } // chưa có ảnh dựng sẵn thì vẽ phòng trống
   var px = this.px, S = px && px[0], Ph = px && px[1], D = px && px[2], im = x.createImageData(W, H), out = im.data;
   var q = mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), r = q.r, u = q.u, f = q.f, F = q.F, c = q.c, R = q.R, M = MAT.map(function (m) { return this.mat[m]; }, this);
   var B = this.B || {}, bg = function (z) { return !z ? 0 : z.g.men === 'BÓNG' || z.g.men === 'DOUBLE_CHARGE' ? 1 : 0.12; }, b0 = bg(B.nen), b1 = this.phong === 'tam' || this.phong === 'bep' ? bg(B.tren || B.duoi) * 0.8 : 0;
@@ -168,7 +171,7 @@ BoVe.prototype.ve = function (W, H) {
         var ka = ax[n] / d[n], kb = ay[n] / d[n];
         var ux = (ax[T[0]] - d[T[0]] * ka) * t * su, vx = (ax[T[1]] - d[T[1]] * ka) * t * sv, uy = (ay[T[0]] - d[T[0]] * kb) * t * su, vy = (ay[T[1]] - d[T[1]] * kb) * t * sv;
         var lx = Math.sqrt(ux * ux + vx * vx), ly = Math.sqrt(uy * uy + vy * vy), dai = lx > ly, ln = dai ? lx : ly, nh = Math.max(dai ? ly : lx, ln / 8, 0.5);
-        var N = Math.min(8, Math.max(1, Math.ceil(ln / nh))), gu = dai ? ux : uy, gv = dai ? vx : vy, lv = Math.max(0, Math.min(mm.length - 1, Math.round(Math.log2(nh) + 0.1))), e = mm[lv], kx = e.w / m0.w, ky = e.h / m0.h, E = e.d, ew = e.w, eh = e.h;
+        var N = Math.min(MAU_TOI_DA, Math.max(1, Math.ceil(ln / nh))), gu = dai ? ux : uy, gv = dai ? vx : vy, lv = Math.max(0, Math.min(mm.length - 1, Math.round(Math.log2(nh) + 0.1))), e = mm[lv], kx = e.w / m0.w, ky = e.h / m0.h, E = e.d, ew = e.w, eh = e.h;
         cr = cg = cb = 0;
         for (var k = 0; k < N; k++) {
           var w = (k + 0.5) / N - 0.5, X = (U + gu * w) * kx - 0.5, Y = (V + gv * w) * ky - 0.5;
@@ -203,5 +206,5 @@ BoVe.prototype.cham = function (x, y) {
   return kq;
 };
 
-window.VePhong = { BoVe: BoVe, GOC: GOC, mayQuay: mayQuay, PHONG: PHONG, lat: lat, taiGach: taiGach };
+window.VePhong = { NHE: NHE, BoVe: BoVe, GOC: GOC, mayQuay: mayQuay, PHONG: PHONG, lat: lat, taiGach: taiGach };
 })();
