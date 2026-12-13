@@ -1,7 +1,7 @@
 // Ảnh phối sẵn (anh-phoi/), ảnh mặt gạch (anh-gach/), ảnh phong cách: giữ lại sau lần xem đầu.
 // Đổi số bản mỗi khi sửa app. Trang và dữ liệu: lấy mạng trước, mất mạng thì dùng bản đã lưu. Ảnh gạch: giữ lại sau lần xem đầu.
-var BAN = 'phoi-gach-16', ANH = 'phoi-gach-anh';
-var TEP = ['./', 'index.html', 'cao-cap.css', 'cau-hinh.js', 'tai-khoan.js', 'dang-nhap.js', 've-phong.js', 'goi-y.js', 'app.js', 'gach.json', 'anh-phoi.json', 'icon-192.png', 'manifest.webmanifest'];
+var BAN = 'phoi-gach-17', ANH = 'phoi-gach-anh';
+var TEP = ['./', 'index.html', 'cao-cap.css', 'bo-chon.css', 'cau-hinh.js', 'tai-khoan.js', 'dang-nhap.js', 've-phong.js', 'goi-y.js', 'app.js', 'gach.json', 'anh-phoi.json', 'icon-192.png', 'manifest.webmanifest'];
 ['khach', 'ngu', 'bep', 'tam'].forEach(function (p) { ['trai', 'giua', 'phai'].forEach(function (g) { ['do', 'sang', 'phan'].forEach(function (l) { TEP.push('phong/' + p + '-' + g + '-' + l + '.webp'); }); }); });
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(BAN).then(function (c) { return c.addAll(TEP.map(function (t) { return new Request(t, { cache: 'no-cache' }); })); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.map(function (x) { if (x.indexOf('phoi-gach-') === 0 && x !== BAN && x !== ANH) return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
