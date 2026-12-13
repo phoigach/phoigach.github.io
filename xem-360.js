@@ -95,8 +95,8 @@ Xem.prototype.cham = function (x, y) {
   return k === 1 ? (d[1] < 0 ? 'nen' : null) : [c[1] + d[1] * t[k]];
 };
 
-// Tường chia 3 phần: gạch dưới cao 1,2 m, một hàng viền, gạch trên. Chưa bật cho khách, chờ chủ app duyệt.
-var CHIA3 = false, TEN = { nen: 'Gạch nền', tuong: 'Gạch tường', vien: 'Viền', tren: 'Tường trên' }, nhoChia = {}, CAO_DUOI = 1200;
+// Tường chia 3 phần: gạch dưới cao 1,2 m, một hàng viền, gạch trên. Mặc định vẫn một mẫu cả tường, khách bấm nút mới chia.
+var CHIA3 = true, TEN = { nen: 'Gạch nền', tuong: 'Gạch tường', vien: 'Viền', tren: 'Tường trên' }, nhoChia = {}, CAO_DUOI = 1200;
 var dang = null;
 // o = { phong, B: { nen, tuong }, ds(vùng) -> [gạch], chon(vùng, gạch) -> {g, kieu, ngang, ron}, dong() }. Vùng: nen, tuong, và vien, tren khi chia 3
 function mo(o) {
