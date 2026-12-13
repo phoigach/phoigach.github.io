@@ -165,3 +165,24 @@
 #at-nho{justify-content:safe center}
 @media(max-width:700px){.cao-cap #at-phai,.cao-cap #g-phai{right:86px}.cao-cap #at-nho{right:80px}}
 @media(min-width:1100px) and (max-width:1400px){.cao-cap #ben-phai h3{letter-spacing:.05em;white-space:nowrap}}
+/* Máy tính: chọn phòng thành một hàng ngay trên hình, cột phải chỉ còn bộ gạch đã chọn; phong cách xếp 2 cột để thấy đủ 7 kiểu */
+@media(min-width:1100px){
+ .cao-cap #b3{grid-column:2;grid-row:1;border:0!important;border-bottom:1px solid var(--ke)!important;padding:0 12px!important;display:flex;align-items:center;justify-content:center;min-width:0}
+ .cao-cap #b3 h2{display:none}
+ .cao-cap #b3 #phong{display:flex;flex-direction:row;gap:4px;padding:0;overflow:visible}
+ .cao-cap #b3 #phong .anh-p{display:none}
+ .cao-cap #b3 #phong button{width:auto;min-height:36px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--mo);justify-content:center}
+ .cao-cap #b3 #phong button>span:last-child{font-size:13px}
+ .cao-cap #b3 #phong button:hover{color:var(--chu);background:var(--o)}
+ .cao-cap #b3 #phong button[aria-selected=true]{background:#1E1D1B;color:#fff;box-shadow:none;font-weight:600}
+ .cao-cap:not(.sang) #b3 #phong button[aria-selected=true]{background:var(--vang);color:#17181A}
+ .cao-cap #khung{grid-row:2 / 4}
+ .cao-cap #ben-phai{grid-row:1 / 4;overflow-x:hidden}
+ .cao-cap #b2 #ds-cach{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .cao-cap #b2 .cach i{aspect-ratio:4/3}
+ .cao-cap #b2 .cach b{font-size:14px;left:10px;right:10px;bottom:9px;line-height:1.2}
+ .cao-cap #b2 .mo-cach{display:none}
+}
+@media(min-width:1100px) and (max-width:1299px){.cao-cap #b3 #phong button{padding:0 12px}}
+@media(min-width:1100px) and (max-width:1240px){#at-ma{top:92px}}
+@media(min-width:1100px){.cao-cap #bao{top:120px}}
