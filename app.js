@@ -103,11 +103,11 @@ function tinh(p) {
   VUNG[p].forEach(function (x) {
     var b = BO[p][x[0]]; if (!b) return;
     var m2 = M2[p][x[0]] != null ? M2[p][x[0]] : Math.round((mau[x[0]] || 0) * 10) / 10;
-    // Mua theo thùng nguyên: số viên làm tròn lên thùng, tiền = m² của số thùng đó × giá
-    var dt = b.g.rong * b.g.dai / 1e6, can = m2 * (1 + HAO[b.kieu] / 100), vien = Math.ceil(can / dt - 1e-6);
-    var thung = b.g.vien ? Math.ceil(vien / b.g.vien) : 0, mua = (thung ? thung * b.g.vien : vien) * dt, t = mua * b.g.gia;
+    // Tiền tính theo m² (m² cần mua = m² vùng + hao hụt) × giá/m². Số viên, số thùng chỉ để tham khảo khi đặt hàng.
+    var dt = b.g.rong * b.g.dai / 1e6, mua = m2 * (1 + HAO[b.kieu] / 100), vien = Math.ceil(mua / dt - 1e-6);
+    var thung = b.g.vien ? Math.ceil(vien / b.g.vien) : 0, t = mua * b.g.gia;
     tong += t;
-    hang.push({ v: x[0], ten: x[1], b: b, m2: m2, mua: mua, vien: thung ? thung * b.g.vien : vien, thung: thung, tien: t, lienHe: !b.g.gia });
+    hang.push({ v: x[0], ten: x[1], b: b, m2: m2, mua: mua, vien: vien, thung: thung, tien: t, lienHe: !b.g.gia });
   });
   return { hang: hang, tong: tong };
 }
@@ -229,7 +229,7 @@ function veGoi(moi) {
 function veBang() {
   var t = tinh(phong), link = BO_HANG.filter(function (x) { var c = t.hang.map(function (h) { return h.b.g.ma; }); return x.ma.filter(function (m) { return c.indexOf(m) >= 0; }).length > 1; });
   $('bang').innerHTML = '<table><tr><th>Vùng</th><th>m²</th><th>Thành tiền</th></tr>' + t.hang.map(function (h) {
-    return '<tr><td><b>' + h.ten + '</b><small>' + esc(h.b.g.ma) + '</small><small>' + (h.thung ? h.thung + ' thùng = ' : '') + h.vien.toLocaleString('vi-VN') + ' viên, ' + so(h.mua) + ' m² (hao hụt ' + HAO[h.b.kieu] + '%)</small></td><td><input class="m2" type="number" min="0" step="0.1" inputmode="decimal" data-v="' + h.v + '" value="' + h.m2 + '" aria-label="Diện tích ' + h.ten + '"></td><td>' + (h.lienHe ? 'Liên hệ' : tien(h.tien)) + '</td></tr>';
+    return '<tr><td><b>' + h.ten + '</b><small>' + esc(h.b.g.ma) + '</small><small>' + 'Cần ' + so(h.mua) + ' m² (gồm hao hụt ' + HAO[h.b.kieu] + '%)</small><small>' + h.vien.toLocaleString('vi-VN') + ' viên' + (h.thung ? ', khoảng ' + h.thung + ' thùng' : '') + '</small></td><td><input class="m2" type="number" min="0" step="0.1" inputmode="decimal" data-v="' + h.v + '" value="' + h.m2 + '" aria-label="Diện tích ' + h.ten + '"></td><td>' + (h.lienHe ? 'Liên hệ' : tien(h.tien)) + '</td></tr>';
   }).join('') + '<tr class="tong"><td colspan="2"><b>Tạm tính</b></td><td><b id="tong2">' + tien(t.tong) + '</b></td></tr></table>' + (t.hang.some(function (h) { return h.lienHe; }) ? '<p class="ghi">Mẫu ghi "Liên hệ" chưa có giá niêm yết, chưa cộng vào tạm tính.</p>' : '') + link.map(function (x) { return '<p class="ghi"><a href="' + esc(x.anh) + '" target="_blank" rel="noopener">Xem ảnh hãng phối ' + esc(x.ma.join(' và ')) + '</a></p>'; }).join('');
   $('tong').textContent = tien(t.tong);
 }
@@ -314,7 +314,7 @@ function phu(x, im, X, Y, W, H) { var w = im.naturalWidth || im.width, h = im.na
 function tinNhan(chung) {
   var t = tinh(phong), k = chung ? '' : [$('k-ten').value.trim(), $('k-sdt').value.trim()].filter(Boolean).join(', '), g = chung ? '' : $('k-ghi').value.trim();
   return 'BỘ PHỐI GẠCH: ' + tenPhong(phong) + '\n' + (k ? 'Khách: ' + k + '\n' : '') + t.hang.map(function (h) {
-    return h.ten + ': ' + h.b.g.ma + ' (' + cm(h.b.g) + ' cm), ' + so(h.m2) + ' m², ' + (h.thung ? h.thung + ' thùng (' + h.vien + ' viên)' : h.vien + ' viên') + ', lát ' + KIEU[h.b.kieu].toLowerCase() + ', ron ' + TEN_RON[h.b.ron].toLowerCase();
+    return h.ten + ': ' + h.b.g.ma + ' (' + cm(h.b.g) + ' cm), ' + so(h.m2) + ' m², ' + 'cần ' + so(h.mua) + ' m², ' + h.vien + ' viên' + (h.thung ? ' (~' + h.thung + ' thùng)' : '') + ', lát ' + KIEU[h.b.kieu].toLowerCase() + ', ron ' + TEN_RON[h.b.ron].toLowerCase();
   }).join('\n') + '\nTạm tính theo giá bán lẻ niêm yết: ' + tien(t.tong) + (g ? '\nGhi chú: ' + g : '') + (TK && !chung ? '\nNgười tư vấn: ' + TK.ten : '') + (/^https/.test(location.protocol) ? '\nXem lại: ' + lienKet() : '');
 }
 function lienKet() { return location.origin + location.pathname + '#b=' + encodeURIComponent(JSON.stringify({ p: phong, b: nen1(BO[phong]) })); }
