@@ -13,7 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="Phối Gạch">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<script>try{var s=JSON.parse(localStorage.getItem('pg_tk'));if(s&&s.han>Date.now()){document.documentElement.classList.add('da-vao');if(localStorage.getItem('pg_cc')){document.documentElement.classList.add('cao-cap');if(localStorage.getItem('pg_sang')!=='0')document.documentElement.classList.add('sang')}}}catch(e){}</script>
+<script>window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.moiCai=e});/* trình duyệt báo rất sớm, phải đón ngay từ đầu trang */
+try{var s=JSON.parse(localStorage.getItem('pg_tk'));if(s&&s.han>Date.now()){document.documentElement.classList.add('da-vao');if(localStorage.getItem('pg_cc')){document.documentElement.classList.add('cao-cap');if(localStorage.getItem('pg_sang')!=='0')document.documentElement.classList.add('sang')}}}catch(e){}</script>
 <style>
 :root{--nen:#0A1512;--the:rgba(13,27,22,.84);--the-2:rgba(20,38,31,.9);--o:rgba(255,255,255,.035);--chu:#EEE6D3;--mo:#A39B87;--vang:#D7B57B;--vang-2:#C29A5B;--vang-sang:#F0D9A4;--ke:rgba(215,181,123,.28);--ke-2:rgba(215,181,123,.55);--kim:linear-gradient(180deg,#F3DDAA 0%,#D9B678 45%,#B48848 100%);--toi:#10201A;--zalo:#0068FF;--do:#E07A5F;--bong:0 10px 40px rgba(0,0,0,.35);--bo:18px}
 *{box-sizing:border-box;margin:0}
@@ -473,7 +474,7 @@ dialog.lon .dong{align-self:flex-end;float:none;margin:-10px -6px -34px 0}
 <dialog id="d-tien"><button class="dong" aria-label="Đóng">×</button><h2>Chi phí chi tiết</h2><div id="bang"></div><p class="ghi">Diện tích đang theo phòng mẫu, bạn sửa lại theo nhà mình. Tiền tính theo m² cần mua (đã cộng hao hụt) × giá bán lẻ niêm yết/m², để tham khảo. Màu trên màn hình có thể khác gạch thật, nên xem mẫu tại đại lý.</p></dialog>
 <dialog id="d-thich"><button class="dong" aria-label="Đóng">×</button><h2>Mẫu yêu thích</h2><div class="luoi" id="ds-thich"></div></dialog>
 <dialog id="d-luu"><button class="dong" aria-label="Đóng">×</button><h2>Bộ sưu tập của bạn</h2><div id="ds-luu"></div></dialog>
-<dialog id="d-cai"><button class="dong" aria-label="Đóng">×</button><h2>Cài app vào máy</h2><p><b>Android (Chrome):</b> bấm dấu ba chấm, chọn <b>Thêm vào màn hình chính</b>.</p><p style="margin-top:8px"><b>iPhone (Safari):</b> bấm nút Chia sẻ, chọn <b>Thêm vào MH chính</b>.</p><p style="margin-top:8px"><b>Máy tính (Chrome, Edge):</b> bấm biểu tượng cài đặt ở cuối thanh địa chỉ.</p></dialog>
+<dialog id="d-cai"><button class="dong" aria-label="Đóng">×</button><h2>Cài app vào máy</h2><p id="cai-ly" style="margin-bottom:12px"></p><p><b>Android (Chrome):</b> bấm dấu ba chấm, chọn <b>Thêm vào màn hình chính</b>.</p><p style="margin-top:8px"><b>iPhone (Safari):</b> bấm nút Chia sẻ, chọn <b>Thêm vào MH chính</b>.</p><p style="margin-top:8px"><b>Máy tính (Chrome, Edge):</b> bấm biểu tượng cài đặt ở cuối thanh địa chỉ.</p></dialog>
 <div id="bao" role="status" hidden></div>
 <script src="cau-hinh.js"></script><script src="tai-khoan.js"></script><script src="dang-nhap.js"></script><script src="ve-phong.js"></script><script src="goi-y.js"></script><script src="app.js"></script>
 </body></html>

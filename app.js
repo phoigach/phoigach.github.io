@@ -645,8 +645,15 @@ function gan() {
   $('g-trai').onclick = function () { xoay(-1); }; $('g-phai').onclick = function () { xoay(1); };
   var h; window.addEventListener('resize', function () { clearTimeout(h); h = setTimeout(veLai, 150); });
   // Cài app
-  var moi; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); moi = e; });
-  $('nut-cai').onclick = function () { if (moi) { moi.prompt(); moi = null; } else $('d-cai').showModal(); };
+  // Chrome, Edge: bấm là hiện bảng cài của trình duyệt. Không có bảng đó thì chỉ cách cài đúng với máy đang dùng
+  $('nut-cai').onclick = function () {
+    var m = window.moiCai, ua = navigator.userAgent; window.moiCai = null;
+    if (m) { m.prompt(); m.userChoice.then(function (r) { if (r.outcome === 'accepted') bao('Đang cài, biểu tượng Phối Gạch sẽ hiện trên máy bạn'); else bao('Chưa cài. Khi cần, tải lại trang rồi bấm Cài app.'); }); return; }
+    $('cai-ly').textContent = /Zalo|FBAN|FBAV|Instagram/i.test(ua) ? 'Bạn đang mở trong Zalo hoặc Facebook nên chưa cài được. Hãy mở trang này bằng Chrome (Android) hoặc Safari (iPhone) rồi cài.'
+      : /iPhone|iPad/i.test(ua) ? 'iPhone, iPad không cho web tự cài, bạn làm 2 bước ở dòng iPhone bên dưới.'
+      : 'Trình duyệt chưa cho cài tự động. Có thể app đã được cài rồi, bạn tìm biểu tượng Phối Gạch trên máy. Nếu chưa có, làm theo cách dưới đây.';
+    $('d-cai').showModal();
+  };
   window.addEventListener('appinstalled', function () { $('nut-cai').hidden = true; });
   if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('nut-cai').hidden = true;
 }
