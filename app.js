@@ -475,7 +475,7 @@ function gan() {
   };
     $('nut-to').onclick = function () { var k = $('khung'); if (document.fullscreenElement) document.exitFullscreen(); else if (k.requestFullscreen) k.requestFullscreen().catch(function () { bao('Máy này không hỗ trợ xem toàn màn hình.'); }); else bao('Máy này không hỗ trợ xem toàn màn hình.'); };
   document.addEventListener('fullscreenchange', function () { setTimeout(veLai, 120); });
-  $('nut-lai').onclick = function () { var o = {}; Object.keys(MAC_DINH[phong]).forEach(function (v) { var g = tim(MAC_DINH[phong][v]); if (g) o[v] = dat(g, v, null); }); BO[phong] = o; M2[phong] = {}; CACH[phong] = null; GHIM = {}; nho('ghim', GHIM); vung = 'nen'; vong = 0; iAnh = 0; doi(true); bao('Đã đặt lại ' + tenPhong(phong).toLowerCase() + ' về bộ mẫu ban đầu'); };
+  $('nut-lai').onclick = function () { var o = {}, st = BO_CACH.sangam[phong] ? 'sangam' : null; if (st) o = boCach(st, phong); else Object.keys(MAC_DINH[phong]).forEach(function (v) { var g = tim(MAC_DINH[phong][v]); if (g) o[v] = dat(g, v, null); }); BO[phong] = o; M2[phong] = {}; CACH[phong] = st; GHIM = {}; nho('ghim', GHIM); vung = 'nen'; vong = 0; iAnh = 0; doi(true); bao('Đã đặt lại ' + tenPhong(phong).toLowerCase() + ' về bộ mẫu ban đầu'); };
   $('nut-tai').onclick = function () { bao('Đang tạo ảnh…'); luuAnh(); };
   $('ds-gach').onclick = function (e) {
     var c = e.target.closest('[data-g]'); if (c) return dungO(THEO[c.dataset.g], c.dataset.p, c.dataset.v);
@@ -626,6 +626,8 @@ DangNhap.cho().then(function (tk) {
   if (!cu) Object.keys(MAC_DINH).forEach(function (p) { var st = cachCua(p)[0]; if (BO_CACH.sangam[p]) { BO[p] = boCach(st, p); CACH[p] = st; } });
   if (cu && VUNG[cu.phong]) phong = cu.phong;
   if (cu && cu.cach) Object.keys(cu.cach).forEach(function (p) { if (VUNG[p] && PHONG_CACH[cu.cach[p]]) CACH[p] = cu.cach[p]; });
+  // Máy dùng từ trước mà chưa chọn phong cách: hiện nội thất mới, giữ nguyên gạch đang lát
+  Object.keys(BO_CACH.sangam).forEach(function (p) { if (!CACH[p]) CACH[p] = 'sangam'; });
   try { lk = location.hash.indexOf('#b=') === 0 && JSON.parse(decodeURIComponent(location.hash.slice(3))); } catch (e) { lk = null; }
   if (lk && VUNG[lk.p]) { var m = mo1(lk.b, lk.p); if (m.nen) { phong = lk.p; BO[phong] = m; M2[phong] = {}; } }
   bv = new VePhong.BoVe($('cv')); gan(); veLuu(); window.PG = { bv: bv, BO: BO, tinh: tinh }; return doi(true);
