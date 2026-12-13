@@ -229,6 +229,8 @@ function veGach() {
   // mẫu có ảnh thực tế được ưu tiên lên trước một chút
   if (!kq) d = d.map(function (g) { return { g: g, d: GoiY.diemChung(g, khac) + (anhCua(g).length ? 12 : 0) }; }).sort(function (a, b) { return b.d - a.d; }).map(function (x) { return x.g; });
   else d.sort(function (a, b) { return kq.indexOf(a) - kq.indexOf(b); });
+  // mẫu đang lát trong phòng luôn đứng đầu để bấm bỏ chọn được ngay
+  if (!kq) { var dl = []; VUNG[phong].forEach(function (x) { var z = BO[phong][x[0]]; if (z && (loai === 'tat' || loai === x[0]) && dl.indexOf(z.g) < 0) dl.push(z.g); }); d = dl.concat(d.filter(function (g) { return dl.indexOf(g) < 0; })); }
   $('dem').innerHTML = kq ? d.length + ' mẫu khớp' : d.length + ' mẫu · cho <b>' + tenVung(phong, vung).toLowerCase() + '</b>';
   $('ds-gach').innerHTML = d.slice(0, hien).map(function (g) {
     var h = khac.some(function (x) { return GoiY.daPhoi(x, g); });
@@ -310,14 +312,16 @@ function traMau(p, k, ma) {
     var v = k === 'nen' ? 'nen' : TUONG_CHINH[q], c = BO[q] && BO[q][v]; if (q === p || !c || c.g.ma !== ma) return;
     var m = CACH[q] ? boCach(CACH[q], q) : {}, md = function (x) { var z = tim(MAC_DINH[q][x]); return z ? dat(z, x, null) : null; }, moi = m[v] || md(v);
     if (moi) BO[q][v] = moi; else if (v === 'nhan') delete BO[q][v];
-    if (v === 'duoi' && !BO[q].tren) { var t = m.tren || (VUNG[q].some(function (x) { return x[0] === 'tren'; }) && md('tren')); if (t) BO[q].tren = t; }
+    if (v === 'duoi' && !BO[q].tren) { var t = m.tren || (VUNG[q].some(function (x) { return x[0] === 'tren'; }) && md('tren')); if (t) BO[q].tren = t; if (m.nhan) BO[q].nhan = m.nhan; }
   });
 }
 function apGhim(p) {
   var lo = [];
   ['nen', 'tuong'].forEach(function (k) {
     if (!GHIM[k]) return; var v = k === 'nen' ? 'nen' : TUONG_CHINH[p], g = THEO[GHIM[k]] || tim(GHIM[k]);
-    if (!g) return; BO[p][v] = dat(g, v, BO[p][v]); if (v === 'duoi') delete BO[p].tren; if (!GoiY.hopVung(g, p, v)) lo.push([g, v]);
+    if (!g) return; var cu = BO[p][v]; BO[p][v] = dat(g, v, cu);
+    if (v === 'duoi' && !(cu && cu.g.ma === g.ma)) { delete BO[p].tren; delete BO[p].nhan; } // phòng tắm: mẫu tường phủ cả tường trên và khu tắm
+    if (!GoiY.hopVung(g, p, v)) lo.push([g, v]);
   });
   return lo;
 }
@@ -443,7 +447,7 @@ function gan() {
   $('vung').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; if (b.dataset.v === 'tat') { loai = 'tat'; vung = 'nen'; hien = 8; veChon(); veVung(); veLoc(); veGach(); } else chonVung(b.dataset.v); };
   $('dang-chon').onclick = function (e) {
     var b = e.target.closest('[data-k]'); if (!b) return; var k = b.dataset.k, o = BO[phong][vung];
-    if (k === 'bo') delete BO[phong][vung]; else o[k] = k === 'ngang' ? b.dataset.x === 'true' : b.dataset.x;
+    if (k === 'bo') { delete BO[phong][vung]; ghim(phong, vung, null); } else o[k] = k === 'ngang' ? b.dataset.x === 'true' : b.dataset.x;
     doi(false);
   };
   $('ds-thich').onclick = function (e) {
