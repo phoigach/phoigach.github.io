@@ -5,10 +5,12 @@
 var V = window.VePhong, NHE = V.NHE, DEU = 0.62, GIU_MAU = 0.12;
 // may = chỗ đứng (mét), R = rộng, cao, sâu của phòng
 // Mỗi phong cách một bộ ảnh; phong cách nào chưa dựng thì dùng Sang trọng ấm và ghi rõ trên tiêu đề
-var BO_360 = { sangam: { khach: { ma: 'khach-sangam360', ten: 'Phòng khách', R: [5.6, 2.8, 5.6], may: [3.15, 1.45, 3.0], nhin: [-0.35, -0.08] },
-  ngu: { ma: 'ngu-sangam360', ten: 'Phòng ngủ', R: [4.6, 2.8, 5.6], may: [2.7, 1.45, 3.5], nhin: [-0.12, -0.12] },
-  bep: { ma: 'bep-sangam360', ten: 'Phòng bếp', R: [4.2, 2.7, 3.9], may: [2.75, 1.45, 2.45], nhin: [-0.35, -0.1] },
-  tam: { ma: 'tam-sangam360', ten: 'Phòng tắm', R: [2.8, 2.6, 3.2], may: [1.5, 1.45, 2.0], nhin: [-0.1, -0.1] } } };
+// Phong cách đã có ảnh 360° riêng; phong cách khác mượn phòng Sang trọng ấm. Ảnh: phong-360/<phòng>-<phong cách>360-<lớp>.webp
+var CACH_360 = ['sangam', 'marblekim'], PHONG_360 = {
+  khach: { ten: 'Phòng khách', R: [5.6, 2.8, 5.6], may: [3.15, 1.45, 3.0], nhin: [-0.35, -0.08] },
+  ngu: { ten: 'Phòng ngủ', R: [4.6, 2.8, 5.6], may: [2.7, 1.45, 3.5], nhin: [-0.12, -0.12] },
+  bep: { ten: 'Phòng bếp', R: [4.2, 2.7, 3.9], may: [2.75, 1.45, 2.45], nhin: [-0.35, -0.1] },
+  tam: { ten: 'Phòng tắm', R: [2.8, 2.6, 3.2], may: [1.5, 1.45, 2.0], nhin: [-0.1, -0.1] } };
 
 var DINH = '#version 300 es\nin vec2 p;out vec2 q;void main(){q=p;gl_Position=vec4(p,0.,1.);}';
 var MAU = '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;' +
@@ -101,7 +103,7 @@ var CHIA3 = true, TEN = { nen: 'Gạch nền', tuong: 'Gạch tường', vien: '
 var dang = null;
 // o = { phong, B: { nen, tuong }, ds(vùng) -> [gạch], chon(vùng, gạch) -> {g, kieu, ngang, ron}, dong() }. Vùng: nen, tuong, và vien, tren khi chia 3
 function mo(o) {
-  var rieng = BO_360[o.cach] && BO_360[o.cach][o.phong], P = rieng || BO_360.sangam[o.phong]; if (!P || dang) return;
+  var rieng = CACH_360.indexOf(o.cach) >= 0, P = PHONG_360[o.phong]; if (!P || dang) return; P = Object.assign({ ma: o.phong + '-' + (rieng ? o.cach : 'sangam') + '360' }, P);
   var d = El('<div id="x360" role="dialog" aria-modal="true" aria-label="Xem ' + P.ten + ' 360 độ"><div class="x-hinh"><canvas tabindex="0" aria-label="Kéo để nhìn quanh phòng"></canvas>' +
     '<div class="x-tren"><button class="x-dong" aria-label="Đóng xem 360 độ">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>' + P.ten + ' 360°<small>Nội thất ' + (rieng && o.tenCach || 'Sang trọng ấm') + '</small></b></div><p class="x-tin" role="status">Đang mở phòng…</p></div>' +
     '<div class="x-duoi"><div class="x-tab"><div role="tablist" class="x-vung"></div><button class="x-chia" aria-pressed="false" hidden>Chia tường 3 phần</button><label class="x-tim"><span class="an-chu">Tìm mã gạch</span><input type="search" placeholder="Tìm mã gạch" autocomplete="off"></label></div><div class="x-ds"></div></div></div>');
@@ -162,5 +164,5 @@ function mo(o) {
   cv.addEventListener('webglcontextlost', function () { if (dang) { bao('Máy vừa ngắt hình 3D. Bạn đóng rồi mở lại 360° giúp mình.'); } });
   Promise.all([x.tai(), latVung('nen'), latTuong()]).then(function () { if (x.dong) return; x.san = 1; x.ve(); bao('Kéo để nhìn quanh phòng. Chạm vào nền hoặc tường để đổi gạch.', 5000); }, function (e) { if (!x.dong) bao(e.message); });
 }
-window.Xem360 = { chia3: function (b) { CHIA3 = b; }, co: function (p) { return !!BO_360.sangam[p]; }, mo: mo, dang: function () { return dang; } };
+window.Xem360 = { chia3: function (b) { CHIA3 = b; }, co: function (p) { return !!PHONG_360[p]; }, mo: mo, dang: function () { return dang; } };
 })();
