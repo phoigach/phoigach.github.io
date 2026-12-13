@@ -156,7 +156,7 @@ function diemAnh(im, W, H) { var c = document.createElement('canvas'); c.width =
 BoVe.prototype.ve = function (W, H) {
   W = Math.round(W); H = Math.round(H); var cv = this.cv, x = cv.getContext('2d'); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   var L = this.lop, du = L && L[0] && L[1] && L[2], kh = this.phong + this.goc + W + 'x' + H + !!du;
-  if (this.kh !== kh) { this.kh = kh; if (!this.kho || this.khoLop !== L) { this.kho = {}; this.khoLop = L; } this.px = this.kho[kh] || (this.kho[kh] = du ? L.map(function (i) { return diemAnh(i, W, H); }) : null); } // chưa có ảnh dựng sẵn thì vẽ phòng trống
+  if (this.kh !== kh || this.khoLop !== L) { this.kh = kh; if (!this.kho || this.khoLop !== L) { this.kho = {}; this.khoLop = L; } this.px = this.kho[kh] || (this.kho[kh] = du ? L.map(function (i) { return diemAnh(i, W, H); }) : null); } // chưa có ảnh dựng sẵn thì vẽ phòng trống
   var px = this.px, S = px && px[0], Ph = px && px[1], D = px && px[2], im = x.createImageData(W, H), out = im.data;
   var q = mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), r = q.r, u = q.u, f = q.f, F = q.F, c = q.c, R = q.R, M = MAT.map(function (m) { return this.mat[m]; }, this);
   var B = this.B || {}, bg = function (z) { return !z ? 0 : z.g.men === 'BÓNG' || z.g.men === 'DOUBLE_CHARGE' ? 1 : 0.12; }, b0 = bg(B.nen), b1 = this.phong === 'tam' || this.phong === 'bep' ? bg(B.tren || B.duoi) * 0.8 : 0;
