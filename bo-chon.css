@@ -149,3 +149,19 @@
 #cd-anh .ah[hidden]{display:none}#cd-anh .ah:not([hidden])+svg{display:none}
 /* điện thoại: thẻ nhỏ một dòng để không che mặt gạch */
 @media(max-width:700px){#at-ma{left:8px;top:8px;gap:6px;max-width:calc(100% - 76px);align-items:flex-start}#at-ma button{padding:5px 12px;min-height:36px;border-radius:999px}#at-ma i,#at-ma em{display:none}#at-ma span{display:flex;gap:6px;align-items:baseline}#at-ma small{white-space:nowrap}#at-ma b{font-size:12.5px}}
+/* Bộ lọc và loại gạch: chữ đọc được trọn, không bị cắt ở cột hẹp */
+@media(min-width:1100px){
+ .cao-cap .loc{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cao-cap #vung{flex-wrap:wrap;overflow:visible;gap:6px;border-bottom:0}
+ .cao-cap #vung button{border-radius:999px;padding:6px 13px;min-height:34px;background:var(--the-2);font-size:12.5px;white-space:nowrap}
+ .cao-cap #vung button::after{display:none}
+ .cao-cap #vung button[aria-selected=true]{background:#1E1D1B;color:#fff}
+ .cao-cap:not(.sang) #vung button[aria-selected=true]{background:var(--vang);color:#17181A}
+ .cao-cap.sang #vung button:not([aria-selected=true]){background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.07) inset}
+}
+/* nút Ảnh thật của từng mã */
+@media(min-width:1100px){.cao-cap #che-do #cd-anh{width:auto;padding:0 10px}}
+@media(max-width:1099px){.cao-cap #che-do{align-items:center}.cao-cap #che-do #cd-anh{width:60px;height:auto;min-height:62px;padding:5px 2px}.cao-cap #che-do .chu-ah{display:block;font-size:10px;line-height:1.2;margin-top:3px;text-align:center}}
+#at-nho{justify-content:safe center}
+@media(max-width:700px){.cao-cap #at-phai,.cao-cap #g-phai{right:86px}.cao-cap #at-nho{right:80px}}
+@media(min-width:1100px) and (max-width:1400px){.cao-cap #ben-phai h3{letter-spacing:.05em;white-space:nowrap}}

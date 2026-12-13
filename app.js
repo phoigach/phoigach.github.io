@@ -487,7 +487,7 @@ function chepCu(s) {
   var t = document.createElement('textarea'); t.value = s; (document.querySelector('dialog[open]') || document.body).appendChild(t); t.select(); var ok = document.execCommand('copy'); t.remove(); return ok ? Promise.resolve() : Promise.reject();
 }
 function veLuu() {
-  var d = nho('luu') || []; veBst(d); $('so-luu').textContent = d.length ? '(' + d.length + ')' : '';
+  var d = nho('luu') || []; veBst(d); $('so-luu').textContent = d.length || '';
   $('ds-luu').innerHTML = d.map(function (x, i) {
     return '<div><img src="' + x.anh + '" alt=""><p><b>' + (VUNG[x.p] ? tenPhong(x.p) : '') + '</b><br>' + Object.keys(x.b).map(function (v) { return esc(x.b[v][0]); }).join(', ') + (x.tong ? '<br>' + tien(x.tong) : '') + '</p><div class="hang"><button class="chip" data-mo="' + i + '">Mở lại</button><button class="bo" data-xoa="' + i + '">Xoá</button></div></div>';
   }).join('') || '<p style="grid-column:1/-1">Chưa có bộ nào. Bấm Lưu để giữ bộ đang xem, lưu hai bộ trở lên để so sánh cạnh nhau.</p>';
