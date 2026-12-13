@@ -167,6 +167,8 @@ function veAnhThat() {
 }
 function doiAnh(d) { if (dsAnh.length < 2) return; iAnh = (iAnh + d + dsAnh.length) % dsAnh.length; veAnhThat(); }
 function nguonAnh() { return $('anh-that').hidden ? $('cv') : $('at-img'); }
+// Đổi phòng hoặc phong cách: về góc giữa để thấy trọn thiết kế, giống ảnh nhỏ khách vừa bấm
+function veGocGiua() { bv.goc = 1; $('g-trai').disabled = $('g-phai').disabled = false; }
 function xoay(d) {
   var g = Math.max(0, Math.min(2, bv.goc + d)); if (g === bv.goc) return;
   $('dang').hidden = false; bv.xoay(g).then(function (ok) { if (ok) { veLai(true); $('dang').hidden = true; } });
@@ -341,7 +343,7 @@ function baoGhim(p, lo) {
   }).join(' '));
 }
 function apDung(st, p) {
-  phong = p; BO[p] = boCach(st, p); var loG = apGhim(p); M2[p] = {}; CACH[p] = st; vung = 'nen'; vong = 0; iAnh = 0; cheDo = 'phong';
+  veGocGiua(); phong = p; BO[p] = boCach(st, p); var loG = apGhim(p); M2[p] = {}; CACH[p] = st; vung = 'nen'; vong = 0; iAnh = 0; cheDo = 'phong';
   if ($('d-cach').open) $('d-cach').close();
   doi(true); bao('Đã áp dụng phong cách ' + PHONG_CACH[st].ten + ' cho ' + tenPhong(p).toLowerCase() + (GHIM.nen || GHIM.tuong ? ', giữ mẫu gạch bạn đã chọn.' : '. Bạn đổi tiếp từng vùng nếu muốn.')); baoGhim(p, loG);
   if (window.innerWidth < 1100) $('khung').scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -523,7 +525,7 @@ function ganDaChon() {
 function gan() {
   $('nut-sang').onclick = function () { var h = document.documentElement, on = !h.classList.contains('sang'); h.classList.toggle('sang', on); try { localStorage.setItem('pg_sang', on ? '1' : '0'); } catch (e) {} bao(on ? 'Đã chuyển sang giao diện sáng' : 'Đã chuyển sang giao diện tối'); };
   $('tab-cc').onclick = function (e) { var b = e.target.closest('[data-t]'); if (!b) return; document.querySelector('main').dataset.t = b.dataset.t; $('tab-cc').querySelectorAll('[data-t]').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); };
-  $('phong').onclick = function (e) { var b = e.target.closest('[data-p]'); if (!b || b.dataset.p === phong) return; phong = b.dataset.p; vung = 'nen'; loai = 'tat'; vong = 0; hien = 8; iAnh = 0; var loG = apGhim(phong); if (GHIM.nen || GHIM.tuong) cheDo = 'phong'; doi(true); baoGhim(phong, loG); };
+  $('phong').onclick = function (e) { var b = e.target.closest('[data-p]'); if (!b || b.dataset.p === phong) return; veGocGiua(); phong = b.dataset.p; vung = 'nen'; loai = 'tat'; vong = 0; hien = 8; iAnh = 0; var loG = apGhim(phong); if (GHIM.nen || GHIM.tuong) cheDo = 'phong'; doi(true); baoGhim(phong, loG); };
   $('vung').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; if (b.dataset.v === 'tat') { loai = 'tat'; vung = 'nen'; hien = 8; veChon(); veVung(); veLoc(); veGach(); } else chonVung(b.dataset.v); };
   $('dang-chon').onclick = function (e) {
     var b = e.target.closest('[data-k]'); if (!b) return; var k = b.dataset.k, o = BO[phong][vung];

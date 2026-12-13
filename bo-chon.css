@@ -122,3 +122,16 @@
  .cao-cap #day .nut.phu,.cao-cap #day .nut.vien{padding:0 12px}
 }
 @media(min-width:1100px) and (max-width:1499px){.cao-cap #tab-cc{gap:16px;padding:14px 16px 0}.cao-cap #tab-cc button{white-space:nowrap}}
+/* máy tính: hiện trọn phòng, không cắt mất nội thất hai bên khi khung giữa hẹp */
+@media(min-width:1100px){.cao-cap #khung:not(:fullscreen) canvas{width:min(100cqw,133.34cqh)}}
+/* màn hình thấp: hai thẻ vẫn nằm trọn, không phải cuộn */
+@media(min-width:1100px) and (max-height:780px){
+ .dc-dau{margin-bottom:8px}.dc-dau h3{letter-spacing:.06em;white-space:nowrap}
+ .dc-loai{letter-spacing:.06em;margin-bottom:6px}.dc-loai span{white-space:nowrap}
+ .dc-the{padding:8px 10px 5px 13px}#dc-ds{gap:8px}
+ .dc-anh{width:58px;height:58px}
+ .dc-ten{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dc-nut{margin-top:2px}.dc-nut .chip{min-height:28px}.dc-nut .bo{min-height:28px}
+ .cao-cap #ben-phai{padding:10px 12px;gap:10px}.cao-cap #ben-phai .the-k{padding:11px 12px}
+ .cao-cap #b3{padding:8px 12px 10px!important}.cao-cap #b3 h2{margin-bottom:5px}
+}
