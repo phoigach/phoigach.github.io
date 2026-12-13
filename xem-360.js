@@ -1,0 +1,165 @@
+// Xem phòng 360°: đứng giữa phòng, kéo để nhìn quanh, đổi gạch nền và tường ngay trong lúc xem.
+// Nội thất, ánh sáng, phản chiếu dựng sẵn thành ảnh toàn cảnh (thư mục phong-360/); mặt gạch lát thật theo mm rồi chiếu bằng WebGL2.
+(function () {
+'use strict';
+var V = window.VePhong, NHE = V.NHE, DEU = 0.62, GIU_MAU = 0.12;
+// may = chỗ đứng (mét), R = rộng, cao, sâu của phòng
+var PHONG_360 = { khach: { ma: 'khach-sangam360', ten: 'Phòng khách', R: [5.6, 2.8, 5.6], may: [3.15, 1.45, 3.0], nhin: [-0.35, -0.08] },
+  ngu: { ma: 'ngu-sangam360', ten: 'Phòng ngủ', R: [4.6, 2.8, 5.6], may: [2.7, 1.45, 3.5], nhin: [-0.12, -0.12] },
+  bep: { ma: 'bep-sangam360', ten: 'Phòng bếp', R: [4.2, 2.7, 3.9], may: [2.75, 1.45, 2.45], nhin: [-0.35, -0.1] },
+  tam: { ma: 'tam-sangam360', ten: 'Phòng tắm', R: [2.8, 2.6, 3.2], may: [1.5, 1.45, 2.0], nhin: [-0.1, -0.1] } };
+
+var DINH = '#version 300 es\nin vec2 p;out vec2 q;void main(){q=p;gl_Position=vec4(p,0.,1.);}';
+var MAU = '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;' +
+  'uniform sampler2D tS,tP,tD,tN,tT;uniform vec3 R,c,s0,s1;uniform vec4 nhin;uniform vec2 bo,mp;uniform float tl;' +
+  // s0, s1: trung bình ánh sáng trên sàn và tường, để màu gạch trong phòng sát màu gạch thật
+  'vec3 sang(vec3 s,vec3 m){float l=dot(m,vec3(.2126,.7152,.0722));return (1.+' + GIU_MAU + '*(m/l-1.))*pow(max(s,vec3(.004))/m,vec3(' + DEU + '));}' +
+  'void main(){' +
+  ' float cy=cos(nhin.x),sy=sin(nhin.x),cp=cos(nhin.y),sp=sin(nhin.y);vec3 f=vec3(sy*cp,sp,-cy*cp),r=vec3(cy,0.,sy),u=cross(r,f);' +
+  ' vec3 d=f+r*q.x*nhin.z*tl+u*q.y*nhin.z;' +
+  ' vec3 t3=vec3((d.x>0.?R.x-c.x:-c.x)/d.x,(d.y>0.?R.y-c.y:-c.y)/d.y,(d.z>0.?R.z-c.z:-c.z)/d.z);' +
+  // toạ độ trên từng mặt tính cho mọi điểm ảnh để vân gạch không bị gợn ở góc tường
+  ' float w=max(R.x,R.z);vec3 px=c+d*t3.x,py=c+d*(-c.y/min(d.y,-1e-4)),pz=c+d*t3.z;' +
+  ' vec2 us=vec2(py.x/R.x,py.z/R.z),ux=vec2((d.x>0.?px.z:R.z-px.z)/w,1.-px.y/R.y),uz=vec2((d.z>0.?R.x-pz.x:pz.x)/w,1.-pz.y/R.y);' +
+  ' vec3 gs=texture(tN,us).rgb,gx=texture(tT,ux).rgb,gz=texture(tT,uz).rgb,g,m;vec3 n=normalize(d);float co,b,k;' +
+  ' if(t3.y<t3.x&&t3.y<t3.z){g=gs;m=s0;co=abs(n.y);b=bo.x;k=mp.x;}else{if(t3.x<t3.z){g=gx;co=abs(n.x);}else{g=gz;co=abs(n.z);}m=s1;b=bo.y;k=mp.y;}' +
+  ' vec2 e=vec2(atan(n.x,-n.z)/6.2831853+.5,.5-asin(clamp(n.y,-1.,1.))/3.14159265);' +
+  ' vec3 S=textureLod(tS,e,0.).rgb,P=textureLod(tP,e,0.).rgb;vec4 D=textureLod(tD,e,0.);' +
+  ' g*=sang(S,m);float x=1.-co;g+=(dot(P,vec3(.2126,.7152,.0722))-k)*b*(.12+.6*x*x*x*x);' +
+  ' float mx=max(g.r,max(g.g,g.b));if(mx>.9255)g*=(1.-.0745*exp((.9255-mx)/.0745))/mx;' +
+  ' o=vec4(D.rgb+max(g,0.)*(1.-D.a),1.);}';
+
+function El(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; }
+function taiAnh(u) { return new Promise(function (ok, loi) { var i = new Image(); i.onload = function () { (i.decode ? i.decode().catch(function () {}) : Promise.resolve()).then(function () { ok(i); }); }; i.onerror = function () { loi(new Error('Chưa tải được ảnh phòng 360°. Xem lại mạng rồi thử lại.')); }; i.src = u; }); }
+function maGl(gl, loai, s) { var h = gl.createShader(loai); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); return h; }
+function doc(im, w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h); return x.getImageData(0, 0, w, h).data; }
+function bong(z) { return !z ? 0 : z.g.men === 'BÓNG' || z.g.men === 'DOUBLE_CHARGE' ? 1 : 0.12; }
+
+function Xem(P, cv) {
+  var gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('Máy này chưa hỗ trợ xem 360°. Bạn mở bằng Chrome, Edge hoặc Safari bản mới.');
+  this.P = P; this.cv = cv; this.gl = gl; this.yaw = P.nhin[0]; this.pit = P.nhin[1]; this.mo = 1; this.U = {};
+  var ct = gl.createProgram(); gl.attachShader(ct, maGl(gl, gl.VERTEX_SHADER, DINH)); gl.attachShader(ct, maGl(gl, gl.FRAGMENT_SHADER, MAU)); gl.linkProgram(ct); if (!gl.getProgramParameter(ct, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(ct)); gl.useProgram(ct);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); var a = gl.getAttribLocation(ct, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  var self = this; ['R', 'c', 's0', 's1', 'nhin', 'bo', 'mp', 'tl'].forEach(function (k) { self.U[k] = gl.getUniformLocation(ct, k); });
+  this.T = ['tS', 'tP', 'tD', 'tN', 'tT'].map(function (k, i) { gl.uniform1i(gl.getUniformLocation(ct, k), i); return gl.createTexture(); });
+  gl.uniform3fv(this.U.R, P.R); gl.uniform3fv(this.U.c, P.may); this.dh = gl.getExtension('EXT_texture_filter_anisotropic');
+}
+Xem.prototype.nap = function (i, im, gach) {
+  var gl = this.gl; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.T[i]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i === 2);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gach ? gl.CLAMP_TO_EDGE : gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gach ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (gach) { gl.generateMipmap(gl.TEXTURE_2D); if (this.dh) gl.texParameterf(gl.TEXTURE_2D, this.dh.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(NHE ? 8 : 16, gl.getParameter(this.dh.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); }
+};
+// Tải ảnh phòng rồi lấy trung bình ánh sáng, phản chiếu trên phần gạch nhìn thấy
+Xem.prototype.tai = function () {
+  var self = this, nho = NHE || this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE) < 5120, dg = 'phong-360/' + this.P.ma + '-';
+  return Promise.all([taiAnh(dg + 'sang.webp'), taiAnh(dg + 'phan.webp'), taiAnh(dg + 'do-nho.webp')]).then(function (L) {
+    L.forEach(function (im, i) { self.nap(i, im); });
+    var W = 512, H = 256, A = L.map(function (im) { return doc(im, W, H); }), n = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], R = self.P.R, c = self.P.may;
+    for (var j = 0; j < H; j++) for (var i = 0; i < W; i++) {
+      var o = (j * W + i) * 4; if (A[2][o + 3] > 12) continue;
+      var lo = ((i + 0.5) / W - 0.5) * 2 * Math.PI, la = (0.5 - (j + 0.5) / H) * Math.PI, w = Math.cos(la), d = [Math.sin(lo) * w, Math.sin(la), -Math.cos(lo) * w];
+      var t = d.map(function (v, k) { return (v > 0 ? R[k] - c[k] : -c[k]) / v; }), k = t.indexOf(Math.min.apply(null, t)); if (k === 1 && d[1] > 0) continue;
+      var T = n[k === 1 ? 0 : 1], x = 1 - Math.abs(d[k]), b = w * (0.12 + 0.6 * x * x * x * x);
+      for (var e = 0; e < 3; e++) T[e] += w * Math.pow(Math.max(A[0][o + e] / 255, 0.004), DEU); T[3] += w; T[4] += b; T[5] += b * (0.2126 * A[1][o] + 0.7152 * A[1][o + 1] + 0.0722 * A[1][o + 2]);
+    }
+    var gl = self.gl; n.forEach(function (T, i) { gl.uniform3fv(self.U['s' + i], [0, 1, 2].map(function (e) { return Math.pow(T[e] / T[3], 1 / DEU); })); });
+    // mở phòng bằng ảnh nhẹ trước, máy tính thì thay ảnh nét sau khi đã xem được
+    if (!nho) setTimeout(function () { taiAnh(dg + 'do.webp').then(function (im) { if (!self.dong) { self.nap(2, im); self.ve(); } }, function () {}); }, 300);
+    gl.uniform2f(self.U.mp, n[0][5] / n[0][4] / 255, n[1][5] / n[1][4] / 255);
+  });
+};
+// Lát gạch: 4 mặt tường dùng chung một mặt lát dài bằng tường dài nhất, mỗi tường bắt đầu từ góc trái
+// ds = [{z: gạch, y, h}] theo mm tính từ trần xuống; nền và tường một mẫu thì chỉ có một phần
+Xem.prototype.lat = function (san, ds) {
+  var self = this, R = this.P.R, w = (san ? R[0] : Math.max(R[0], R[2])) * 1000, h = (san ? R[2] : R[1]) * 1000, luot = this['l' + san] = (this['l' + san] || 0) + 1;
+  return Promise.all(ds.map(function (p) { return V.taiGach(p.z.g); })).then(function (anh) {
+    var thieu = anh.findIndex(function (a) { return !a.length; }); if (thieu >= 0) throw new Error('Chưa tải được ảnh mã ' + ds[thieu].z.g.ma + '.'); if (luot !== self['l' + san]) return;
+    var s = Math.min(0.5, (NHE ? 1400 : 2800) / w), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+    var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; ds.forEach(function (p, i) { V.lat(x, s, { x: 0, y: p.y || 0, w: w, h: p.h || h }, p.z.g, anh[i], p.z, !san); }); self.nap(san ? 3 : 4, c, true);
+    self['b' + san] = bong(ds[ds.length - 1].z); self.gl.uniform2f(self.U.bo, self.btrue || 0, (self.bfalse || 0) * 0.8); self.ve();
+  });
+};
+Xem.prototype.ve = function () {
+  var self = this; if (this.cho || this.dong) return; this.cho = requestAnimationFrame(function () {
+    self.cho = 0; if (!self.san) return; var gl = self.gl, cv = self.cv, r = Math.min(window.devicePixelRatio || 1, NHE ? 1.75 : 2), W = Math.round(cv.clientWidth * r), H = Math.round(cv.clientHeight * r); if (!W || !H) return;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } gl.viewport(0, 0, W, H);
+    var tl = W / H, rong = Math.tan(Math.PI * 49 / 180) / self.mo, cao = Math.min(rong / tl, Math.tan(Math.PI * 39 / 180) / self.mo); self.k = cao; self.tl = tl;
+    gl.uniform4f(self.U.nhin, self.yaw, self.pit, cao, 0); gl.uniform1f(self.U.tl, tl); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  });
+};
+Xem.prototype.gioi = function () { this.pit = Math.max(-1.35, Math.min(1.2, this.pit)); this.mo = Math.max(0.75, Math.min(3, this.mo)); this.ve(); };
+// Điểm chạm (0..1): 'nen', null (trần) hoặc [độ cao trên tường]
+Xem.prototype.cham = function (x, y) {
+  var cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pit), sp = Math.sin(this.pit), a = (x * 2 - 1) * this.k * this.tl, b = (1 - y * 2) * this.k, R = this.P.R, c = this.P.may;
+  var f = [sy * cp, sp, -cy * cp], r = [cy, 0, sy], u = [-sy * sp, cp, cy * sp], d = f.map(function (v, i) { return v + r[i] * a + u[i] * b; }), t = d.map(function (v, k) { return (v > 0 ? R[k] - c[k] : -c[k]) / v; }), k = t.indexOf(Math.min.apply(null, t));
+  return k === 1 ? (d[1] < 0 ? 'nen' : null) : [c[1] + d[1] * t[k]];
+};
+
+// Tường chia 3 phần: gạch dưới cao 1,2 m, một hàng viền, gạch trên. Chưa bật cho khách, chờ chủ app duyệt.
+var CHIA3 = false, TEN = { nen: 'Gạch nền', tuong: 'Gạch tường', vien: 'Viền', tren: 'Tường trên' }, nhoChia = {}, CAO_DUOI = 1200;
+var dang = null;
+// o = { phong, B: { nen, tuong }, ds(vùng) -> [gạch], chon(vùng, gạch) -> {g, kieu, ngang, ron}, dong() }. Vùng: nen, tuong, và vien, tren khi chia 3
+function mo(o) {
+  var P = PHONG_360[o.phong]; if (!P || dang) return;
+  var d = El('<div id="x360" role="dialog" aria-modal="true" aria-label="Xem ' + P.ten + ' 360 độ"><div class="x-hinh"><canvas tabindex="0" aria-label="Kéo để nhìn quanh phòng"></canvas>' +
+    '<div class="x-tren"><button class="x-dong" aria-label="Đóng xem 360 độ">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>' + P.ten + ' 360°</b></div><p class="x-tin" role="status">Đang mở phòng…</p></div>' +
+    '<div class="x-duoi"><div class="x-tab"><div role="tablist" class="x-vung"></div><button class="x-chia" aria-pressed="false" hidden>Chia tường 3 phần</button><label class="x-tim"><span class="an-chu">Tìm mã gạch</span><input type="search" placeholder="Tìm mã gạch" autocomplete="off"></label></div><div class="x-ds"></div></div></div>');
+  var cv = d.querySelector('canvas'), tin = d.querySelector('.x-tin'), ds = d.querySelector('.x-ds'), tim = d.querySelector('input'), v = 'nen', hien = 24, x, B = { nen: o.B.nen, tuong: o.B.tuong }, chia = CHIA3 && (nhoChia[o.phong] = nhoChia[o.phong] || { bat: false }), nutChia = d.querySelector('.x-chia'), cu = document.activeElement;
+  var bao = function (t, lau) { tin.textContent = t || ''; tin.hidden = !t; clearTimeout(tin.hen); if (t && lau) tin.hen = setTimeout(function () { tin.hidden = true; }, lau); };
+  var ba = function () { return !!(chia && chia.bat); }, vungs = function () { return ba() ? ['nen', 'tuong', 'vien', 'tren'] : ['nen', 'tuong']; };
+  if (chia) { nutChia.hidden = false; if (chia.vien) { B.vien = chia.vien; B.tren = chia.tren; } }
+  var veTab = function () {
+    nutChia.setAttribute('aria-pressed', ba());
+    d.querySelector('.x-vung').innerHTML = vungs().map(function (k) { var z = B[k]; return '<button role="tab" data-v="' + k + '" aria-selected="' + (k === v) + '"><i style="background-image:url(' + z.g.anh[0] + ')"></i><span><small>' + (k === 'tuong' && ba() ? 'Tường dưới' : TEN[k]) + '</small>' + z.g.ma + '</span></button>'; }).join('');
+  };
+  var latTuong = function () {
+    if (!ba()) return x.lat(false, [{ z: B.tuong }]);
+    var H = P.R[1] * 1000, z = B.vien, cv = z.ngang ? z.g.rong : z.g.dai, y = H - CAO_DUOI - cv; return x.lat(false, [{ z: B.tuong, y: H - CAO_DUOI, h: CAO_DUOI }, { z: z, y: y, h: cv }, { z: B.tren, y: 0, h: y }]);
+  }, latVung = function (k) { return k === 'nen' ? x.lat(true, [{ z: B.nen }]) : latTuong(); };
+  var lam = function (ma, viec) { var hen = setTimeout(function () { bao('Đang lát ' + ma + '…'); }, 400); viec.then(function () { clearTimeout(hen); bao(''); }, function (er) { clearTimeout(hen); bao(er.message, 4000); }); };
+  nutChia.onclick = function () {
+    if (!x || !x.san) return bao('Đợi một chút, phòng đang mở…', 2000);
+    if (!B.vien) { B.vien = o.chon('vien', o.ds('vien')[0]); B.tren = B.tuong; }
+    chia.bat = !chia.bat; chia.vien = B.vien; chia.tren = B.tren; v = ba() ? 'vien' : 'tuong'; hien = 24; veTab(); veDs(); ds.scrollLeft = 0; lam('tường', latTuong());
+  };
+  var veDs = function () {
+    var k = tim.value.trim().toUpperCase().replace(/[\s.\-]/g, ''), l = o.ds(v).sort(function (a, b) { return (b.ma === B[v].g.ma) - (a.ma === B[v].g.ma); }).filter(function (g) { return !k || g.ma.replace(/[.\-]/g, '').indexOf(k) >= 0; });
+    ds.innerHTML = l.slice(0, hien).map(function (g) { return '<button data-ma="' + g.ma + '" aria-pressed="' + (g.ma === B[v].g.ma) + '"><img src="' + g.anh[0] + '" alt="" loading="lazy"><span>' + g.ma.replace(/^(\d+)(.*)$/, '$1<br>$2') + '</span></button>'; }).join('') + (l.length > hien ? '<button class="x-them">Xem thêm</button>' : '') || '<p>Không có mã nào khớp.</p>';
+  };
+  var dongLai = function () { if (!dang) return; dang = null; x && (x.dong = 1); removeEventListener('keydown', phim, true); removeEventListener('resize', co); if (x) { var mat = x.gl.getExtension('WEBGL_lose_context'); mat && mat.loseContext(); } d.remove(); document.documentElement.classList.remove('dang-360'); cu && cu.focus && cu.focus(); o.dong && o.dong(); };
+  var co = function () { x && x.ve(); };
+  var phim = function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return dongLai(); }
+    if (e.key === 'Tab') { var f = [].filter.call(d.querySelectorAll('button,input,canvas'), function (n) { return n.offsetParent; }), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1 || i < 0) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } return; }
+    if (e.target !== cv || !x) return; var m = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key];
+    if (m) { x.yaw += m[0]; x.pit += m[1]; } else if (e.key === '+' || e.key === '=') x.mo *= 1.12; else if (e.key === '-') x.mo /= 1.12; else return; e.preventDefault(); x.gioi();
+  };
+  document.body.appendChild(d); document.documentElement.classList.add('dang-360'); dang = { dong: dongLai }; addEventListener('keydown', phim, true); addEventListener('resize', co);
+  d.querySelector('.x-dong').onclick = dongLai; veTab(); veDs(); cv.focus({ preventScroll: true });
+  d.querySelector('.x-tab').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; v = b.dataset.v; hien = 24; veTab(); veDs(); ds.scrollLeft = 0; };
+  tim.oninput = function () { hien = 24; veDs(); ds.scrollLeft = 0; };
+  ds.onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return; if (b.className === 'x-them') { hien += 24; return veDs(); }
+    if (!x || !x.san) return bao('Đợi một chút, phòng đang mở…', 2000); var g = o.ds(v).find(function (g) { return g.ma === b.dataset.ma; }), z = g && o.chon(v, g); if (!z) return;
+    B[v] = z; if (chia && (v === 'vien' || v === 'tren')) chia[v] = z; veTab(); ds.querySelectorAll('[data-ma]').forEach(function (n) { n.setAttribute('aria-pressed', n === b); }); lam(g.ma, latVung(v));
+  };
+  // kéo để xoay, thả tay còn trôi nhẹ; hai ngón hoặc lăn chuột để phóng to
+  var ng = {}, vx = 0, vy = 0, tr = 0, di = 0, cach = 0;
+  var troi = function () { if (Object.keys(ng).length || !x || x.dong || Math.hypot(vx, vy) < 0.0004) return; x.yaw += vx; x.pit += vy; vx *= 0.93; vy *= 0.93; x.gioi(); requestAnimationFrame(troi); };
+  cv.onpointerdown = function (e) { cv.setPointerCapture(e.pointerId); ng[e.pointerId] = [e.clientX, e.clientY]; vx = vy = 0; tr = e.timeStamp; if (Object.keys(ng).length === 1) di = 0; else di = 99; cach = 0; };
+  cv.onpointermove = function (e) {
+    var n = ng[e.pointerId]; if (!n || !x || !x.san) return; var dx = e.clientX - n[0], dy = e.clientY - n[1]; n[0] = e.clientX; n[1] = e.clientY; var k = Object.keys(ng); di += Math.abs(dx) + Math.abs(dy);
+    if (k.length === 2) { var a = ng[k[0]], b = ng[k[1]], c = Math.hypot(a[0] - b[0], a[1] - b[1]); if (cach) x.mo *= c / cach; cach = c; return x.gioi(); }
+    var s = 2 * Math.atan(x.k) / cv.clientHeight; vx = -dx * s; vy = dy * s; tr = e.timeStamp; x.yaw += vx; x.pit += vy; x.gioi();
+  };
+  cv.onpointerup = cv.onpointercancel = function (e) {
+    if (!ng[e.pointerId]) return; delete ng[e.pointerId]; cach = 0; if (e.timeStamp - tr > 60) vx = vy = 0;
+    if (e.type === 'pointerup' && di < 8 && x && x.san) { var r = cv.getBoundingClientRect(), w = x.cham((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); if (w && w !== 'nen') w = !ba() || w[0] < CAO_DUOI / 1000 ? 'tuong' : w[0] < (CAO_DUOI + (B.vien.ngang ? B.vien.g.rong : B.vien.g.dai)) / 1000 ? 'vien' : 'tren'; if (w && w !== v) { v = w; hien = 24; veTab(); veDs(); ds.scrollLeft = 0; } } else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) troi();
+  };
+  cv.addEventListener('wheel', function (e) { e.preventDefault(); if (x) { x.mo *= Math.exp(-e.deltaY * 0.001); x.gioi(); } }, { passive: false });
+  try { x = new Xem(P, cv); } catch (e) { x = null; return bao(e.message); } dang.x = x;
+  cv.addEventListener('webglcontextlost', function () { if (dang) { bao('Máy vừa ngắt hình 3D. Bạn đóng rồi mở lại 360° giúp mình.'); } });
+  Promise.all([x.tai(), latVung('nen'), latTuong()]).then(function () { if (x.dong) return; x.san = 1; x.ve(); bao('Kéo để nhìn quanh phòng. Chạm vào nền hoặc tường để đổi gạch.', 5000); }, function (e) { if (!x.dong) bao(e.message); });
+}
+window.Xem360 = { chia3: function (b) { CHIA3 = b; }, co: function (p) { return !!PHONG_360[p]; }, mo: mo, dang: function () { return dang; } };
+})();

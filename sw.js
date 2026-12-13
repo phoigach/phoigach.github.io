@@ -1,15 +1,15 @@
 // Ảnh phối sẵn (anh-phoi/), ảnh mặt gạch (anh-gach/), ảnh phong cách: giữ lại sau lần xem đầu.
 // Đổi số bản mỗi khi sửa app. Trang và dữ liệu: lấy mạng trước, mất mạng thì dùng bản đã lưu. Ảnh gạch: giữ lại sau lần xem đầu.
-var BAN = 'phoi-gach-23', ANH = 'phoi-gach-anh';
+var BAN = 'phoi-gach-24', ANH = 'phoi-gach-anh';
 // Ảnh phòng để riêng, ra bản mới không phải tải lại. Thay ảnh phòng trùng tên tệp thì tăng số ở cuối.
 var ANH_PHONG = 'phoi-gach-phong-1';
-var TEP = ['./', 'index.html', 'cao-cap.css', 'bo-chon.css', 'cau-hinh.js', 'tai-khoan.js', 'dang-nhap.js', 've-phong.js', 'goi-y.js', 'app.js', 'gach.json', 'anh-phoi.json', 'icon-192.png', 'manifest.webmanifest'];
+var TEP = ['./', 'index.html', 'cao-cap.css', 'bo-chon.css', 'cau-hinh.js', 'tai-khoan.js', 'dang-nhap.js', 've-phong.js', 'goi-y.js', 'xem-360.js', 'app.js', 'gach.json', 'anh-phoi.json', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(BAN).then(function (c) { return c.addAll(TEP.map(function (t) { return new Request(t, { cache: 'no-cache' }); })); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.map(function (x) { if (x.indexOf('phoi-gach-') === 0 && x !== BAN && x !== ANH && x !== ANH_PHONG) return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url); if (e.request.method !== 'GET') return;
   // Ảnh phòng dựng sẵn: giữ lại sau lần xem đầu, khỏi hỏi mạng mỗi lần đổi phòng
-  if (u.origin === location.origin && /\/phong\/[^/]+\.webp$/.test(u.pathname)) {
+  if (u.origin === location.origin && /\/phong(-360)?\/[^/]+\.webp$/.test(u.pathname)) {
     e.respondWith(caches.open(ANH_PHONG).then(function (c) { return c.match(e.request, { ignoreSearch: true }).then(function (r) { return r || fetch(e.request).then(function (m) { if (m.ok) c.put(e.request, m.clone()); return m; }); }); }));
   } else if (u.origin === location.origin && /\/(anh-phoi|anh-gach|phong-cach)\//.test(u.pathname)) {
     e.respondWith(caches.open(ANH).then(function (c) { return c.match(e.request).then(function (r) { return r || fetch(e.request).then(function (m) { if (m.ok) c.put(e.request, m.clone()); return m; }); }); }));

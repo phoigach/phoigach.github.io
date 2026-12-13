@@ -242,3 +242,49 @@
 /* chữ "Đang dựng phòng" chỉ hiện khi phải chờ lâu, không nháy mỗi lần chọn gạch */
 #dang{animation:dang-hien .2s .5s both}
 @keyframes dang-hien{from{opacity:0}to{opacity:1}}
+
+/* ---------- xem phòng 360° ---------- */
+.dang-360{overflow:hidden}
+#nut-360[hidden]{display:none!important}
+#x360{position:fixed;inset:0;z-index:200;background:#15161a;color:#fff;display:flex;flex-direction:column;font-family:inherit}
+#x360 .x-hinh{position:relative;flex:1;min-height:0}
+#x360 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
+#x360 canvas:active{cursor:grabbing}
+#x360 canvas:focus:not(:focus-visible){outline:0}
+.x-tren{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px;pointer-events:none}
+.x-tren b{font-size:15px;font-weight:600;background:rgba(15,16,18,.72);padding:9px 15px;border-radius:999px}
+.x-dong{pointer-events:auto;width:46px;height:46px;border-radius:50%;background:rgba(15,16,18,.78);color:#fff;display:grid;place-items:center}
+.x-dong svg{width:22px;height:22px}
+.x-tin{position:absolute;left:50%;top:74px;transform:translateX(-50%);margin:0;max-width:calc(100% - 28px);width:max-content;text-align:center;font-size:14px;line-height:1.4;background:rgba(15,16,18,.8);padding:8px 16px;border-radius:16px;pointer-events:none}
+.x-tin[hidden]{display:none}
+.x-duoi{flex:none;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#17181b}
+.x-tab{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+.x-tab [data-v]{display:flex;align-items:center;gap:9px;min-height:48px;min-width:0;padding:5px 14px 5px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.2);color:#e8e4dc;font-size:13px;font-weight:600;text-align:left}
+.x-tab [data-v] span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-tab [data-v] i{flex:none;width:38px;height:38px;border-radius:8px;background:#444 center/cover}
+.x-tab small{display:block;font-size:12px;font-weight:400;color:#c9c3b8}
+.x-tab [aria-selected=true]{border-color:#d9b678;background:rgba(217,182,120,.16);color:#fff}
+.x-tim{margin-left:auto;display:flex}
+.x-tim .an-chu{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.x-tim input{width:190px;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;padding:0 14px;font-size:16px}
+.x-tim input::placeholder{color:#c9c3b8}
+.x-ds{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+.x-ds button{flex:none;width:92px;color:#e8e4dc;font-size:11px;line-height:1.25;text-align:center}
+.x-ds img{display:block;width:92px;height:68px;object-fit:cover;border-radius:9px;background:#444;border:2px solid transparent}
+.x-ds span{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-ds [aria-pressed=true] img{border-color:#d9b678}
+.x-ds [aria-pressed=true]{color:#fff;font-weight:600}
+.x-ds .x-them{height:68px;border:1px solid rgba(255,255,255,.25);border-radius:9px;font-size:13px}
+.x-ds p{margin:14px 0;color:#c9c3b8;font-size:14px}
+@media(max-width:620px){.x-tab{flex-wrap:wrap}.x-tab [data-v]{flex:1 1 0;padding-right:8px;font-size:12px}.x-tim{flex:1 1 100%}.x-tim input{width:100%;min-height:44px}.x-ds button,.x-ds img{width:80px}.x-ds img{height:60px}}
+@media(max-height:480px){.x-tim{display:flex}.x-ds img{height:44px}.x-duoi{padding-top:6px}.x-tab{margin-bottom:6px;flex-wrap:nowrap}.x-tim{flex:0 1 190px}}
+.x-ds span{white-space:normal;overflow-wrap:anywhere;max-height:2.6em;overflow:hidden}
+@media(max-width:1099px){.cao-cap #che-do #nut-360{font-size:11px;font-weight:600;gap:2px;height:auto;min-height:50px}}
+.x-vung{display:flex;gap:8px;min-width:0}
+.x-chia{flex:none;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);color:#e8e4dc;font-size:13px;font-weight:600}
+.x-chia[hidden]{display:none}
+.x-chia[aria-pressed=true]{border-color:#d9b678;background:rgba(217,182,120,.16);color:#fff}
+@media(max-width:620px){.x-vung{flex:1 1 100%;flex-wrap:wrap}.x-vung [data-v]{flex:1 1 40%}.x-chia{min-height:44px}.x-tab .x-tim{flex:1 1 40%}}
+.x-ds{align-items:flex-start}
+.x-ds span{max-height:none}
+.x-tab [data-v] span{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
