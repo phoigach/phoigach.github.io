@@ -126,11 +126,17 @@ function thuNho(c) {
     var n = document.createElement('canvas'); n.width = k.width >> 1; n.height = k.height >> 1; n.getContext('2d', { willReadFrequently: true }).drawImage(k, 0, 0, n.width, n.height); k = n;
   }
 }
-function taiLop(ma, goc) { return Promise.all(['sang', 'phan', 'do'].map(function (t) { return taiAnh('phong/' + ma + '-' + TEN_GOC[goc] + '-' + t + '.webp'); })); }
+// Phòng theo phong cách (nội thất riêng): phong/<phòng>-<phong cách>-<góc>-<lớp>.webp. Chưa có thì dùng phòng gốc.
+var THIEU = {};
+function taiLop(ma, goc, cach) {
+  var lop = function (ten) { return Promise.all(['sang', 'phan', 'do'].map(function (t) { return taiAnh('phong/' + ten + '-' + TEN_GOC[goc] + '-' + t + '.webp'); })); };
+  var k = ma + '-' + cach + '-' + goc; if (!cach || THIEU[k]) return lop(ma);
+  return lop(ma + '-' + cach).then(function (L) { if (L[0] && L[1] && L[2]) return L; THIEU[k] = 1; return lop(ma); });
+}
 // B = { vùng: {g, kieu, ngang, ron} }. Trả về danh sách mã không tải được ảnh, hoặc false nếu có lượt mới hơn.
 BoVe.prototype.lat = function (ma, B) {
   var P = PHONG[ma], self = this, lan = ++this.luot, o = P.o(B), ten = Object.keys(B).filter(function (v) { return B[v]; });
-  return Promise.all([Promise.all(ten.map(function (v) { return taiGach(B[v].g); })), taiLop(ma, this.goc)]).then(function (r) {
+  return Promise.all([Promise.all(ten.map(function (v) { return taiGach(B[v].g); })), taiLop(ma, this.goc, this.cach)]).then(function (r) {
     if (lan !== self.luot) return false;
     var ds = r[0], anh = {}; ten.forEach(function (v, i) { anh[v] = ds[i]; });
     self.phong = ma; self.o = o; self.B = B; self.lop = r[1];
@@ -145,7 +151,7 @@ BoVe.prototype.lat = function (ma, B) {
     return ten.filter(function (v) { return !anh[v].length; }).map(function (v) { return B[v].g.ma; });
   });
 };
-BoVe.prototype.xoay = function (goc) { var self = this, ma = this.phong; this.goc = goc; return taiLop(ma, goc).then(function (L) { if (self.goc !== goc || self.phong !== ma) return false; self.lop = L; return true; }); };
+BoVe.prototype.xoay = function (goc) { var self = this, ma = this.phong; this.goc = goc; return taiLop(ma, goc, this.cach).then(function (L) { if (self.goc !== goc || self.phong !== ma) return false; self.lop = L; return true; }); };
 function diemAnh(im, W, H) { var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H); return x.getImageData(0, 0, W, H).data; }
 BoVe.prototype.ve = function (W, H) {
   W = Math.round(W); H = Math.round(H); var cv = this.cv, x = cv.getContext('2d'); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
