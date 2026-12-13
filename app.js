@@ -198,7 +198,7 @@ function hopPhong(g) { return VUNG[phong].some(function (x) { return GoiY.hopVun
 function dsHop() { return DS.filter(function (g) { return loai === 'tat' ? hopPhong(g) : GoiY.hopVung(g, phong, loai); }); }
 // Bấm một mẫu ở thẻ "Tất cả": dùng cho vùng đang chọn nếu hợp, không thì vùng đầu tiên hợp
 function vungCho(g) { if (loai !== 'tat' && GoiY.hopVung(g, phong, loai)) return loai; if (loai === 'tat' && GoiY.hopVung(g, phong, 'nen')) return 'nen'; if (GoiY.hopVung(g, phong, vung)) return vung; var x = VUNG[phong].find(function (x) { return GoiY.hopVung(g, phong, x[0]); }); return x ? x[0] : vung; }
-function dangDung(g) { return loai === 'tat' ? VUNG[phong].some(function (x) { var b = BO[phong][x[0]]; return b && b.g.ma === g.ma; }) : !!BO[phong][loai] && BO[phong][loai].g.ma === g.ma; }
+function dangDung(g) { return loai === 'tat' || $('tim').value.trim() ? VUNG[phong].some(function (x) { var b = BO[phong][x[0]]; return b && b.g.ma === g.ma; }) : !!BO[phong][loai] && BO[phong][loai].g.ma === g.ma; }
 function veLoc() {
   var d = dsHop(), dem = function (f) { var o = {}; d.forEach(function (g) { var k = f(g); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
   var dien = function (id, ten, o, nhan) {
