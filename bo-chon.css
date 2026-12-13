@@ -87,3 +87,38 @@
  .cao-cap #b3 #phong .anh-p{width:100%;height:auto;aspect-ratio:4/3;border-radius:6px}
 }
 @media(min-width:1600px){.cao-cap main{grid-template-columns:400px minmax(0,1fr) 380px}}
+
+/* gọn để cả hai thẻ luôn nằm trọn trong cột phải, kể cả màn hình laptop */
+.dc-the{padding:11px 12px 9px 15px}
+.dc-loai{margin-bottom:8px}
+.dc-loai .dc-tt-chon{margin:0 0 0 auto;font-style:normal;letter-spacing:0;text-transform:none;white-space:nowrap}
+.dc-anh{width:76px;height:76px;aspect-ratio:auto}
+.dc-ten{font-size:13px}
+.dc-san{color:var(--mo);font-size:11.5px;font-style:italic}
+.dc-nut{margin-top:6px}
+@media(min-width:1100px){
+ .cao-cap #ben-phai .the-k{padding:14px}
+ .cao-cap #ben-phai{padding:14px}
+ .cao-cap #b3 #phong{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+ .cao-cap #b3 #phong button>span:last-child{font-size:12px}
+}
+@media(min-width:1100px) and (max-height:1100px){
+ .cao-cap #b3 #phong .anh-p{display:none}
+ .cao-cap #b3 #phong button{min-height:34px;justify-content:center;background:var(--the);border:1px solid var(--ke)}
+ .cao-cap #b3 #phong button[aria-selected=true]{box-shadow:none;border-color:var(--vang);font-weight:600}
+}
+/* ảnh mặt gạch hiện trọn viên, viên dài không bị cắt */
+.dc-anh{position:relative}
+.dc-anh img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);background:none!important;object-fit:contain}
+@media(max-width:1099px){#b1{scroll-margin-top:calc(min(75vw,60vh) + 4px)}}
+@media(max-width:560px){#ben-phai #bp-khoi,#ben-phai #bst-khoi{margin:10px 8px 0}}
+/* laptop nhỏ: thu gọn để thanh nút không đè lên hai cột bên */
+@media(min-width:1100px) and (max-width:1499px){.cao-cap .logo small{display:none}}
+@media(min-width:1100px) and (max-width:1299px){
+ .cao-cap main{grid-template-columns:312px minmax(0,1fr) 304px}
+ .cao-cap #menu button{padding:8px 9px}
+ .cao-cap #menu button svg{display:none}
+ .cao-cap #day .chu-nut{display:none}
+ .cao-cap #day .nut.phu,.cao-cap #day .nut.vien{padding:0 12px}
+}
+@media(min-width:1100px) and (max-width:1499px){.cao-cap #tab-cc{gap:16px;padding:14px 16px 0}.cao-cap #tab-cc button{white-space:nowrap}}
