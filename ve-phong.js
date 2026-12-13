@@ -76,7 +76,7 @@ function lat(c, s, o, g, anh, opt, tuDay) {
 var PHONG = {
   khach: {
     ten: 'Phòng khách', R: [5.6, 2.8, 5.6], cam: [2.8, 1.35, 5.4], nhin: [2.8, 1.35, 0], goc: 74, lech: 0.16, tuong: [0.93, 0.925, 0.91],
-    o: function () { return [{ v: 'nen', m: 'san', x: 0, y: 0, w: 5600, h: 5600 }, { v: 'nhan', m: 'sau', x: 1600, y: 0, w: 2400, h: 2800 }]; }
+    o: function (B, cach) { var x = cach === 'marblekim' ? [1000, 4600] : [1600, 2400]; return [{ v: 'nen', m: 'san', x: 0, y: 0, w: 5600, h: 5600 }, { v: 'nhan', m: 'sau', x: x[0], y: 0, w: x[1], h: 2800 }]; }
   },
   ngu: {
     ten: 'Phòng ngủ', R: [4.6, 2.8, 5.6], cam: [2.3, 1.4, 5.4], nhin: [2.3, 1.4, 0], goc: 74, lech: 0.16, tuong: [0.925, 0.915, 0.895],
@@ -157,7 +157,7 @@ function lamDan(viec, con) {
 // B = { vùng: {g, kieu, ngang, ron} }. Trả về danh sách mã không tải được ảnh, hoặc false nếu có lượt mới hơn.
 // Lát xong hết mới thay vào phòng, nên trong lúc chờ hình cũ vẫn còn nguyên.
 BoVe.prototype.lat = function (ma, B) {
-  var P = PHONG[ma], self = this, lan = ++this.luot, o = P.o(B), ten = Object.keys(B).filter(function (v) { return B[v]; }), tuong = this.tuong;
+  var P = PHONG[ma], self = this, lan = ++this.luot, o = P.o(B, this.cach), ten = Object.keys(B).filter(function (v) { return B[v]; }), tuong = this.tuong;
   B = ten.reduce(function (r, v) { r[v] = B[v]; return r; }, {});
   var con = function () { return lan === self.luot; };
   return Promise.all(ten.map(function (v) { return taiGach(B[v].g); })).then(function (ds) {
@@ -185,6 +185,28 @@ BoVe.prototype.lat = function (ma, B) {
 };
 BoVe.prototype.xoay = function (goc) { var self = this, ma = this.phong; this.goc = goc; return taiLop(ma, goc, this.cach).then(function (L) { if (self.goc !== goc || self.phong !== ma) return false; self.lop = L; return true; }); };
 function diemAnh(im, W, H) { var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H); return x.getImageData(0, 0, W, H).data; }
+// Cân bằng màu: ánh sáng trong phòng chỉ giữ phần sáng tối, không được làm gạch ngả màu hay tối đi so với mẫu thật.
+// Lấy trung bình ánh sáng trên phần gạch nhìn thấy của sàn và của tường, rồi quy về đúng màu mặt gạch.
+var GIU_MAU = 0.12, DEU = 0.62, DICH = 1;
+function canMau(S, Ph, D, W, H, q) {
+  var st = 2 / W, R = q.R, c = q.c, T = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], i, j, n, w, N;
+  for (j = 1; j < H; j += 3) for (i = 1; i < W; i += 3) {
+    var o = (j * W + i) * 4; if (D[o + 3] > 25) continue;
+    var a = (i + 0.5) * st - 1, b = (H / 2 - j - 0.5) * st - q.le, d = [0, 1, 2].map(function (k) { return q.r[k] * a + q.u[k] * b + q.f[k] * q.F; });
+    var t = d.map(function (v, k) { return v > 0 ? (R[k] - c[k]) / v : v < 0 ? -c[k] / v : 1e9; }), y = t[1] < t[0] && t[1] < t[2]; if (y && d[1] > 0) continue;
+    N = y ? 1 : t[0] < t[2] ? 0 : 2; w = doBong(Math.abs(d[N]) / Math.hypot(d[0], d[1], d[2]));
+    n = T[y ? 0 : 1]; n[0] += S[o]; n[1] += S[o + 1]; n[2] += S[o + 2]; n[3]++; n[4] += w; n[5] += w * (0.2126 * Ph[o] + 0.7152 * Ph[o + 1] + 0.0722 * Ph[o + 2]);
+  }
+  return T.map(function (n) { var r = bangSang(n); r.phan = n[4] ? n[5] / n[4] : 128; return r; });
+}
+// Nhìn càng xiên thì mặt gạch phản chiếu càng rõ
+function doBong(cos) { var co = 1 - cos; return 0.12 + 0.6 * co * co * co * co; }
+// Bảng tra: ánh sáng lưu trong ảnh (0..255) -> hệ số nhân màu gạch, riêng từng kênh màu
+function bangSang(n) {
+  if (n[3] < 50) return [0, 1, 2].map(function () { return new Float32Array(256).map(function (_, i) { return i / 204; }); });
+  var m = [n[0] / n[3], n[1] / n[3], n[2] / n[3]], l = 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2];
+  return m.map(function (v) { var k = DICH * (1 + GIU_MAU * (v / l - 1)), r = new Float32Array(256); for (var i = 0; i < 256; i++) r[i] = k * Math.pow(Math.max(i, 1) / v, DEU); return r; });
+}
 // dan là hàm gọi khi xong: vẽ dần từng dải trong lúc rảnh để máy yếu không bị khựng; hình cũ giữ nguyên tới khi vẽ xong
 BoVe.prototype.dangVe = function () { return !!this.dan; };
 BoVe.prototype.thoi = function () { if (this.dan) { clearTimeout(this.dan.hen); this.dan = null; } };
@@ -194,7 +216,8 @@ BoVe.prototype.ve = function (W, H, dan) {
   if (cu) { doiCo(); x.putImageData(cu, 0, 0); if (dan) dan(); return true; }
   var L = this.lop, du = L && L[0] && L[1] && L[2], kh = this.phong + this.goc + W + 'x' + H + !!du;
   if (this.kh !== kh || this.khoLop !== L) { this.kh = kh; if (!this.kho || this.khoLop !== L) { this.kho = {}; this.khoLop = L; } this.px = this.kho[kh] || (this.kho[kh] = du ? L.map(function (i) { return diemAnh(i, W, H); }) : null); } // chưa có ảnh dựng sẵn thì vẽ phòng trống
-  var px = this.px, S = px && px[0], Ph = px && px[1], D = px && px[2], im = x.createImageData(W, H), out = im.data;
+  if (this.px && !this.px.can) this.px.can = canMau(this.px[0], this.px[1], this.px[2], W, H, mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]));
+  var px = this.px, CAN = px && px.can, S = px && px[0], Ph = px && px[1], D = px && px[2], im = x.createImageData(W, H), out = im.data;
   var q = mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), r = q.r, u = q.u, f = q.f, F = q.F, c = q.c, R = q.R, M = MAT.map(function (m) { return this.mat[m]; }, this);
   var B = this.B || {}, bg = function (z) { return !z ? 0 : z.g.men === 'BÓNG' || z.g.men === 'DOUBLE_CHARGE' ? 1 : 0.12; }, b0 = bg(B.nen), b1 = this.phong === 'tam' || this.phong === 'bep' ? bg(B.tren || B.duoi) * 0.8 : 0;
   var st = 2 / W, ax = [r[0] * st, r[1] * st, r[2] * st], ay = [-u[0] * st, -u[1] * st, -u[2] * st];
@@ -224,13 +247,15 @@ BoVe.prototype.ve = function (W, H, dan) {
         }
         cr /= N; cg /= N; cb /= N;
         bo = id === 0 ? b0 : b1;
-        if (bo) { var co = 1 - Math.abs(d[n]) / Math.sqrt(dx * dx + dy * dy + dz * dz); bo *= 0.12 + 0.7 * co * co * co * co; }
+        if (bo) bo *= doBong(Math.abs(d[n]) / Math.sqrt(dx * dx + dy * dy + dz * dz));
         if (!S) { var g = id === 0 ? 0.97 : id === 1 ? 0.99 : 0.93; cr *= g; cg *= g; cb *= g; bo = 0; }
       } else if (id === 4) { cr = 246; cg = 246; cb = 244; }
       if (S) { // ảnh "sang" lưu ánh sáng chia 1,25 để giữ được chỗ sáng hơn trắng
-        cr *= S[o] / 204; cg *= S[o + 1] / 204; cb *= S[o + 2] / 204;
-        var mx = Math.max(cr, cg, cb); if (mx > 222) { var nen = (255 - 33 * Math.exp((222 - mx) / 33)) / mx; cr *= nen; cg *= nen; cb *= nen; } // nén chỗ sáng để vân và ron không bị cháy trắng
-        if (bo) { cr += (Ph[o] - cr) * bo; cg += (Ph[o + 1] - cg) * bo; cb += (Ph[o + 2] - cb) * bo; }
+        var sg = CAN[id ? 1 : 0]; cr *= sg[0][S[o]]; cg *= sg[1][S[o + 1]]; cb *= sg[2][S[o + 2]];
+        // phản chiếu chỉ làm mặt gạch sáng lên, tối xuống quanh màu thật, không phủ màu khác lên gạch
+        if (bo) { var mp = CAN[id ? 1 : 0].phan, pl = 0.2126 * Ph[o] + 0.7152 * Ph[o + 1] + 0.0722 * Ph[o + 2] - mp; cr += pl * bo; cg += pl * bo; cb += pl * bo; }
+        var mx = Math.max(cr, cg, cb); if (mx > 236) { var nen = (255 - 19 * Math.exp((236 - mx) / 19)) / mx; cr *= nen; cg *= nen; cb *= nen; } // nén chỗ sáng để vân và ron không bị cháy trắng
+        if (cr < 0) cr = 0; if (cg < 0) cg = 0; if (cb < 0) cb = 0;
       }
     }
     out[o] = al ? D[o] * al + cr * (1 - al) : cr; out[o + 1] = al ? D[o + 1] * al + cg * (1 - al) : cg; out[o + 2] = al ? D[o + 2] * al + cb * (1 - al) : cb; out[o + 3] = 255;

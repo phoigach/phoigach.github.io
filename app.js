@@ -89,7 +89,7 @@ function boVe() {
 function m2Mau(p) {
   if (p === 'vuon') return M2_VUON;
   var b = Object.assign({}, BO[p]), gop = p === 'tam' && b.duoi && !b.tren; if (gop) b.tren = b.duoi;
-  var o = VePhong.PHONG[p].o(b).filter(function (r) { return !r.an && b[r.v]; }), kq = {};
+  var o = VePhong.PHONG[p].o(b, CACH[p]).filter(function (r) { return !r.an && b[r.v]; }), kq = {};
   o.forEach(function (r, i) {
     var s = r.w * r.h;
     o.slice(i + 1).forEach(function (q) {
