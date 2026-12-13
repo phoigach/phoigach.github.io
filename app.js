@@ -293,7 +293,7 @@ function nen2(B) { var r = {}; Object.keys(B).forEach(function (p) { r[p] = nen1
 function nen1(b) { var r = {}; Object.keys(b).forEach(function (v) { if (b[v]) r[v] = [b[v].g.ma, b[v].kieu, b[v].ngang ? 1 : 0, b[v].ron]; }); return r; }
 function mo1(o, p) {
   var r = {}; Object.keys(o || {}).forEach(function (v) {
-    var a = o[v], g = tim(a[0]); if (!g || !VUNG[p].some(function (x) { return x[0] === v; }) || !GoiY.hopVung(g, p, v)) return;
+    var a = o[v], g = tim(a[0]); if (!g || !VUNG[p].some(function (x) { return x[0] === v; }) || !(GoiY.hopVung(g, p, v) || GHIM[loaiGhim(p, v)] === g.ma)) return;
     r[v] = { g: g, kieu: kieuDuoc(g, v).indexOf(a[1]) >= 0 ? a[1] : 'thang', ngang: !!a[2], ron: TEN_RON[a[3]] ? a[3] : 'cung' };
   }); return r;
 }
@@ -317,11 +317,16 @@ function apGhim(p) {
   var lo = [];
   ['nen', 'tuong'].forEach(function (k) {
     if (!GHIM[k]) return; var v = k === 'nen' ? 'nen' : TUONG_CHINH[p], g = THEO[GHIM[k]] || tim(GHIM[k]);
-    if (g && GoiY.hopVung(g, p, v)) { BO[p][v] = dat(g, v, BO[p][v]); if (v === 'duoi') delete BO[p].tren; } else if (g) lo.push(g.ma);
+    if (!g) return; BO[p][v] = dat(g, v, BO[p][v]); if (v === 'duoi') delete BO[p].tren; if (!GoiY.hopVung(g, p, v)) lo.push([g, v]);
   });
   return lo;
 }
-function baoGhim(p, lo) { if (lo.length) bao(lo.join(', ') + ' không hợp ' + tenPhong(p).toLowerCase() + ', tạm dùng gạch của phòng. Qua phòng khác vẫn giữ mẫu đã chọn.'); }
+// Mẫu đang giữ mà không đúng loại cho phòng này: vẫn lát để xem màu, nhưng nhắc khách
+function baoGhim(p, lo) {
+  if (lo.length) bao(lo.map(function (x) {
+    return p === 'tam' && x[1] === 'nen' && x[0].men !== 'MỜ' ? x[0].ma + ' bề mặt ' + chuMen(x[0]).toLowerCase() + ', dễ trơn khi ướt: chỉ nên xem màu, nền phòng tắm nên chọn gạch mờ.' : x[0].ma + ' không phải loại dùng cho ' + tenVung(p, x[1]).toLowerCase() + ' ' + tenPhong(p).toLowerCase() + ', chỉ để xem màu.';
+  }).join(' '));
+}
 function apDung(st, p) {
   phong = p; BO[p] = boCach(st, p); var loG = apGhim(p); M2[p] = {}; CACH[p] = st; vung = 'nen'; vong = 0; iAnh = 0; cheDo = 'phong';
   if ($('d-cach').open) $('d-cach').close();
@@ -562,7 +567,7 @@ function gan() {
 }
 
 $('ten-app').textContent = CAU_HINH.ten;
-function lay(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+function lay(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
 // Dữ liệu mã gạch trên Google Sheet: lấy bản mới (chờ tối đa 3,5 giây), không được thì dùng bản lần trước, rồi tới bản trong app
 function docCsv(t) {
   var hang = [], o = [''], q = false, i, c;
@@ -609,7 +614,7 @@ DangNhap.cho().then(function (tk) {
   var cu = nho('dang'), lk = null;
   Object.keys(MAC_DINH).forEach(function (p) {
     var o = {}; Object.keys(MAC_DINH[p]).forEach(function (v) { var g = tim(MAC_DINH[p][v]); if (g) o[v] = dat(g, v, null); });
-    var c = cu && cu.bo && mo1(cu.bo[p], p); if (c && c.nen && !GoiY.hopVung(c.nen.g, p, 'nen')) c = null; BO[p] = c && c.nen ? c : o; if (c && c.nen && cu.m2) M2[p] = cu.m2[p] || {};
+    var c = cu && cu.bo && mo1(cu.bo[p], p); if (c && c.nen && !GoiY.hopVung(c.nen.g, p, 'nen') && GHIM.nen !== c.nen.g.ma) c = null; BO[p] = c && c.nen ? c : o; if (c && c.nen && cu.m2) M2[p] = cu.m2[p] || {};
   });
   // Lần đầu mở app: 4 phòng trong nhà hiện phong cách đứng đầu danh sách
   if (!cu) Object.keys(MAC_DINH).forEach(function (p) { var st = cachCua(p)[0]; if (BO_CACH.sangam[p]) { BO[p] = boCach(st, p); CACH[p] = st; } });
