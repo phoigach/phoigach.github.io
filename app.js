@@ -303,7 +303,16 @@ function boCach(st, p) { var o = {}; Object.keys(BO_CACH[st][p]).forEach(functio
 // Mẫu đang giữ: mã nền + mã tường khách đã chọn, giữ nguyên khi đổi phong cách hoặc đổi phòng, đến khi bỏ chọn
 var GHIM = nho('ghim') || {}, TUONG_CHINH = { khach: 'nhan', ngu: 'nhan', bep: 'duoi', tam: 'duoi', vuon: 'tuong' };
 function loaiGhim(p, v) { return v === 'nen' ? 'nen' : TUONG_CHINH[p] === v ? 'tuong' : null; }
-function ghim(p, v, g) { var k = loaiGhim(p, v); if (!k) return; if (g) GHIM[k] = g.ma; else delete GHIM[k]; nho('ghim', GHIM); }
+function ghim(p, v, g) { var k = loaiGhim(p, v); if (!k) return; if (g) GHIM[k] = g.ma; else { traMau(p, k, GHIM[k]); delete GHIM[k]; } nho('ghim', GHIM); }
+// Bỏ chọn một mẫu: các phòng khác đang mang mẫu đó cũng trở về gạch của phong cách (hoặc bộ mặc định)
+function traMau(p, k, ma) {
+  if (ma) Object.keys(VUNG).forEach(function (q) {
+    var v = k === 'nen' ? 'nen' : TUONG_CHINH[q], c = BO[q] && BO[q][v]; if (q === p || !c || c.g.ma !== ma) return;
+    var m = CACH[q] ? boCach(CACH[q], q) : {}, md = function (x) { var z = tim(MAC_DINH[q][x]); return z ? dat(z, x, null) : null; }, moi = m[v] || md(v);
+    if (moi) BO[q][v] = moi; else if (v === 'nhan') delete BO[q][v];
+    if (v === 'duoi' && !BO[q].tren) { var t = m.tren || (VUNG[q].some(function (x) { return x[0] === 'tren'; }) && md('tren')); if (t) BO[q].tren = t; }
+  });
+}
 function apGhim(p) {
   var lo = [];
   ['nen', 'tuong'].forEach(function (k) {
