@@ -130,7 +130,7 @@ function mo360() {
   var p = phong, tai = window.Xem360 ? Promise.resolve() : new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'xem-360.js'; s.onload = ok; s.onerror = function () { s.remove(); loi(); }; document.head.appendChild(s); });
   tai.then(function () {
     var t = TUONG_CHINH[p], vg = function (v) { return v === 'nen' ? 'nen' : t; }, lay = function (v) { if (BO[p][v]) return BO[p][v]; var g = tim(BO_CACH.sangam[p][v]); return dat(g, v, null); }, doiRoi = false;
-    Xem360.mo({ phong: p, B: { nen: lay('nen'), tuong: lay(t) },
+    Xem360.mo({ phong: p, cach: CACH[p] || 'sangam', tenCach: (PHONG_CACH[CACH[p]] || PHONG_CACH.sangam).ten, B: { nen: lay('nen'), tuong: lay(t) },
       ds: function (v) { var l = DS.filter(function (g) { return v === 'vien' ? GoiY.hopVung(g, 'tam', 'vien') : GoiY.hopVung(g, p, v === 'tren' ? t : vg(v)); }); return v === 'vien' ? l.sort(function (a, b) { return (b.congNang === 'TRANG_TRÍ') - (a.congNang === 'TRANG_TRÍ'); }) : l; },
       chon: function (v, g) { if (v === 'vien' || v === 'tren') return dat(g, v, null); var k = vg(v); BO[p][k] = dat(g, k, BO[p][k]); ghim(p, k, g); if (v === 'nen') vong = 0; else if (p === 'tam') { delete BO[p].tren; delete BO[p].nhan; } doiRoi = true; return BO[p][k]; },
       dong: function () { if (doiRoi) { cheDo = 'phong'; doi(true); } } });

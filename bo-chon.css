@@ -252,7 +252,7 @@
 #x360 canvas:active{cursor:grabbing}
 #x360 canvas:focus:not(:focus-visible){outline:0}
 .x-tren{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px;pointer-events:none}
-.x-tren b{font-size:15px;font-weight:600;background:rgba(15,16,18,.72);padding:9px 15px;border-radius:999px}
+.x-tren b{font-size:15px;font-weight:600;line-height:1.25;background:rgba(15,16,18,.72);padding:7px 16px;border-radius:18px}.x-tren small{display:block;font-size:12px;font-weight:400;opacity:.85}
 .x-dong{pointer-events:auto;width:46px;height:46px;border-radius:50%;background:rgba(15,16,18,.78);color:#fff;display:grid;place-items:center}
 .x-dong svg{width:22px;height:22px}
 .x-tin{position:absolute;left:50%;top:74px;transform:translateX(-50%);margin:0;max-width:calc(100% - 28px);width:max-content;text-align:center;font-size:14px;line-height:1.4;background:rgba(15,16,18,.8);padding:8px 16px;border-radius:16px;pointer-events:none}

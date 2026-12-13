@@ -30,7 +30,8 @@ function matThu(i, j, n) { if (n < 2) return 0; var v = (i * 2 + j + ((i * 7 + j
 function veVien(c, anh, g, x, y, w, h, i, j, r) {
   x += r / 2; y += r / 2; w -= r; h -= r;
   if (w <= 0 || h <= 0) return;
-  var im = anh[matThu(i, j, anh.length)];
+  // ghep: bốn ảnh là bốn viên của một ô hoa văn 2 x 2, đặt đúng chỗ để hoa văn nối liền
+  var im = anh[g.ghep && anh.length === 4 ? (i & 1) * 2 + (j & 1) : matThu(i, j, anh.length)];
   if (!im) { c.fillStyle = 'rgb(' + g.rgb.join(',') + ')'; c.fillRect(x, y, w, h); return; }
   var anhDung = im.naturalHeight > im.naturalWidth * 1.1, vienNgang = w > h * 1.1;
   var lech = g.rong !== g.dai && anhDung === vienNgang;
@@ -55,8 +56,8 @@ function lat(c, s, o, g, anh, opt, tuDay) {
       for (i = -a; i <= a; i++) for (j = -b; j <= b; j++) {
         var px = i * S + j * L, py = i * S - j * L;
         if (px > R || px < -R - 2 * L || py > R + L || py < -R - L) continue;
-        veVien(c, anh, g, px, py, L, S, i, j, r);
-        veVien(c, anh, g, px + L, py + S - L, S, L, i + 1, j, r);
+        veVien(c, anh, g, px, py, L, S, g.ghep ? i - j : i, g.ghep ? i + j : j, r);
+        veVien(c, anh, g, px + L, py + S - L, S, L, g.ghep ? i - j : i + 1, g.ghep ? i + j + 1 : j, r);
       }
     }
   } else {
@@ -64,7 +65,7 @@ function lat(c, s, o, g, anh, opt, tuDay) {
     var soH = Math.ceil(H / h) + 2, soC = Math.ceil(W / w) + 2;
     for (i = -1; i < soH; i++) for (j = -1; j < soC; j++) {
       var dx = doc ? 0 : ((i + phan) % phan) * w / phan, dy = doc ? ((j + phan) % phan) * h / phan : 0;
-      veVien(c, anh, g, X + j * w + dx, tuDay ? Y + H - (i + 1) * h + dy : Y + i * h + dy, w, h, i, j, r);
+      veVien(c, anh, g, X + j * w + dx, tuDay ? Y + H - (i + 1) * h + dy : Y + i * h + dy, w, h, g.ghep && tuDay ? i + 1 : i, j, r);
     }
   }
   c.restore();
@@ -253,7 +254,7 @@ BoVe.prototype.ve = function (W, H, dan) {
       if (S) { // ảnh "sang" lưu ánh sáng chia 1,25 để giữ được chỗ sáng hơn trắng
         var sg = CAN[id ? 1 : 0]; cr *= sg[0][S[o]]; cg *= sg[1][S[o + 1]]; cb *= sg[2][S[o + 2]];
         // phản chiếu chỉ làm mặt gạch sáng lên, tối xuống quanh màu thật, không phủ màu khác lên gạch
-        if (bo) { var mp = CAN[id ? 1 : 0].phan, pl = 0.2126 * Ph[o] + 0.7152 * Ph[o + 1] + 0.0722 * Ph[o + 2] - mp; cr += pl * bo; cg += pl * bo; cb += pl * bo; }
+        if (bo) { var mp = CAN[id ? 1 : 0].phan, pl = 0.2126 * Ph[o] + 0.7152 * Ph[o + 1] + 0.0722 * Ph[o + 2] - mp, st0 = Math.max(cr, cg, cb); if (pl < 0 && st0 > 190) pl *= 1 - 0.6 * Math.min(1, (st0 - 190) / 50); /* gạch trắng: bớt mảng tối phản chiếu để nền liền một màu */ cr += pl * bo; cg += pl * bo; cb += pl * bo; }
         var mx = Math.max(cr, cg, cb); if (mx > 236) { var nen = (255 - 19 * Math.exp((236 - mx) / 19)) / mx; cr *= nen; cg *= nen; cb *= nen; } // nén chỗ sáng để vân và ron không bị cháy trắng
         if (cr < 0) cr = 0; if (cg < 0) cg = 0; if (cb < 0) cb = 0;
       }
