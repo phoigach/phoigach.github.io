@@ -118,13 +118,14 @@ function mayQuay(P, y) {
 }
 function BoVe(cv) { this.cv = cv; this.phong = 'khach'; this.goc = 1; this.mat = {}; this.o = []; this.luot = 0; this.lop = null; }
 // Các bản thu nhỏ dần của mặt lát, để gạch ở xa không bị răng cưa
-function thuNho(c) {
-  var r = [], k = c;
-  for (;;) {
-    var d = k.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, k.width, k.height); r.push({ w: k.width, h: k.height, d: d.data });
-    if (r.length > 6 || Math.min(k.width, k.height) < 16) return r;
-    var n = document.createElement('canvas'); n.width = k.width >> 1; n.height = k.height >> 1; n.getContext('2d', { willReadFrequently: true }).drawImage(k, 0, 0, n.width, n.height); k = n;
-  }
+function thuNho(c, viec, xong) {
+  var r = [];
+  var buoc = function (k) { return function () {
+    r.push({ w: k.width, h: k.height, d: k.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, k.width, k.height).data });
+    if (r.length > 6 || Math.min(k.width, k.height) < 16) return xong(r);
+    var n = document.createElement('canvas'); n.width = k.width >> 1; n.height = k.height >> 1; n.getContext('2d', { willReadFrequently: true }).drawImage(k, 0, 0, n.width, n.height); viec.unshift(buoc(n));
+  }; };
+  viec.push(buoc(c));
 }
 // Phòng theo phong cách (nội thất riêng): phong/<phòng>-<phong cách>-<góc>-<lớp>.webp. Chưa có thì dùng phòng gốc.
 var THIEU = {};
@@ -144,34 +145,53 @@ function Kho(n) { this.n = n; this.m = new Map(); }
 Kho.prototype.lay = function (k) { var v = this.m.get(k); if (v) { this.m.delete(k); this.m.set(k, v); } return v; };
 Kho.prototype.cat = function (k, v) { this.m.delete(k); this.m.set(k, v); if (this.m.size > this.n) this.m.delete(this.m.keys().next().value); return v; };
 var KHO_MAT = new Kho(NHE ? 6 : 10), KHO_HINH = new Kho(NHE ? 8 : 14);
+// Làm lần lượt các việc nhỏ, cứ khoảng 10 ms lại nhường cho màn hình để cuộn và bấm không bị khựng. con(): còn cần làm nữa không
+function lamDan(viec, con) {
+  return new Promise(function (ok, loi) {
+    (function chay() {
+      try { var t = performance.now(); while (viec.length && con() && performance.now() - t < 10) viec.shift()(); } catch (e) { return loi(e); }
+      if (viec.length && con()) setTimeout(chay, 0); else ok(con());
+    })();
+  });
+}
 // B = { vùng: {g, kieu, ngang, ron} }. Trả về danh sách mã không tải được ảnh, hoặc false nếu có lượt mới hơn.
+// Lát xong hết mới thay vào phòng, nên trong lúc chờ hình cũ vẫn còn nguyên.
 BoVe.prototype.lat = function (ma, B) {
-  var P = PHONG[ma], self = this, lan = ++this.luot, o = P.o(B), ten = Object.keys(B).filter(function (v) { return B[v]; });
-  return Promise.all([Promise.all(ten.map(function (v) { return taiGach(B[v].g); })), taiLop(ma, this.goc, this.cach)]).then(function (r) {
-    if (lan !== self.luot) return false;
-    var ds = r[0], anh = {}; ten.forEach(function (v, i) { anh[v] = ds[i]; });
-    self.phong = ma; self.o = o; self.B = B; self.lop = r[1];
-    self.kMat = '';
+  var P = PHONG[ma], self = this, lan = ++this.luot, o = P.o(B), ten = Object.keys(B).filter(function (v) { return B[v]; }), tuong = this.tuong;
+  B = ten.reduce(function (r, v) { r[v] = B[v]; return r; }, {});
+  var con = function () { return lan === self.luot; };
+  return Promise.all(ten.map(function (v) { return taiGach(B[v].g); })).then(function (ds) {
+    if (!con()) return false;
+    var anh = {}, mat = {}, kMat = '', viec = []; ten.forEach(function (v, i) { anh[v] = ds[i]; });
     MAT.forEach(function (m) {
       // Mặt đã lát y như vậy rồi thì dùng lại, khỏi lát lại
-      var tren = o.filter(function (r) { return r.m === m && B[r.v] && !r.an; }), k = [ma, m, m === 'san' && tren.length ? '' : self.tuong || ''].concat(tren.map(function (r) { var z = B[r.v]; return [r.x, r.y, r.w, r.h, z.g.ma, z.g.rong, z.g.dai, z.g.men, z.kieu, z.ngang, z.ron, anh[r.v].length].join(','); })).join('|');
-      self.kMat += k + '#'; if ((self.mat[m] = KHO_MAT.lay(k))) return;
+      var tren = o.filter(function (r) { return r.m === m && B[r.v] && !r.an; }), k = [ma, m, m === 'san' && tren.length ? '' : tuong || ''].concat(tren.map(function (r) { var z = B[r.v]; return [r.x, r.y, r.w, r.h, z.g.ma, z.g.rong, z.g.dai, z.g.men, z.kieu, z.ngang, z.ron, anh[r.v].length].join(','); })).join('|');
+      kMat += k + '#'; if ((mat[m] = KHO_MAT.lay(k))) return;
       var kt = coMat(P, m), s = Math.min(0.5, KT_MAT / (Math.max(kt[0], kt[1]) * 1000)), c = document.createElement('canvas');
       c.width = Math.round(kt[0] * 1000 * s); c.height = Math.round(kt[1] * 1000 * s); if (!tren.length) c.width = c.height = 4; // tường trơn một màu
       var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
-      x.fillStyle = 'rgb(' + (self.tuong || P.tuong).map(function (v) { return Math.round(v * 255); }).join(',') + ')'; x.fillRect(0, 0, c.width, c.height);
-      tren.forEach(function (r) { lat(x, s, r, B[r.v].g, anh[r.v], B[r.v], m !== 'san'); });
-      self.mat[m] = KHO_MAT.cat(k, thuNho(c));
+      x.fillStyle = 'rgb(' + (tuong || P.tuong).map(function (v) { return Math.round(v * 255); }).join(',') + ')'; x.fillRect(0, 0, c.width, c.height);
+      tren.forEach(function (r) { viec.push(function () { lat(x, s, r, B[r.v].g, anh[r.v], B[r.v], m !== 'san'); }); });
+      thuNho(c, viec, function (r) { mat[m] = KHO_MAT.cat(k, r); });
     });
-    return ten.filter(function (v) { return !anh[v].length; }).map(function (v) { return B[v].g.ma; });
+    return lamDan(viec, con).then(function (duoc) { return duoc && taiLop(ma, self.goc, self.cach); }).then(function (L) {
+      if (!L || !con()) return false;
+      self.phong = ma; self.o = o; self.B = B; self.mat = mat; self.kMat = kMat;
+      // cùng bộ ảnh phòng thì giữ nguyên, khỏi đọc lại điểm ảnh mỗi lần đổi gạch
+      if (!self.lop || L.some(function (z, i) { return z !== self.lop[i]; })) self.lop = L;
+      return ten.filter(function (v) { return !anh[v].length; }).map(function (v) { return B[v].g.ma; });
+    });
   });
 };
 BoVe.prototype.xoay = function (goc) { var self = this, ma = this.phong; this.goc = goc; return taiLop(ma, goc, this.cach).then(function (L) { if (self.goc !== goc || self.phong !== ma) return false; self.lop = L; return true; }); };
 function diemAnh(im, W, H) { var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H); return x.getImageData(0, 0, W, H).data; }
-BoVe.prototype.ve = function (W, H) {
-  W = Math.round(W); H = Math.round(H); var cv = this.cv, x = cv.getContext('2d'); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+// dan là hàm gọi khi xong: vẽ dần từng dải trong lúc rảnh để máy yếu không bị khựng; hình cũ giữ nguyên tới khi vẽ xong
+BoVe.prototype.dangVe = function () { return !!this.dan; };
+BoVe.prototype.thoi = function () { if (this.dan) { clearTimeout(this.dan.hen); this.dan = null; } };
+BoVe.prototype.ve = function (W, H, dan) {
+  this.thoi(); W = Math.round(W); H = Math.round(H); var cv = this.cv, x = cv.getContext('2d'), doiCo = function () { if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } }; if (!dan) doiCo();
   var kHinh = [this.phong, this.goc, W, H, this.kMat, this.lop && this.lop.map(function (i) { return i ? i.src : ''; })].join('~'), cu = KHO_HINH.lay(kHinh);
-  if (cu) { x.putImageData(cu, 0, 0); return true; }
+  if (cu) { doiCo(); x.putImageData(cu, 0, 0); if (dan) dan(); return true; }
   var L = this.lop, du = L && L[0] && L[1] && L[2], kh = this.phong + this.goc + W + 'x' + H + !!du;
   if (this.kh !== kh || this.khoLop !== L) { this.kh = kh; if (!this.kho || this.khoLop !== L) { this.kho = {}; this.khoLop = L; } this.px = this.kho[kh] || (this.kho[kh] = du ? L.map(function (i) { return diemAnh(i, W, H); }) : null); } // chưa có ảnh dựng sẵn thì vẽ phòng trống
   var px = this.px, S = px && px[0], Ph = px && px[1], D = px && px[2], im = x.createImageData(W, H), out = im.data;
@@ -180,7 +200,7 @@ BoVe.prototype.ve = function (W, H) {
   var st = 2 / W, ax = [r[0] * st, r[1] * st, r[2] * st], ay = [-u[0] * st, -u[1] * st, -u[2] * st];
   // trục ngang, trục dọc của từng mặt lát: [chiều u, chiều v, trục vuông góc]
   var TR = [[0, 2, 1], [0, 1, 2], [2, 1, 0], [2, 1, 0]];
-  for (var j = 0, o = 0; j < H; j++) for (var i = 0; i < W; i++, o += 4) {
+  var dong = function (j0, j1) { for (var j = j0, o = j0 * W * 4; j < j1; j++) for (var i = 0; i < W; i++, o += 4) {
     var al = D ? D[o + 3] / 255 : 0, cr = 242, cg = 242, cb = 240, bo = 0;
     if (al < 0.999) {
       var a = (i + 0.5) * st - 1, b = (H / 2 - j - 0.5) * st - q.le;
@@ -214,8 +234,14 @@ BoVe.prototype.ve = function (W, H) {
       }
     }
     out[o] = al ? D[o] * al + cr * (1 - al) : cr; out[o + 1] = al ? D[o + 1] * al + cg * (1 - al) : cg; out[o + 2] = al ? D[o + 2] * al + cb * (1 - al) : cb; out[o + 3] = 255;
-  }
-  x.putImageData(KHO_HINH.cat(kHinh, im), 0, 0); return true;
+  } };
+  var ra = function () { doiCo(); x.putImageData(KHO_HINH.cat(kHinh, im), 0, 0); };
+  if (!dan) { dong(0, H); ra(); return true; }
+  var self = this, j0 = 0, viec = this.dan = { chay: function (ms) {
+    var t = performance.now(); do { var j1 = Math.min(H, j0 + 8); dong(j0, j1); j0 = j1; } while (j0 < H && performance.now() - t < ms);
+    if (j0 < H) viec.hen = setTimeout(function () { viec.chay(10); }, 0); else { self.dan = null; ra(); dan(); }
+  } };
+  viec.hen = setTimeout(function () { viec.chay(10); }, 0); return true;
 };
 // Chạm vào hình (x,y từ 0 đến 1) -> tên vùng
 BoVe.prototype.cham = function (x, y) {
