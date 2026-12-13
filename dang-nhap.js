@@ -24,7 +24,7 @@ function phienSheet() {
   if (!(window.CAU_HINH && CAU_HINH.taiKhoan)) return null;
   var s = null; try { s = JSON.parse(localStorage.getItem(KHOA)); } catch (e) {}
   if (!s || !s.h || !(s.han > Date.now()) || !(s.sheet || timTk(s.u, s.h))) return null;
-  hoi(s.u, s.h).then(function (k) { if (!k || k.cho) return; if (k.ok) giu(s.u, s.h, k); else thoat(); });
+  if (s.sheet) hoi(s.u, s.h).then(function (k) { if (!k || k.cho) return; if (k.ok) giu(s.u, s.h, k); else thoat(); });
   return s.sheet ? { u: s.u, ten: s.ten, quyen: s.quyen, h: s.h } : timTk(s.u, s.h);
 }
 function cho() {
@@ -32,16 +32,18 @@ function cho() {
   if (tk) { document.documentElement.classList.add('da-vao'); return Promise.resolve(tk); }
   return new Promise(function (ok) {
     var f = document.getElementById('f-vao'), loi = document.getElementById('v-loi'), nut = f.querySelector('button[type=submit]');
+    var chu = nut.textContent, khoa = function (b) { nut.disabled = b; nut.textContent = b ? 'Đang kiểm tra…' : chu; };
     document.documentElement.classList.remove('da-vao');
     setTimeout(function () { document.getElementById('v-ten').focus(); }, 50);
     f.onsubmit = function (e) {
-      e.preventDefault(); loi.hidden = true; nut.disabled = true;
+      e.preventDefault(); loi.hidden = true; khoa(true);
       var u = document.getElementById('v-ten').value.trim().toLowerCase(), p = document.getElementById('v-mk').value;
       bam(u, p).then(function (h) { return hoi(u, h).then(function (k) {
-        var tk = k ? (k.ok ? { u: u, ten: k.ten, quyen: k.quyen, h: h } : null) : timTk(u, h); nut.disabled = false;
+        // tài khoản có trong tai-khoan.js vẫn vào được khi bảng tính chưa điền mật khẩu cho họ
+        var tk = k && k.ok ? { u: u, ten: k.ten, quyen: k.quyen, h: h } : timTk(u, h); khoa(false);
         if (!tk) { loi.textContent = k && k.cho ? 'Nhập sai nhiều lần. Đợi 10 phút rồi thử lại.' : !k && CAU_HINH.taiKhoan ? 'Chưa kiểm tra được tài khoản. Xem lại mạng rồi thử lại.' : 'Sai tên đăng nhập hoặc mật khẩu.'; loi.hidden = false; return; }
-        giu(u, h, k); document.documentElement.classList.add('da-vao'); ok(tk);
-      }); }).catch(function (er) { nut.disabled = false; loi.textContent = er.message; loi.hidden = false; });
+        giu(u, h, k && k.ok ? k : null); document.documentElement.classList.add('da-vao'); ok(tk);
+      }); }).catch(function (er) { khoa(false); loi.textContent = er.message; loi.hidden = false; });
     };
   });
 }

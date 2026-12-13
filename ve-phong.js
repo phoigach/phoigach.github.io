@@ -133,6 +133,17 @@ function taiLop(ma, goc, cach) {
   var k = ma + '-' + cach + '-' + goc; if (!cach || THIEU[k]) return lop(ma);
   return lop(ma + '-' + cach).then(function (L) { if (L[0] && L[1] && L[2]) return L; THIEU[k] = 1; return lop(ma); });
 }
+// Tải sẵn (và giải nén sẵn) ảnh phòng, ảnh mặt gạch mà khách có thể bấm tới
+function taiTruoc(ma, goc, cach, ds) {
+  return Promise.all([taiLop(ma, goc, cach)].concat((ds || []).map(taiGach))).then(function (A) {
+    return Promise.all([].concat.apply([], A).map(function (i) { return i && i.decode ? i.decode().catch(function () {}) : 0; }));
+  });
+}
+// Kho nhớ có giới hạn: bỏ món lâu không dùng
+function Kho(n) { this.n = n; this.m = new Map(); }
+Kho.prototype.lay = function (k) { var v = this.m.get(k); if (v) { this.m.delete(k); this.m.set(k, v); } return v; };
+Kho.prototype.cat = function (k, v) { this.m.delete(k); this.m.set(k, v); if (this.m.size > this.n) this.m.delete(this.m.keys().next().value); return v; };
+var KHO_MAT = new Kho(NHE ? 6 : 10), KHO_HINH = new Kho(NHE ? 8 : 14);
 // B = { vùng: {g, kieu, ngang, ron} }. Trả về danh sách mã không tải được ảnh, hoặc false nếu có lượt mới hơn.
 BoVe.prototype.lat = function (ma, B) {
   var P = PHONG[ma], self = this, lan = ++this.luot, o = P.o(B), ten = Object.keys(B).filter(function (v) { return B[v]; });
@@ -140,13 +151,17 @@ BoVe.prototype.lat = function (ma, B) {
     if (lan !== self.luot) return false;
     var ds = r[0], anh = {}; ten.forEach(function (v, i) { anh[v] = ds[i]; });
     self.phong = ma; self.o = o; self.B = B; self.lop = r[1];
+    self.kMat = '';
     MAT.forEach(function (m) {
+      // Mặt đã lát y như vậy rồi thì dùng lại, khỏi lát lại
+      var tren = o.filter(function (r) { return r.m === m && B[r.v] && !r.an; }), k = [ma, m, m === 'san' && tren.length ? '' : self.tuong || ''].concat(tren.map(function (r) { var z = B[r.v]; return [r.x, r.y, r.w, r.h, z.g.ma, z.g.rong, z.g.dai, z.g.men, z.kieu, z.ngang, z.ron, anh[r.v].length].join(','); })).join('|');
+      self.kMat += k + '#'; if ((self.mat[m] = KHO_MAT.lay(k))) return;
       var kt = coMat(P, m), s = Math.min(0.5, KT_MAT / (Math.max(kt[0], kt[1]) * 1000)), c = document.createElement('canvas');
-      c.width = Math.round(kt[0] * 1000 * s); c.height = Math.round(kt[1] * 1000 * s);
+      c.width = Math.round(kt[0] * 1000 * s); c.height = Math.round(kt[1] * 1000 * s); if (!tren.length) c.width = c.height = 4; // tường trơn một màu
       var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
       x.fillStyle = 'rgb(' + (self.tuong || P.tuong).map(function (v) { return Math.round(v * 255); }).join(',') + ')'; x.fillRect(0, 0, c.width, c.height);
-      o.forEach(function (r) { if (r.m === m && B[r.v] && !r.an) lat(x, s, r, B[r.v].g, anh[r.v], B[r.v], m !== 'san'); });
-      self.mat[m] = thuNho(c);
+      tren.forEach(function (r) { lat(x, s, r, B[r.v].g, anh[r.v], B[r.v], m !== 'san'); });
+      self.mat[m] = KHO_MAT.cat(k, thuNho(c));
     });
     return ten.filter(function (v) { return !anh[v].length; }).map(function (v) { return B[v].g.ma; });
   });
@@ -155,6 +170,8 @@ BoVe.prototype.xoay = function (goc) { var self = this, ma = this.phong; this.go
 function diemAnh(im, W, H) { var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H); return x.getImageData(0, 0, W, H).data; }
 BoVe.prototype.ve = function (W, H) {
   W = Math.round(W); H = Math.round(H); var cv = this.cv, x = cv.getContext('2d'); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  var kHinh = [this.phong, this.goc, W, H, this.kMat, this.lop && this.lop.map(function (i) { return i ? i.src : ''; })].join('~'), cu = KHO_HINH.lay(kHinh);
+  if (cu) { x.putImageData(cu, 0, 0); return true; }
   var L = this.lop, du = L && L[0] && L[1] && L[2], kh = this.phong + this.goc + W + 'x' + H + !!du;
   if (this.kh !== kh || this.khoLop !== L) { this.kh = kh; if (!this.kho || this.khoLop !== L) { this.kho = {}; this.khoLop = L; } this.px = this.kho[kh] || (this.kho[kh] = du ? L.map(function (i) { return diemAnh(i, W, H); }) : null); } // chưa có ảnh dựng sẵn thì vẽ phòng trống
   var px = this.px, S = px && px[0], Ph = px && px[1], D = px && px[2], im = x.createImageData(W, H), out = im.data;
@@ -198,7 +215,7 @@ BoVe.prototype.ve = function (W, H) {
     }
     out[o] = al ? D[o] * al + cr * (1 - al) : cr; out[o + 1] = al ? D[o + 1] * al + cg * (1 - al) : cg; out[o + 2] = al ? D[o + 2] * al + cb * (1 - al) : cb; out[o + 3] = 255;
   }
-  x.putImageData(im, 0, 0); return true;
+  x.putImageData(KHO_HINH.cat(kHinh, im), 0, 0); return true;
 };
 // Chạm vào hình (x,y từ 0 đến 1) -> tên vùng
 BoVe.prototype.cham = function (x, y) {
@@ -212,5 +229,5 @@ BoVe.prototype.cham = function (x, y) {
   return kq;
 };
 
-window.VePhong = { NHE: NHE, BoVe: BoVe, GOC: GOC, mayQuay: mayQuay, PHONG: PHONG, lat: lat, taiGach: taiGach };
+window.VePhong = { NHE: NHE, BoVe: BoVe, GOC: GOC, mayQuay: mayQuay, PHONG: PHONG, lat: lat, taiGach: taiGach, taiTruoc: taiTruoc };
 })();

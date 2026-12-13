@@ -127,9 +127,24 @@ function dungHinh() {
   return bv.lat(phong, boVe()).then(function (thieu) {
     if (thieu === false || lan !== lanVe) return;
     if (thieu.length) bao(thieu.length > 1 ? 'Chưa tải được ảnh ' + thieu.length + ' mẫu gạch, đang vẽ bằng màu gần đúng.' : 'Chưa tải được ảnh ' + thieu[0] + ', đang vẽ bằng màu gần đúng.');
-    veLai(true);
+    veLai(true); henTaiTruoc();
   }).then(function () { if (lan === lanVe) $('dang').hidden = true; })
     .catch(function (e) { console.error(e); $('dang').hidden = true; bao('Chưa dựng được hình. Kiểm tra mạng rồi thử lại.'); });
+}
+// Hình đang xem xong rồi thì tải sẵn phía sau: phong cách khác của phòng này, hai góc bên, rồi các phòng khác
+var henTruoc, daTruoc = {}, lanTruoc = 0;
+function henTaiTruoc() {
+  var mang = navigator.connection || {}; if (mang.saveData || /2g/.test(mang.effectiveType || '')) return;
+  clearTimeout(henTruoc); var lan = ++lanTruoc, ds = [], p0 = phong, c0 = CACH[p0];
+  var gach = function (st, p) { var b = boCach(st, p); return Object.keys(b).map(function (v) { return b[v].g; }); };
+  var them = function (p, g, st, t) { ds.push([p, g, st, t]); };
+  cachCua(p0).forEach(function (st) { if (st !== c0) them(p0, 1, st, gach(st, p0)); });
+  them(p0, 0, c0, []); them(p0, 2, c0, []);
+  ['tam', 'bep', 'ngu', 'khach'].forEach(function (p) { if (p !== p0) them(p, 1, CACH[p], Object.keys(BO[p]).filter(function (v) { return BO[p][v]; }).map(function (v) { return BO[p][v].g; })); });
+  henTruoc = setTimeout(function tiep() {
+    var x; while ((x = ds.shift()) && daTruoc[x.slice(0, 3)]); if (!x || lan !== lanTruoc) return;
+    VePhong.taiTruoc(x[0], x[1], x[2], x[3]).then(function () { daTruoc[x.slice(0, 3)] = 1; setTimeout(tiep, 30); }, function () {});
+  }, 400);
 }
 // Vẽ nhanh bản nhỏ trước cho thấy ngay, rồi vẽ nét ở khung hình sau
 var henNet;
