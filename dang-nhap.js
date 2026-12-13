@@ -1,7 +1,8 @@
 // Đăng nhập bằng danh sách trong tai-khoan.js. Mật khẩu không lưu dạng chữ, chỉ lưu mã băm SHA-256.
 (function () {
 'use strict';
-var KHOA = 'pg_tk', NGAY = 30;
+// Đăng nhập một lần là máy nhớ luôn (gia hạn mỗi lần mở app), tới khi bấm Thoát hoặc tài khoản bị khoá/xoá.
+var KHOA = 'pg_tk', NGAY = 3650;
 function hex(b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
 function bam(u, p) {
   if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error('Trình duyệt không hỗ trợ, hãy mở bằng Chrome, Safari hoặc Edge bản mới.'));
@@ -9,7 +10,7 @@ function bam(u, p) {
 }
 function ds() { return (window.TAI_KHOAN || []).filter(function (x) { return !x.khoa; }); }
 function timTk(u, h) { return ds().find(function (x) { return x.u.toLowerCase() === u && x.h === h; }) || null; }
-function phien() { try { var s = JSON.parse(localStorage.getItem(KHOA)); if (s && s.han > Date.now()) return timTk(s.u, s.h); } catch (e) {} return null; }
+function phien() { try { var s = JSON.parse(localStorage.getItem(KHOA)); if (s && s.han > Date.now()) { var tk = timTk(s.u, s.h); if (tk) { s.han = Date.now() + NGAY * 864e5; localStorage.setItem(KHOA, JSON.stringify(s)); } return tk; } } catch (e) {} return null; }
 function cho() {
   var tk = phien();
   if (tk) { document.documentElement.classList.add('da-vao'); return Promise.resolve(tk); }
