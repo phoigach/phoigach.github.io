@@ -18,12 +18,13 @@ var MAC_DINH = {
 var M2_VUON = { nen: 30, tuong: 12 };
 // Thư viện phong cách: mỗi phòng 4 mẫu. bo = mã gạch theo vùng, tuong = màu sơn phần tường không ốp (0..1)
 var PHONG_CACH = {
+  sangam: { ten: 'Sang trọng ấm', mo: 'Gỗ ấm, đèn hắt, đá vân vàng, nhẹ nhàng cao cấp', mau: ['#EFE6D8', '#C9A97C', '#6B4A33', '#C9A04A'], tuong: [0.93, 0.88, 0.8] },
   modern: { ten: 'Modern', mo: 'Hiện đại, tối giản, tinh tế, tiện nghi', mau: ['#F4F4F2', '#B3B1AC', '#8A8680', '#3B3A38'], tuong: [0.91, 0.91, 0.9] },
   scandinavian: { ten: 'Scandinavian', mo: 'Bắc Âu, nhẹ nhàng, thoáng sáng, gần gũi', mau: ['#F7F5F0', '#DCC7A8', '#C8A06A', '#7E8F6E'], tuong: [0.95, 0.93, 0.89] },
   indochine: { ten: 'Indochine', mo: 'Đông Dương, hoài cổ, tinh hoa, sang trọng', mau: ['#F3EBDD', '#3F5B45', '#7A4A2A', '#C9A04A'], tuong: [0.94, 0.9, 0.81] },
   luxury: { ten: 'Luxury', mo: 'Sang trọng, đẳng cấp, tinh xảo, hiện đại', mau: ['#EFEDEA', '#D3BC94', '#8C8986', '#1F1F1F'], tuong: [0.91, 0.87, 0.81] }
 };
-var BO_CACH = {"modern": {"khach": {"nen": "8080PHARAON006", "nhan": "100MOMENT002"}, "ngu": {"nen": "8080ROME002", "nhan": "100MOMENT004"}, "bep": {"nen": "8080THIENTHACH002", "duoi": "4080SAPA001"}, "tam": {"nen": "4080GECKO003", "duoi": "4080SAPA008", "tren": "4080SAPA001"}, "vuon": {"nen": "4080GECKO004", "tuong": "100MOMENT004"}}, "scandinavian": {"khach": {"nen": "20120BANYAN001", "nhan": "8080BARI001"}, "ngu": {"nen": "20120BANYAN002", "nhan": "6060HONKHOAI006"}, "bep": {"nen": "2080BANYAN001", "duoi": "3060NOBLE002"}, "tam": {"nen": "2080BANYAN001", "duoi": "6060HONKHOAI008", "tren": "6060HONKHOAI006"}, "vuon": {"nen": "3060GECKO016", "tuong": "4080TRAVERTINE002"}}, "indochine": {"khach": {"nen": "20120BANYAN003", "nhan": "2020HOAMY009"}, "ngu": {"nen": "20120BANYAN005", "nhan": "2020VINTAGE001"}, "bep": {"nen": "20120BANYAN004", "duoi": "1530DIAMOND010"}, "tam": {"nen": "2080BANYAN003", "duoi": "1530DIAMOND010", "vien": "2020HOAMY009", "tren": "1530DIAMOND003"}, "vuon": {"nen": "4040CLG001", "tuong": "1020ROCK014"}}, "luxury": {"khach": {"nen": "8080CATANIA001", "nhan": "60120LANGBIANG007"}, "ngu": {"nen": "8080STONE003", "nhan": "100STONE001"}, "bep": {"nen": "100STONE001", "duoi": "60120STONE003"}, "tam": {"nen": "6060HONKHOAI013", "duoi": "60120LANGBIANG007", "tren": "60120STONE003"}, "vuon": {"nen": "6060HONKHOAI010", "tuong": "60120STONE003"}}};
+var BO_CACH = {"sangam": {"khach": {"nen": "8080CATANIA003-FP-H+", "nhan": "60120STONE003-FP-H+"}, "ngu": {"nen": "8080CATANIA003-FP-H+", "nhan": "60120LANGBIANG001FP-H+"}, "bep": {"nen": "8080CATANIA003-FP-H+", "duoi": "60120LANGBIANG001FP-H+"}, "tam": {"nen": "6060HONKHOAI007", "duoi": "60120LANGBIANG001FP-H+", "tren": "60120LANGBIANG001FP-H+", "nhan": "60120LANGBIANG008FP-H+"}}, "modern": {"khach": {"nen": "8080PHARAON006", "nhan": "100MOMENT002"}, "ngu": {"nen": "8080ROME002", "nhan": "100MOMENT004"}, "bep": {"nen": "8080THIENTHACH002", "duoi": "4080SAPA001"}, "tam": {"nen": "4080GECKO003", "duoi": "4080SAPA008", "tren": "4080SAPA001"}, "vuon": {"nen": "4080GECKO004", "tuong": "100MOMENT004"}}, "scandinavian": {"khach": {"nen": "20120BANYAN001", "nhan": "8080BARI001"}, "ngu": {"nen": "20120BANYAN002", "nhan": "6060HONKHOAI006"}, "bep": {"nen": "2080BANYAN001", "duoi": "3060NOBLE002"}, "tam": {"nen": "2080BANYAN001", "duoi": "6060HONKHOAI008", "tren": "6060HONKHOAI006"}, "vuon": {"nen": "3060GECKO016", "tuong": "4080TRAVERTINE002"}}, "indochine": {"khach": {"nen": "20120BANYAN003", "nhan": "2020HOAMY009"}, "ngu": {"nen": "20120BANYAN005", "nhan": "2020VINTAGE001"}, "bep": {"nen": "20120BANYAN004", "duoi": "1530DIAMOND010"}, "tam": {"nen": "2080BANYAN003", "duoi": "1530DIAMOND010", "vien": "2020HOAMY009", "tren": "1530DIAMOND003"}, "vuon": {"nen": "4040CLG001", "tuong": "1020ROCK014"}}, "luxury": {"khach": {"nen": "8080CATANIA001", "nhan": "60120LANGBIANG007"}, "ngu": {"nen": "8080STONE003", "nhan": "100STONE001"}, "bep": {"nen": "100STONE001", "duoi": "60120STONE003"}, "tam": {"nen": "6060HONKHOAI013", "duoi": "60120LANGBIANG007", "tren": "60120STONE003"}, "vuon": {"nen": "6060HONKHOAI010", "tuong": "60120STONE003"}}};
 var CACH = {}, TRUOC = {};
 var KIEU = { thang: 'Thẳng', sole2: 'So le 1/2', sole3: 'So le 1/3', cheo: 'Chéo 45°', xuongca: 'Xương cá' };
 var HAO = { thang: CAU_HINH.haoHut, sole2: CAU_HINH.haoHut + 2, sole3: CAU_HINH.haoHut + 2, cheo: CAU_HINH.haoHut + 5, xuongca: CAU_HINH.haoHut + 7 };
@@ -176,7 +177,7 @@ function vePhongTab() {
   if (document.documentElement.classList.contains('cao-cap')) {
     $('phong').innerHTML = NHOM_PHONG.map(function (n) {
       return '<p class="nhom">' + n[0] + '</p>' + n[1].filter(function (p) { return VUNG[p]; }).map(function (p) {
-        return '<button role="tab" data-p="' + p + '" aria-selected="' + (p === phong) + '"><span class="anh-p" style="background-image:url(phong-cach/' + (CACH[p] || 'modern') + '-' + p + '.webp)"></span><span>' + tenPhong(p) + '<small>' + VUNG[p].map(function (x) { return x[1]; }).join(' · ') + '</small></span></button>';
+        return '<button role="tab" data-p="' + p + '" aria-selected="' + (p === phong) + '"><span class="anh-p" style="background-image:url(phong-cach/' + (CACH[p] || cachCua(p)[0]) + '-' + p + '.webp)"></span><span>' + tenPhong(p) + '<small>' + VUNG[p].map(function (x) { return x[1]; }).join(' · ') + '</small></span></button>';
       }).join('');
     }).join('');
     return;
@@ -297,6 +298,7 @@ function mo1(o, p) {
   }); return r;
 }
 function doi(moiGoi) { veHet(moiGoi); ghiTam(); return dungHinh(); }
+function cachCua(p) { return Object.keys(PHONG_CACH).filter(function (st) { return BO_CACH[st][p]; }); }
 function boCach(st, p) { var o = {}; Object.keys(BO_CACH[st][p]).forEach(function (v) { var g = tim(BO_CACH[st][p][v]); if (g && GoiY.hopVung(g, p, v)) o[v] = dat(g, v, null); }); return o; }
 function apDung(st, p) {
   phong = p; BO[p] = boCach(st, p); M2[p] = {}; CACH[p] = st; vung = 'nen'; vong = 0; iAnh = 0; cheDo = 'phong';
@@ -306,7 +308,7 @@ function apDung(st, p) {
 }
 function chamMau(m) { return '<span class="cham">' + m.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span>'; }
 function veCach() {
-  $('ds-cach').innerHTML = Object.keys(PHONG_CACH).map(function (st) {
+  $('ds-cach').innerHTML = cachCua(phong).map(function (st) {
     var c = PHONG_CACH[st];
     return '<button class="cach" data-st="' + st + '" aria-pressed="' + (CACH[phong] === st) + '"><i style="background-image:url(phong-cach/' + st + '-' + phong + '.webp)"></i><b>' + c.ten + '</b><small class="mo-cach">' + c.mo + '</small>' + chamMau(c.mau) + '</button>';
   }).join('');
@@ -314,7 +316,7 @@ function veCach() {
 var thuVien = 'khach';
 function veThuVien() {
   $('tv-phong').innerHTML = Object.keys(VUNG).map(function (p) { return '<button role="tab" data-p="' + p + '" aria-selected="' + (p === thuVien) + '">' + icon(ICON_PHONG[p]) + '<span>' + tenPhong(p) + '</span></button>'; }).join('');
-  $('tv-ds').innerHTML = Object.keys(PHONG_CACH).map(function (st) {
+  $('tv-ds').innerHTML = cachCua(thuVien).map(function (st) {
     var c = PHONG_CACH[st], b = BO_CACH[st][thuVien];
     var gach = VUNG[thuVien].filter(function (x) { return b[x[0]]; }).map(function (x) { var g = tim(b[x[0]]); return g ? '<li><span class="o" style="background-color:rgb(' + g.rgb + ');background-image:url(' + g.anh[0] + ')"></span><span><small>' + x[1] + '</small><b>' + esc(g.ma) + '</b></span></li>' : ''; }).join('');
     return '<article class="tv-the"><img src="phong-cach/' + st + '-' + thuVien + '.webp" alt="' + c.ten + ' – ' + tenPhong(thuVien) + '" loading="lazy"><div><h3 class="serif">' + c.ten + '</h3><p>' + c.mo + '</p>' + chamMau(c.mau) + '<ul>' + gach + '</ul><button class="nut rong" data-ap="' + st + '">Phối gạch theo mẫu này</button></div></article>';
@@ -586,6 +588,8 @@ DangNhap.cho().then(function (tk) {
     var o = {}; Object.keys(MAC_DINH[p]).forEach(function (v) { var g = tim(MAC_DINH[p][v]); if (g) o[v] = dat(g, v, null); });
     var c = cu && cu.bo && mo1(cu.bo[p], p); if (c && c.nen && !GoiY.hopVung(c.nen.g, p, 'nen')) c = null; BO[p] = c && c.nen ? c : o; if (c && c.nen && cu.m2) M2[p] = cu.m2[p] || {};
   });
+  // Lần đầu mở app: 4 phòng trong nhà hiện phong cách đứng đầu danh sách
+  if (!cu) Object.keys(MAC_DINH).forEach(function (p) { var st = cachCua(p)[0]; if (BO_CACH.sangam[p]) { BO[p] = boCach(st, p); CACH[p] = st; } });
   if (cu && VUNG[cu.phong]) phong = cu.phong;
   if (cu && cu.cach) Object.keys(cu.cach).forEach(function (p) { if (VUNG[p] && PHONG_CACH[cu.cach[p]]) CACH[p] = cu.cach[p]; });
   try { lk = location.hash.indexOf('#b=') === 0 && JSON.parse(decodeURIComponent(location.hash.slice(3))); } catch (e) { lk = null; }
