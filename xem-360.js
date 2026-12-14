@@ -65,6 +65,7 @@ Xem.prototype.tai = function () {
   return Promise.all([taiAnh(dg + 'sang.webp'), taiAnh(dg + (net & 1 ? 'phan2-nho.webp' : 'phan.webp')), taiAnh(dg + td + '-nho.webp')]).then(function (L) {
     L.forEach(function (im, i) { self.nap(i, im); });
     var W = 512, H = 256, A = L.map(function (im) { return doc(im, W, H); }), n = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], R = self.P.R, c = self.P.may;
+    self.al = A[2];
     for (var j = 0; j < H; j++) for (var i = 0; i < W; i++) {
       var o = (j * W + i) * 4; if (A[2][o + 3] > 12) continue;
       var lo = ((i + 0.5) / W - 0.5) * 2 * Math.PI, la = (0.5 - (j + 0.5) / H) * Math.PI, w = Math.cos(la), d = [Math.sin(lo) * w, Math.sin(la), -Math.cos(lo) * w];
@@ -122,7 +123,12 @@ Xem.prototype.chieu = function (p) {
   if (this.hk || !this.k) return null; var cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pit), sp = Math.sin(this.pit), c = this.P.may, d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
   var tich = function (a) { return a[0] * d[0] + a[1] * d[1] + a[2] * d[2]; }, z = tich([sy * cp, sp, -cy * cp]); if (z <= 0.05) return null;
   var X = (tich([cy, 0, sy]) / z / (this.k * this.tl) + 1) / 2, Y = (1 - tich([-sy * sp, cp, cy * sp]) / z / this.k) / 2;
-  return X < 0.04 || X > 0.96 || Y < 0.12 || Y > 0.88 ? null : [X, Y];
+  return X < 0.04 || X > 0.96 || Y < 0.12 || Y > 0.95 ? null : [X, Y];
+};
+// Điểm này có bị đồ đạc che không (xem trên ảnh đồ đạc thu nhỏ), để nhãn mã luôn nằm trên mặt gạch
+Xem.prototype.che = function (p) {
+  if (!this.al) return false; var c = this.P.may, x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2], i = Math.floor((Math.atan2(x, -z) / 2 / Math.PI + 0.5) * 512) & 511, j = Math.min(255, Math.floor((0.5 - Math.atan2(y, Math.hypot(x, z)) / Math.PI) * 256));
+  return this.al[(j * 512 + i) * 4 + 3] > 60;
 };
 // Điểm chạm (0..1): 'nen', null (trần) hoặc [độ cao trên tường]
 Xem.prototype.cham = function (x, y) {
@@ -153,13 +159,14 @@ function mo(o) {
   };
   var diemNhan = function (k) {
     var R = P.R, c = P.may, cao = k === 'nen' ? 0 : k === 'tren' ? Math.min(R[1] - 0.35, 2.2) : k === 'vien' ? CAO_DUOI / 1000 + (B.vien.ngang ? B.vien.g.rong : B.vien.g.dai) / 2000 : ba() ? 0.65 : 1.55;
-    if (k === 'nen') { var l = []; for (var i = 0; i < 8; i++) [1.4, 2.4].forEach(function (r) { l.push([Math.max(0.4, Math.min(R[0] - 0.4, c[0] + Math.cos(i * Math.PI / 4) * r)), 0, Math.max(0.4, Math.min(R[2] - 0.4, c[2] + Math.sin(i * Math.PI / 4) * r))]); }); return l; }
-    return [[0.02, cao, R[2] / 2], [R[0] - 0.02, cao, R[2] / 2], [R[0] / 2, cao, 0.02], [R[0] / 2, cao, R[2] - 0.02]];
+    var l = [], i, them = function (p) { if (!x.che(p)) l.push(p); };
+    if (k === 'nen') { for (i = 0; i < 16; i++) [0.9, 1.4, 2, 2.7].forEach(function (r) { them([Math.max(0.3, Math.min(R[0] - 0.3, c[0] + Math.cos(i * Math.PI / 8) * r)), 0, Math.max(0.3, Math.min(R[2] - 0.3, c[2] + Math.sin(i * Math.PI / 8) * r))]); }); return l; }
+    for (i = 1; i < 10; i++) { var u = i / 10; them([0.02, cao, R[2] * u]); them([R[0] - 0.02, cao, R[2] * u]); them([R[0] * u, cao, 0.02]); them([R[0] * u, cao, R[2] - 0.02]); } return l;
   };
   var datNhan = function () {
     if (!x) return; [].forEach.call(nhans.children, function (n) {
-      var tot = null, kc = 9; if (!anNhan && x.san) diemNhan(n.dataset.v).forEach(function (p) { var q = x.chieu(p); if (q) { var e = Math.hypot(q[0] - 0.5, q[1] - 0.5); if (e < kc) { kc = e; tot = q; } } });
-      n.hidden = !tot; if (tot) { var W = nhans.clientWidth, w = n.offsetWidth, l = tot[0] * W; n.style.left = Math.max(26, Math.min(W - w + 14, l)).toFixed(1) + 'px'; n.style.top = (tot[1] * 100).toFixed(2) + '%'; }
+      var tot = null, kc = 9, neo = ''; if (!anNhan && x.san) diemNhan(n.dataset.v).forEach(function (p) { var q = x.chieu(p); if (q) { var e = Math.hypot(q[0] - 0.5, q[1] - 0.5) - (n.neo === String(p) ? 0.12 : 0); if (e < kc) { kc = e; tot = q; neo = String(p); } } });
+      n.neo = neo; n.hidden = !tot; if (tot) { var W = nhans.clientWidth, w = n.offsetWidth, l = tot[0] * W; n.style.left = Math.max(26, Math.min(W - w + 14, l)).toFixed(1) + 'px'; n.style.top = (tot[1] * 100).toFixed(2) + '%'; }
     });
   };
   nhans.onclick = function (e) { var b = e.target.closest('.x-nhan'); if (!b || o.chiXem) return; dungXoay(); v = b.dataset.v; hien = 24; veTab(); veDs(); ds.scrollLeft = 0; bao('Chọn mã mới bên dưới để thay ' + (v === 'tuong' && ba() ? 'tường dưới' : TEN[v].toLowerCase()) + '.', 2500); };
