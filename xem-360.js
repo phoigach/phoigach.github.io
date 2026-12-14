@@ -11,7 +11,7 @@ var DOI_TEP_360 = { 'khach-sangam360': 'khach-sangam360b', 'bep-sangam360': 'bep
 // DO_MOI_360: phòng có cảnh ngoài cửa sổ mới, chỉ lớp đồ đạc đổi (tệp -do2, -do2-nho)
 var DO_MOI_360 = { 'bep-heritage360': 1, 'bep-luxury360': 1, 'bep-marblekim360': 1, 'bep-modern360': 1, 'khach-heritage360': 1, 'khach-luxury360': 1, 'khach-marblekim360': 1, 'khach-modern360': 1, 'ngu-heritage360': 1, 'ngu-luxury360': 1, 'ngu-marblekim360': 1, 'ngu-modern360': 1, 'ngu-sangam360': 1, 'tam-sangam360': 1 };
 // NET_360: lớp dựng lại nét hơn. 1 = phản chiếu (tệp -phan2, -phan2-nho), 2 = ánh sáng trên gạch (tệp -sang2, chỉ máy tính tải)
-var NET_360 = {};
+var NET_360 = { 'tam-sangam360': 3 };
 var CACH_360 = ['sangam', 'marblekim', 'heritage', 'luxury', 'modern', 'scandinavian', 'indochine', 'tancodien'], PHONG_360 = {
   khach: { ten: 'Phòng khách', R: [5.6, 2.8, 5.6], may: [3.15, 1.45, 3.0], nhin: [-0.35, -0.08] },
   ngu: { ten: 'Phòng ngủ', R: [4.6, 2.8, 5.6], may: [2.7, 1.45, 3.5], nhin: [-0.12, -0.12] },
