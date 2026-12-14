@@ -163,7 +163,8 @@ function guiLink360(u, p, B, chup, cach) {
   return anhKhung(p, cach, B, chup).then(function (anh) {
     if (!anh) return gui(u);
     var h = u.slice(u.indexOf('#') + 1), may = CAU_HINH.link360.replace(/\/$/, '');
-    return fetch(may + '/up', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ anh: anh, p: p, c: cach, t: (PHONG_CACH[cach] || {}).ten || '', h: h }) })
+    var huy = new AbortController(); setTimeout(function () { huy.abort(); }, 8000);
+    return fetch(may + '/up', { signal: huy.signal, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ anh: anh, p: p, c: cach, t: (PHONG_CACH[cach] || {}).ten || '', h: h }) })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { linkSan[u] = may + '/x/' + d.id; return gui(linkSan[u]); }, function () { return gui(u); });
   });
 }
@@ -180,11 +181,11 @@ function anhKhung(p, cach, B, chup) {
       var bo = function (X, Y, w, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + w, r); x.arcTo(X + w, Y + w, X, Y + w, r); x.arcTo(X, Y + w, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
       if (A[1]) { x.save(); bo(32, H - 140, 108, 22); x.clip(); x.drawImage(A[1], 32, H - 140, 108, 108); x.restore(); }
       var cat = function (t, w) { if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
-      x.textBaseline = 'alphabetic'; x.fillStyle = '#EBD7AE'; x.font = '700 40px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText(cat(tenPhong(p) + ' 360° · ' + ((PHONG_CACH[cach] || {}).ten || ''), 600), 162, H - 88);
+      x.textBaseline = 'alphabetic'; x.fillStyle = '#EBD7AE'; var td = tenPhong(p) + ' 360° · ' + ((PHONG_CACH[cach] || {}).ten || ''), cd = 41; do { x.font = '700 ' + (--cd) + 'px "Be Vietnam Pro",system-ui,sans-serif'; } while (cd > 26 && x.measureText(td).width > 600); x.fillText(cat(td, 602), 162, H - 88);
       x.fillStyle = '#E8E4DC'; x.font = '400 24px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText('Phối Gạch · Đồng Tâm', 164, H - 46);
       [['Nền', B.nen.g.ma, A[2]], ['Tường', B.tuong.g.ma, A[3]]].forEach(function (r, i) {
         var X = 790, Y = H - 150 + i * 64; if (r[2]) { x.save(); bo(X, Y, 52, 8); x.clip(); x.drawImage(r[2], X, Y, 52, 52); x.restore(); }
-        x.fillStyle = '#C9C3B8'; x.font = '400 18px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText(r[0], X + 64, Y + 20); x.fillStyle = '#fff'; x.font = '700 22px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText(cat(r[1], 330), X + 64, Y + 46);
+        x.fillStyle = '#C9C3B8'; x.font = '400 18px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText(r[0], X + 64, Y + 20); x.fillStyle = '#fff'; var co = 23; do { x.font = '700 ' + (--co) + 'px "Be Vietnam Pro",system-ui,sans-serif'; } while (co > 13 && x.measureText(r[1]).width > 330); x.fillText(cat(r[1], 332), X + 64, Y + 46);
       });
       var q = 0.85, d = c.toDataURL('image/jpeg', q); while (d.length > 600000 && q > 0.5) { q -= 0.1; d = c.toDataURL('image/jpeg', q); } return d;
     });
