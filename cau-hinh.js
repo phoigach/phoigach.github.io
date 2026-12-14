@@ -6,7 +6,7 @@ var CAU_HINH = {
   // Google Sheet chứa mã gạch + giá niêm yết. Sửa giá, kích thước, bề mặt, màu, vân trên Sheet là app đổi theo; ghi X ở cột Ẩn để ẩn mã.
   sheet: '1aCCNp4kD3rKFIdHDl6ppc-dlLEz3f0PiTsNT1I1rj08',
   // Máy chủ nhỏ (Cloudflare) lưu ảnh góc đang xem để khung Zalo hiện đúng gạch. Để trống thì khung hiện ảnh mẫu của phòng.
-  link360: '',
+  link360: 'https://phoigach-link.luulybebongzzz.workers.dev',
   // Địa chỉ Apps Script của bảng tính tài khoản (riêng tư). Để trống thì dùng tai-khoan.js.
   taiKhoan: 'https://script.google.com/macros/s/AKfycby25Mg6SdCkg4dHY7M9As0EASuq46_Ea_0AAsRHtXNU7kD6YTT2jEJkP_BM2-fFLklkcg/exec'
 };
