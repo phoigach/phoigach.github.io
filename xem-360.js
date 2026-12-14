@@ -10,7 +10,7 @@ var V = window.VePhong, NHE = V.NHE, DEU = 0.62, GIU_MAU = 0.12;
 var DOI_TEP_360 = { 'khach-sangam360': 'khach-sangam360b' };
 // DO_MOI_360: phòng có cảnh ngoài cửa sổ mới, chỉ lớp đồ đạc đổi (tệp -do2, -do2-nho)
 var DO_MOI_360 = { 'bep-sangam360': 1, 'ngu-sangam360': 1, 'tam-sangam360': 1 };
-var CACH_360 = ['sangam', 'marblekim', 'heritage', 'luxury', 'modern', 'scandinavian', 'indochine'], PHONG_360 = {
+var CACH_360 = ['sangam', 'marblekim', 'heritage', 'luxury', 'modern', 'scandinavian', 'indochine', 'tancodien'], PHONG_360 = {
   khach: { ten: 'Phòng khách', R: [5.6, 2.8, 5.6], may: [3.15, 1.45, 3.0], nhin: [-0.35, -0.08] },
   ngu: { ten: 'Phòng ngủ', R: [4.6, 2.8, 5.6], may: [2.7, 1.45, 3.5], nhin: [-0.12, -0.12] },
   bep: { ten: 'Phòng bếp', R: [4.2, 2.7, 3.9], may: [2.75, 1.45, 2.45], nhin: [-0.35, -0.1] },
