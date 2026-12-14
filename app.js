@@ -446,13 +446,39 @@ function veCach() {
   }).join('');
 }
 var thuVien = 'khach';
+// Ảnh thư viện chụp từ chính phòng trong app, lát đúng bộ gạch ghi bên dưới; sân vườn chỉ có ảnh nhỏ
+function anhTV(st, p, lon) { return p === 'vuon' ? 'phong-cach/' + st + '-vuon.webp' : 'phong-cach-lon/' + st + '-' + p + (lon ? '' : '-nho') + '.webp'; }
 function veThuVien() {
   $('tv-phong').innerHTML = Object.keys(VUNG).map(function (p) { return '<button role="tab" data-p="' + p + '" aria-selected="' + (p === thuVien) + '">' + icon(ICON_PHONG[p]) + '<span>' + tenPhong(p) + '</span></button>'; }).join('');
   $('tv-ds').innerHTML = cachCua(thuVien).map(function (st) {
     var c = PHONG_CACH[st], b = BO_CACH[st][thuVien];
     var gach = VUNG[thuVien].filter(function (x) { return b[x[0]]; }).map(function (x) { var g = tim(b[x[0]]); return g ? '<li><span class="o" style="background-color:rgb(' + g.rgb + ');background-image:url(' + g.anh[0] + ')"></span><span><small>' + x[1] + '</small><b>' + esc(g.ma) + '</b></span></li>' : ''; }).join('');
-    return '<article class="tv-the"><img src="phong-cach/' + st + '-' + thuVien + '.webp" alt="' + c.ten + ' – ' + tenPhong(thuVien) + '" loading="lazy"><div><h3 class="serif">' + c.ten + '</h3><p>' + c.mo + '</p>' + chamMau(c.mau) + '<ul>' + gach + '</ul><button class="nut rong" data-ap="' + st + '">Phối gạch theo mẫu này</button></div></article>';
+    return '<article class="tv-the"><img src="' + anhTV(st, thuVien) + '" alt="' + c.ten + ' – ' + tenPhong(thuVien) + '" loading="lazy"><div><h3 class="serif">' + c.ten + '</h3><p>' + c.mo + '</p>' + chamMau(c.mau) + '<ul>' + gach + '</ul><button class="nut rong" data-ap="' + st + '">Phối gạch theo mẫu này</button></div></article>';
   }).join('');
+}
+// Bấm ảnh trong thư viện: xem ảnh lớn, lướt qua các phong cách của phòng đang xem (vuốt, phím mũi tên)
+function xemAnhLon(st) {
+  var ds = cachCua(thuVien), i = Math.max(0, ds.indexOf(st)), d = $('d-anh-lon');
+  if (!d) {
+    d = document.createElement('dialog'); d.id = 'd-anh-lon'; d.className = 'anh-lon';
+    d.innerHTML = '<button class="dong" aria-label="Đóng">×</button><figure><img alt=""><figcaption><b class="serif"></b><small></small></figcaption></figure><button class="al-lui" aria-label="Phong cách trước">‹</button><button class="al-toi" aria-label="Phong cách sau">›</button><button class="nut al-ap">Phối gạch theo mẫu này</button>';
+    document.body.appendChild(d);
+    d.querySelector('.dong').onclick = function (e) { e.stopPropagation(); d.close(); };
+    d.onclick = function (e) { if (e.target === d) d.close(); };
+    var x0 = null; d.addEventListener('pointerdown', function (e) { x0 = e.clientX; }); d.addEventListener('pointerup', function (e) { if (x0 !== null && Math.abs(e.clientX - x0) > 50) d.lat(e.clientX < x0 ? 1 : -1); x0 = null; });
+    d.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') d.lat(1); else if (e.key === 'ArrowLeft') d.lat(-1); });
+  }
+  var ve = function () {
+    var st = ds[i], c = PHONG_CACH[st], h = d.querySelector('img'), u = anhTV(st, thuVien, 1), t = new Image();
+    // hiện ngay ảnh nhỏ, ảnh nét tải xong thì thay
+    h.className = thuVien === 'vuon' ? 'nho' : ''; h.src = anhTV(st, thuVien); h.alt = c.ten + ' – ' + tenPhong(thuVien); d.dataset.u = u;
+    t.onload = function () { if (d.dataset.u !== u) return; h.src = u; var s = ds[(i + 1) % ds.length]; new Image().src = anhTV(s, thuVien, 1); }; t.src = u;
+    d.querySelector('figcaption b').textContent = c.ten + ' · ' + tenPhong(thuVien); d.querySelector('figcaption small').textContent = c.mo + '  (' + (i + 1) + '/' + ds.length + ')';
+    d.querySelector('.al-ap').onclick = function () { d.close(); apDung(st, thuVien); };
+  };
+  d.lat = function (k) { i = (i + k + ds.length) % ds.length; ve(); };
+  d.querySelector('.al-lui').onclick = function () { d.lat(-1); }; d.querySelector('.al-toi').onclick = function () { d.lat(1); };
+  ve(); if (!d.open) d.showModal();
 }
 function moThuVien(p) { thuVien = p || phong; veThuVien(); $('d-cach').showModal(); }
 /* ---------- tìm nhanh mã gạch ---------- */
@@ -633,7 +659,7 @@ function gan() {
   $('ds-cach').onclick = function (e) { var b = e.target.closest('[data-st]'); if (b) apDung(b.dataset.st, phong); };
   $('xem-tv').onclick = function () { moThuVien(); };
     $('tv-phong').onclick = function (e) { var b = e.target.closest('[data-p]'); if (b) { thuVien = b.dataset.p; veThuVien(); $('tv-ds').scrollTop = 0; } };
-  $('tv-ds').onclick = function (e) { var b = e.target.closest('[data-ap]'); if (b) apDung(b.dataset.ap, thuVien); };
+  $('tv-ds').onclick = function (e) { var b = e.target.closest('[data-ap]'); if (b) return apDung(b.dataset.ap, thuVien); var h = e.target.closest('.tv-the img'); if (h) xemAnhLon(h.closest('.tv-the').querySelector('[data-ap]').dataset.ap); };
   $('nut-tim').onclick = moTimNhanh;
   document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); moTimNhanh(); } else if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); moTimNhanh(); } });
   var hTim; $('tt-o').oninput = function () { clearTimeout(hTim); hTim = setTimeout(veTimNhanh, 120); };
