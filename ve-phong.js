@@ -77,7 +77,7 @@ function lat(c, s, o, g, anh, opt, tuDay) {
 var PHONG = {
   khach: {
     ten: 'Phòng khách', R: [5.6, 2.8, 5.6], cam: [2.8, 1.35, 5.4], nhin: [2.8, 1.35, 0], goc: 74, lech: 0.16, tuong: [0.93, 0.925, 0.91],
-    o: function (B, cach) { var x = cach === 'marblekim' ? [1000, 4600] : [1600, 2400]; return [{ v: 'nen', m: 'san', x: 0, y: 0, w: 5600, h: 5600 }, { v: 'nhan', m: 'sau', x: x[0], y: 0, w: x[1], h: 2800 }]; }
+    o: function (B, cach) { var m = cach === 'marblekim' ? [[1000, 4600]] : cach === 'sangam' ? [[0, 980], [1600, 2400], [4620, 980]] : [[1600, 2400]]; return [{ v: 'nen', m: 'san', x: 0, y: 0, w: 5600, h: 5600 }].concat(m.map(function (x) { return { v: 'nhan', m: 'sau', x: x[0], y: 0, w: x[1], h: 2800 }; })); }
   },
   ngu: {
     ten: 'Phòng ngủ', R: [4.6, 2.8, 5.6], cam: [2.3, 1.4, 5.4], nhin: [2.3, 1.4, 0], goc: 74, lech: 0.16, tuong: [0.925, 0.915, 0.895],
@@ -129,11 +129,12 @@ function thuNho(c, viec, xong) {
   viec.push(buoc(c));
 }
 // Phòng theo phong cách (nội thất riêng): phong/<phòng>-<phong cách>-<góc>-<lớp>.webp. Chưa có thì dùng phòng gốc.
-var THIEU = {};
+// DOI_TEP: ảnh dựng lại thì đặt tên tệp mới, máy khách không bị dính ảnh cũ đã lưu
+var THIEU = {}, DOI_TEP = { 'khach-sangam': 'khach-sangam2' };
 function taiLop(ma, goc, cach) {
   var lop = function (ten) { return Promise.all(['sang', 'phan', 'do'].map(function (t) { return taiAnh('phong/' + ten + '-' + TEN_GOC[goc] + '-' + t + '.webp'); })); };
   var k = ma + '-' + cach + '-' + goc; if (!cach || THIEU[k]) return lop(ma);
-  return lop(ma + '-' + cach).then(function (L) { if (L[0] && L[1] && L[2]) return L; THIEU[k] = 1; return lop(ma); });
+  return lop(DOI_TEP[ma + '-' + cach] || ma + '-' + cach).then(function (L) { if (L[0] && L[1] && L[2]) return L; THIEU[k] = 1; return lop(ma); });
 }
 // Tải sẵn (và giải nén sẵn) ảnh phòng, ảnh mặt gạch mà khách có thể bấm tới
 function taiTruoc(ma, goc, cach, ds) {
@@ -189,13 +190,14 @@ function diemAnh(im, W, H) { var c = document.createElement('canvas'); c.width =
 // Cân bằng màu: ánh sáng trong phòng chỉ giữ phần sáng tối, không được làm gạch ngả màu hay tối đi so với mẫu thật.
 // Lấy trung bình ánh sáng trên phần gạch nhìn thấy của sàn và của tường, rồi quy về đúng màu mặt gạch.
 var GIU_MAU = 0.12, DEU = 0.62, DICH = 1;
-function canMau(S, Ph, D, W, H, q) {
+// giua = [x0, x1] mét: tường sau chỉ đo phần này (mảng tivi), hai mảng bên tối hơn không kéo mảng giữa bị chói
+function canMau(S, Ph, D, W, H, q, giua) {
   var st = 2 / W, R = q.R, c = q.c, T = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], i, j, n, w, N;
   for (j = 1; j < H; j += 3) for (i = 1; i < W; i += 3) {
     var o = (j * W + i) * 4; if (D[o + 3] > 25) continue;
     var a = (i + 0.5) * st - 1, b = (H / 2 - j - 0.5) * st - q.le, d = [0, 1, 2].map(function (k) { return q.r[k] * a + q.u[k] * b + q.f[k] * q.F; });
     var t = d.map(function (v, k) { return v > 0 ? (R[k] - c[k]) / v : v < 0 ? -c[k] / v : 1e9; }), y = t[1] < t[0] && t[1] < t[2]; if (y && d[1] > 0) continue;
-    N = y ? 1 : t[0] < t[2] ? 0 : 2; w = doBong(Math.abs(d[N]) / Math.hypot(d[0], d[1], d[2]));
+    N = y ? 1 : t[0] < t[2] ? 0 : 2; if (giua && N === 2) { var xt = c[0] + t[2] * d[0]; if (xt < giua[0] || xt > giua[1]) continue; } w = doBong(Math.abs(d[N]) / Math.hypot(d[0], d[1], d[2]));
     n = T[y ? 0 : 1]; n[0] += S[o]; n[1] += S[o + 1]; n[2] += S[o + 2]; n[3]++; n[4] += w; n[5] += w * (0.2126 * Ph[o] + 0.7152 * Ph[o + 1] + 0.0722 * Ph[o + 2]);
   }
   return T.map(function (n) { var r = bangSang(n); r.phan = n[4] ? n[5] / n[4] : 128; return r; });
@@ -217,7 +219,7 @@ BoVe.prototype.ve = function (W, H, dan) {
   if (cu) { doiCo(); x.putImageData(cu, 0, 0); if (dan) dan(); return true; }
   var L = this.lop, du = L && L[0] && L[1] && L[2], kh = this.phong + this.goc + W + 'x' + H + !!du;
   if (this.kh !== kh || this.khoLop !== L) { this.kh = kh; if (!this.kho || this.khoLop !== L) { this.kho = {}; this.khoLop = L; } this.px = this.kho[kh] || (this.kho[kh] = du ? L.map(function (i) { return diemAnh(i, W, H); }) : null); } // chưa có ảnh dựng sẵn thì vẽ phòng trống
-  if (this.px && !this.px.can) this.px.can = canMau(this.px[0], this.px[1], this.px[2], W, H, mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]));
+  if (this.px && !this.px.can) this.px.can = canMau(this.px[0], this.px[1], this.px[2], W, H, mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), this.phong === 'khach' && this.cach === 'sangam' ? [1.6, 4] : null);
   var px = this.px, CAN = px && px.can, S = px && px[0], Ph = px && px[1], D = px && px[2], im = x.createImageData(W, H), out = im.data;
   var q = mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), r = q.r, u = q.u, f = q.f, F = q.F, c = q.c, R = q.R, M = MAT.map(function (m) { return this.mat[m]; }, this);
   var B = this.B || {}, bg = function (z) { return !z ? 0 : z.g.men === 'BÓNG' || z.g.men === 'DOUBLE_CHARGE' ? 1 : 0.12; }, b0 = bg(B.nen), b1 = this.phong === 'tam' || this.phong === 'bep' ? bg(B.tren || B.duoi) * 0.8 : 0;
