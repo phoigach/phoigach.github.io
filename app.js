@@ -133,7 +133,7 @@ function mo360(chuyen) {
     Xem360.mo({ phong: p, cach: CACH[p] || 'sangam', tenCach: (PHONG_CACH[CACH[p]] || PHONG_CACH.sangam).ten, B: { nen: lay('nen'), tuong: lay(t) },
       ds: function (v) { var l = DS.filter(function (g) { return v === 'vien' ? GoiY.hopVung(g, 'tam', 'vien') : GoiY.hopVung(g, p, v === 'tren' ? t : vg(v)); }); return v === 'vien' ? l.sort(function (a, b) { return (b.congNang === 'TRANG_TRÍ') - (a.congNang === 'TRANG_TRÍ'); }) : l; },
       chon: function (v, g) { if (v === 'vien' || v === 'tren') return dat(g, v, null); var k = vg(v); BO[p][k] = dat(g, k, BO[p][k]); ghim(p, k, g); if (v === 'nen') vong = 0; else if (p === 'tam') { delete BO[p].tren; delete BO[p].nhan; } doiRoi = true; return BO[p][k]; },
-      guiLink: function (B, c) { var m = nen1(B), x = [p, CACH[p] || 'sangam', m.nen, m.tuong]; if (c) { m = nen1({ vien: c.vien, tren: c.tren }); x.push(m.vien, m.tren); } return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + x[0] + '-' + x[1] + '.html#' + x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'), p, B); },
+      guiLink: function (B, c, chup) { var m = nen1(B), x = [p, CACH[p] || 'sangam', m.nen, m.tuong]; if (c) { m = nen1({ vien: c.vien, tren: c.tren }); x.push(m.vien, m.tren); } return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + x[0] + '-' + x[1] + '.html#' + x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'), p, B, chup, x[1]); },
       chuyen: doiRoi, xong: chuyen && chuyen.xong, chia3: chuyen && chuyen.chia3, tin: chuyen && chuyen.tin,
       // Chuyển phòng trong 360°: phòng mới dùng đúng gạch và phong cách đang xem (mẫu không hợp phòng mới thì giữ mẫu của phòng đó)
       doiPhong: function (p2, B, c, xong) {
@@ -150,11 +150,45 @@ function mo360(chuyen) {
   }).catch(function (e) { if (e) console.error(e); bao('Chưa mở được xem 360°. Kiểm tra mạng rồi thử lại.'); });
 }
 // Link xem 360° gửi khách: mở trang xem.html, không cần đăng nhập, chỉ xoay xem với đúng gạch đã chọn
-function guiLink360(u, p, B) {
-  // Chỉ gửi link (một lần): Zalo, Messenger tự hiện khung xem trước có ảnh phòng và logo app (og/<phòng>-<phong cách>.jpg)
-  var s = tenPhong(p) + ' 360°, gạch nền ' + B.nen.g.ma + ', gạch tường ' + B.tuong.g.ma + '. Bấm link để xoay xem khắp phòng:', da = 'Đã chép link, dán vào Zalo gửi khách';
-  if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share) return navigator.share({ title: 'Phòng 360° · Phối Gạch Đồng Tâm', text: s, url: u }).then(function () { return ''; }, function (e) { return e && e.name === 'AbortError' ? '' : chep(u).then(function () { return da; }); });
-  return chep(u).then(function () { return da; }, function () { prompt('Chép link này gửi khách:', u); return ''; });
+// Gửi link 360° một lần. Có máy chủ link360: lưu ảnh góc đang xem (đúng gạch, có logo) để khung Zalo hiện đúng; không có thì khung hiện ảnh mẫu của phòng.
+var linkSan = {};
+function guiLink360(u, p, B, chup, cach) {
+  var s = tenPhong(p) + ' 360°, gạch nền ' + B.nen.g.ma + ', gạch tường ' + B.tuong.g.ma + '. Bấm link để xoay xem khắp phòng:', da = 'Đã chép link, dán vào Zalo gửi khách', dt = /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share;
+  var gui = function (l) {
+    if (dt) return navigator.share({ title: 'Phòng 360° · Phối Gạch Đồng Tâm', text: s, url: l }).then(function () { return ''; }, function (e) { if (e && e.name === 'AbortError') return ''; if (e && e.name === 'NotAllowedError') return 'Ảnh đã sẵn sàng, bấm Gửi link 360° lần nữa để gửi'; return chep(l).then(function () { return da; }); });
+    return chep(l).then(function () { return da; }, function () { prompt('Chép link này gửi khách:', l); return ''; });
+  };
+  if (!CAU_HINH.link360 || !chup) return gui(u);
+  if (linkSan[u]) return gui(linkSan[u]);
+  return anhKhung(p, cach, B, chup).then(function (anh) {
+    if (!anh) return gui(u);
+    var h = u.slice(u.indexOf('#') + 1), may = CAU_HINH.link360.replace(/\/$/, '');
+    return fetch(may + '/up', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ anh: anh, p: p, c: cach, t: (PHONG_CACH[cach] || {}).ten || '', h: h }) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { linkSan[u] = may + '/x/' + d.id; return gui(linkSan[u]); }, function () { return gui(u); });
+  });
+}
+// Ảnh khung 1200×630: góc đang xem + logo + tên phòng, phong cách + mã gạch nền, tường
+function anhKhung(p, cach, B, chup) {
+  var tai = function (u) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = u; }); };
+  return chup().then(function (b) {
+    if (!b) return null; var u = URL.createObjectURL(b);
+    return Promise.all([tai(u), tai('icon-192.png'), tai(B.nen.g.anh[0]), tai(B.tuong.g.anh[0])]).then(function (A) {
+      URL.revokeObjectURL(u); var im = A[0]; if (!im) return null;
+      var W = 1200, H = 630, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), k = Math.max(W / im.width, H / im.height);
+      x.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+      var g = x.createLinearGradient(0, H - 190, 0, H); g.addColorStop(0, 'rgba(15,16,18,0)'); g.addColorStop(0.4, 'rgba(15,16,18,.82)'); g.addColorStop(1, 'rgba(15,16,18,.9)'); x.fillStyle = g; x.fillRect(0, H - 190, W, 190);
+      var bo = function (X, Y, w, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + w, r); x.arcTo(X + w, Y + w, X, Y + w, r); x.arcTo(X, Y + w, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+      if (A[1]) { x.save(); bo(32, H - 140, 108, 22); x.clip(); x.drawImage(A[1], 32, H - 140, 108, 108); x.restore(); }
+      var cat = function (t, w) { if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
+      x.textBaseline = 'alphabetic'; x.fillStyle = '#EBD7AE'; x.font = '700 40px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText(cat(tenPhong(p) + ' 360° · ' + ((PHONG_CACH[cach] || {}).ten || ''), 600), 162, H - 88);
+      x.fillStyle = '#E8E4DC'; x.font = '400 24px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText('Phối Gạch · Đồng Tâm', 164, H - 46);
+      [['Nền', B.nen.g.ma, A[2]], ['Tường', B.tuong.g.ma, A[3]]].forEach(function (r, i) {
+        var X = 790, Y = H - 150 + i * 64; if (r[2]) { x.save(); bo(X, Y, 52, 8); x.clip(); x.drawImage(r[2], X, Y, 52, 52); x.restore(); }
+        x.fillStyle = '#C9C3B8'; x.font = '400 18px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText(r[0], X + 64, Y + 20); x.fillStyle = '#fff'; x.font = '700 22px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText(cat(r[1], 330), X + 64, Y + 46);
+      });
+      var q = 0.85, d = c.toDataURL('image/jpeg', q); while (d.length > 600000 && q > 0.5) { q -= 0.1; d = c.toDataURL('image/jpeg', q); } return d;
+    });
+  }).catch(function () { return null; });
 }
 var CO_360 = { khach: 1, ngu: 1, bep: 1, tam: 1 };
 function dungHinh() { var h = dangBan = dungHinh1(), x = function () { if (dangBan === h) dangBan = null; }; h.then(x, x); return h; }
