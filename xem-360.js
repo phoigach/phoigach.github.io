@@ -6,6 +6,8 @@ var V = window.VePhong, NHE = V.NHE, DEU = 0.62, GIU_MAU = 0.12;
 // may = chỗ đứng (mét), R = rộng, cao, sâu của phòng
 // Mỗi phong cách một bộ ảnh; phong cách nào chưa dựng thì dùng Sang trọng ấm và ghi rõ trên tiêu đề
 // Phong cách đã có ảnh 360° riêng; phong cách khác mượn phòng Sang trọng ấm. Ảnh: phong-360/<phòng>-<phong cách>360-<lớp>.webp
+// DOI_TEP_360: ảnh dựng lại thì đặt tên tệp mới, máy khách không bị dính ảnh cũ đã lưu
+var DOI_TEP_360 = { 'khach-sangam360': 'khach-sangam360b' };
 var CACH_360 = ['sangam', 'marblekim'], PHONG_360 = {
   khach: { ten: 'Phòng khách', R: [5.6, 2.8, 5.6], may: [3.15, 1.45, 3.0], nhin: [-0.35, -0.08] },
   ngu: { ten: 'Phòng ngủ', R: [4.6, 2.8, 5.6], may: [2.7, 1.45, 3.5], nhin: [-0.12, -0.12] },
@@ -103,7 +105,7 @@ var CHIA3 = true, TEN = { nen: 'Gạch nền', tuong: 'Gạch tường', vien: '
 var dang = null;
 // o = { phong, B: { nen, tuong }, ds(vùng) -> [gạch], chon(vùng, gạch) -> {g, kieu, ngang, ron}, dong() }. Vùng: nen, tuong, và vien, tren khi chia 3
 function mo(o) {
-  var rieng = CACH_360.indexOf(o.cach) >= 0, P = PHONG_360[o.phong]; if (!P || dang) return; P = Object.assign({ ma: o.phong + '-' + (rieng ? o.cach : 'sangam') + '360' }, P);
+  var rieng = CACH_360.indexOf(o.cach) >= 0, P = PHONG_360[o.phong]; if (!P || dang) return; P = Object.assign({ ma: o.phong + '-' + (rieng ? o.cach : 'sangam') + '360' }, P); P.ma = DOI_TEP_360[P.ma] || P.ma;
   var d = El('<div id="x360" role="dialog" aria-modal="true" aria-label="Xem ' + P.ten + ' 360 độ"><div class="x-hinh"><canvas tabindex="0" aria-label="Kéo để nhìn quanh phòng"></canvas>' +
     '<div class="x-tren"><button class="x-dong" aria-label="Đóng xem 360 độ">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>' + P.ten + ' 360°<small>Nội thất ' + (rieng && o.tenCach || 'Sang trọng ấm') + '</small></b></div><p class="x-tin" role="status">Đang mở phòng…</p></div>' +
     '<div class="x-duoi"><div class="x-tab"><div role="tablist" class="x-vung"></div><button class="x-chia" aria-pressed="false" hidden>Chia tường 3 phần</button><label class="x-tim"><span class="an-chu">Tìm mã gạch</span><input type="search" placeholder="Tìm mã gạch" autocomplete="off"></label></div><div class="x-ds"></div></div></div>');
