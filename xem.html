@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Phòng 360° · Phối Gạch Đồng Tâm</title>
+<meta name="description" content="Xem phòng 360°, kéo để xoay khắp phòng với bộ gạch Đồng Tâm đã phối.">
+<meta property="og:title" content="Phòng 360° · Phối Gạch Đồng Tâm">
+<meta property="og:description" content="Bấm để xoay xem khắp phòng với bộ gạch đã phối.">
+<meta property="og:image" content="https://phoigach.github.io/icon-512.png">
+<meta property="og:site_name" content="Phối Gạch Đồng Tâm">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#15161a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#15161a;color:#e8e4dc}
+body{font:15px/1.5 "Be Vietnam Pro","Segoe UI",Roboto,system-ui,-apple-system,sans-serif}
+button,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#loi{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+#loi a{color:#d9b678}
+</style>
+<link rel="stylesheet" href="bo-chon.css">
+</head>
+<body>
+<p id="loi">Đang mở phòng 360°…</p>
+<script src="ve-phong.js"></script>
+<script src="xem-360.js"></script>
+<script>
+// Trang xem 360° cho khách bấm từ link: không cần đăng nhập, chỉ xoay xem với đúng bộ gạch đã chọn.
+// Link: xem.html#{"p":phòng,"c":phong cách,"t":tên phong cách,"b":{"nen":[mã,kiểu,ngang,ron],"tuong":[...]},"v":{"vien":[...],"tren":[...]}}
+(function () {
+'use strict';
+var loi = document.getElementById('loi'), L;
+var hong = function (t) { loi.innerHTML = t + '<br><a href="./">Mở app Phối Gạch</a>'; };
+try { L = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) { L = null; }
+if (!L || !L.b || !window.Xem360 || !Xem360.co(L.p)) return hong('Link xem 360° không đúng hoặc đã cũ.');
+var lay = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+var CHU = /^[a-z0-9]{1,12}$/;
+Promise.all([lay('gach.json'), lay('anh-phoi.json').catch(function () { return {}; })]).then(function (r) {
+  var ds = r[0].gach.concat(r[1].them || []), theo = {}; ds.forEach(function (g) { theo[g.ma] = g; });
+  var z = function (a) { var g = a && (theo[a[0]] || ds.find(function (x) { return x.ma.indexOf(a[0]) === 0; })); return g && { g: g, kieu: CHU.test(a[1]) ? a[1] : 'thang', ngang: !!a[2], ron: CHU.test(a[3]) ? a[3] : 'cung' }; };
+  var B = { nen: z(L.b.nen), tuong: z(L.b.tuong) }; if (!B.nen || !B.tuong) return hong('Mã gạch trong link không còn trong danh mục.');
+  var c3 = L.v && z(L.v.vien) && z(L.v.tren) ? { bat: true, vien: z(L.v.vien), tren: z(L.v.tren) } : null;
+  loi.hidden = true;
+  Xem360.mo({ phong: L.p, cach: L.c, tenCach: String(L.t || '').slice(0, 40), B: B, chia3: c3, chiXem: true, tuXoay: true, logo: 'icon-192.png',
+    ds: function (v) { return [B[v] && B[v].g].filter(Boolean); }, chon: function () { return null; } });
+  var duoi = document.querySelector('#x360 .x-tab');
+  if (duoi) { var a = document.createElement('a'); a.className = 'x-mo-app'; a.href = './'; a.innerHTML = '<img src="icon-192.png" alt="" style="width:22px;height:22px;border-radius:5px;vertical-align:-6px;margin-right:6px">Phối Gạch · Đồng Tâm'; duoi.appendChild(a); }
+}).catch(function () { hong('Chưa tải được dữ liệu. Kiểm tra mạng rồi mở lại link.'); });
+})();
+</script>
+</body>
+</html>
