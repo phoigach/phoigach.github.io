@@ -295,3 +295,11 @@
 .x-ds{align-items:flex-start}
 .x-ds span{max-height:none}
 .x-tab [data-v] span{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+/* Nhãn mã gạch trên nền và tường trong 360° */
+#x360 .x-nhans{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#x360 .x-nhan{position:absolute;transform:translate(-22px,-50%);display:flex;align-items:center;gap:8px;padding:0 14px 0 0;height:40px;border:0;border-radius:20px;background:rgba(28,28,30,.72);color:#fff;font:600 14px/1 system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#x360 .x-nhan[hidden]{display:none}
+#x360 .x-nhan i{width:40px;height:40px;border-radius:50%;background:#1c1c1e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9b46a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1'/%3E%3Cpath d='M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:0 0 0 2px rgba(217,180,106,.55)}
+#x360 .x-nhan:hover,#x360 .x-nhan:focus-visible{background:rgba(180,140,60,.85)}
+#x360.chi-xem .x-nhan{cursor:default}
+@media (max-width:600px){#x360 .x-nhan{height:32px;font-size:12px;transform:translate(-18px,-50%)}#x360 .x-nhan i{width:32px;height:32px;background-size:16px}}
