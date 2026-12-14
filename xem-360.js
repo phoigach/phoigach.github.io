@@ -8,6 +8,8 @@ var V = window.VePhong, NHE = V.NHE, DEU = 0.62, GIU_MAU = 0.12;
 // Phong cách đã có ảnh 360° riêng; phong cách khác mượn phòng Sang trọng ấm. Ảnh: phong-360/<phòng>-<phong cách>360-<lớp>.webp
 // DOI_TEP_360: ảnh dựng lại thì đặt tên tệp mới, máy khách không bị dính ảnh cũ đã lưu
 var DOI_TEP_360 = { 'khach-sangam360': 'khach-sangam360b' };
+// DO_MOI_360: phòng có cảnh ngoài cửa sổ mới, chỉ lớp đồ đạc đổi (tệp -do2, -do2-nho)
+var DO_MOI_360 = { 'bep-sangam360': 1, 'tam-sangam360': 1 };
 var CACH_360 = ['sangam', 'marblekim', 'heritage', 'luxury', 'modern', 'scandinavian', 'indochine'], PHONG_360 = {
   khach: { ten: 'Phòng khách', R: [5.6, 2.8, 5.6], may: [3.15, 1.45, 3.0], nhin: [-0.35, -0.08] },
   ngu: { ten: 'Phòng ngủ', R: [4.6, 2.8, 5.6], may: [2.7, 1.45, 3.5], nhin: [-0.12, -0.12] },
@@ -57,8 +59,8 @@ Xem.prototype.nap = function (i, im, gach) {
 };
 // Tải ảnh phòng rồi lấy trung bình ánh sáng, phản chiếu trên phần gạch nhìn thấy
 Xem.prototype.tai = function () {
-  var self = this, nho = NHE || this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE) < 5120, dg = 'phong-360/' + this.P.ma + '-';
-  return Promise.all([taiAnh(dg + 'sang.webp'), taiAnh(dg + 'phan.webp'), taiAnh(dg + 'do-nho.webp')]).then(function (L) {
+  var self = this, nho = NHE || this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE) < 5120, dg = 'phong-360/' + this.P.ma + '-', td = DO_MOI_360[this.P.ma] ? 'do2' : 'do';
+  return Promise.all([taiAnh(dg + 'sang.webp'), taiAnh(dg + 'phan.webp'), taiAnh(dg + td + '-nho.webp')]).then(function (L) {
     L.forEach(function (im, i) { self.nap(i, im); });
     var W = 512, H = 256, A = L.map(function (im) { return doc(im, W, H); }), n = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], R = self.P.R, c = self.P.may;
     for (var j = 0; j < H; j++) for (var i = 0; i < W; i++) {
@@ -70,7 +72,7 @@ Xem.prototype.tai = function () {
     }
     var gl = self.gl; n.forEach(function (T, i) { gl.uniform3fv(self.U['s' + i], [0, 1, 2].map(function (e) { return Math.pow(T[e] / T[3], 1 / DEU); })); });
     // mở phòng bằng ảnh nhẹ trước, máy tính thì thay ảnh nét sau khi đã xem được
-    if (!nho) setTimeout(function () { taiAnh(dg + 'do.webp').then(function (im) { if (!self.dong) { self.nap(2, im); self.ve(); } }, function () {}); }, 300);
+    if (!nho) setTimeout(function () { taiAnh(dg + td + '.webp').then(function (im) { if (!self.dong) { self.nap(2, im); self.ve(); } }, function () {}); }, 300);
     gl.uniform2f(self.U.mp, n[0][5] / n[0][4] / 255, n[1][5] / n[1][4] / 255);
   });
 };

@@ -131,8 +131,10 @@ function thuNho(c, viec, xong) {
 // Phòng theo phong cách (nội thất riêng): phong/<phòng>-<phong cách>-<góc>-<lớp>.webp. Chưa có thì dùng phòng gốc.
 // DOI_TEP: ảnh dựng lại thì đặt tên tệp mới, máy khách không bị dính ảnh cũ đã lưu
 var THIEU = {}, DOI_TEP = { 'khach-sangam': 'khach-sangam2' };
+// DO_MOI: góc có cảnh ngoài cửa sổ mới, chỉ lớp đồ đạc đổi (tệp -do2), ánh sáng và phản chiếu dùng lại để khách khỏi tải thêm
+var DO_MOI = { 'bep-sangam-giua': 1, 'bep-sangam-trai': 1, 'tam-sangam-giua': 1, 'tam-sangam-phai': 1, 'tam-sangam-trai': 1 };
 function taiLop(ma, goc, cach) {
-  var lop = function (ten) { return Promise.all(['sang', 'phan', 'do'].map(function (t) { return taiAnh('phong/' + ten + '-' + TEN_GOC[goc] + '-' + t + '.webp'); })); };
+  var lop = function (ten) { return Promise.all(['sang', 'phan', 'do'].map(function (t) { var d = ten + '-' + TEN_GOC[goc]; return taiAnh('phong/' + d + '-' + t + (t === 'do' && DO_MOI[d] ? '2' : '') + '.webp'); })); };
   var k = ma + '-' + cach + '-' + goc; if (!cach || THIEU[k]) return lop(ma);
   return lop(DOI_TEP[ma + '-' + cach] || ma + '-' + cach).then(function (L) { if (L[0] && L[1] && L[2]) return L; THIEU[k] = 1; return lop(ma); });
 }
