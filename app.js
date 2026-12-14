@@ -133,7 +133,7 @@ function mo360() {
     Xem360.mo({ phong: p, cach: CACH[p] || 'sangam', tenCach: (PHONG_CACH[CACH[p]] || PHONG_CACH.sangam).ten, B: { nen: lay('nen'), tuong: lay(t) },
       ds: function (v) { var l = DS.filter(function (g) { return v === 'vien' ? GoiY.hopVung(g, 'tam', 'vien') : GoiY.hopVung(g, p, v === 'tren' ? t : vg(v)); }); return v === 'vien' ? l.sort(function (a, b) { return (b.congNang === 'TRANG_TRÍ') - (a.congNang === 'TRANG_TRÍ'); }) : l; },
       chon: function (v, g) { if (v === 'vien' || v === 'tren') return dat(g, v, null); var k = vg(v); BO[p][k] = dat(g, k, BO[p][k]); ghim(p, k, g); if (v === 'nen') vong = 0; else if (p === 'tam') { delete BO[p].tren; delete BO[p].nhan; } doiRoi = true; return BO[p][k]; },
-      guiLink: function (B, c, chup) { var o = { p: p, c: CACH[p] || 'sangam', t: (PHONG_CACH[CACH[p]] || PHONG_CACH.sangam).ten, b: nen1(B) }; if (c) o.v = nen1({ vien: c.vien, tren: c.tren }); return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + p + '-' + o.c + '.html#' + encodeURIComponent(JSON.stringify(o)), p, B); },
+      guiLink: function (B, c) { var m = nen1(B), x = [p, CACH[p] || 'sangam', m.nen, m.tuong]; if (c) { m = nen1({ vien: c.vien, tren: c.tren }); x.push(m.vien, m.tren); } return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + x[0] + '-' + x[1] + '.html#' + x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'), p, B); },
       dong: function () { if (doiRoi) { cheDo = 'phong'; doi(true); } } });
   }).catch(function (e) { if (e) console.error(e); bao('Chưa mở được xem 360°. Kiểm tra mạng rồi thử lại.'); });
 }

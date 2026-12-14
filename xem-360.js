@@ -144,8 +144,7 @@ function mo(o) {
   document.body.appendChild(d); document.documentElement.classList.add('dang-360'); dang = { dong: dongLai }; addEventListener('keydown', phim, true); addEventListener('resize', co);
   if (!o.chiXem) d.querySelector('.x-dong').onclick = dongLai;
   var nutN = d.querySelector('.x-nghieng'); if (nutN) nutN.onclick = function () { batNghieng(nutN); };
-  if (o.guiLink) d.querySelector('.x-link').onclick = function () { var c = ba() ? { bat: true, vien: B.vien, tren: B.tren } : null; var chup = function () { return new Promise(function (ok) { if (!x || !x.san) return ok(null); x.hk = 0; x.cho = 0; x.ve(); requestAnimationFrame(function () { requestAnimationFrame(function () { cv.toBlob(ok, 'image/jpeg', 0.9); }); }); }); };
-    bao('Đang chuẩn bị ảnh và link…'); Promise.resolve(o.guiLink({ nen: B.nen, tuong: B.tuong }, c, chup)).then(function (t) { bao(t, 3000); }, function () { bao('Chưa gửi được, bạn thử lại giúp mình.', 3000); }); }; veTab(); veDs(); cv.focus({ preventScroll: true });
+  if (o.guiLink) d.querySelector('.x-link').onclick = function () { var c = ba() ? { bat: true, vien: B.vien, tren: B.tren } : null; Promise.resolve(o.guiLink({ nen: B.nen, tuong: B.tuong }, c)).then(function (t) { bao(t, 6000); }, function () { bao('Chưa gửi được, bạn thử lại giúp mình.', 3000); }); }; veTab(); veDs(); cv.focus({ preventScroll: true });
   d.querySelector('.x-tab').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b || o.chiXem) return; v = b.dataset.v; hien = 24; veTab(); veDs(); ds.scrollLeft = 0; };
   tim.oninput = function () { hien = 24; veDs(); ds.scrollLeft = 0; };
   ds.onclick = function (e) {
