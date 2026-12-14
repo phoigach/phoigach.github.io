@@ -303,3 +303,12 @@
 #x360 .x-nhan:hover,#x360 .x-nhan:focus-visible{background:rgba(180,140,60,.85)}
 #x360.chi-xem .x-nhan{cursor:default}
 @media (max-width:600px){#x360 .x-nhan{height:32px;font-size:12px;transform:translate(-18px,-50%)}#x360 .x-nhan i{width:32px;height:32px;background-size:16px}}
+/* Chuyển phòng trong 360° */
+#x360 .x-phong{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;max-width:calc(100% - 24px);z-index:2}
+#x360 .x-phong button{position:relative;width:104px;height:62px;min-width:0;border-radius:12px;border:2px solid rgba(255,255,255,.55);background:#333 center/cover;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#x360 .x-phong span{position:absolute;left:0;right:0;bottom:0;padding:9px 4px 4px;font-size:12px;line-height:1.1;font-weight:600;color:#fff;text-align:center;white-space:nowrap;background:linear-gradient(transparent,rgba(15,16,18,.85))}
+#x360 .x-phong [aria-pressed=true]{border-color:#d9b678;cursor:default}#x360 .x-phong [aria-pressed=true] span{color:#f0d7a6}
+#x360 .x-phong button:hover,#x360 .x-phong button:focus-visible{border-color:#d9b678}
+.x-phu{position:fixed;z-index:210;pointer-events:none;background:#15161a;transition:opacity .45s}
+@media(max-width:620px){#x360 .x-phong{width:calc(100% - 24px);gap:6px}#x360 .x-phong button{flex:1 1 0;height:52px}#x360 .x-phong span{font-size:11px}}
+@media(max-height:480px){#x360 .x-phong{bottom:6px}#x360 .x-phong button{width:84px;height:44px}}

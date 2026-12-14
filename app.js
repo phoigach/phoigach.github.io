@@ -126,14 +126,26 @@ function laDienThoai() { return !!(window.matchMedia && matchMedia('(max-width:7
 function xemSauChon(g) { iAnh = 0; cheDo = !laDienThoai() && anhCua(g).length && !(GHIM.nen && GHIM.tuong) ? 'anh' : 'phong'; }
 var dangBan = null; // đang lát gạch vào phòng: lưu ảnh, lưu mẫu phải chờ xong để hình đúng với mã
 // Xem 360°: mở phần riêng (tải khi bấm lần đầu), gạch đổi trong đó được giữ lại khi đóng
-function mo360() {
+function mo360(chuyen) {
   var p = phong, tai = window.Xem360 ? Promise.resolve() : new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'xem-360.js'; s.onload = ok; s.onerror = function () { s.remove(); loi(); }; document.head.appendChild(s); });
   tai.then(function () {
-    var t = TUONG_CHINH[p], vg = function (v) { return v === 'nen' ? 'nen' : t; }, lay = function (v) { if (BO[p][v]) return BO[p][v]; var g = tim(BO_CACH.sangam[p][v]); return dat(g, v, null); }, doiRoi = false;
+    var t = TUONG_CHINH[p], vg = function (v) { return v === 'nen' ? 'nen' : t; }, lay = function (v) { if (BO[p][v]) return BO[p][v]; var g = tim(BO_CACH.sangam[p][v]); return dat(g, v, null); }, doiRoi = !!(chuyen && chuyen.xong);
     Xem360.mo({ phong: p, cach: CACH[p] || 'sangam', tenCach: (PHONG_CACH[CACH[p]] || PHONG_CACH.sangam).ten, B: { nen: lay('nen'), tuong: lay(t) },
       ds: function (v) { var l = DS.filter(function (g) { return v === 'vien' ? GoiY.hopVung(g, 'tam', 'vien') : GoiY.hopVung(g, p, v === 'tren' ? t : vg(v)); }); return v === 'vien' ? l.sort(function (a, b) { return (b.congNang === 'TRANG_TRÍ') - (a.congNang === 'TRANG_TRÍ'); }) : l; },
       chon: function (v, g) { if (v === 'vien' || v === 'tren') return dat(g, v, null); var k = vg(v); BO[p][k] = dat(g, k, BO[p][k]); ghim(p, k, g); if (v === 'nen') vong = 0; else if (p === 'tam') { delete BO[p].tren; delete BO[p].nhan; } doiRoi = true; return BO[p][k]; },
       guiLink: function (B, c) { var m = nen1(B), x = [p, CACH[p] || 'sangam', m.nen, m.tuong]; if (c) { m = nen1({ vien: c.vien, tren: c.tren }); x.push(m.vien, m.tren); } return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + x[0] + '-' + x[1] + '.html#' + x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'), p, B); },
+      chuyen: doiRoi, xong: chuyen && chuyen.xong, chia3: chuyen && chuyen.chia3, tin: chuyen && chuyen.tin,
+      // Chuyển phòng trong 360°: phòng mới dùng đúng gạch và phong cách đang xem (mẫu không hợp phòng mới thì giữ mẫu của phòng đó)
+      doiPhong: function (p2, B, c, xong) {
+        var st = CACH[p] || 'sangam', t2 = TUONG_CHINH[p2]; if (BO_CACH[st][p2] && CACH[p2] !== st) { BO[p2] = boCach(st, p2); CACH[p2] = st; M2[p2] = {}; }
+        // Nhớ mẫu khách muốn: qua phòng không hợp thì tạm dùng mẫu của phòng đó, sang phòng hợp lại hiện đúng mẫu đã chọn
+        var kho = chuyen && chuyen.muon || {}, muon = {}, tin = [];
+        [['nen', B.nen, 'nen', 'Gạch nền'], [t2, B.tuong, 'tuong', 'Gạch tường']].forEach(function (a) {
+          var k = kho[a[2]], z = k && k.tam === a[1].g.ma ? k.z : a[1]; muon[a[2]] = { z: z };
+          if (GoiY.hopVung(z.g, p2, a[0])) BO[p2][a[0]] = Object.assign({}, z); else if (BO[p2][a[0]]) { muon[a[2]].tam = BO[p2][a[0]].g.ma; tin.push(a[3] + ' ' + z.g.ma); }
+        }); if (p2 === 'tam') { delete BO[p2].tren; delete BO[p2].nhan; }
+        phong = p2; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; mo360({ chia3: c, xong: xong, muon: muon, tin: tin.length ? tin.join(', ') + ' không hợp ' + tenPhong(p2).toLowerCase() + ', đang dùng mẫu khác.' : '' });
+      },
       dong: function () { if (doiRoi) { cheDo = 'phong'; doi(true); } } });
   }).catch(function (e) { if (e) console.error(e); bao('Chưa mở được xem 360°. Kiểm tra mạng rồi thử lại.'); });
 }
