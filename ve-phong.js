@@ -148,7 +148,7 @@ function thuNho(c, viec, xong) {
 // DOI_TEP: ảnh dựng lại thì đặt tên tệp mới, máy khách không bị dính ảnh cũ đã lưu
 var THIEU = {}, DOI_TEP = { 'khach-sangam': 'khach-sangam2' };
 // DO_MOI: góc có cảnh ngoài cửa sổ mới, chỉ lớp đồ đạc đổi (tệp -do2), ánh sáng và phản chiếu dùng lại để khách khỏi tải thêm
-var DO_MOI = { 'bep-marblekim-giua': 1, 'bep-marblekim-trai': 1, 'bep-sangam-giua': 1, 'bep-sangam-trai': 1, 'khach-marblekim-giua': 1, 'khach-marblekim-phai': 1, 'ngu-marblekim-giua': 1, 'ngu-marblekim-phai': 1, 'ngu-sangam-giua': 1, 'ngu-sangam-phai': 1, 'tam-sangam-giua': 1, 'tam-sangam-phai': 1, 'tam-sangam-trai': 1 };
+var DO_MOI = { 'bep-heritage-giua': 1, 'bep-heritage-trai': 1, 'bep-marblekim-giua': 1, 'bep-marblekim-trai': 1, 'bep-sangam-giua': 1, 'bep-sangam-trai': 1, 'khach-heritage-giua': 1, 'khach-heritage-phai': 1, 'khach-marblekim-giua': 1, 'khach-marblekim-phai': 1, 'ngu-heritage-giua': 1, 'ngu-heritage-phai': 1, 'ngu-marblekim-giua': 1, 'ngu-marblekim-phai': 1, 'ngu-sangam-giua': 1, 'ngu-sangam-phai': 1, 'tam-sangam-giua': 1, 'tam-sangam-phai': 1, 'tam-sangam-trai': 1 };
 function taiLop(ma, goc, cach) {
   var lop = function (ten) { return Promise.all(['sang', 'phan', 'do'].map(function (t) { var d = ten + '-' + TEN_GOC[goc]; return taiAnh('phong/' + d + '-' + t + (t === 'do' && DO_MOI[d] ? '2' : '') + '.webp'); })); };
   var k = ma + '-' + cach + '-' + goc; if (!cach || THIEU[k]) return lop(ma);
