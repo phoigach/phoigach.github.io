@@ -18,14 +18,30 @@ function taiAnh(url) {
   return khoAnh[url];
 }
 function taiGach(g) { return Promise.all(g.anh.map(taiAnh)).then(function (a) { return a.filter(Boolean); }); }
+// Ảnh nét (anh-gach-hd/, cùng tên tệp) chỉ tải khi xem 360° cần soi kỹ. g.hd: mỗi ký tự ứng với một face, 1 là có ảnh nét; face nào chưa có thì dùng ảnh thường
+function taiNet(g) {
+  return Promise.all(g.anh.map(function (u, i) { return g.hd && g.hd[i] === '1' ? taiAnh(u.replace('anh-gach/', 'anh-gach-hd/')).then(function (im) { delete khoAnh[u.replace('anh-gach/', 'anh-gach-hd/')]; return im || taiAnh(u); }) : taiAnh(u); })).then(function (a) { return a.filter(Boolean); });
+}
 
 var RON = { trang: '#ECEAE4', xam: '#9B9B98', den: '#3B3B3B' };
 function mauRon(g, ron) {
   if (RON[ron]) return RON[ron];
   return 'rgb(' + g.rgb.map(function (v) { return Math.round(v * 0.86); }).join(',') + ')';
 }
-// Trộn mặt vân cố định theo vị trí, hai viên kề nhau không trùng mặt
-function matThu(i, j, n) { if (n < 2) return 0; var v = (i * 2 + j + ((i * 7 + j * 13) % 5 === 0 ? 1 : 0)) % n; return (v + n) % n; }
+// Trộn các face của một mã như thợ lát: thứ tự xáo cố định (mở lại vẫn y vậy), viên kề ngang, kề dọc không trùng face; từ 5 face thì viên chéo cũng tránh trùng
+var BANG_MAT = {}, CO_MAT = 96;
+function bangMat(n) {
+  if (BANG_MAT[n]) return BANG_MAT[n];
+  var C = CO_MAT, t = new Uint8Array(C * C), h = 20261214 + n, i, j, k, cam, chon;
+  for (i = 0; i < C; i++) for (j = 0; j < C; j++) {
+    cam = []; if (j) cam.push(t[i * C + j - 1]); if (i) cam.push(t[(i - 1) * C + j]);
+    if (n > 4 && i) { if (j) cam.push(t[(i - 1) * C + j - 1]); if (j < C - 1) cam.push(t[(i - 1) * C + j + 1]); }
+    chon = []; for (k = 0; k < n; k++) if (cam.indexOf(k) < 0) chon.push(k);
+    h = (Math.imul(h, 1664525) + 1013904223) >>> 0; t[i * C + j] = chon[Math.floor(h / 4294967296 * chon.length)];
+  }
+  return BANG_MAT[n] = t;
+}
+function matThu(i, j, n) { if (n < 2) return 0; if (n === 2) return (i + j) & 1; var C = CO_MAT; return bangMat(n)[((i + 32) % C + C) % C * C + ((j + 32) % C + C) % C]; }
 
 function veVien(c, anh, g, x, y, w, h, i, j, r) {
   x += r / 2; y += r / 2; w -= r; h -= r;
@@ -285,5 +301,5 @@ BoVe.prototype.cham = function (x, y) {
   return kq;
 };
 
-window.VePhong = { NHE: NHE, BoVe: BoVe, GOC: GOC, mayQuay: mayQuay, PHONG: PHONG, lat: lat, taiGach: taiGach, taiTruoc: taiTruoc };
+window.VePhong = { NHE: NHE, BoVe: BoVe, GOC: GOC, mayQuay: mayQuay, PHONG: PHONG, lat: lat, taiGach: taiGach, taiNet: taiNet, taiTruoc: taiTruoc };
 })();

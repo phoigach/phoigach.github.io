@@ -11,7 +11,7 @@ self.addEventListener('fetch', function (e) {
   // Ảnh phòng dựng sẵn: giữ lại sau lần xem đầu, khỏi hỏi mạng mỗi lần đổi phòng
   if (u.origin === location.origin && /\/phong(-360)?\/[^/]+\.webp$/.test(u.pathname)) {
     e.respondWith(caches.open(ANH_PHONG).then(function (c) { return c.match(e.request, { ignoreSearch: true }).then(function (r) { return r || fetch(e.request).then(function (m) { if (m.ok) c.put(e.request, m.clone()); return m; }); }); }));
-  } else if (u.origin === location.origin && /\/(anh-phoi|anh-gach|phong-cach)\//.test(u.pathname)) {
+  } else if (u.origin === location.origin && /\/(anh-phoi|anh-gach|anh-gach-hd|phong-cach)\//.test(u.pathname)) {
     e.respondWith(caches.open(ANH).then(function (c) { return c.match(e.request).then(function (r) { return r || fetch(e.request).then(function (m) { if (m.ok) c.put(e.request, m.clone()); return m; }); }); }));
   } else if (u.pathname.indexOf('/anh/face/') >= 0) {
     e.respondWith(caches.open(ANH).then(function (c) { return c.match(u.href).then(function (r) { return r || fetch(u.href, { mode: 'cors' }).then(function (m) { if (m.ok) c.put(u.href, m.clone()); return m; }); }); }));

@@ -82,10 +82,28 @@ Xem.prototype.lat = function (san, ds) {
   var self = this, R = this.P.R, w = (san ? R[0] : Math.max(R[0], R[2])) * 1000, h = (san ? R[2] : R[1]) * 1000, luot = this['l' + san] = (this['l' + san] || 0) + 1;
   return Promise.all(ds.map(function (p) { return V.taiGach(p.z.g); })).then(function (anh) {
     var thieu = anh.findIndex(function (a) { return !a.length; }); if (thieu >= 0) throw new Error('Chưa tải được ảnh mã ' + ds[thieu].z.g.ma + '.'); if (luot !== self['l' + san]) return;
-    var s = Math.min(0.5, (NHE ? 1400 : 2800) / w), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
-    var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; ds.forEach(function (p, i) { V.lat(x, s, { x: 0, y: p.y || 0, w: w, h: p.h || h }, p.z.g, anh[i], p.z, !san); }); self.nap(san ? 3 : 4, c, true);
+    var c = self.veMat(san, ds, anh, w, h, Math.min(0.5, (NHE ? 1400 : 2800) / w)); self.nap(san ? 3 : 4, c, true); c.width = c.height = 1;
+    (self.cho2 = self.cho2 || {})[san] = function () { return Promise.all(ds.map(function (p) { return V.taiNet(p.z.g); })).then(function (net) {
+      if (luot !== self['l' + san] || self.dong || net.some(function (a, i) { return a.length !== anh[i].length; })) return;
+      // mịn nhất mà ảnh gạch và máy cho phép: máy tính tới 26 triệu điểm, điện thoại 9 triệu
+      var it = (navigator.deviceMemory || 8) <= 4, canh = Math.min(self.gl.getParameter(self.gl.MAX_TEXTURE_SIZE), NHE ? 4096 : 8192), s = Math.min(1.5, canh / Math.max(w, h), Math.sqrt((NHE ? 9e6 : it ? 13e6 : 26e6) / w / h)), c2 = self.veMat(san, ds, net, w, h, s);
+      self.nap(san ? 3 : 4, c2, true); c2.width = c2.height = 1; self.ve();
+    }); };
+    self.henNet();
     self['b' + san] = bong(ds[ds.length - 1].z); self.gl.uniform2f(self.U.bo, self.btrue || 0, (self.bfalse || 0) * 0.8); self.ve();
   });
+};
+Xem.prototype.veMat = function (san, ds, anh, w, h, s) {
+  var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+  ds.forEach(function (p, i) { V.lat(x, s, { x: 0, y: p.y || 0, w: w, h: p.h || h }, p.z.g, anh[i], p.z, !san); }); return c;
+};
+// Lát lại bằng ảnh nét khi khách dừng tay: máy tính tự làm sau khi phòng đã mở, điện thoại chỉ làm khi khách phóng to
+Xem.prototype.henNet = function () {
+  var self = this; clearTimeout(this.hen2); if (this.dong || !this.cho2) return; if (!this.cho2[true] && !this.cho2[false]) return; if (NHE && this.mo < 1.2) return;
+  this.hen2 = setTimeout(function () {
+    if (self.dong) return; if (!self.san || self.hk || self.ban) return self.henNet(); var C = self.cho2, k = C[true] ? true : false, f = C[k]; if (!f) return; C[k] = null;
+    f().catch(function () {}).then(function () { self.henNet(); });
+  }, this.mo > 1.2 ? 250 : 900);
 };
 Xem.prototype.ve = function () {
   var self = this; if (this.cho || this.dong) return; this.cho = requestAnimationFrame(function () {
@@ -95,7 +113,7 @@ Xem.prototype.ve = function () {
     gl.uniform4f(self.U.nhin, self.yaw, self.pit, cao, 0); gl.uniform1f(self.U.tl, tl); gl.drawArrays(gl.TRIANGLES, 0, 3);
   });
 };
-Xem.prototype.gioi = function () { this.pit = Math.max(-1.35, Math.min(1.2, this.pit)); this.mo = Math.max(0.75, Math.min(3, this.mo)); this.ve(); };
+Xem.prototype.gioi = function () { this.pit = Math.max(-1.35, Math.min(1.2, this.pit)); this.mo = Math.max(0.75, Math.min(3, this.mo)); this.ve(); if (this.cho2 && (this.cho2[true] || this.cho2[false])) this.henNet(); };
 // Điểm chạm (0..1): 'nen', null (trần) hoặc [độ cao trên tường]
 Xem.prototype.cham = function (x, y) {
   var cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pit), sp = Math.sin(this.pit), a = (x * 2 - 1) * this.k * this.tl, b = (1 - y * 2) * this.k, R = this.P.R, c = this.P.may;
@@ -180,14 +198,14 @@ function mo(o) {
     xoay = 1; requestAnimationFrame(buoc);
   };
   var troi = function () { if (Object.keys(ng).length || !x || x.dong || Math.hypot(vx, vy) < 0.0004) return; x.yaw += vx; x.pit += vy; vx *= 0.93; vy *= 0.93; x.gioi(); requestAnimationFrame(troi); };
-  cv.onpointerdown = function (e) { dungXoay(); cv.setPointerCapture(e.pointerId); ng[e.pointerId] = [e.clientX, e.clientY]; vx = vy = 0; tr = e.timeStamp; if (Object.keys(ng).length === 1) di = 0; else di = 99; cach = 0; };
+  cv.onpointerdown = function (e) { dungXoay(); cv.setPointerCapture(e.pointerId); ng[e.pointerId] = [e.clientX, e.clientY]; if (x) x.ban = 1; vx = vy = 0; tr = e.timeStamp; if (Object.keys(ng).length === 1) di = 0; else di = 99; cach = 0; };
   cv.onpointermove = function (e) {
     var n = ng[e.pointerId]; if (!n || !x || !x.san) return; var dx = e.clientX - n[0], dy = e.clientY - n[1]; n[0] = e.clientX; n[1] = e.clientY; var k = Object.keys(ng); di += Math.abs(dx) + Math.abs(dy);
     if (k.length === 2) { var a = ng[k[0]], b = ng[k[1]], c = Math.hypot(a[0] - b[0], a[1] - b[1]); if (cach) x.mo *= c / cach; cach = c; return x.gioi(); }
     var s = 2 * Math.atan(x.k) / cv.clientHeight; vx = -dx * s; vy = dy * s; tr = e.timeStamp; x.yaw += vx; x.pit += vy; x.gioi();
   };
   cv.onpointerup = cv.onpointercancel = function (e) {
-    if (!ng[e.pointerId]) return; delete ng[e.pointerId]; cach = 0; if (e.timeStamp - tr > 60) vx = vy = 0;
+    if (!ng[e.pointerId]) return; delete ng[e.pointerId]; if (x && !Object.keys(ng).length) x.ban = 0; cach = 0; if (e.timeStamp - tr > 60) vx = vy = 0;
     if (e.type === 'pointerup' && di < 8 && x && x.san && !o.chiXem) { var r = cv.getBoundingClientRect(), w = x.cham((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); if (w && w !== 'nen') w = !ba() || w[0] < CAO_DUOI / 1000 ? 'tuong' : w[0] < (CAO_DUOI + (B.vien.ngang ? B.vien.g.rong : B.vien.g.dai)) / 1000 ? 'vien' : 'tren'; if (w && w !== v) { v = w; hien = 24; veTab(); veDs(); ds.scrollLeft = 0; } } else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) troi();
   };
   cv.addEventListener('wheel', function (e) { e.preventDefault(); dungXoay(); if (x) { x.mo *= Math.exp(-e.deltaY * 0.001); x.gioi(); } }, { passive: false });
