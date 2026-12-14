@@ -163,7 +163,7 @@ function anh360(p, B, chup) {
       x.fillStyle = '#C9C3B8'; x.font = '400 22px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText('Phối Gạch · Đồng Tâm', 146, H0 + 106);
       [['Gạch nền', B.nen.g.ma, A[2]], ['Gạch tường', B.tuong.g.ma, A[3]]].forEach(function (r, i) {
         var X = 560 + i * 360; if (r[2]) x.drawImage(r[2], X, H0 + 39, 72, 72);
-        x.fillStyle = '#C9C3B8'; x.font = '400 20px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText(r[0], X + 86, H0 + 68); x.fillStyle = '#fff'; x.font = '700 22px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText(cat(r[1], 260), X + 86, H0 + 100);
+        x.fillStyle = '#C9C3B8'; x.font = '400 20px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText(r[0], X + 86, H0 + 68); x.fillStyle = '#fff'; var co = 22; do { x.font = '700 ' + co + 'px "Be Vietnam Pro",system-ui,sans-serif'; } while (x.measureText(r[1]).width > 264 && --co > 14); x.fillText(cat(r[1], 266), X + 86, H0 + 100);
       });
       return new Promise(function (ok) { c.toBlob(function (b2) { ok(b2 ? new File([b2], 'phong-360-' + p + '.jpg', { type: 'image/jpeg' }) : null); }, 'image/jpeg', 0.9); });
     });
