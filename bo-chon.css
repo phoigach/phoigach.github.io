@@ -328,3 +328,6 @@ dialog.anh-lon .al-lui,dialog.anh-lon .al-toi{position:absolute;top:40%;width:48
 dialog.anh-lon .al-lui{left:10px}dialog.anh-lon .al-toi{right:10px}
 @media (max-width:600px){dialog.anh-lon .al-lui,dialog.anh-lon .al-toi{width:38px;height:38px;font-size:26px}}
 dialog.anh-lon img{aspect-ratio:4/3}dialog.anh-lon img.nho{max-width:560px;margin:0 auto}
+/* Thẻ thư viện đủ chiều cao để thấy nút, cuộn xuống xem tiếp; tab đang chọn chữ sáng trên nền đen */
+#tv-ds{grid-auto-rows:max-content}
+.cao-cap #tv-phong button[aria-selected=true]{color:#fff}
