@@ -168,18 +168,22 @@ function mo360(chuyen) {
 var linkSan = {};
 function guiLink360(u, p, B, chup, cach) {
   var s = tenPhong(p) + ' 360°, gạch nền ' + B.nen.g.ma + ', gạch tường ' + B.tuong.g.ma + '. Bấm link để xoay xem khắp phòng:', da = 'Đã chép link, dán vào Zalo gửi khách', dt = /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share;
-  var gui = function (l) {
-    if (dt) return navigator.share({ title: 'Phòng 360° · Phối Gạch Đồng Tâm', text: s, url: l }).then(function () { return ''; }, function (e) { if (e && e.name === 'AbortError') return ''; if (e && e.name === 'NotAllowedError') return 'Ảnh đã sẵn sàng, bấm Gửi link 360° lần nữa để gửi'; return chep(l).then(function () { return da; }); });
-    return chep(l).then(function () { return da; }, function () { prompt('Chép link này gửi khách:', l); return ''; });
+  // Gửi kèm ảnh góc đang xem: điện thoại gửi ảnh + chữ + link một lần; máy tính lưu ảnh về máy và chép link
+  var gui = function (l, f) {
+    var co = f && dt && navigator.canShare && navigator.canShare({ files: [f] });
+    if (dt) return navigator.share(co ? { files: [f], title: 'Phòng 360° · Phối Gạch Đồng Tâm', text: s + '\n' + l } : { title: 'Phòng 360° · Phối Gạch Đồng Tâm', text: s, url: l }).then(function () { return ''; }, function (e) { if (e && e.name === 'AbortError') return ''; if (e && e.name === 'NotAllowedError') return 'Ảnh đã sẵn sàng, bấm Gửi link 360° lần nữa để gửi'; return chep(l).then(function () { return da; }); });
+    if (f) taiVe(f);
+    return chep(s + '\n' + l).then(function () { return f ? 'Đã lưu ảnh và chép link, gửi cả ảnh lẫn link vào Zalo cho khách' : da; }, function () { prompt('Chép link này gửi khách:', l); return ''; });
   };
-  if (!CAU_HINH.link360 || !chup) return gui(u);
-  if (linkSan[u]) return gui(linkSan[u]);
+  var tep = function (d) { if (!d) return null; try { var b = atob(d.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new File([a], 'phong-360-' + p + '.jpg', { type: 'image/jpeg' }); } catch (e) { return null; } };
+  if (!chup) return gui(u);
+  if (linkSan[u]) return gui(linkSan[u].l, linkSan[u].f);
   return anhKhung(p, cach, B, chup).then(function (anh) {
-    if (!anh) return gui(u);
+    var f = tep(anh); if (!anh || !CAU_HINH.link360) { if (f) linkSan[u] = { l: u, f: f }; return gui(u, f); }
     var h = u.slice(u.indexOf('#') + 1), may = CAU_HINH.link360.replace(/\/$/, '');
     var huy = new AbortController(); setTimeout(function () { huy.abort(); }, 8000);
     return fetch(may + '/up', { signal: huy.signal, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ anh: anh, p: p, c: cach, t: (PHONG_CACH[cach] || {}).ten || '', h: h }) })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { linkSan[u] = may + '/x/' + d.id; return gui(linkSan[u]); }, function () { return gui(u); });
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { linkSan[u] = { l: may + '/x/' + d.id, f: f }; return gui(linkSan[u].l, f); }, function () { return gui(u, f); });
   });
 }
 // Ảnh khung 1200×630: góc đang xem + logo + tên phòng, phong cách + mã gạch nền, tường
