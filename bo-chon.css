@@ -331,3 +331,7 @@ dialog.anh-lon img{aspect-ratio:4/3}dialog.anh-lon img.nho{max-width:560px;margi
 /* Thẻ thư viện đủ chiều cao để thấy nút, cuộn xuống xem tiếp; tab đang chọn chữ sáng trên nền đen */
 #tv-ds{grid-auto-rows:max-content}
 .cao-cap #tv-phong button[aria-selected=true]{color:#fff}
+/* 360°: nút Bỏ nội thất (phòng trống, chỉ xem gạch) */
+.x-trong{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(15,16,18,.72);color:#fff;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.35);white-space:nowrap}
+.x-trong[aria-pressed=true]{background:#fff;color:#1b1710;border-color:#fff}
+@media(max-width:620px){.x-trong{min-height:40px;padding:0 13px;font-size:13px}}
