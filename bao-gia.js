@@ -100,7 +100,7 @@ function banTo(bg, k) {
     '<div class="bg-duoi">' + (bg.anh ? '<div class="bg-phoi" style="background-image:url(' + bg.anh + ')"><span>ẢNH PHỐI GẠCH (THAM KHẢO)</span></div>' : '<div></div>') +
     '<div><div class="bg-tong"><p><span>Tổng tiền niêm yết</span><b>' + so(k.niemYet) + ' đ</b></p><p class="giam"><span>Giảm giá chung</span><b>- ' + so(k.giam) + ' đ</b></p><div class="cuoi"><i>TỔNG THANH TOÁN</i><b>' + so(k.tong) + ' đ</b></div></div>' +
     (bg.ghiChu ? '<div class="bg-ghi"><h4>Ghi chú:</h4><ul>' + bg.ghiChu.split('\n').filter(Boolean).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' : '') + '</div></div>' +
-    '<div class="bg-nv"><h4>NHÂN VIÊN TƯ VẤN</h4><div style="display:flex;gap:48px"><div><i>Họ và tên</i>: <b>' + esc(bg.nv.ten) + '</b></div><div><i>Số điện thoại</i>: <b>' + esc(bg.nv.sdt) + '</b></div></div></div>' +
+    '<div class="bg-nv"><h4>NHÂN VIÊN TƯ VẤN</h4><div style="display:flex;gap:48px"><div><i>Họ và tên</i>: <b>' + esc(bg.nv.ten) + '</b></div><div><i>Zalo / Điện thoại</i>: <b>' + esc(bg.nv.sdt) + '</b></div></div></div>' +
     '<div class="bg-cam">Cảm ơn Quý khách đã tin tưởng lựa chọn!</div></div>';
 }
 function tenTep(bg, duoi) { return ('BaoGia-' + bg.so + '-' + boDau(bg.khach.ten || 'khach')).replace(/[^A-Za-z0-9-]+/g, '-').replace(/-+$/, '') + '.' + duoi; }
@@ -180,7 +180,7 @@ function xuatExcel(bg) {
       r = Math.max(r, rt + 10) + 2;
       ws.mergeCells('A' + r + ':D' + r); F(ws.getCell('A' + r), { value: 'NHÂN VIÊN TƯ VẤN', font: { bold: true, size: 12, color: { argb: VANG } } });
       ws.mergeCells('A' + (r + 1) + ':B' + (r + 1)); ws.getCell('A' + (r + 1)).value = 'Họ và tên'; ws.mergeCells('C' + (r + 1) + ':D' + (r + 1)); F(ws.getCell('C' + (r + 1)), { value: ': ' + (bg.nv.ten || ''), font: { bold: true } });
-      F(ws.getCell('E' + (r + 1)), { value: 'Số điện thoại' }); ws.mergeCells('F' + (r + 1) + ':I' + (r + 1)); F(ws.getCell('F' + (r + 1)), { value: ': ' + (bg.nv.sdt || ''), font: { bold: true } });
+      F(ws.getCell('E' + (r + 1)), { value: 'Zalo / Điện thoại' }); ws.mergeCells('F' + (r + 1) + ':I' + (r + 1)); F(ws.getCell('F' + (r + 1)), { value: ': ' + (bg.nv.sdt || ''), font: { bold: true } });
       r += 3; ws.mergeCells('A' + r + ':I' + r); F(ws.getCell('A' + r), { value: 'Cảm ơn Quý khách đã tin tưởng lựa chọn!', font: { name: 'Times New Roman', italic: true, bold: true, size: 14, color: { argb: NAU } }, alignment: { horizontal: 'center' } });
       for (var i = 1; i <= r; i++) for (var j = 1; j <= 9; j++) { var c = ws.getCell(i, j); if (!c.fill || !c.fill.fgColor) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: KEM } }; }
       return wb.xlsx.writeBuffer().then(function (b) { return new File([b], tenTep(bg, 'xlsx'), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }); });
@@ -237,7 +237,7 @@ function lap() {
     '<fieldset><legend>Mã gạch</legend><div class="bg-cot"><span></span><span>Mã gạch</span><span>Số thùng</span><span>Số viên</span><span>% giảm</span><span></span></div><div class="bg-ds"></div>' +
     '<div class="bg-hang"><button class="chip2" data-them="1">+ Thêm mã</button><button class="chip2" data-phoi="1">Lấy gạch đang phối</button><label style="flex-direction:row;align-items:center;gap:6px">Giảm tất cả <input type="number" min="0" max="100" step="0.5" data-ckall style="width:70px">%</label></div><div class="bg-sum"><span>Tổng thanh toán</span><span class="bg-tongtien"></span></div></fieldset>' +
     '<fieldset><legend>Ảnh phối và ghi chú</legend><div class="bg-hang" style="margin:0 0 8px"><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-anh style="width:auto"' + (BG.anh || BG.khongAnh !== 1 ? ' checked' : '') + '> Kèm ảnh phối (tự lát theo các mã báo giá)</label><button class="chip2" data-chupl="1">Dựng lại ảnh phối</button></div><label>Ghi chú (mỗi dòng một ý)<textarea data-k="ghiChu">' + esc(BG.ghiChu) + '</textarea></label><div class="bg-2" style="margin-top:8px"><label>Số báo giá<input data-k="so" value="' + esc(BG.so) + '"></label><label>Hiệu lực (ngày)<input type="number" min="1" max="90" data-k="hieuLuc" value="' + esc(BG.hieuLuc) + '"></label></div></fieldset>' +
-    '<fieldset><legend>Nhân viên tư vấn</legend><div class="bg-2"><label>Họ và tên<input data-k="nv.ten" value="' + esc(BG.nv.ten) + '"></label><label>Số điện thoại<input data-k="nv.sdt" value="' + esc(BG.nv.sdt) + '" inputmode="tel"></label></div></fieldset></div>' +
+    '<fieldset><legend>Nhân viên tư vấn</legend><div class="bg-2"><label>Họ và tên<input data-k="nv.ten" value="' + esc(BG.nv.ten) + '"></label><label>Zalo / Điện thoại<input data-k="nv.sdt" value="' + esc(BG.nv.sdt) + '" inputmode="tel"></label></div></fieldset></div>' +
     '<div class="bg-xem"><div class="co"></div></div>';
   d.querySelector('footer').innerHTML = '<span class="tb" aria-live="polite"></span><button data-luu="1">Lưu</button><button data-moi="1">Báo giá mới</button><button data-xls="1">Xuất Excel</button><button class="chinh" data-pdf="1">Xuất PDF</button>';
   veDong(); veXem();
