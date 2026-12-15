@@ -158,20 +158,22 @@ function mo(o) {
   var trong = TRONG && !!CO_TRONG[o.phong]; if (trong) P.ma = o.phong + '-trong360'; if (o.nhin) P.nhin = o.nhin;
   var d = El('<div id="x360" role="dialog" aria-modal="true" aria-label="Xem ' + P.ten + ' 360 độ"><div class="x-hinh"><canvas tabindex="0" aria-label="Kéo để nhìn quanh phòng"></canvas><div class="x-nhans"></div><div class="x-phong" role="group" aria-label="Chuyển phòng">' + Object.keys(PHONG_360).map(function (p) { return '<button data-p="' + p + '" aria-pressed="' + (p === o.phong) + '" style="background-image:url(phong-cach/' + (rieng ? o.cach : 'sangam') + '-' + p + '.webp)"><span>' + PHONG_360[p].ten + '</span></button>'; }).join('') + '</div>' +
     '<div class="x-tren">' + (o.chiXem ? '' : '<button class="x-dong" aria-label="Đóng xem 360 độ">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>') + (o.logo ? '<img class="x-logo" src="' + o.logo + '" alt="Phối Gạch">' : '') + '<b>' + P.ten + ' 360°<small>' + (trong ? 'Phòng trống, chỉ xem gạch' : 'Nội thất ' + (rieng && o.tenCach || 'Sang trọng ấm')) + '</small></b>' + (CO_TRONG[o.phong] ? '<button class="x-trong" aria-pressed="' + trong + '">' + (trong ? 'Hiện nội thất' : 'Bỏ nội thất') + '</button>' : '') + (o.guiLink ? '<button class="x-link" aria-label="Gửi link xem 360 độ cho khách"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/></svg>Gửi link 360°</button>' : '') + (window.DeviceOrientationEvent && matchMedia('(pointer: coarse)').matches ? '<button class="x-nghieng" aria-pressed="false" aria-label="Nghiêng điện thoại để nhìn quanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6"/></svg>Nghiêng máy</button>' : '') + '</div><p class="x-tin" role="status">Đang mở phòng…</p></div>' +
-    '<div class="x-duoi"><div class="x-tab"><div role="tablist" class="x-vung"></div><button class="x-chia" aria-pressed="false" hidden>Chia tường 3 phần</button><label class="x-tim"><span class="an-chu">Tìm mã gạch</span><input type="search" placeholder="Tìm mã gạch" autocomplete="off"></label></div><div class="x-ds"></div></div></div>');
+    '<div class="x-duoi"><div class="x-tab"><div role="tablist" class="x-vung"></div><button class="x-chia" aria-pressed="false" hidden>Dải viền</button><label class="x-tim"><span class="an-chu">Tìm mã gạch</span><input type="search" placeholder="Tìm mã gạch" autocomplete="off"></label></div><div class="x-ds"></div></div></div>');
   var cv = d.querySelector('canvas'), tin = d.querySelector('.x-tin'), ds = d.querySelector('.x-ds'), tim = d.querySelector('input'), v = 'nen', hien = 24, x, B = { nen: o.B.nen, tuong: o.B.tuong }, chia = o.chia3 ? (nhoChia[o.phong] = o.chia3) : CHIA3 && !o.chiXem && (nhoChia[o.phong] = nhoChia[o.phong] || { bat: false }), nutChia = d.querySelector('.x-chia'), cu = document.activeElement;
   var bao = function (t, lau) { tin.textContent = t || ''; tin.hidden = !t; clearTimeout(tin.hen); if (t && lau) tin.hen = setTimeout(function () { tin.hidden = true; }, lau); };
-  var ba = function () { return !!(chia && chia.bat); }, vungs = function () { return ba() ? ['nen', 'tuong', 'vien', 'tren'] : ['nen', 'tuong']; };
+  var ba = function () { return !!(chia && chia.bat); }, dv = function () { return ba() && !!window.DaiVien && !!chia.cfg && chia.cfg.kieu !== 'chia3'; }, vungs = function () { return ba() ? (dv() ? ['nen', 'tuong', 'vien'] : ['nen', 'tuong', 'vien', 'tren']) : ['nen', 'tuong']; };
+  // Tên vùng trên nhãn và thẻ: có dải viền thì tường là gạch chính, viền là gạch dải
+  var tenV = function (k) { return k === 'tuong' && ba() ? (dv() ? 'Gạch tường chính' : 'Tường dưới') : k === 'vien' && dv() ? 'Gạch dải' : TEN[k]; };
   if (chia) { nutChia.hidden = !!o.chiXem; if (chia.vien) { B.vien = chia.vien; B.tren = chia.tren; } }
   if (o.chiXem) { d.classList.add('chi-xem'); d.querySelector('.x-tim').style.display = 'none'; d.querySelector('.x-ds').style.display = 'none'; }
   // Nhãn mã gạch gắn trên nền và tường (như phần mềm 3D): mỗi vùng hiện một nhãn ở chỗ gần giữa màn hình nhất, bấm vào để đổi gạch vùng đó
   var nhans = d.querySelector('.x-nhans'), anNhan = false;
   var veNhan = function () {
-    nhans.innerHTML = vungs().map(function (k) { return '<button class="x-nhan" data-v="' + k + '" hidden aria-label="' + (k === 'tuong' && ba() ? 'Tường dưới' : TEN[k]) + ' ' + B[k].g.ma + (o.chiXem ? '' : ', bấm để đổi') + '"><i aria-hidden="true"></i><span>' + B[k].g.ma + '</span></button>'; }).join('');
+    nhans.innerHTML = vungs().map(function (k) { return '<button class="x-nhan" data-v="' + k + '" hidden aria-label="' + tenV(k) + ' ' + B[k].g.ma + (o.chiXem ? '' : ', bấm để đổi') + '"><i aria-hidden="true"></i><span>' + B[k].g.ma + '</span></button>'; }).join('');
     datNhan();
   };
   var diemNhan = function (k) {
-    var R = P.R, c = P.may, cao = k === 'nen' ? 0 : k === 'tren' ? Math.min(R[1] - 0.35, 2.2) : k === 'vien' ? CAO_DUOI / 1000 + (B.vien.ngang ? B.vien.g.rong : B.vien.g.dai) / 2000 : ba() ? 0.65 : 1.55;
+    var R = P.R, c = P.may, cao = k === 'nen' ? 0 : k === 'tren' ? Math.min(R[1] - 0.35, 2.2) : k === 'vien' ? (dv() ? (function (L) { return L.length ? (L[0].b + L[0].h / 2) / 1000 : 1.2; })(DaiVien.hang(chia.cfg, R[1] * 1000, DaiVien.caoHang(B.tuong), B.vien.g)) : CAO_DUOI / 1000 + (B.vien.ngang ? B.vien.g.rong : B.vien.g.dai) / 2000) : ba() ? (dv() ? 1.9 : 0.65) : 1.55;
     var l = [], i, them = function (p) { if (!x.che(p)) l.push(p); };
     if (k === 'nen') { for (i = 0; i < 16; i++) [0.9, 1.4, 2, 2.7].forEach(function (r) { them([Math.max(0.3, Math.min(R[0] - 0.3, c[0] + Math.cos(i * Math.PI / 8) * r)), 0, Math.max(0.3, Math.min(R[2] - 0.3, c[2] + Math.sin(i * Math.PI / 8) * r))]); }); return l; }
     for (i = 1; i < 10; i++) { var u = i / 10; them([0.02, cao, R[2] * u]); them([R[0] - 0.02, cao, R[2] * u]); them([R[0] * u, cao, 0.02]); them([R[0] * u, cao, R[2] - 0.02]); } return l;
@@ -182,23 +184,30 @@ function mo(o) {
       n.neo = neo; n.hidden = !tot; if (tot) { var W = nhans.clientWidth, w = n.offsetWidth, l = tot[0] * W; n.style.left = Math.max(26, Math.min(W - w + 14, l)).toFixed(1) + 'px'; n.style.top = (tot[1] * 100).toFixed(2) + '%'; }
     });
   };
-  nhans.onclick = function (e) { var b = e.target.closest('.x-nhan'); if (!b || o.chiXem) return; dungXoay(); v = b.dataset.v; hien = 24; veTab(); veDs(); ds.scrollLeft = 0; bao('Chọn mã mới bên dưới để thay ' + (v === 'tuong' && ba() ? 'tường dưới' : TEN[v].toLowerCase()) + '.', 2500); };
+  nhans.onclick = function (e) { var b = e.target.closest('.x-nhan'); if (!b || o.chiXem) return; dungXoay(); v = b.dataset.v; hien = 24; veTab(); veDs(); ds.scrollLeft = 0; bao('Chọn mã mới bên dưới để thay ' + tenV(v).toLowerCase() + '.', 2500); };
   var veTab = function () {
     nutChia.setAttribute('aria-pressed', ba());
-    veNhan(); d.querySelector('.x-vung').innerHTML = vungs().map(function (k) { var z = B[k]; return '<button role="tab" data-v="' + k + '" aria-selected="' + (k === v) + '"><i style="background-image:url(' + z.g.anh[0] + ')"></i><span><small>' + (k === 'tuong' && ba() ? 'Tường dưới' : TEN[k]) + '</small>' + z.g.ma + '</span></button>'; }).join('');
+    veNhan(); d.querySelector('.x-vung').innerHTML = vungs().map(function (k) { var z = B[k]; return '<button role="tab" data-v="' + k + '" aria-selected="' + (k === v) + '"><i style="background-image:url(' + z.g.anh[0] + ')"></i><span><small>' + tenV(k) + '</small>' + z.g.ma + '</span></button>'; }).join('');
   };
   var latTuong = function () {
     if (!ba()) return x.lat(false, [{ z: B.tuong }]);
+    if (dv()) return x.lat(false, DaiVien.lop360(chia.cfg, P.R[1] * 1000, B.tuong, B.vien));
     var H = P.R[1] * 1000, z = B.vien, cv = z.ngang ? z.g.rong : z.g.dai, y = H - CAO_DUOI - cv; return x.lat(false, [{ z: B.tuong, y: H - CAO_DUOI, h: CAO_DUOI }, { z: z, y: y, h: cv }, { z: B.tren, y: 0, h: y }]);
   }, latVung = function (k) { return k === 'nen' ? x.lat(true, [{ z: B.nen }]) : latTuong(); };
   var lam = function (ma, viec) { var hen = setTimeout(function () { bao('Đang lát ' + ma + '…'); }, 400); viec.then(function () { clearTimeout(hen); bao(''); }, function (er) { clearTimeout(hen); bao(er.message, 4000); }); };
   nutChia.onclick = function () {
     if (!x || !x.san) return bao('Đợi một chút, phòng đang mở…', 2000);
+    // Dải viền: mở bảng chọn kiểu, gạch dải, kích thước phòng và tính gạch
+    if (window.DaiVien) return DaiVien.mo({ chinh: B.tuong, nen: B.nen, dam: ba() && B.vien ? B.vien.g : null, cfg: chia.cfg, kt: chia.kt || { D: P.R[0], R: P.R[2], C: P.R[1], cua: 1.6 }, ds: o.ds('tuong'), co3: true, hao: o.hao, tien: o.tien,
+      ap: function (cfg, g, kt) { B.vien = o.chon('vien', g) || { g: g, kieu: 'thang', ngang: true, ron: 'cung' }; if (!B.tren) B.tren = B.tuong; chia.bat = true; chia.cfg = cfg; chia.kt = kt; chia.vien = B.vien; chia.tren = B.tren; v = 'vien'; hien = 24; veTab(); veDs(); ds.scrollLeft = 0; lam('tường', latTuong()); o.daiVien && o.daiVien(chia); },
+      tat: ba() ? function () { chia.bat = false; v = 'tuong'; hien = 24; veTab(); veDs(); lam('tường', latTuong()); o.daiVien && o.daiVien(null); } : null });
     if (!B.vien) { B.vien = o.chon('vien', o.ds('vien')[0]); B.tren = B.tuong; }
     chia.bat = !chia.bat; chia.vien = B.vien; chia.tren = B.tren; v = ba() ? 'vien' : 'tuong'; hien = 24; veTab(); veDs(); ds.scrollLeft = 0; lam('tường', latTuong());
   };
+  // Gạch dải chọn trong các mã gạch tường (không phải mã viền trang trí)
+  var dsV = function () { return o.ds(v === 'vien' && dv() ? 'tuong' : v); };
   var veDs = function () {
-    var k = tim.value.trim().toUpperCase().replace(/[\s.\-]/g, ''), l = o.ds(v).sort(function (a, b) { return (b.ma === B[v].g.ma) - (a.ma === B[v].g.ma); }).filter(function (g) { return !k || g.ma.replace(/[.\-]/g, '').indexOf(k) >= 0; });
+    var k = tim.value.trim().toUpperCase().replace(/[\s.\-]/g, ''), l = dsV().sort(function (a, b) { return (b.ma === B[v].g.ma) - (a.ma === B[v].g.ma); }).filter(function (g) { return !k || g.ma.replace(/[.\-]/g, '').indexOf(k) >= 0; });
     ds.innerHTML = l.slice(0, hien).map(function (g) { return '<button data-ma="' + g.ma + '" aria-pressed="' + (g.ma === B[v].g.ma) + '"><img src="' + g.anh[0] + '" alt="" loading="lazy"><span>' + g.ma.replace(/^(\d+)(.*)$/, '$1<br>$2') + '</span></button>'; }).join('') + (l.length > hien ? '<button class="x-them">Xem thêm</button>' : '') || '<p>Không có mã nào khớp.</p>';
   };
   var dongLai = function (chuyen) { if (!dang) return; dang = null; xoay = 0; if (ngh) removeEventListener('deviceorientation', theoMay); x && (x.dong = 1); removeEventListener('keydown', phim, true); removeEventListener('resize', co); if (x) { var mat = x.gl.getExtension('WEBGL_lose_context'); mat && mat.loseContext(); } d.remove(); document.documentElement.classList.remove('dang-360'); if (chuyen !== true) { cu && cu.focus && cu.focus(); o.dong && o.dong(); } };
@@ -234,13 +243,13 @@ function mo(o) {
     }
   };
   var nutN = d.querySelector('.x-nghieng'); if (nutN) nutN.onclick = function () { batNghieng(nutN); };
-  if (o.guiLink) d.querySelector('.x-link').onclick = function () { var c = ba() ? { bat: true, vien: B.vien, tren: B.tren } : null; bao('Đang tạo link…'); Promise.resolve(o.guiLink({ nen: B.nen, tuong: B.tuong }, c, function () { return new Promise(function (ok) { if (!x || !x.san) return ok(null); x.hk = 0; x.khung(1200, 630).toBlob(ok, 'image/jpeg', 0.9); }); })).then(function (t) { bao(t, 6000); }, function () { bao('Chưa gửi được, bạn thử lại giúp mình.', 3000); }); }; veTab(); veDs(); cv.focus({ preventScroll: true });
+  if (o.guiLink) d.querySelector('.x-link').onclick = function () { var c = ba() ? { bat: true, vien: B.vien, tren: B.tren, cfg: chia.cfg } : null; bao('Đang tạo link…'); Promise.resolve(o.guiLink({ nen: B.nen, tuong: B.tuong }, c, function () { return new Promise(function (ok) { if (!x || !x.san) return ok(null); x.hk = 0; x.khung(1200, 630).toBlob(ok, 'image/jpeg', 0.9); }); })).then(function (t) { bao(t, 6000); }, function () { bao('Chưa gửi được, bạn thử lại giúp mình.', 3000); }); }; veTab(); veDs(); cv.focus({ preventScroll: true });
   d.querySelector('.x-tab').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b || o.chiXem) return; v = b.dataset.v; hien = 24; veTab(); veDs(); ds.scrollLeft = 0; };
   tim.oninput = function () { hien = 24; veDs(); ds.scrollLeft = 0; };
   ds.onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return; if (b.className === 'x-them') { hien += 24; return veDs(); }
-    if (!x || !x.san) return bao('Đợi một chút, phòng đang mở…', 2000); var g = o.ds(v).find(function (g) { return g.ma === b.dataset.ma; }), z = g && o.chon(v, g); if (!z) return;
-    B[v] = z; if (chia && (v === 'vien' || v === 'tren')) chia[v] = z; veTab(); ds.querySelectorAll('[data-ma]').forEach(function (n) { n.setAttribute('aria-pressed', n === b); }); lam(g.ma, latVung(v));
+    if (!x || !x.san) return bao('Đợi một chút, phòng đang mở…', 2000); var g = dsV().find(function (g) { return g.ma === b.dataset.ma; }), z = g && o.chon(v, g); if (!z) return;
+    B[v] = z; if (chia && (v === 'vien' || v === 'tren')) chia[v] = z; if (dv() && o.daiVien) o.daiVien(chia); veTab(); ds.querySelectorAll('[data-ma]').forEach(function (n) { n.setAttribute('aria-pressed', n === b); }); lam(g.ma, latVung(v));
   };
   // kéo để xoay, thả tay còn trôi nhẹ; hai ngón hoặc lăn chuột để phóng to
   var ng = {}, vx = 0, vy = 0, tr = 0, di = 0, cach = 0;

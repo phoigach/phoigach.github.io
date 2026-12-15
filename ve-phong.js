@@ -120,6 +120,9 @@ var PHONG = {
     }
   }
 };
+// Dải viền: phủ dải gạch đậm lên tường chính của từng phòng (dai-vien.js)
+var VUNG_DAI = { khach: ['nhan'], ngu: ['nhan'], bep: ['duoi'], tam: ['duoi', 'tren'] };
+Object.keys(PHONG).forEach(function (p) { var o0 = PHONG[p].o; PHONG[p].o = function (B, cach) { var r = o0(B, cach); return B && B.dai && window.DaiVien ? DaiVien.phu2d(r, B, PHONG[p].R[1] * 1000, VUNG_DAI[p]) : r; }; });
 var MAT = ['san', 'sau', 'trai', 'phai'];
 function coMat(P, m) { var R = P.R; return m === 'san' ? [R[0], R[2]] : m === 'sau' ? [R[0], R[1]] : [R[2], R[1]]; }
 

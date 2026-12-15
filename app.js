@@ -84,12 +84,13 @@ function kieuDuoc(g, v) {
 function boVe() {
   var b = Object.assign({}, BO[phong]);
   if (phong === 'tam' && b.duoi && !b.tren) b.tren = b.duoi;
+  if (phong === 'tam' && b.dai && b.dai.cfg && b.dai.cfg.kieu !== 'chia3') { b.tren = b.duoi; delete b.vien; }
   return b;
 }
 // Diện tích theo phòng mẫu, trừ phần bị vùng sau che. Phòng tắm cộng thêm mặt tường có cửa.
 function m2Mau(p) {
   if (p === 'vuon') return M2_VUON;
-  var b = Object.assign({}, BO[p]), gop = p === 'tam' && b.duoi && !b.tren; if (gop) b.tren = b.duoi;
+  var b = Object.assign({}, BO[p]), gop = p === 'tam' && b.duoi && (!b.tren || b.dai); if (gop) { b.tren = b.duoi; if (b.dai) delete b.vien; }
   var o = VePhong.PHONG[p].o(b, CACH[p]).filter(function (r) { return !r.an && b[r.v]; }), kq = {};
   o.forEach(function (r, i) {
     var s = r.w * r.h;
@@ -114,7 +115,18 @@ function tinh(p) {
     tong += t;
     hang.push({ v: x[0], ten: x[1], b: b, m2: m2, mua: mua, vien: vien, thung: thung, tien: t, lienHe: !b.g.gia });
   });
+  daiTinh(p, mau, hang).forEach(function (h) { tong += h.tien; hang.push(h); });
   return { hang: hang, tong: tong };
+}
+// Dải viền: đếm theo chiều dài tường có dải. Gạch cắt dải tính số viên cần cắt (1 viên cắt được mấy dải), không theo m²
+function daiTinh(p, mau, hang) {
+  var z = BO[p].dai, t = TUONG_CHINH[p], c = BO[p][t]; if (!z || !z.cfg || !c || !window.DaiVien || !mau.dai || z.cfg.kieu === 'chia3') return [];
+  var H = VePhong.PHONG[p].R[1] * 1000, L = DaiVien.hang(z.cfg, H, DaiVien.caoHang(c), z.g), cao = L.reduce(function (s, x) { return s + x.h; }, 0); if (!cao) return [];
+  var d = DaiVien.dem(z.cfg, z.g, mau.dai * 1e6 / cao, H, DaiVien.caoHang(c)), dt = z.g.rong * z.g.dai / 1e6, hao = 1 + HAO.thang / 100, r = [];
+  var dong = function (ten, vien, m2, ghi) { vien = Math.ceil(vien * hao - 1e-6); var mua = vien * dt; r.push({ v: 'dai', ten: ten, ghi: ghi, b: z, m2: Math.round(m2 * 10) / 10, mua: mua, vien: vien, thung: z.g.vien ? Math.ceil(vien / z.g.vien) : 0, tien: mua * z.g.gia, lienHe: !z.g.gia }); };
+  if (d.vienNguyen) dong('Dải viền nguyên viên', d.vienNguyen, d.soHang * Math.min(z.g.rong, z.g.dai) * (mau.dai * 1e6 / cao) / 1e6);
+  if (d.dai) dong('Dải viền cắt dải', d.vienCat, d.soDai * d.t * (mau.dai * 1e6 / cao) / 1e6, '1 viên cắt được ' + d.dai1 + ' dải ' + Math.round(d.t / 10 * 10) / 10 + ' cm');
+  return r;
 }
 
 /* ---------- vẽ hình ---------- */
@@ -133,8 +145,9 @@ function mo360(chuyen) {
     Xem360.mo({ phong: p, cach: CACH[p] || 'sangam', tenCach: (PHONG_CACH[CACH[p]] || PHONG_CACH.sangam).ten, B: { nen: lay('nen'), tuong: lay(t) },
       ds: function (v) { var l = DS.filter(function (g) { return v === 'vien' ? GoiY.hopVung(g, 'tam', 'vien') : GoiY.hopVung(g, p, v === 'tren' ? t : vg(v)); }); return v === 'vien' ? l.sort(function (a, b) { return (b.congNang === 'TRANG_TRÍ') - (a.congNang === 'TRANG_TRÍ'); }) : l; },
       chon: function (v, g) { if (v === 'vien' || v === 'tren') return dat(g, v, null); var k = vg(v); BO[p][k] = dat(g, k, BO[p][k]); ghim(p, k, g); if (v === 'nen') vong = 0; else if (p === 'tam') { delete BO[p].tren; delete BO[p].nhan; } doiRoi = true; return BO[p][k]; },
-      guiLink: function (B, c, chup) { var m = nen1(B), x = [p, CACH[p] || 'sangam', m.nen, m.tuong]; if (c) { m = nen1({ vien: c.vien, tren: c.tren }); x.push(m.vien, m.tren); } return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + x[0] + '-' + x[1] + '.html#' + x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'), p, B, chup, x[1]); },
-      chuyen: doiRoi, xong: chuyen && chuyen.xong, chia3: chuyen && chuyen.chia3, tin: chuyen && chuyen.tin,
+      guiLink: function (B, c, chup) { var m = nen1(B), x = [p, CACH[p] || 'sangam', m.nen, m.tuong]; if (c) { m = nen1({ vien: c.vien, tren: c.tren }); x.push(m.vien, m.tren); if (c.cfg && window.DaiVien) x.push(DaiVien.ma(c.cfg)); } return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + x[0] + '-' + x[1] + '.html#' + x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'), p, B, chup, x[1]); },
+      chuyen: doiRoi, xong: chuyen && chuyen.xong, chia3: chuyen && chuyen.chia3 || (BO[p].dai && BO[p].dai.cfg ? { bat: true, vien: BO[p].dai, tren: lay(t), cfg: BO[p].dai.cfg, kt: KT[p] } : undefined), tin: chuyen && chuyen.tin, hao: HAO.thang, tien: tinhTien,
+      daiVien: function (c) { if (c && c.bat && c.cfg && c.cfg.kieu !== 'chia3') { BO[p].dai = Object.assign({}, c.vien, { cfg: c.cfg }); if (c.kt) { KT[p] = c.kt; nho('kt', KT); } } else delete BO[p].dai; doiRoi = true; },
       // Chuyển phòng trong 360°: phòng mới dùng đúng gạch và phong cách đang xem (mẫu không hợp phòng mới thì giữ mẫu của phòng đó)
       doiPhong: function (p2, B, c, xong) {
         var st = CACH[p] || 'sangam', t2 = TUONG_CHINH[p2]; if (BO_CACH[st][p2] && CACH[p2] !== st) { BO[p2] = boCach(st, p2); CACH[p2] = st; M2[p2] = {}; }
@@ -299,10 +312,19 @@ function vePhongTab() {
   }
   $('phong').innerHTML = Object.keys(VUNG).map(function (p) { return '<button role="tab" data-p="' + p + '" aria-selected="' + (p === phong) + '">' + icon(ICON_PHONG[p]) + '<span>' + tenPhong(p) + '</span></button>'; }).join('');
 }
+// Dải viền & tính gạch: chọn kiểu dải, gạch dải, kích thước phòng; áp vào phòng 3D, 360° và bảng chi phí
+var KT = nho('kt') || {};
+function moDai() {
+  var p = phong, t = TUONG_CHINH[p], c = BO[p][t], R = VePhong.PHONG[p].R; if (!c) return bao('Chọn gạch tường trước, rồi thêm dải viền.');
+  DaiVien.mo({ chinh: c, nen: BO[p].nen, dam: BO[p].dai && BO[p].dai.g, cfg: BO[p].dai && BO[p].dai.cfg, kt: KT[p] || { D: R[0], R: R[2], C: R[1], cua: 1.6 }, hao: HAO.thang, tien: tinhTien,
+    ds: DS.filter(function (g) { return GoiY.hopVung(g, p, t); }),
+    ap: function (cfg, g, kt) { var cu = BO[p].dai; BO[p].dai = Object.assign(dat(g, 'vien', null), { ron: cu ? cu.ron : c.ron, cfg: cfg }); KT[p] = kt; nho('kt', KT); doi(); bao('Đã thêm dải viền ' + g.ma + '.'); },
+    tat: BO[p].dai ? function () { delete BO[p].dai; doi(); bao('Đã bỏ dải viền.'); } : null });
+}
 function veVung() {
   $('vung').innerHTML = [['tat', 'Tất cả']].concat(VUNG[phong]).map(function (x) {
     return '<button role="tab" data-v="' + x[0] + '" aria-selected="' + (x[0] === loai) + '">' + x[1] + '</button>';
-  }).join('');
+  }).join('') + (TUONG_CHINH[phong] && phong !== 'vuon' && window.DaiVien ? '<button class="nut-dai" data-dai="1" aria-pressed="' + !!BO[phong].dai + '">' + (BO[phong].dai ? 'Dải viền ✓' : '+ Dải viền') + '</button>' : '');
   var b = BO[phong][vung]; $('tuy-ten').textContent = tenVung(phong, vung) + (b ? ': ' + b.g.ma : '');
 }
 function chips(k, ds, ten, dang) { return ds.map(function (v) { return '<button class="chip" data-k="' + k + '" data-x="' + v + '" aria-pressed="' + (String(v) === String(dang)) + '">' + ten[v] + '</button>'; }).join(''); }
@@ -426,10 +448,11 @@ var henPhu, goiMoi = false;
 function vePhu(moi) { goiMoi = goiMoi || moi; clearTimeout(henPhu); henPhu = setTimeout(function () { var m = goiMoi; goiMoi = false; veGoi(m); setTimeout(veBang, 0); }, laDienThoai() ? 350 : 0); }
 function ghiTam() { nho('dang', { phong: phong, bo: nen2(BO), m2: M2, cach: CACH }); veDaChon(); }
 function nen2(B) { var r = {}; Object.keys(B).forEach(function (p) { r[p] = nen1(B[p]); }); return r; }
-function nen1(b) { var r = {}; Object.keys(b).forEach(function (v) { if (b[v]) r[v] = [b[v].g.ma, b[v].kieu, b[v].ngang ? 1 : 0, b[v].ron]; }); return r; }
+function nen1(b) { var r = {}; Object.keys(b).forEach(function (v) { if (b[v]) r[v] = [b[v].g.ma, b[v].kieu, b[v].ngang ? 1 : 0, b[v].ron]; if (b[v] && b[v].cfg && window.DaiVien) r[v].push(DaiVien.ma(b[v].cfg)); }); return r; }
 function mo1(o, p, het) {
   var r = {}; Object.keys(o || {}).forEach(function (v) {
-    var a = o[v], g = tim(a[0]); if (!g || !VUNG[p].some(function (x) { return x[0] === v; }) || !(het || GoiY.hopVung(g, p, v) || GHIM[loaiGhim(p, v)] === g.ma)) return;
+    var a = o[v], g = tim(a[0]); if (v === 'dai') { var cf = g && window.DaiVien && DaiVien.doc(a[4]); if (cf && TUONG_CHINH[p] && p !== 'vuon') r.dai = { g: g, kieu: 'thang', ngang: true, ron: TEN_RON[a[3]] ? a[3] : 'cung', cfg: cf }; return; }
+    if (!g || !VUNG[p].some(function (x) { return x[0] === v; }) || !(het || GoiY.hopVung(g, p, v) || GHIM[loaiGhim(p, v)] === g.ma)) return;
     r[v] = { g: g, kieu: kieuDuoc(g, v).indexOf(a[1]) >= 0 ? a[1] : 'thang', ngang: !!a[2], ron: TEN_RON[a[3]] ? a[3] : 'cung' };
   }); return r;
 }
@@ -678,7 +701,7 @@ function gan() {
   $('nut-sang').onclick = function () { var h = document.documentElement, on = !h.classList.contains('sang'); h.classList.toggle('sang', on); try { localStorage.setItem('pg_sang', on ? '1' : '0'); } catch (e) {} bao(on ? 'Đã chuyển sang giao diện sáng' : 'Đã chuyển sang giao diện tối'); };
   $('tab-cc').onclick = function (e) { var b = e.target.closest('[data-t]'); if (!b) return; document.querySelector('main').dataset.t = b.dataset.t; $('tab-cc').querySelectorAll('[data-t]').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); };
   $('phong').onclick = function (e) { var b = e.target.closest('[data-p]'); if (!b || b.dataset.p === phong) return; veGocGiua(); phong = b.dataset.p; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; var loG = apGhim(phong); if (GHIM.nen || GHIM.tuong) cheDo = 'phong'; doi(true); baoGhim(phong, loG); };
-  $('vung').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; if (b.dataset.v === 'tat') { loai = 'tat'; vung = 'nen'; hien = 9; veChon(); veVung(); veLoc(); veGach(); } else chonVung(b.dataset.v); };
+  $('vung').onclick = function (e) { if (e.target.closest('[data-dai]')) return moDai(); var b = e.target.closest('[data-v]'); if (!b) return; if (b.dataset.v === 'tat') { loai = 'tat'; vung = 'nen'; hien = 9; veChon(); veVung(); veLoc(); veGach(); } else chonVung(b.dataset.v); };
   $('dang-chon').onclick = function (e) {
     var b = e.target.closest('[data-k]'); if (!b) return; var k = b.dataset.k, o = BO[phong][vung];
     if (k === 'bo') { delete BO[phong][vung]; ghim(phong, vung, null); } else o[k] = k === 'ngang' ? b.dataset.x === 'true' : b.dataset.x;
