@@ -5,24 +5,26 @@
 // Kiểu dải. chia3 = kiểu cũ "Chia tường 3 phần" (tường dưới, viền, tường trên), chỉ có trong 360°
 var KIEU = [
   ['giuatran', '2 dải giữa + sát trần', 'Hai dải đậm ngang tầm mắt, hai dải mỏng sát trần'],
-  ['xen', 'Xen hàng đậm', 'Một hàng đậm nguyên viên, một dải mỏng phía trên'],
+  ['xen', 'Xen hàng đậm', 'Một hàng đậm nguyên viên hoặc cắt đôi, một dải mỏng phía trên'],
   ['nua', 'Nửa dưới đậm', 'Phần dưới ốp gạch đậm, dải mỏng ở ranh giới, phía trên gạch nhạt'],
   ['tudo', 'Tự do', 'Tự chọn số hàng đậm từ dưới lên, số dải cắt và bề rộng dải'],
   ['chia3', 'Chia 3 phần', 'Tường dưới, viền, tường trên (kiểu cũ)']
 ];
 var MAC = { giuatran: { t: -2 }, xen: { t: -4 }, nua: { t: -4 }, tudo: { t: 100, n: 3, k: 2, tran: 0 }, chia3: {} };
 var CAT = 3; // mm mất đi mỗi đường cắt
-function mac(c) { c = Object.assign({ kieu: 'giuatran', t: -2, n: 3, k: 2, tran: 1 }, c || {}); if (!KIEU.some(function (k) { return k[0] === c.kieu; })) c.kieu = 'giuatran'; c.n = Math.max(0, Math.min(20, Math.round(+c.n || 0))); c.k = Math.max(0, Math.min(6, Math.round(+c.k || 0))); c.tran = c.tran ? 1 : 0; c.t = +c.t || -2; return c; }
+function mac(c) { c = Object.assign({ kieu: 'giuatran', t: -2, n: 3, k: 2, tran: 1 }, c || {}); if (!KIEU.some(function (k) { return k[0] === c.kieu; })) c.kieu = 'giuatran'; c.n = Math.max(0, Math.min(20, Math.round(+c.n || 0))); c.k = Math.max(0, Math.min(6, Math.round(+c.k || 0))); c.tran = c.tran ? 1 : 0; c.t = +c.t || -2; c.h = +c.h === 2 ? 2 : 0; return c; }
 function caoHang(z) { return z.ngang ? Math.min(z.g.rong, z.g.dai) : Math.max(z.g.rong, z.g.dai); }
 // bề rộng một dải (mm): -2 = nửa viên, -4 = một phần tư viên, 0 = nguyên viên, số dương = mm
 function beRong(c, gd) { var hd = Math.min(gd.rong, gd.dai); return c.t === 0 ? hd : c.t < 0 ? Math.round(hd / -c.t) : Math.min(hd, Math.max(20, Math.round(c.t))); }
-// Các dải tính từ sàn lên: {b: chân dải (mm), h: cao (mm), cat: dải cắt hay hàng nguyên viên, hang: số hàng nguyên viên}
+// Hàng đậm cắt đôi (c.h = 2): mỗi viên cắt một đường giữa được 2 nửa, mỗi nửa cao (hd - CAT) / 2
+function nuaVien(gd) { return Math.round((Math.min(gd.rong, gd.dai) - CAT) / 2); }
+// Các dải tính từ sàn lên: {b: chân dải (mm), h: cao (mm), cat: dải cắt hay hàng nguyên viên, hang: số hàng nguyên viên, doi: hàng cắt đôi}
 function hang(c, H, hc, gd) {
   c = mac(c); var hd = Math.min(gd.rong, gd.dai), t = beRong(c, gd), L = [], b0 = Math.max(hc, Math.round(1200 / hc) * hc);
-  var them = function (b, h, cat, n) { if (b >= 0 && b + h <= H - 5) L.push({ b: b, h: h, cat: cat, hang: n || 0 }); };
+  var them = function (b, h, cat, n, doi) { if (b >= 0 && b + h <= H - 5) L.push({ b: b, h: h, cat: cat, hang: n || 0, doi: !!doi }); };
   var tran = function () { them(H - 4 * t, t, true); them(H - 2 * t, t, true); };
   if (c.kieu === 'giuatran') { them(b0, t, true); them(b0 + 2 * t, t, true); if (c.tran) tran(); }
-  else if (c.kieu === 'xen') { them(b0 - hd, hd, false, 1); them(b0 + t, t, true); }
+  else if (c.kieu === 'xen') { if (c.h === 2) { var hn = nuaVien(gd); them(b0 - hn, hn, false, 0, true); } else them(b0 - hd, hd, false, 1); them(b0 + t, t, true); }
   else if (c.kieu === 'nua') { var n = Math.max(1, Math.round(1200 / hd)); them(0, n * hd, false, n); them(n * hd + t, t, true); }
   else if (c.kieu === 'tudo') { var cs = c.n * hd; if (c.n) them(0, cs, false, c.n); for (var i = 0; i < c.k; i++) them(cs + (2 * i + 1) * t, t, true); if (c.tran) tran(); }
   return L;
@@ -30,9 +32,9 @@ function hang(c, H, hc, gd) {
 // Đếm gạch dải cho một chiều dài tường (mm)
 function dem(c, gd, Lmm, H, hc) {
   var L = hang(c, H, hc, gd), hd = Math.min(gd.rong, gd.dai), dd = Math.max(gd.rong, gd.dai), t = beRong(c, gd), moiHang = Math.ceil(Lmm / dd - 1e-6);
-  var soHang = 0, soDai = 0, cao = 0; L.forEach(function (s) { cao += s.h; if (s.cat) soDai++; else soHang += s.hang; });
+  var soHang = 0, soDai = 0, soDoi = 0, cao = 0; L.forEach(function (s) { cao += s.h; if (s.doi) soDoi++; else if (s.cat) soDai++; else soHang += s.hang; });
   var dai1 = t >= hd ? 1 : Math.max(1, Math.floor((hd + CAT) / (t + CAT)));
-  return { L: L, t: t, soHang: soHang, soDai: soDai, moiHang: moiHang, dai1: dai1, vienNguyen: soHang * moiHang, dai: soDai * moiHang, vienCat: Math.ceil(soDai * moiHang / dai1 - 1e-6), m2: cao * Lmm / 1e6 };
+  return { L: L, t: t, soHang: soHang, soDai: soDai, moiHang: moiHang, dai1: dai1, vienNguyen: soHang * moiHang, dai: soDai * moiHang, vienCat: Math.ceil(soDai * moiHang / dai1 - 1e-6), soDoi: soDoi, hDoi: nuaVien(gd), vienDoi: Math.ceil(soDoi * moiHang / 2 - 1e-6), m2: cao * Lmm / 1e6 };
 }
 function m2v(g) { return g.rong * g.dai / 1e6; }
 function cm(v) { return (Math.round(v / 10 * 10) / 10).toLocaleString('vi-VN'); }
@@ -44,20 +46,21 @@ function tinh(o) {
   if (o.nen) { var mn = kt.D * kt.R; dong('Gạch nền', o.nen.g, mn, Math.ceil(mn * (1 + hao) / m2v(o.nen.g) - 1e-6)); }
   var mc = Math.max(0, P * H / 1e6 - (kt.cua || 0) - d.m2); dong('Gạch tường chính', gc, mc, Math.ceil(mc * (1 + hao) / m2v(gc) - 1e-6));
   if (d.vienNguyen) dong('Gạch đậm nguyên viên', gd, d.soHang * Math.min(gd.rong, gd.dai) * P / 1e6, Math.ceil(d.vienNguyen * (1 + hao) - 1e-6), d.soHang + ' hàng × ' + d.moiHang + ' viên');
+  if (d.vienDoi) dong('Gạch đậm cắt đôi', gd, d.soDoi * d.hDoi * P / 1e6, Math.ceil(d.vienDoi * (1 + hao) - 1e-6), d.soDoi + ' hàng × ' + d.moiHang + ' nửa viên, 1 viên cắt được 2 nửa ' + cm(d.hDoi) + ' cm');
   if (d.dai) dong('Gạch đậm cắt dải', gd, d.soDai * d.t * P / 1e6, Math.ceil(d.vienCat * (1 + hao) - 1e-6), d.dai + ' dải ' + cm(d.t) + ' cm (' + d.soDai + ' đường × ' + d.moiHang + '), 1 viên cắt được ' + d.dai1 + ' dải');
   var tong = r.reduce(function (s, x) { return s + x.tien; }, 0), cungMa = r.filter(function (x) { return x.g === gd; }), vd = cungMa.reduce(function (s, x) { return s + x.vien; }, 0);
   return { hang: r, tong: tong, d: d, P: P, dam: cungMa.length > 1 ? { vien: vd, thung: gd.vien ? Math.ceil(vd / gd.vien - 1e-6) : 0 } : null };
 }
 function chu(o, kq) {
   var k = KIEU.find(function (x) { return x[0] === o.cfg.kieu; }), kt = o.kt;
-  return ['BẢNG GẠCH (Phối Gạch · Đồng Tâm)', 'Phòng ' + so(kt.D) + ' × ' + so(kt.R) + ' m, cao ' + so(kt.C) + ' m' + (kt.cua ? ', trừ cửa ' + so(kt.cua) + ' m²' : ''), 'Kiểu dải: ' + k[1] + ', dải rộng ' + cm(kq.d.t) + ' cm']
+  return ['BẢNG GẠCH (Phối Gạch · Đồng Tâm)', 'Phòng ' + so(kt.D) + ' × ' + so(kt.R) + ' m, cao ' + so(kt.C) + ' m' + (kt.cua ? ', trừ cửa ' + so(kt.cua) + ' m²' : ''), 'Kiểu dải: ' + k[1] + (kq.d.soDoi ? ', hàng đậm cắt đôi' : '') + ', dải rộng ' + cm(kq.d.t) + ' cm']
     .concat(kq.hang.map(function (h) { return '- ' + h.ten + ' ' + h.g.ma + ': ' + so(h.m2) + ' m², ' + h.vien + ' viên' + (h.thung ? ' = ' + h.thung + ' thùng' : '') + (h.ghi ? ' (' + h.ghi + ')' : ''); }))
     .concat(kq.dam ? ['  Tổng gạch đậm ' + o.dam.ma + ': ' + kq.dam.vien + ' viên' + (kq.dam.thung ? ' = ' + kq.dam.thung + ' thùng' : '')] : [])
     .concat(o.tien && kq.tong ? ['Tạm tính: ' + Math.round(kq.tong).toLocaleString('vi-VN') + ' đ'] : [], ['Đã cộng hao hụt ' + (o.hao == null ? 5 : o.hao) + '%.']).join('\n');
 }
-// Mã ngắn để đưa vào link: kiểu_rộng_hàng_dải_trần
-function ma(c) { c = mac(c); return [KIEU.findIndex(function (k) { return k[0] === c.kieu; }), c.t < 0 ? 'h' + -c.t : c.t, c.n, c.k, c.tran].join('_'); }
-function doc(s) { var a = String(s || '').split('_'); if (a.length < 5 || !KIEU[+a[0]]) return null; return mac({ kieu: KIEU[+a[0]][0], t: a[1][0] === 'h' ? -(+a[1].slice(1)) : +a[1], n: +a[2], k: +a[3], tran: +a[4] }); }
+// Mã ngắn để đưa vào link: kiểu_rộng_hàng_dải_trần[_2 nếu hàng đậm cắt đôi]
+function ma(c) { c = mac(c); return [KIEU.findIndex(function (k) { return k[0] === c.kieu; }), c.t < 0 ? 'h' + -c.t : c.t, c.n, c.k, c.tran].concat(c.h ? [c.h] : []).join('_'); }
+function doc(s) { var a = String(s || '').split('_'); if (a.length < 5 || !KIEU[+a[0]]) return null; return mac({ kieu: KIEU[+a[0]][0], t: a[1][0] === 'h' ? -(+a[1].slice(1)) : +a[1], n: +a[2], k: +a[3], tran: +a[4], h: +a[5] || 0 }); }
 // Phòng 3D: phủ dải lên các ô tường chính. ds = danh sách ô của phòng, vung = các vùng tường được phủ
 function phu2d(ds, B, H, vung) {
   if (!B.dai || !B.dai.cfg || B.dai.cfg.kieu === 'chia3') return ds;
@@ -103,6 +106,7 @@ function mo(o) {
     '<div class="dv-than"><div class="dv-hinh"><svg viewBox="0 0 600 340" role="img" aria-label="Hình mặt tường có dải viền"></svg><p class="dv-chu"></p></div><div>' +
     '<h4>Kiểu dải</h4><div class="dv-chips dv-kieu"></div>' +
     '<div class="dv-tudo"><label class="dv-o">Hàng đậm từ dưới lên <input type="number" min="0" max="20" data-k="n"></label><label class="dv-o">Số dải cắt <input type="number" min="0" max="6" data-k="k"></label></div>' +
+    '<div class="dv-doi"><h4>Hàng đậm</h4><div class="dv-chips dv-hd"></div></div>' +
     '<label class="dv-o dv-tran"><input type="checkbox" data-k="tran"> Thêm 2 dải mỏng sát trần</label>' +
     '<div class="dv-rong"><h4>Bề rộng dải cắt</h4><div class="dv-chips dv-day"></div><label class="dv-o">hoặc nhập <input type="number" min="2" max="60" step="0.5" data-k="cm" inputmode="decimal"> cm</label></div>' +
     '<h4>Gạch dải</h4><div class="dv-ds"></div><input type="search" placeholder="Tìm mã gạch dải" aria-label="Tìm mã gạch dải">' +
@@ -115,6 +119,7 @@ function mo(o) {
   var kq, ve = function () {
     var la = cfg.kieu === 'chia3';
     $('.dv-kieu').innerHTML = KIEU.filter(function (k) { return k[0] !== 'chia3' || o.co3; }).map(function (k) { return '<button data-kieu="' + k[0] + '" aria-pressed="' + (k[0] === cfg.kieu) + '" title="' + k[2] + '">' + k[1] + '</button>'; }).join('');
+    $('.dv-doi').hidden = cfg.kieu !== 'xen'; $('.dv-hd').innerHTML = [[0, 'Nguyên viên'], [2, 'Cắt đôi (1/2 viên)']].map(function (x) { return '<button data-h="' + x[0] + '" aria-pressed="' + (cfg.h === x[0]) + '">' + x[1] + '</button>'; }).join('');
     $('.dv-tudo').hidden = cfg.kieu !== 'tudo'; $('.dv-tran').hidden = !(cfg.kieu === 'tudo' || cfg.kieu === 'giuatran'); $('.dv-rong').hidden = la;
     $('[data-k=n]').value = cfg.n; $('[data-k=k]').value = cfg.k; $('[data-k=tran]').checked = !!cfg.tran; $('[data-k=cm]').value = cfg.t > 0 ? cfg.t / 10 : '';
     $('.dv-day').innerHTML = [[-2, '1/2 viên'], [-4, '1/4 viên'], [0, 'Nguyên viên']].map(function (x) { return '<button data-t="' + x[0] + '" aria-pressed="' + (cfg.t === x[0]) + '">' + x[1] + '</button>'; }).join('');
@@ -130,7 +135,7 @@ function mo(o) {
     if (dam && cfg.kieu !== 'chia3') hang(cfg, H, hc, dam).forEach(function (x) { s += '<rect x="0" y="' + ((H - x.b - x.h) * k) + '" width="' + W + '" height="' + (x.h * k) + '" fill="url(#dvd)"/>'; });
     else if (dam) { var y = (H - 1200) * k, h = Math.min(dam.rong, dam.dai) * k; s += '<rect x="0" y="' + (y - h) + '" width="' + W + '" height="' + h + '" fill="url(#dvd)"/>'; }
     s += '<line x1="0" y1="' + (Hp - 1) + '" x2="' + W + '" y2="' + (Hp - 1) + '" stroke="#555" stroke-width="2"/><text x="8" y="' + (Hp - 8) + '" font-size="12" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">Một đoạn tường mẫu, cao ' + so(kt.C) + ' m</text>';
-    svg.innerHTML = s; var kk = KIEU.find(function (x) { return x[0] === cfg.kieu; }); $('.dv-chu').textContent = kk[2] + (dam && cfg.kieu !== 'chia3' ? '. Dải cắt rộng ' + cm(beRong(cfg, dam)) + ' cm.' : '.');
+    svg.innerHTML = s; var kk = KIEU.find(function (x) { return x[0] === cfg.kieu; }); $('.dv-chu').textContent = (cfg.kieu === 'xen' ? (cfg.h ? 'Một hàng đậm cắt đôi (1/2 viên), một dải mỏng phía trên' : 'Một hàng đậm nguyên viên, một dải mỏng phía trên') : kk[2]) + (dam && cfg.kieu !== 'chia3' ? '. Dải cắt rộng ' + cm(beRong(cfg, dam)) + ' cm.' : '.');
   };
   var veBang = function () {
     if (!dam) { $('.dv-bang').innerHTML = '<p>Chưa có gạch dải phù hợp.</p>'; kq = null; return; }
@@ -148,6 +153,7 @@ function mo(o) {
     var b = e.target.closest('button'); if (e.target === d) return dongLai(); if (!b) return;
     if (b.dataset.kieu) { cfg = mac(Object.assign({}, cfg, MAC[b.dataset.kieu], { kieu: b.dataset.kieu })); ve(); }
     else if (b.dataset.t != null) { cfg.t = +b.dataset.t; ve(); }
+    else if (b.dataset.h != null) { cfg.h = +b.dataset.h; ve(); }
     else if (b.dataset.ma) { dam = lst.concat(o.ds || []).find(function (g) { return g.ma === b.dataset.ma; }) || dam; ve(); }
     else if (b.classList.contains('dv-them')) { hien += 18; ve(); }
     else if (b.classList.contains('dv-x')) dongLai();

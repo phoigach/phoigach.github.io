@@ -125,6 +125,7 @@ function daiTinh(p, mau, hang) {
   var d = DaiVien.dem(z.cfg, z.g, mau.dai * 1e6 / cao, H, DaiVien.caoHang(c)), dt = z.g.rong * z.g.dai / 1e6, hao = 1 + HAO.thang / 100, r = [];
   var dong = function (ten, vien, m2, ghi) { vien = Math.ceil(vien * hao - 1e-6); var mua = vien * dt; r.push({ v: 'dai', ten: ten, ghi: ghi, b: z, m2: Math.round(m2 * 10) / 10, mua: mua, vien: vien, thung: z.g.vien ? Math.ceil(vien / z.g.vien) : 0, tien: mua * z.g.gia, lienHe: !z.g.gia }); };
   if (d.vienNguyen) dong('Dải viền nguyên viên', d.vienNguyen, d.soHang * Math.min(z.g.rong, z.g.dai) * (mau.dai * 1e6 / cao) / 1e6);
+  if (d.vienDoi) dong('Dải viền cắt đôi', d.vienDoi, d.soDoi * d.hDoi * (mau.dai * 1e6 / cao) / 1e6, '1 viên cắt được 2 nửa ' + Math.round(d.hDoi / 10 * 10) / 10 + ' cm');
   if (d.dai) dong('Dải viền cắt dải', d.vienCat, d.soDai * d.t * (mau.dai * 1e6 / cao) / 1e6, '1 viên cắt được ' + d.dai1 + ' dải ' + Math.round(d.t / 10 * 10) / 10 + ' cm');
   return r;
 }
