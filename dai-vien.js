@@ -166,7 +166,7 @@ function mo(o) {
     if (i.dataset.k === 'cm') { var c = parseFloat(String(i.value).replace(',', '.')); if (c >= 2) { cfg.t = Math.round(c * 10); d.querySelectorAll('.dv-day button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); veHinh(); veBang(); } return; }
     if (i.dataset.k === 'tran') cfg.tran = i.checked ? 1 : 0; else if (i.dataset.k) cfg[i.dataset.k] = +i.value; cfg = mac(cfg); veHinh(); veBang();
   });
-  ve(); $('.dv-x').focus();
+  $('.dv-x').focus(); requestAnimationFrame(function () { setTimeout(ve, 0); });
 }
 window.DaiVien = { KIEU: KIEU, mac: mac, hang: hang, dem: dem, tinh: tinh, chu: chu, ma: ma, doc: doc, phu2d: phu2d, lop360: lop360, mo: mo, caoHang: caoHang, beRong: beRong };
 })();
