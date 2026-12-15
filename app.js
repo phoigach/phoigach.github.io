@@ -168,10 +168,10 @@ function mo360(chuyen) {
 var linkSan = {};
 function guiLink360(u, p, B, chup, cach) {
   var s = tenPhong(p) + ' 360°, gạch nền ' + B.nen.g.ma + ', gạch tường ' + B.tuong.g.ma + '. Bấm link để xoay xem khắp phòng:', da = 'Đã chép link, dán vào Zalo gửi khách', dt = /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share;
-  // Gửi kèm ảnh góc đang xem: điện thoại gửi ảnh + chữ + link một lần; máy tính lưu ảnh về máy và chép link
+  // Điện thoại: gửi chữ + link (Zalo bỏ chữ khi kèm tệp ảnh, nên ảnh đi theo khung xem trước của link: máy chủ link360 lưu ảnh góc đang xem).
+  // Máy tính: lưu ảnh về máy và chép chữ + link
   var gui = function (l, f) {
-    var co = f && dt && navigator.canShare && navigator.canShare({ files: [f] });
-    if (dt) return navigator.share(co ? { files: [f], title: 'Phòng 360° · Phối Gạch Đồng Tâm', text: s + '\n' + l } : { title: 'Phòng 360° · Phối Gạch Đồng Tâm', text: s, url: l }).then(function () { return ''; }, function (e) { if (e && e.name === 'AbortError') return ''; if (e && e.name === 'NotAllowedError') return 'Ảnh đã sẵn sàng, bấm Gửi link 360° lần nữa để gửi'; return chep(l).then(function () { return da; }); });
+    if (dt) return navigator.share({ title: 'Phòng 360° · Phối Gạch Đồng Tâm', text: s + '\n' + l }).then(function () { return ''; }, function (e) { if (e && e.name === 'AbortError') return ''; if (e && e.name === 'NotAllowedError') return 'Ảnh đã sẵn sàng, bấm Gửi link 360° lần nữa để gửi'; return chep(l).then(function () { return da; }); });
     if (f) taiVe(f);
     return chep(s + '\n' + l).then(function () { return f ? 'Đã lưu ảnh và chép link, gửi cả ảnh lẫn link vào Zalo cho khách' : da; }, function () { prompt('Chép link này gửi khách:', l); return ''; });
   };
