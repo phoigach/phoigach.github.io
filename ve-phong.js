@@ -26,7 +26,7 @@ function taiNet(g) {
 var RON = { trang: '#ECEAE4', xam: '#9B9B98', den: '#3B3B3B' };
 function mauRon(g, ron) {
   if (RON[ron]) return RON[ron];
-  return 'rgb(' + g.rgb.map(function (v) { return Math.round(v * 0.86); }).join(',') + ')';
+  return 'rgb(' + g.rgb.map(function (v) { return Math.round(v * 0.74); }).join(',') + ')';  // ron đậm hơn mặt gạch rõ, để thấy từng viên
 }
 // Trộn các face của một mã như thợ lát: thứ tự xáo cố định (mở lại vẫn y vậy), viên kề ngang, kề dọc không trùng face; từ 5 face thì viên chéo cũng tránh trùng
 var BANG_MAT = {}, CO_MAT = 96;
@@ -58,7 +58,7 @@ function veVien(c, anh, g, x, y, w, h, i, j, r) {
 // o = {x,y,w,h} tính bằng mm trên mặt; s = px/mm; opt = {kieu, ngang, ron}
 function lat(c, s, o, g, anh, opt, tuDay) {
   var L = g.dai * s, S = g.rong * s, w = opt.ngang ? L : S, h = opt.ngang ? S : L;
-  var X = o.x * s, Y = o.y * s, W = o.w * s, H = o.h * s, r = Math.max(2 * s, 1.15), i, j;
+  var X = o.x * s, Y = o.y * s, W = o.w * s, H = o.h * s, r = Math.max(2.4 * s, 1.4), i, j;
   c.save(); c.beginPath(); c.rect(X, Y, W, H); c.clip();
   c.fillStyle = mauRon(g, opt.ron); c.fillRect(X, Y, W, H);
   if (opt.kieu === 'cheo' || opt.kieu === 'xuongca') {
