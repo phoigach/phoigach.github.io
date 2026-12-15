@@ -223,8 +223,7 @@ function mo(o) {
   d.innerHTML = '<header><b>Báo giá<small>' + esc(O.tk.ten || O.tk.u) + '</small></b><div class="bg-tab"><button data-tab="lap" aria-pressed="true">Lập báo giá</button><button data-tab="ls" aria-pressed="false">Lịch sử</button></div><button class="bg-x" aria-label="Đóng">×</button></header><div class="bg-than"></div><footer></footer><datalist id="bg-ma"></datalist>';
   document.body.appendChild(d);
   d.querySelector('#bg-ma').innerHTML = O.ds.map(function (g) { return '<option value="' + esc(g.ma) + '">'; }).join('');
-  BG = moi(); O.anhPhoi().then(function (a) { if (a && !BG.anh) { BG.anh = a; veXem(); } });
-  lap(); ganSuKien();
+  BG = moi(); lap(); ganSuKien(); damBaoAnh(true);
 }
 function dong() { if (d) d.remove(); d = null; }
 function tb(t) { var e = d && d.querySelector('footer .tb'); if (e) { e.textContent = t; clearTimeout(tb.h); tb.h = setTimeout(function () { if (e) e.textContent = ''; }, 5000); } }
@@ -235,7 +234,7 @@ function lap() {
     '<fieldset><legend>Thông tin khách hàng</legend><div class="bg-2"><label>Tên khách<input data-k="khach.ten" value="' + esc(kh.ten) + '" autocomplete="off"></label><label>Điện thoại<input data-k="khach.sdt" value="' + esc(kh.sdt) + '" inputmode="tel"></label><label>Công trình<input data-k="khach.congTrinh" value="' + esc(kh.congTrinh) + '" placeholder="Nhà ở gia đình"></label><label>Địa chỉ<input data-k="khach.diaChi" value="' + esc(kh.diaChi) + '"></label></div></fieldset>' +
     '<fieldset><legend>Mã gạch</legend><div class="bg-cot"><span></span><span>Mã gạch</span><span>Số thùng</span><span>Số viên</span><span>% giảm</span><span></span></div><div class="bg-ds"></div>' +
     '<div class="bg-hang"><button class="chip2" data-them="1">+ Thêm mã</button><button class="chip2" data-phoi="1">Lấy gạch đang phối</button><label style="flex-direction:row;align-items:center;gap:6px">Giảm tất cả <input type="number" min="0" max="100" step="0.5" data-ckall style="width:70px">%</label></div><div class="bg-sum"><span>Tổng thanh toán</span><span class="bg-tongtien"></span></div></fieldset>' +
-    '<fieldset><legend>Ảnh phối và ghi chú</legend><div class="bg-hang" style="margin:0 0 8px"><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-anh style="width:auto"' + (BG.anh || BG.khongAnh !== 1 ? ' checked' : '') + '> Kèm ảnh phối đang xem</label><button class="chip2" data-chupl="1">Chụp lại ảnh phối</button></div><label>Ghi chú (mỗi dòng một ý)<textarea data-k="ghiChu">' + esc(BG.ghiChu) + '</textarea></label><div class="bg-2" style="margin-top:8px"><label>Số báo giá<input data-k="so" value="' + esc(BG.so) + '"></label><label>Hiệu lực (ngày)<input type="number" min="1" max="90" data-k="hieuLuc" value="' + esc(BG.hieuLuc) + '"></label></div></fieldset>' +
+    '<fieldset><legend>Ảnh phối và ghi chú</legend><div class="bg-hang" style="margin:0 0 8px"><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-anh style="width:auto"' + (BG.anh || BG.khongAnh !== 1 ? ' checked' : '') + '> Kèm ảnh phối (tự lát theo các mã báo giá)</label><button class="chip2" data-chupl="1">Dựng lại ảnh phối</button></div><label>Ghi chú (mỗi dòng một ý)<textarea data-k="ghiChu">' + esc(BG.ghiChu) + '</textarea></label><div class="bg-2" style="margin-top:8px"><label>Số báo giá<input data-k="so" value="' + esc(BG.so) + '"></label><label>Hiệu lực (ngày)<input type="number" min="1" max="90" data-k="hieuLuc" value="' + esc(BG.hieuLuc) + '"></label></div></fieldset>' +
     '<fieldset><legend>Nhân viên tư vấn</legend><div class="bg-2"><label>Họ và tên<input data-k="nv.ten" value="' + esc(BG.nv.ten) + '"></label><label>Số điện thoại<input data-k="nv.sdt" value="' + esc(BG.nv.sdt) + '" inputmode="tel"></label></div></fieldset></div>' +
     '<div class="bg-xem"><div class="co"></div></div>';
   d.querySelector('footer').innerHTML = '<span class="tb" aria-live="polite"></span><button data-luu="1">Lưu</button><button data-moi="1">Báo giá mới</button><button data-xls="1">Xuất Excel</button><button class="chinh" data-pdf="1">Xuất PDF</button>';
@@ -258,8 +257,20 @@ function veXem() {
 var henXem; function xemSau() { clearTimeout(henXem); henXem = setTimeout(veXem, 250); }
 function banLuu() { var bg = JSON.parse(JSON.stringify(BG)); var c = d.querySelector('[data-anh]'); if (c && !c.checked) { bg.anh = ''; bg.khongAnh = 1; } bg.dong = bg.dong.filter(function (x) { return x.ma; }); return chot(bg); }
 function kiemTra() { var k = tinhBG(BG); if (!BG.khach.ten.trim()) return 'Nhập tên khách trước đã.'; if (!k.dong.length) return 'Thêm ít nhất một mã gạch.'; var t = k.dong.find(function (x) { return x.thieu; }); if (t) return 'Mã ' + t.ma + ' không có trong bảng giá.'; if (k.dong.some(function (x) { return !x.thung; })) return 'Nhập số thùng cho mọi mã.'; return ''; }
+// Ảnh phối phải đúng các mã đang báo giá: mã đổi thì lát lại phòng theo các mã này rồi chụp
+function maHienTai() { return tinhBG(BG).dong.filter(function (x) { return !x.thieu; }).map(function (x) { return x.ma; }); }
+function damBaoAnh(ep) {
+  var c = d && d.querySelector('[data-anh]'), m = maHienTai(), k = m.slice().sort().join('|');
+  if ((c && !c.checked) || !m.length || (!ep && k === BG.maAnh && BG.anh)) return Promise.resolve();
+  tb('Đang dựng ảnh phối theo mã báo giá…');
+  return O.anhTheoMa(m).then(function (r) { if (r) { BG.anh = r.anh; BG.phoi = r.phoi; BG.maAnh = k; tb(''); } else { BG.anh = ''; BG.maAnh = k; tb('Các mã này không lát được trong phòng mẫu nên báo giá không kèm ảnh phối.'); } veXem(); }, function () { tb(''); });
+}
+var henAnh; function anhSau() { clearTimeout(henAnh); henAnh = setTimeout(function () { damBaoAnh(); }, 900); }
 function luuVa(xuat) {
   var loi = kiemTra(); if (loi) return tb(loi);
+  return damBaoAnh().then(function () { luuVa2(xuat); });
+}
+function luuVa2(xuat) {
   var bg = banLuu(); nho('sdt', BG.nv.sdt); nho('nvTen', BG.nv.ten); nho('ghiChu', BG.ghiChu); nho('hieuLuc', BG.hieuLuc);
   if (!luu(bg)) tb('Máy không cho lưu lịch sử (chế độ ẩn danh?).');
   if (!xuat) return tb('Đã lưu báo giá ' + bg.so);
@@ -293,13 +304,13 @@ function ganSuKien() {
     if (b.dataset.tab === 'lap') { d.querySelector('.bg-than').onclick = null; return lap(); }
     if (b.dataset.tab === 'ls') return lichSuVe();
     if (b.dataset.them) { BG.dong.push({ ma: '', thung: '', ck: nho('ck') || 0 }); veDong(); var ip = d.querySelectorAll('.bg-dong input[data-f=ma]'); ip[ip.length - 1].focus(); }
-    else if (b.dataset.bo != null) { BG.dong.splice(+b.dataset.bo, 1); if (!BG.dong.length) BG.dong.push({ ma: '', thung: '', ck: 0 }); veDong(); xemSau(); }
-    else if (b.dataset.phoi) { var co = BG.dong.filter(function (x) { return x.ma; }); O.dongPhoi().forEach(function (x) { if (!co.some(function (y) { return y.ma === x.ma; })) co.push({ ma: x.ma, thung: x.thung, ck: nho('ck') || 0 }); }); co.push({ ma: '', thung: '', ck: nho('ck') || 0 }); BG.dong = co; BG.phoi = O.phoi(); veDong(); xemSau(); }
-    else if (b.dataset.chupl) { O.anhPhoi().then(function (a) { if (a) { BG.anh = a; BG.phoi = O.phoi(); d.querySelector('[data-anh]').checked = true; veXem(); tb('Đã chụp lại ảnh phối đang xem'); } }); }
+    else if (b.dataset.bo != null) { BG.dong.splice(+b.dataset.bo, 1); if (!BG.dong.length) BG.dong.push({ ma: '', thung: '', ck: 0 }); veDong(); xemSau(); anhSau(); }
+    else if (b.dataset.phoi) { var co = BG.dong.filter(function (x) { return x.ma; }); O.dongPhoi().forEach(function (x) { if (!co.some(function (y) { return y.ma === x.ma; })) co.push({ ma: x.ma, thung: x.thung, ck: nho('ck') || 0 }); }); co.push({ ma: '', thung: '', ck: nho('ck') || 0 }); BG.dong = co; veDong(); xemSau(); anhSau(); }
+    else if (b.dataset.chupl) { d.querySelector('[data-anh]').checked = true; damBaoAnh(true); }
     else if (b.dataset.luu) luuVa();
     else if (b.dataset.pdf) luuVa('pdf');
     else if (b.dataset.xls) luuVa('xls');
-    else if (b.dataset.moi) { BG = moi(); O.anhPhoi().then(function (a) { if (a) { BG.anh = a; veXem(); } }); lap(); }
+    else if (b.dataset.moi) { BG = moi(); lap(); damBaoAnh(true); }
   });
   d.addEventListener('input', function (e) {
     var i = e.target, r = i.closest('.bg-dong');
@@ -309,7 +320,7 @@ function ganSuKien() {
     if (i.dataset.k) { datGT(i.dataset.k, i.dataset.k === 'hieuLuc' ? +i.value || 7 : i.value); xemSau(); }
     if (i.dataset.anh != null) xemSau();
   });
-  d.addEventListener('change', function (e) { var i = e.target; if (i.dataset && i.dataset.f === 'vien') setTimeout(function () { capNhatDong(); }, 0); if (i.dataset && i.dataset.f === 'ma') { var g = O.tim(i.value.trim().toUpperCase()) || O.timGan(i.value.trim().toUpperCase()); if (g) { var y = BG.dong[+i.closest('.bg-dong').dataset.i]; BG.dong[+i.closest('.bg-dong').dataset.i] = { ma: g.ma, thung: y.thung, ck: y.ck }; } capNhatDong(true); xemSau(); } if (i.dataset && i.dataset.anh != null) veXem(); });
+  d.addEventListener('change', function (e) { var i = e.target; if (i.dataset && i.dataset.f === 'vien') setTimeout(function () { capNhatDong(); }, 0); if (i.dataset && i.dataset.f === 'ma') { var g = O.tim(i.value.trim().toUpperCase()) || O.timGan(i.value.trim().toUpperCase()); if (g) { var y = BG.dong[+i.closest('.bg-dong').dataset.i]; BG.dong[+i.closest('.bg-dong').dataset.i] = { ma: g.ma, thung: y.thung, ck: y.ck }; } capNhatDong(true); xemSau(); anhSau(); } if (i.dataset && i.dataset.anh != null) { veXem(); if (i.checked) damBaoAnh(); } });
   addEventListener('resize', xemSau);
 }
 // Cập nhật chữ dưới từng dòng mà không vẽ lại ô nhập (giữ con trỏ đang gõ)

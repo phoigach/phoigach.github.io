@@ -730,10 +730,22 @@ function anhPhoi() {
 }
 // Nhân viên được báo giá: khớp tên đăng nhập hoặc tên hiển thị (không phân biệt dấu, hoa thường)
 function nvBG(tk) { var u = String(tk.u || '').toLowerCase(), t = boDau(tk.ten || '').trim(); return (CAU_HINH.baoGia || []).find(function (x) { return typeof x === 'string' ? x.toLowerCase() === u : (x.u && x.u.toLowerCase() === u) || (x.ten && t && boDau(x.ten).trim() === t); }) || null; }
+// Ảnh phối cho báo giá: lát lại phòng bằng đúng các mã trong báo giá rồi chụp. Nền và tường chính ưu tiên hai mã khác nhau.
+function anhTheoMa(mas) {
+  var ds = mas.map(function (m) { return THEO[m]; }).filter(Boolean); if (!ds.length) return Promise.resolve(null);
+  var hop = function (p) { return ds.some(function (g) { return GoiY.hopVung(g, p, 'nen'); }) && ds.some(function (g) { return VUNG[p].some(function (v) { return v[0] !== 'nen' && GoiY.hopVung(g, p, v[0]); }); }); };
+  var p = hop(phong) ? phong : Object.keys(VUNG).filter(function (x) { return x !== 'vuon'; }).find(hop) || Object.keys(VUNG).find(hop) || phong, B = {}, dung = [];
+  var chon = function (v) { var cu = BO[p][v], l = ds.filter(function (g) { return GoiY.hopVung(g, p, v); }); if (!l.length) return null; if (cu && l.indexOf(cu.g) >= 0) return cu.g; return l.find(function (g) { return dung.indexOf(g) < 0; }) || l[0]; };
+  ['nen', TUONG_CHINH[p]].concat(VUNG[p].map(function (v) { return v[0]; })).forEach(function (v) { if (B[v] !== undefined || !v) return; var g = chon(v); B[v] = g ? dat(g, v, BO[p][v]) : null; if (g) dung.push(g); });
+  Object.keys(B).forEach(function (v) { if (!B[v]) delete B[v]; }); if (!B.nen) return Promise.resolve(null);
+  if (BO[p].dai && mas.indexOf(BO[p].dai.g.ma) >= 0 && B[TUONG_CHINH[p]]) B.dai = BO[p].dai;
+  phong = p; BO[p] = B; M2[p] = {}; ghimBo(p); cheDo = 'phong'; vung = 'nen';
+  return doi(true).then(function () { return anhPhoi(); }).then(function (a) { return a ? { anh: a, phoi: { p: p, b: nen1(BO[p]), c: CACH[p] || '', m2: {} } } : null; });
+}
 function moBaoGia() {
   var tai = window.BaoGia ? Promise.resolve() : new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'bao-gia.js'; s.onload = ok; s.onerror = function () { s.remove(); loi(); }; document.head.appendChild(s); });
   tai.then(function () {
-    BaoGia.mo({ tk: TK, nv: nvBG(TK), ds: DS.filter(function (g) { return g.gia; }), tim: function (m) { return THEO[m] || null; }, timGan: tim, tenSP: tenSP, anhPhoi: anhPhoi,
+    BaoGia.mo({ tk: TK, nv: nvBG(TK), ds: DS.filter(function (g) { return g.gia; }), tim: function (m) { return THEO[m] || null; }, timGan: tim, tenSP: tenSP, anhPhoi: anhPhoi, anhTheoMa: anhTheoMa,
       dongPhoi: function () { var r = []; tinh(phong).hang.forEach(function (h) { var g = h.b && h.b.g; if (!g || !h.thung) return; var c = r.find(function (x) { return x.ma === g.ma; }); if (c) c.thung += h.thung; else r.push({ ma: g.ma, thung: h.thung }); }); return r; },
       phoi: function () { return { p: phong, b: nen1(BO[phong]), c: CACH[phong] || '', m2: M2[phong] || {} }; },
       moPhoi: function (s) { if (!s || !VUNG[s.p]) return; phong = s.p; BO[phong] = mo1(s.b, phong, true); M2[phong] = s.m2 || {}; if (PHONG_CACH[s.c]) CACH[phong] = s.c; ghimBo(phong); cheDo = 'phong'; vung = 'nen'; doi(true); } });
