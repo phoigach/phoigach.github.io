@@ -229,13 +229,13 @@ function mo(o) {
   // Bỏ nội thất: mở phòng trống cùng gạch, cùng hướng nhìn; bấm lại thì hiện nội thất
   var nutT = d.querySelector('.x-trong'); if (nutT) nutT.onclick = function () {
     if (!x || !x.san) return bao('Đợi một chút, phòng đang mở…', 2000);
-    var app = d.querySelector('.x-mo-app'), c = ba() ? { bat: true, vien: B.vien, tren: B.tren } : null, nhin = [x.yaw, x.pit]; TRONG = !TRONG; var xong = phuMo();
+    var app = d.querySelector('.x-mo-app'), c = ba() ? { bat: true, vien: B.vien, tren: B.tren, cfg: chia.cfg, kt: chia.kt } : null, nhin = [x.yaw, x.pit]; TRONG = !TRONG; var xong = phuMo();
     mo(Object.assign({}, o, { B: { nen: B.nen, tuong: B.tuong }, chia3: c, chuyen: 1, tin: TRONG ? 'Đã bỏ nội thất, chỉ còn gạch. Bấm "Hiện nội thất" để xem lại.' : '', xong: xong, nhin: nhin, tuXoay: false })); if (app && dang) document.querySelector('#x360 .x-tab').appendChild(app);
   };
   // Chuyển phòng ngay trong 360°: giữ gạch, phong cách đang xem; hình phòng cũ mờ dần khi phòng mới đã mở xong
   d.querySelector('.x-phong').onclick = function (e) {
     var b = e.target.closest('[data-p]'), p = b && b.dataset.p; if (!p || p === o.phong) return;
-    var app = d.querySelector('.x-mo-app'), c = ba() ? { bat: true, vien: B.vien, tren: B.tren } : null, xong = phuMo();
+    var app = d.querySelector('.x-mo-app'), c = ba() ? { bat: true, vien: B.vien, tren: B.tren, cfg: chia.cfg, kt: chia.kt } : null, xong = phuMo();
     if (o.doiPhong) o.doiPhong(p, { nen: B.nen, tuong: B.tuong }, c, xong);
     else {
       if (o.chiXem && /^#[a-z]+\.[a-z]+\./.test(location.hash)) try { history.replaceState(null, '', location.pathname.replace(/\/xem\/[a-z]+-/, '/xem/' + p + '-') + location.search + location.hash.replace(/^#[a-z]+/, '#' + p)); } catch (er) {}
