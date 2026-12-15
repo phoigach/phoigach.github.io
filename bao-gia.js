@@ -89,7 +89,7 @@ var CSS_TO = '.bg-to{width:794px;background:#FBF7EF;color:#2A2218;font:13px/1.4 
   '.bg-tong{border:1.5px solid #D9BC82;border-radius:12px;background:#FFFDF9;overflow:hidden}.bg-tong p{display:flex;justify-content:space-between;padding:7px 16px;border-bottom:1px solid #EFE3C8}.bg-tong p b{font-weight:700}.bg-tong .giam b{color:#C62828}' +
   '.bg-tong .cuoi{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:linear-gradient(90deg,#EBD19A,#C9A24B);color:#3E2A08}.bg-tong .cuoi i{font-style:normal;font-weight:700;font-size:15px}.bg-tong .cuoi b{font-size:21px;font-weight:700}' +
   '.bg-ghi{margin-top:10px;border:1.5px solid #E6CF9D;border-radius:12px;background:#FFFBF2;padding:8px 14px 8px 16px;font-size:11.5px}.bg-ghi h4{color:#9A6B1F;font-size:13px;margin-bottom:3px}.bg-ghi ul{padding-left:18px}' +
-  '.bg-nv{display:block;margin:4px 24px 0;border:1.5px solid #E1CFA6;border-radius:12px;background:#FFFDF9;padding:10px 18px}.bg-nv h4{color:#9A6B1F;font-size:15px;margin-bottom:3px}.bg-nv i{font-style:normal;display:inline-block;width:100px;color:#5A4C36}.bg-nv .lh{border-left:1px solid #E1CFA6;padding-left:18px;display:flex;flex-direction:column;justify-content:center}' +
+  '.bg-nv{display:block;margin:4px 24px 0;border:1.5px solid #E1CFA6;border-radius:12px;background:#FFFDF9;padding:10px 18px}.bg-nv h4{color:#9A6B1F;font-size:15px;margin-bottom:3px}.bg-nv i{font-style:normal;display:inline-block;min-width:100px;margin-right:6px;white-space:nowrap;color:#5A4C36}.bg-nv .lh{border-left:1px solid #E1CFA6;padding-left:18px;display:flex;flex-direction:column;justify-content:center}' +
   '.bg-cam{text-align:center;font:italic 600 18px "Playfair Display",Georgia,serif;color:#8C5F1E;padding:14px 0 26px;background:linear-gradient(0deg,rgba(201,162,75,.18),rgba(201,162,75,0))}';
 function banTo(bg, k) {
   return '<div class="bg-to"><div class="bg-dau">' + (bg.anh ? '<div class="nen" style="background-image:url(' + bg.anh + ')"></div><div class="phu"></div>' : '') + '<div class="logo" style="background-image:url(icon-192.png)"></div><h1>BẢNG BÁO GIÁ</h1><div class="gach"></div></div>' +
@@ -125,6 +125,17 @@ function xuatPDF(bg) {
         });
         return new File([pdf.output('blob')], tenTep(bg, 'pdf'), { type: 'application/pdf' });
       }, function (e) { khung.remove(); throw e; });
+  });
+}
+
+/* ---------- xuất ảnh JPG cả bảng báo giá (gửi Zalo nhanh), cùng nội dung với PDF ---------- */
+function xuatAnh(bg) {
+  return nap(THU_VIEN.pdf).then(function () {
+    var k = tinhBG(bg), khung = document.createElement('div'); khung.style.cssText = 'position:fixed;left:-10000px;top:0;z-index:-1';
+    khung.innerHTML = '<style>' + CSS_TO + '</style>' + banTo(bg, k); document.body.appendChild(khung); var to = khung.querySelector('.bg-to');
+    return (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { return Promise.all([].slice.call(khung.querySelectorAll('[style*="background-image"]')).map(function (e) { return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = e.style.backgroundImage.slice(5, -2); }); })); })
+      .then(function () { return html2canvas(to, { scale: 2, useCORS: true, backgroundColor: '#FBF7EF', logging: false }); })
+      .then(function (cv) { khung.remove(); return new Promise(function (ok) { cv.toBlob(function (b) { ok(new File([b], tenTep(bg, 'jpg'), { type: 'image/jpeg' })); }, 'image/jpeg', 0.9); }); }, function (e) { khung.remove(); throw e; });
   });
 }
 
@@ -188,8 +199,15 @@ function xuatExcel(bg) {
   });
 }
 function giao(f) {
-  if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: f.name }).catch(function (e) { if (e && e.name !== 'AbortError') tai(f); });
-  tai(f);
+  var dt = /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] });
+  if (!dt) { tai(f); if (f.type === 'image/jpeg') setTimeout(function () { tb('Đã tải ảnh về máy, kéo ảnh vào Zalo để gửi khách'); }, 50); return; }
+  var gui = function () { return navigator.share({ files: [f] }); };
+  // Điện thoại: mở bảng chia sẻ (chọn Zalo). Nếu máy đòi bấm lại vì chờ tạo tệp lâu thì hiện nút gửi
+  return gui().catch(function (e) {
+    if (e && e.name === 'AbortError') return;
+    if (e && e.name === 'NotAllowedError' && d) { var ft = d.querySelector('footer'), b = document.createElement('button'); b.className = 'chinh'; b.textContent = 'Bấm để gửi ' + (f.type === 'image/jpeg' ? 'ảnh' : 'tệp') + ' qua Zalo'; b.style.flexBasis = '100%'; b.onclick = function () { b.remove(); gui().catch(function (x) { if (x && x.name !== 'AbortError') tai(f); }); }; ft.insertBefore(b, ft.children[1] || null); return; }
+    tai(f);
+  });
 }
 function tai(f) { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 8000); }
 
@@ -239,7 +257,7 @@ function lap() {
     '<fieldset><legend>Ảnh phối và ghi chú</legend><div class="bg-hang" style="margin:0 0 8px"><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-anh style="width:auto"' + (BG.anh || BG.khongAnh !== 1 ? ' checked' : '') + '> Kèm ảnh phối (tự lát theo các mã báo giá)</label><button class="chip2" data-chupl="1">Dựng lại ảnh phối</button></div><label>Ghi chú (mỗi dòng một ý)<textarea data-k="ghiChu">' + esc(BG.ghiChu) + '</textarea></label><div class="bg-2" style="margin-top:8px"><label>Số báo giá<input data-k="so" value="' + esc(BG.so) + '"></label><label>Hiệu lực (ngày)<input type="number" min="1" max="90" data-k="hieuLuc" value="' + esc(BG.hieuLuc) + '"></label></div></fieldset>' +
     '<fieldset><legend>Nhân viên tư vấn</legend><div class="bg-2"><label>Họ và tên<input data-k="nv.ten" value="' + esc(BG.nv.ten) + '"></label><label>Zalo / Điện thoại<input data-k="nv.sdt" value="' + esc(BG.nv.sdt) + '" inputmode="tel"></label></div></fieldset></div>' +
     '<div class="bg-xem"><div class="co"></div></div>';
-  d.querySelector('footer').innerHTML = '<span class="tb" aria-live="polite"></span><button data-luu="1">Lưu</button><button data-moi="1">Báo giá mới</button><button data-xls="1">Xuất Excel</button><button class="chinh" data-pdf="1">Xuất PDF</button>';
+  d.querySelector('footer').innerHTML = '<span class="tb" aria-live="polite"></span><button data-luu="1">Lưu</button><button data-moi="1">Báo giá mới</button><button data-xls="1">Xuất Excel</button><button data-pdf="1">Xuất PDF</button><button class="chinh" data-jpg="1">Gửi ảnh Zalo</button>';
   veDong(); veXem();
 }
 function veDong() {
@@ -276,8 +294,8 @@ function luuVa2(xuat) {
   var bg = banLuu(); nho('sdt', BG.nv.sdt); nho('nvTen', BG.nv.ten); nho('ghiChu', BG.ghiChu); nho('hieuLuc', BG.hieuLuc);
   if (!luu(bg)) tb('Máy không cho lưu lịch sử (chế độ ẩn danh?).');
   if (!xuat) return tb('Đã lưu báo giá ' + bg.so);
-  tb('Đang tạo tệp ' + (xuat === 'pdf' ? 'PDF' : 'Excel') + '…');
-  (xuat === 'pdf' ? xuatPDF(bg) : xuatExcel(bg)).then(function (f) { tb('Đã tạo ' + f.name); return giao(f); }, function (e) { console.error(e); tb(e && e.message ? e.message : 'Chưa tạo được tệp, thử lại giúp mình.'); });
+  tb(xuat === 'jpg' ? 'Đang tạo ảnh báo giá…' : 'Đang tạo tệp ' + (xuat === 'pdf' ? 'PDF' : 'Excel') + '…');
+  (xuat === 'pdf' ? xuatPDF(bg) : xuat === 'jpg' ? xuatAnh(bg) : xuatExcel(bg)).then(function (f) { tb('Đã tạo ' + f.name); return giao(f); }, function (e) { console.error(e); tb(e && e.message ? e.message : 'Chưa tạo được tệp, thử lại giúp mình.'); });
 }
 function lichSuVe() {
   d.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === 'ls'); });
@@ -286,13 +304,13 @@ function lichSuVe() {
   var ve = function (r) {
     if (!d) return; var l = r.l;
     th.innerHTML = '<div class="bg-ls">' + (r.may ? '' : '<p style="color:#8A7B62;font-size:12.5px;margin:0 0 10px">Đang hiện lịch sử lưu trên máy này.</p>') + (l.map(function (x, i) {
-      return '<article><div class="h" style="' + (x.anh ? 'background-image:url(' + x.anh + ')' : '') + '"></div><div><b>' + esc(x.so) + ' · ' + esc(x.khach.ten) + '</b><br><small>' + ngayVN(x.ngay) + (x.khach.diaChi ? ' · ' + esc(x.khach.diaChi) : '') + ' · ' + x.dong.length + ' mã</small><br><b style="color:#5E3E10">' + so(x.tong) + ' đ</b></div><div class="n"><button class="chip2" data-mo="' + i + '">Mở lại</button>' + (x.phoi ? '<button class="chip2" data-mophoi="' + i + '">Xem phối</button>' : '') + '<button class="chip2" data-lpdf="' + i + '">PDF</button><button class="chip2" data-lxls="' + i + '">Excel</button><button class="chip2" data-xoa="' + i + '" style="color:#B04040">Xoá</button></div></article>';
+      return '<article><div class="h" style="' + (x.anh ? 'background-image:url(' + x.anh + ')' : '') + '"></div><div><b>' + esc(x.so) + ' · ' + esc(x.khach.ten) + '</b><br><small>' + ngayVN(x.ngay) + (x.khach.diaChi ? ' · ' + esc(x.khach.diaChi) : '') + ' · ' + x.dong.length + ' mã</small><br><b style="color:#5E3E10">' + so(x.tong) + ' đ</b></div><div class="n"><button class="chip2" data-mo="' + i + '">Mở lại</button>' + (x.phoi ? '<button class="chip2" data-mophoi="' + i + '">Xem phối</button>' : '') + '<button class="chip2" data-lpdf="' + i + '">PDF</button><button class="chip2" data-lxls="' + i + '">Excel</button><button class="chip2" data-ljpg="' + i + '">Ảnh Zalo</button><button class="chip2" data-xoa="' + i + '" style="color:#B04040">Xoá</button></div></article>';
     }).join('') || '<p>Chưa có báo giá nào.</p>') + '</div>';
     th.onclick = function (e) {
-      var b = e.target.closest('button'); if (!b) return; var x = l[+(b.dataset.mo || b.dataset.mophoi || b.dataset.lpdf || b.dataset.lxls || b.dataset.xoa)]; if (!x) return;
+      var b = e.target.closest('button'); if (!b) return; var x = l[+(b.dataset.mo || b.dataset.mophoi || b.dataset.lpdf || b.dataset.lxls || b.dataset.ljpg || b.dataset.xoa)]; if (!x) return;
       if (b.dataset.mo != null) { BG = JSON.parse(JSON.stringify(x)); BG.dong.push({ ma: '', thung: '', ck: 0 }); th.onclick = null; lap(); }
       else if (b.dataset.mophoi != null) { O.moPhoi(x.phoi); dong(); }
-      else if (b.dataset.lpdf != null || b.dataset.lxls != null) { tb('Đang tạo tệp…'); (b.dataset.lpdf != null ? xuatPDF(x) : xuatExcel(x)).then(function (f) { tb('Đã tạo ' + f.name); return giao(f); }, function (e) { tb(e && e.message || 'Chưa tạo được tệp.'); }); }
+      else if (b.dataset.lpdf != null || b.dataset.lxls != null || b.dataset.ljpg != null) { tb('Đang tạo tệp…'); (b.dataset.lpdf != null ? xuatPDF(x) : b.dataset.ljpg != null ? xuatAnh(x) : xuatExcel(x)).then(function (f) { tb('Đã tạo ' + f.name); return giao(f); }, function (e) { tb(e && e.message || 'Chưa tạo được tệp.'); }); }
       else if (b.dataset.xoa != null && confirm('Xoá báo giá ' + x.so + ' của ' + x.khach.ten + '?')) { ghiMay(dsMay().filter(function (y) { return y.so !== x.so; })); hoiMay('xoaBG', { so: x.so }); l.splice(l.indexOf(x), 1); ve({ l: l, may: r.may }); }
     };
   };
@@ -312,6 +330,7 @@ function ganSuKien() {
     else if (b.dataset.luu) luuVa();
     else if (b.dataset.pdf) luuVa('pdf');
     else if (b.dataset.xls) luuVa('xls');
+    else if (b.dataset.jpg) luuVa('jpg');
     else if (b.dataset.moi) { BG = moi(); lap(); damBaoAnh(true); }
   });
   d.addEventListener('input', function (e) {
@@ -335,5 +354,5 @@ function capNhatDong(veLai) {
   });
   d.querySelector('.bg-tongtien').textContent = so(k.tong) + ' đ';
 }
-window.BaoGia = { mo: mo, tinhBG: tinhBG, xuatPDF: xuatPDF, xuatExcel: xuatExcel };
+window.BaoGia = { mo: mo, tinhBG: tinhBG, xuatPDF: xuatPDF, xuatExcel: xuatExcel, xuatAnh: xuatAnh };
 })();
