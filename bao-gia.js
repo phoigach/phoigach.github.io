@@ -198,7 +198,18 @@ function xuatExcel(bg) {
     });
   });
 }
+// Máy tính: chép ảnh vào bộ nhớ để dán thẳng vào Zalo (Ctrl+V). Phải gọi ngay lúc bấm (Safari đòi), ảnh đưa vào sau khi tạo xong
+var danCho = null;
+function moDan() {
+  if (danCho) { danCho.hong(new Error('bo')); danCho = null; }
+  if (/Android|iPhone|iPad/i.test(navigator.userAgent) || !navigator.clipboard || !window.ClipboardItem || !window.isSecureContext) return;
+  var c = {}; var p = new Promise(function (a, b) { c.xong = a; c.hong = b; }); p.catch(function () {});
+  try { navigator.clipboard.write([new ClipboardItem({ 'image/png': p })]).then(function () { c.ok = 1; tb('Đã chép ảnh báo giá. Mở Zalo, chọn khách, bấm Ctrl+V (MacBook: Cmd+V) để dán rồi gửi'); }, function () { if (c.dung) tb('Đã tải ảnh về máy, kéo ảnh vào Zalo để gửi khách'); }); danCho = c; } catch (e) {}
+}
+function boDan() { if (danCho) { danCho.hong(new Error('bo')); danCho = null; } }
+function sangPng(f) { return new Promise(function (ok, hong) { var i = new Image(); i.onload = function () { var c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); URL.revokeObjectURL(i.src); c.toBlob(ok, 'image/png'); }; i.onerror = hong; i.src = URL.createObjectURL(f); }); }
 function giao(f) {
+  if (f.type === 'image/jpeg' && danCho) { var c = danCho; danCho = null; c.dung = 1; tai(f); sangPng(f).then(c.xong, c.hong); setTimeout(function () { if (!c.ok) tb('Đang chép ảnh…'); }, 50); return; }
   var dt = /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] });
   if (!dt) { tai(f); if (f.type === 'image/jpeg') setTimeout(function () { tb('Đã tải ảnh về máy, kéo ảnh vào Zalo để gửi khách'); }, 50); return; }
   var gui = function () { return navigator.share({ files: [f] }); };
@@ -287,7 +298,7 @@ function damBaoAnh(ep) {
 }
 var henAnh; function anhSau() { clearTimeout(henAnh); henAnh = setTimeout(function () { damBaoAnh(); }, 900); }
 function luuVa(xuat) {
-  var loi = kiemTra(); if (loi) return tb(loi);
+  var loi = kiemTra(); if (loi) { boDan(); return tb(loi); }
   return damBaoAnh().then(function () { luuVa2(xuat); });
 }
 function luuVa2(xuat) {
@@ -295,7 +306,7 @@ function luuVa2(xuat) {
   if (!luu(bg)) tb('Máy không cho lưu lịch sử (chế độ ẩn danh?).');
   if (!xuat) return tb('Đã lưu báo giá ' + bg.so);
   tb(xuat === 'jpg' ? 'Đang tạo ảnh báo giá…' : 'Đang tạo tệp ' + (xuat === 'pdf' ? 'PDF' : 'Excel') + '…');
-  (xuat === 'pdf' ? xuatPDF(bg) : xuat === 'jpg' ? xuatAnh(bg) : xuatExcel(bg)).then(function (f) { tb('Đã tạo ' + f.name); return giao(f); }, function (e) { console.error(e); tb(e && e.message ? e.message : 'Chưa tạo được tệp, thử lại giúp mình.'); });
+  (xuat === 'pdf' ? xuatPDF(bg) : xuat === 'jpg' ? xuatAnh(bg) : xuatExcel(bg)).then(function (f) { tb('Đã tạo ' + f.name); return giao(f); }, function (e) { boDan(); console.error(e); tb(e && e.message ? e.message : 'Chưa tạo được tệp, thử lại giúp mình.'); });
 }
 function lichSuVe() {
   d.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === 'ls'); });
@@ -310,7 +321,7 @@ function lichSuVe() {
       var b = e.target.closest('button'); if (!b) return; var x = l[+(b.dataset.mo || b.dataset.mophoi || b.dataset.lpdf || b.dataset.lxls || b.dataset.ljpg || b.dataset.xoa)]; if (!x) return;
       if (b.dataset.mo != null) { BG = JSON.parse(JSON.stringify(x)); BG.dong.push({ ma: '', thung: '', ck: 0 }); th.onclick = null; lap(); }
       else if (b.dataset.mophoi != null) { O.moPhoi(x.phoi); dong(); }
-      else if (b.dataset.lpdf != null || b.dataset.lxls != null || b.dataset.ljpg != null) { tb('Đang tạo tệp…'); (b.dataset.lpdf != null ? xuatPDF(x) : b.dataset.ljpg != null ? xuatAnh(x) : xuatExcel(x)).then(function (f) { tb('Đã tạo ' + f.name); return giao(f); }, function (e) { tb(e && e.message || 'Chưa tạo được tệp.'); }); }
+      else if (b.dataset.lpdf != null || b.dataset.lxls != null || b.dataset.ljpg != null) { if (b.dataset.ljpg != null) moDan(); tb('Đang tạo tệp…'); (b.dataset.lpdf != null ? xuatPDF(x) : b.dataset.ljpg != null ? xuatAnh(x) : xuatExcel(x)).then(function (f) { tb('Đã tạo ' + f.name); return giao(f); }, function (e) { boDan(); tb(e && e.message || 'Chưa tạo được tệp.'); }); }
       else if (b.dataset.xoa != null && confirm('Xoá báo giá ' + x.so + ' của ' + x.khach.ten + '?')) { ghiMay(dsMay().filter(function (y) { return y.so !== x.so; })); hoiMay('xoaBG', { so: x.so }); l.splice(l.indexOf(x), 1); ve({ l: l, may: r.may }); }
     };
   };
@@ -330,7 +341,7 @@ function ganSuKien() {
     else if (b.dataset.luu) luuVa();
     else if (b.dataset.pdf) luuVa('pdf');
     else if (b.dataset.xls) luuVa('xls');
-    else if (b.dataset.jpg) luuVa('jpg');
+    else if (b.dataset.jpg) { moDan(); luuVa('jpg'); }
     else if (b.dataset.moi) { BG = moi(); lap(); damBaoAnh(true); }
   });
   d.addEventListener('input', function (e) {
