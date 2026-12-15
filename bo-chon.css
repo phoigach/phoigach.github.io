@@ -335,3 +335,5 @@ dialog.anh-lon img{aspect-ratio:4/3}dialog.anh-lon img.nho{max-width:560px;margi
 .x-trong{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(15,16,18,.72);color:#fff;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.35);white-space:nowrap}
 .x-trong[aria-pressed=true]{background:#fff;color:#1b1710;border-color:#fff}
 @media(max-width:620px){.x-trong{min-height:40px;padding:0 13px;font-size:13px}}
+
+.x-ds .x-khong{align-self:center;min-height:56px;padding:8px 4px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(255,255,255,.05);margin-right:6px}.x-ds .x-khong[aria-pressed=true]{border-color:#d4b483;background:rgba(212,180,131,.18);color:#fff;font-weight:700}
