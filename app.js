@@ -173,7 +173,8 @@ function guiLink360(u, p, B, chup, cach) {
   var gui = function (l, f) {
     if (dt) return navigator.share({ title: 'Phòng 360° · Phối Gạch Đồng Tâm', text: s + '\n' + l }).then(function () { return ''; }, function (e) { if (e && e.name === 'AbortError') return ''; if (e && e.name === 'NotAllowedError') return 'Ảnh đã sẵn sàng, bấm Gửi link 360° lần nữa để gửi'; return chep(l).then(function () { return da; }); });
     if (f) taiVe(f);
-    return chep(s + '\n' + l).then(function () { return f ? 'Đã lưu ảnh và chép link, gửi cả ảnh lẫn link vào Zalo cho khách' : da; }, function () { prompt('Chép link này gửi khách:', l); return ''; });
+    // Máy tính: Safari (MacBook) không cho chép tự động sau khi chờ tạo link, nên luôn hiện hộp có link và nút Chép link
+    hopLink(s + '\n' + l, !!f); return chep(s + '\n' + l).then(function () { return ''; }, function () { return ''; });
   };
   var tep = function (d) { if (!d) return null; try { var b = atob(d.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new File([a], 'phong-360-' + p + '.jpg', { type: 'image/jpeg' }); } catch (e) { return null; } };
   if (!chup) return gui(u);
@@ -185,6 +186,22 @@ function guiLink360(u, p, B, chup, cach) {
     return fetch(may + '/up', { signal: huy.signal, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ anh: anh, p: p, c: cach, t: (PHONG_CACH[cach] || {}).ten || '', h: h }) })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { linkSan[u] = { l: may + '/x/' + d.id, f: f }; return gui(linkSan[u].l, f); }, function () { return gui(u, f); });
   });
+}
+function hopLink(t, coAnh) {
+  var cu = document.getElementById('hop-link'); if (cu) cu.remove();
+  var h = document.createElement('div'); h.id = 'hop-link'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Link xem 360 độ');
+  h.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;font:14px/1.45 "Be Vietnam Pro",system-ui,sans-serif';
+  h.innerHTML = '<div style="background:#fff;color:#2A2218;border-radius:16px;max-width:520px;width:100%;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.4)"><b style="font-size:16px;color:#7A5214">Link xem 360° đã sẵn sàng</b><p style="margin:6px 0 10px;color:#6B5D45">' + (coAnh ? 'Ảnh đã lưu vào máy. ' : '') + 'Bấm Chép link rồi dán vào Zalo gửi khách' + (coAnh ? ', kéo thêm ảnh vào nếu muốn.' : '.') + '</p><textarea readonly style="width:100%;box-sizing:border-box;min-height:96px;border:1px solid #D9CBAE;border-radius:10px;padding:8px;font:inherit;font-size:13px;color:#2A2218;background:#FFFDF9"></textarea><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button data-d style="border:1px solid #D9CBAE;background:#fff;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;color:#5A4C36">Đóng</button><button data-c style="border:0;background:#8C5F1E;color:#fff;border-radius:10px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer">Chép link</button></div></div>';
+  var ta = h.querySelector('textarea'); ta.value = t; document.body.appendChild(h);
+  var dong = function () { h.remove(); removeEventListener('keydown', phim, true); }, phim = function (e) { if (e.key === 'Escape') { e.stopPropagation(); dong(); } };
+  addEventListener('keydown', phim, true);
+  h.onclick = function (e) {
+    if (e.target === h || e.target.hasAttribute('data-d')) return dong();
+    if (!e.target.hasAttribute('data-c')) return; var b = e.target;
+    ta.focus(); ta.select(); var xong = function () { b.textContent = 'Đã chép ✓'; setTimeout(dong, 900); };
+    (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(t) : Promise.reject()).then(xong, function () { try { if (document.execCommand('copy')) return xong(); } catch (x) {} b.textContent = 'Bấm Cmd+C (Ctrl+C) để chép'; });
+  };
+  setTimeout(function () { h.querySelector('[data-c]').focus(); }, 30);
 }
 // Ảnh khung 1200×630: góc đang xem + logo + tên phòng, phong cách + mã gạch nền, tường
 function anhKhung(p, cach, B, chup) {
