@@ -202,7 +202,7 @@ function xuatExcel(bg) {
 var danCho = null;
 function moDan() {
   if (danCho) { danCho.hong(new Error('bo')); danCho = null; }
-  if (/Android|iPhone|iPad/i.test(navigator.userAgent) || !navigator.clipboard || !window.ClipboardItem || !window.isSecureContext) return;
+  if (laDT() || !navigator.clipboard || !window.ClipboardItem || !window.isSecureContext) return;
   var c = {}; var p = new Promise(function (a, b) { c.xong = a; c.hong = b; }); p.catch(function () {});
   try { navigator.clipboard.write([new ClipboardItem({ 'image/png': p })]).then(function () { c.ok = 1; tb('Đã chép ảnh báo giá. Mở Zalo, chọn khách, bấm Ctrl+V (MacBook: Cmd+V) để dán rồi gửi'); }, function () { if (c.dung) tb('Đã tải ảnh về máy, kéo ảnh vào Zalo để gửi khách'); }); danCho = c; } catch (e) {}
 }
@@ -210,7 +210,8 @@ function boDan() { if (danCho) { danCho.hong(new Error('bo')); danCho = null; } 
 function sangPng(f) { return new Promise(function (ok, hong) { var i = new Image(); i.onload = function () { var c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); URL.revokeObjectURL(i.src); c.toBlob(ok, 'image/png'); }; i.onerror = hong; i.src = URL.createObjectURL(f); }); }
 function giao(f) {
   if (f.type === 'image/jpeg' && danCho) { var c = danCho; danCho = null; c.dung = 1; tai(f); sangPng(f).then(c.xong, c.hong); setTimeout(function () { if (!c.ok) tb('Đang chép ảnh…'); }, 50); return; }
-  var dt = /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] });
+  if (f.type === 'image/jpeg' && laDT()) return hopAnh(f);
+  var dt = laDT() && navigator.canShare && navigator.canShare({ files: [f] });
   if (!dt) { tai(f); if (f.type === 'image/jpeg') setTimeout(function () { tb('Đã tải ảnh về máy, kéo ảnh vào Zalo để gửi khách'); }, 50); return; }
   var gui = function () { return navigator.share({ files: [f] }); };
   // Điện thoại: mở bảng chia sẻ (chọn Zalo). Nếu máy đòi bấm lại vì chờ tạo tệp lâu thì hiện nút gửi
@@ -219,6 +220,23 @@ function giao(f) {
     if (e && e.name === 'NotAllowedError' && d) { var ft = d.querySelector('footer'), b = document.createElement('button'); b.className = 'chinh'; b.textContent = 'Bấm để gửi ' + (f.type === 'image/jpeg' ? 'ảnh' : 'tệp') + ' qua Zalo'; b.style.flexBasis = '100%'; b.onclick = function () { b.remove(); gui().catch(function (x) { if (x && x.name !== 'AbortError') tai(f); }); }; ft.insertBefore(b, ft.children[1] || null); return; }
     tai(f);
   });
+}
+function laDT() { return /Android|iPhone|iPad/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
+// Điện thoại: hiện ảnh báo giá kèm nút Gửi qua Zalo (bấm mới là cử chỉ mới nên máy luôn cho mở bảng chia sẻ).
+// Trình duyệt không chia sẻ được (vd mở trong Zalo) thì nhấn giữ ảnh để lưu hoặc chia sẻ.
+function hopAnh(f) {
+  var cu = document.getElementById('bg-anh'); if (cu) cu.remove();
+  var u = URL.createObjectURL(f), chia = navigator.share && navigator.canShare && navigator.canShare({ files: [f] });
+  var h = document.createElement('div'); h.id = 'bg-anh'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Ảnh báo giá');
+  h.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(20,14,6,.97);display:flex;flex-direction:column;font:15px/1.45 "Be Vietnam Pro",system-ui,sans-serif;color:#fff';
+  h.innerHTML = '<div style="flex:1;overflow:auto;padding:14px 14px 0;-webkit-overflow-scrolling:touch"><img alt="Ảnh bảng báo giá" style="width:100%;display:block;border-radius:8px;-webkit-touch-callout:default"></div>' +
+    '<div style="padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px"><small style="text-align:center;color:#E8DCC4">' + (chia ? 'Bấm Gửi qua Zalo rồi chọn Zalo. ' : '') + 'Hoặc nhấn giữ ảnh để lưu vào máy rồi gửi trong Zalo.</small>' +
+    (chia ? '<button data-g style="border:0;background:#0068FF;color:#fff;border-radius:12px;padding:13px;font:inherit;font-weight:700">Gửi qua Zalo</button>' : '') +
+    '<button data-d style="border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:12px;padding:11px;font:inherit;font-weight:600">Đóng</button></div>';
+  h.querySelector('img').src = u; document.body.appendChild(h);
+  var dong = function () { h.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000); };
+  h.querySelector('[data-d]').onclick = dong;
+  var g = h.querySelector('[data-g]'); if (g) g.onclick = function () { navigator.share({ files: [f] }).then(dong, function (e) { if (e && e.name !== 'AbortError') tb('Máy chưa cho gửi, nhấn giữ ảnh để lưu rồi gửi trong Zalo'); }); };
 }
 function tai(f) { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 8000); }
 
