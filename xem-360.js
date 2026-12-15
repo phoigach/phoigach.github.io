@@ -9,7 +9,7 @@ var V = window.VePhong, NHE = V.NHE, DEU = 0.62, GIU_MAU = 0.12;
 // DOI_TEP_360: ảnh dựng lại thì đặt tên tệp mới, máy khách không bị dính ảnh cũ đã lưu
 var DOI_TEP_360 = { 'khach-sangam360': 'khach-sangam360b', 'bep-sangam360': 'bep-sangam360b' };
 // DO_MOI_360: phòng có cảnh ngoài cửa sổ mới, chỉ lớp đồ đạc đổi (tệp -do2, -do2-nho)
-var DO_MOI_360 = { 'bep-heritage360': 1, 'bep-indochine360': 1, 'bep-luxury360': 1, 'bep-marblekim360': 1, 'bep-modern360': 1, 'bep-scandinavian360': 1, 'bep-tancodien360': 1, 'khach-heritage360': 1, 'khach-indochine360': 1, 'khach-luxury360': 1, 'khach-marblekim360': 1, 'khach-modern360': 1, 'khach-scandinavian360': 1, 'khach-tancodien360': 1, 'ngu-heritage360': 1, 'ngu-indochine360': 1, 'ngu-luxury360': 1, 'ngu-marblekim360': 1, 'ngu-modern360': 1, 'ngu-sangam360': 1, 'ngu-scandinavian360': 1, 'ngu-tancodien360': 1, 'tam-sangam360': 1 };
+var DO_MOI_360 = { 'bep-heritage360': 1, 'bep-indochine360': 1, 'bep-luxury360': 1, 'bep-marblekim360': 1, 'bep-modern360': 1, 'bep-scandinavian360': 1, 'bep-tancodien360': 1, 'khach-heritage360': 2, 'khach-indochine360': 2, 'khach-luxury360': 2, 'khach-marblekim360': 2, 'khach-modern360': 1, 'khach-scandinavian360': 1, 'khach-tancodien360': 2, 'ngu-heritage360': 2, 'ngu-indochine360': 2, 'ngu-luxury360': 2, 'ngu-marblekim360': 2, 'ngu-modern360': 2, 'ngu-sangam360': 1, 'ngu-scandinavian360': 2, 'ngu-tancodien360': 2, 'tam-sangam360': 1 };
 // NET_360: lớp dựng lại nét hơn. 1 = phản chiếu (tệp -phan2, -phan2-nho), 2 = ánh sáng trên gạch (tệp -sang2, chỉ máy tính tải)
 var NET_360 = { 'khach-trong360': 3, 'ngu-trong360': 3, 'bep-trong360': 3, 'tam-trong360': 3, 'bep-heritage360': 3, 'bep-indochine360': 3, 'bep-luxury360': 3, 'bep-marblekim360': 3, 'bep-modern360': 3, 'bep-sangam360b': 3, 'bep-scandinavian360': 3, 'bep-tancodien360': 3, 'khach-heritage360': 3, 'khach-indochine360': 3, 'khach-luxury360': 3, 'khach-marblekim360': 3, 'khach-modern360': 3, 'khach-sangam360b': 3, 'khach-scandinavian360': 3, 'khach-tancodien360': 3, 'ngu-heritage360': 3, 'ngu-indochine360': 3, 'ngu-luxury360': 3, 'ngu-marblekim360': 3, 'ngu-modern360': 3, 'ngu-sangam360': 3, 'ngu-scandinavian360': 3, 'ngu-tancodien360': 3, 'tam-heritage360': 3, 'tam-indochine360': 3, 'tam-luxury360': 3, 'tam-marblekim360': 3, 'tam-modern360': 3, 'tam-sangam360': 3, 'tam-scandinavian360': 3, 'tam-tancodien360': 3 };
 // TRONG: đang xem phòng trống (nút Bỏ nội thất), giữ khi chuyển phòng; CO_TRONG: phòng đã có bản trống
@@ -63,7 +63,7 @@ Xem.prototype.nap = function (i, im, gach) {
 };
 // Tải ảnh phòng rồi lấy trung bình ánh sáng, phản chiếu trên phần gạch nhìn thấy
 Xem.prototype.tai = function () {
-  var self = this, nho = NHE || this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE) < 5120, dg = 'phong-360/' + this.P.ma + '-', td = DO_MOI_360[this.P.ma] ? 'do2' : 'do', net = NET_360[this.P.ma] || 0;
+  var self = this, nho = NHE || this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE) < 5120, dg = 'phong-360/' + this.P.ma + '-', td = DO_MOI_360[this.P.ma] ? 'do' + (DO_MOI_360[this.P.ma] + 1) : 'do', net = NET_360[this.P.ma] || 0;
   return Promise.all([taiAnh(dg + 'sang.webp'), taiAnh(dg + (net & 1 ? 'phan2-nho.webp' : 'phan.webp')), taiAnh(dg + td + '-nho.webp')]).then(function (L) {
     L.forEach(function (im, i) { self.nap(i, im); });
     var W = 512, H = 256, A = L.map(function (im) { return doc(im, W, H); }), n = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], R = self.P.R, c = self.P.may;
