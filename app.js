@@ -314,15 +314,20 @@ function vePhongTab() {
 }
 // Dải viền & tính gạch: chọn kiểu dải, gạch dải, kích thước phòng; áp vào phòng 3D, 360° và bảng chi phí
 var KT = nho('kt') || {};
+// Kiểu dải viền nhớ theo phòng (dùng chung với 360°)
+var KIEU_P = { tam: 'nua', khach: 'giuatran', ngu: 'xen', bep: 'xen' };
+function cfgP(p) { try { var l = JSON.parse(localStorage.getItem('dv360')) || {}; if (l[p]) return l[p]; } catch (e) {} return window.DaiVien ? DaiVien.mac({ kieu: KIEU_P[p] || 'nua', t: KIEU_P[p] === 'giuatran' ? -2 : -4 }) : null; }
+function luuP(p, c) { try { var l = JSON.parse(localStorage.getItem('dv360')) || {}; l[p] = c; localStorage.setItem('dv360', JSON.stringify(l)); } catch (e) {} }
 function moDai() {
   var p = phong, t = TUONG_CHINH[p], c = BO[p][t], R = VePhong.PHONG[p].R; if (!c) return bao('Chọn gạch tường trước, rồi thêm dải viền.');
-  DaiVien.mo({ chinh: c, nen: BO[p].nen, dam: BO[p].dai && BO[p].dai.g, cfg: BO[p].dai && BO[p].dai.cfg, kt: KT[p] || { D: R[0], R: R[2], C: R[1], cua: 1.6 }, hao: HAO.thang, tien: tinhTien,
+  DaiVien.mo({ chinh: c, nen: BO[p].nen, dam: BO[p].dai && BO[p].dai.g, cfg: BO[p].dai && BO[p].dai.cfg || cfgP(p), kt: KT[p] || { D: R[0], R: R[2], C: R[1], cua: 1.6 }, hao: HAO.thang, tien: tinhTien,
     ds: DS.filter(function (g) { return GoiY.hopVung(g, p, t); }),
-    ap: function (cfg, g, kt) { var cu = BO[p].dai; BO[p].dai = Object.assign(dat(g, 'vien', null), { ron: cu ? cu.ron : c.ron, cfg: cfg }); KT[p] = kt; nho('kt', KT); doi(); bao('Đã thêm dải viền ' + g.ma + '.'); },
+    ap: function (cfg, g, kt) { luuP(p, cfg); var cu = BO[p].dai; BO[p].dai = Object.assign(dat(g, 'vien', null), { ron: cu ? cu.ron : c.ron, cfg: cfg }); KT[p] = kt; nho('kt', KT); doi(); bao('Đã thêm dải viền ' + g.ma + '.'); },
     tat: BO[p].dai ? function () { delete BO[p].dai; doi(); bao('Đã bỏ dải viền.'); } : null });
 }
 function veVung() {
-  $('vung').innerHTML = [['tat', 'Tất cả']].concat(VUNG[phong]).map(function (x) {
+  var dvM = phong === 'tam' && BO[phong].dai && BO[phong].dai.cfg && BO[phong].dai.cfg.kieu !== 'chia3';
+  $('vung').innerHTML = [['tat', 'Tất cả']].concat(VUNG[phong].filter(function (x) { return !dvM || (x[0] !== 'vien' && x[0] !== 'tren'); }).map(function (x) { return dvM && x[0] === 'duoi' ? ['duoi', 'Gạch ốp tường'] : x; })).map(function (x) {
     return '<button role="tab" data-v="' + x[0] + '" aria-selected="' + (x[0] === loai) + '">' + x[1] + '</button>';
   }).join('') + (TUONG_CHINH[phong] && phong !== 'vuon' && window.DaiVien ? '<button class="nut-dai" data-dai="1" aria-pressed="' + !!BO[phong].dai + '">' + (BO[phong].dai ? 'Dải viền ✓' : '+ Dải viền') + '</button>' : '');
   var b = BO[phong][vung]; $('tuy-ten').textContent = tenVung(phong, vung) + (b ? ': ' + b.g.ma : '');
