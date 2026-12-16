@@ -12,7 +12,7 @@ var CAU_HINH = {
     { u: 'nhatlam', ten: 'Trương Nhật Lam', sdt: '0705304244' },
     { ten: 'Đoàn Cao Thạch', sdt: '0939164171' },
     { ten: 'Nguyễn Thị Hằng', sdt: '0966110650' },
-    // khongLuu: không lưu lịch sử, người liên hệ và số Zalo gõ tay mỗi lần
+    // khongLuu: người liên hệ và số Zalo để trống, chọn nhanh hoặc gõ tay mỗi lần (app không nhớ)
     { u: 'yencth', khongLuu: 1 }
   ],
   link360: 'https://phoigach-link.phoigach.workers.dev',
