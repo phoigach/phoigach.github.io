@@ -261,15 +261,18 @@ var CSS = '#bg{position:fixed;inset:0;z-index:95;background:#F4EFE6;color:#2A221
   '@media(max-width:600px){#bg .bg-cot{display:none}#bg .bg-dong{grid-template-columns:44px 1fr 1fr 1fr 30px}#bg .bg-dong .h{grid-area:1/1/3/2;align-self:start;width:44px}#bg .bg-dong [data-f=ma]{grid-area:1/2/2/5}#bg .bg-dong [data-f=thung]{grid-area:2/2/3/3}#bg .bg-dong [data-f=le]{grid-area:2/3/3/4}#bg .bg-dong [data-f=ck]{grid-area:2/4/3/5}#bg .bg-dong .bg-bo{grid-area:1/5/2/6}#bg .bg-dong>span{display:none}#bg .bg-dong .tt{grid-area:3/1/4/6}}' +
   '@media(max-width:900px){#bg .bg-than{grid-template-columns:minmax(0,1fr);padding:10px}#bg .bg-xem{position:static}#bg .bg-2{grid-template-columns:1fr}#bg footer button{flex:1 1 40%}#bg footer .tb{flex-basis:100%}#bg .bg-ls article{grid-template-columns:72px minmax(0,1fr)}#bg .bg-ls .h{width:72px;height:52px}#bg .bg-ls .n{grid-column:1/-1;justify-content:flex-start}}';
 
+// Tài khoản không lưu lịch sử (khongLuu): tự gõ người liên hệ mỗi lần, số báo giá theo ngày giờ
+function rieng() { return !!(O.nv && O.nv.khongLuu); }
+function soGio() { var t = new Date(), p = function (n) { return ('0' + n).slice(-2); }; return 'BG-' + String(t.getFullYear()).slice(2) + p(t.getMonth() + 1) + p(t.getDate()) + '-' + p(t.getHours()) + p(t.getMinutes()); }
 function moi() {
-  return { so: soMoi(), ngay: new Date().toISOString(), hieuLuc: nho('hieuLuc') || 7, khach: { ten: '', sdt: '', congTrinh: '', diaChi: '' }, dong: O.dongPhoi().map(function (x) { return { ma: x.ma, thung: x.thung, ck: nho('ck') || 0 }; }).concat([{ ma: '', thung: '', ck: nho('ck') || 0 }]),
-    ghiChu: nho('ghiChu') != null ? nho('ghiChu') : GHI_CHU, nv: { ten: nho('nvTen') || (O.nv && O.nv.ten) || O.tk.ten || O.tk.u, sdt: nho('sdt') || (O.nv && O.nv.sdt) || '' }, anh: '', phoi: O.phoi(), u: O.tk.u, tao: Date.now() };
+  return { so: rieng() ? soGio() : soMoi(), ngay: new Date().toISOString(), hieuLuc: nho('hieuLuc') || 7, khach: { ten: '', sdt: '', congTrinh: '', diaChi: '' }, dong: O.dongPhoi().map(function (x) { return { ma: x.ma, thung: x.thung, ck: nho('ck') || 0 }; }).concat([{ ma: '', thung: '', ck: nho('ck') || 0 }]),
+    ghiChu: nho('ghiChu') != null ? nho('ghiChu') : GHI_CHU, nv: rieng() ? { ten: '', sdt: '' } : { ten: nho('nvTen') || (O.nv && O.nv.ten) || O.tk.ten || O.tk.u, sdt: nho('sdt') || (O.nv && O.nv.sdt) || '' }, anh: '', phoi: O.phoi(), u: O.tk.u, tao: Date.now() };
 }
 function mo(o) {
   if (document.getElementById('bg')) return; O = o;
   if (!document.getElementById('bg-css')) { var st = document.createElement('style'); st.id = 'bg-css'; st.textContent = CSS + CSS_TO; document.head.appendChild(st); }
   d = document.createElement('div'); d.id = 'bg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Báo giá');
-  d.innerHTML = '<header><b>Báo giá<small>' + esc(O.tk.ten || O.tk.u) + '</small></b><div class="bg-tab"><button data-tab="lap" aria-pressed="true">Lập báo giá</button><button data-tab="ls" aria-pressed="false">Lịch sử</button></div><button class="bg-x" aria-label="Đóng">×</button></header><div class="bg-than"></div><footer></footer><datalist id="bg-ma"></datalist>';
+  d.innerHTML = '<header><b>Báo giá<small>' + esc(O.tk.ten || O.tk.u) + '</small></b><div class="bg-tab"><button data-tab="lap" aria-pressed="true">Lập báo giá</button>' + (rieng() ? '' : '<button data-tab="ls" aria-pressed="false">Lịch sử</button>') + '</div><button class="bg-x" aria-label="Đóng">×</button></header><div class="bg-than"></div><footer></footer><datalist id="bg-ma"></datalist>';
   document.body.appendChild(d);
   d.querySelector('#bg-ma').innerHTML = O.ds.map(function (g) { return '<option value="' + esc(g.ma) + '">'; }).join('');
   BG = moi(); lap(); ganSuKien(); damBaoAnh(true);
@@ -286,7 +289,7 @@ function lap() {
     '<fieldset><legend>Ảnh phối và ghi chú</legend><div class="bg-hang" style="margin:0 0 8px"><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-anh style="width:auto"' + (BG.anh || BG.khongAnh !== 1 ? ' checked' : '') + '> Kèm ảnh phối (tự lát theo các mã báo giá)</label><button class="chip2" data-chupl="1">Dựng lại ảnh phối</button></div><label>Ghi chú (mỗi dòng một ý)<textarea data-k="ghiChu">' + esc(BG.ghiChu) + '</textarea></label><div class="bg-2" style="margin-top:8px"><label>Số báo giá<input data-k="so" value="' + esc(BG.so) + '"></label><label>Hiệu lực (ngày)<input type="number" min="1" max="90" data-k="hieuLuc" value="' + esc(BG.hieuLuc) + '"></label></div></fieldset>' +
     '<fieldset><legend>Nhân viên tư vấn</legend><div class="bg-2"><label>Họ và tên<input data-k="nv.ten" value="' + esc(BG.nv.ten) + '"></label><label>Zalo / Điện thoại<input data-k="nv.sdt" value="' + esc(BG.nv.sdt) + '" inputmode="tel"></label></div></fieldset></div>' +
     '<div class="bg-xem"><div class="co"></div></div>';
-  d.querySelector('footer').innerHTML = '<span class="tb" aria-live="polite"></span><button data-luu="1">Lưu</button><button data-moi="1">Báo giá mới</button><button data-xls="1">Xuất Excel</button><button data-pdf="1">Xuất PDF</button><button class="chinh" data-jpg="1">Gửi ảnh Zalo</button>';
+  d.querySelector('footer').innerHTML = '<span class="tb" aria-live="polite"></span>' + (rieng() ? '' : '<button data-luu="1">Lưu</button>') + '<button data-moi="1">Báo giá mới</button><button data-xls="1">Xuất Excel</button><button data-pdf="1">Xuất PDF</button><button class="chinh" data-jpg="1">Gửi ảnh Zalo</button>';
   veDong(); veXem();
 }
 function veDong() {
@@ -320,8 +323,8 @@ function luuVa(xuat) {
   return damBaoAnh().then(function () { luuVa2(xuat); });
 }
 function luuVa2(xuat) {
-  var bg = banLuu(); nho('sdt', BG.nv.sdt); nho('nvTen', BG.nv.ten); nho('ghiChu', BG.ghiChu); nho('hieuLuc', BG.hieuLuc);
-  if (!luu(bg)) tb('Máy không cho lưu lịch sử (chế độ ẩn danh?).');
+  var bg = banLuu(); if (!rieng()) { nho('sdt', BG.nv.sdt); nho('nvTen', BG.nv.ten); } nho('ghiChu', BG.ghiChu); nho('hieuLuc', BG.hieuLuc);
+  if (!rieng() && !luu(bg)) tb('Máy không cho lưu lịch sử (chế độ ẩn danh?).');
   if (!xuat) return tb('Đã lưu báo giá ' + bg.so);
   tb(xuat === 'jpg' ? 'Đang tạo ảnh báo giá…' : 'Đang tạo tệp ' + (xuat === 'pdf' ? 'PDF' : 'Excel') + '…');
   (xuat === 'pdf' ? xuatPDF(bg) : xuat === 'jpg' ? xuatAnh(bg) : xuatExcel(bg)).then(function (f) { tb('Đã tạo ' + f.name); return giao(f); }, function (e) { boDan(); console.error(e); tb(e && e.message ? e.message : 'Chưa tạo được tệp, thử lại giúp mình.'); });

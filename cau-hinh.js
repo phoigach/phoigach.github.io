@@ -11,7 +11,9 @@ var CAU_HINH = {
   baoGia: [
     { u: 'nhatlam', ten: 'Trương Nhật Lam', sdt: '0705304244' },
     { ten: 'Đoàn Cao Thạch', sdt: '0939164171' },
-    { ten: 'Nguyễn Thị Hằng', sdt: '0966110650' }
+    { ten: 'Nguyễn Thị Hằng', sdt: '0966110650' },
+    // khongLuu: không lưu lịch sử, người liên hệ và số Zalo gõ tay mỗi lần
+    { u: 'yencth', khongLuu: 1 }
   ],
   link360: 'https://phoigach-link.phoigach.workers.dev',
   // Địa chỉ Apps Script của bảng tính tài khoản (riêng tư). Để trống thì dùng tai-khoan.js.
