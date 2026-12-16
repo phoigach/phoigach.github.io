@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mặt tiền &amp; sân vườn · Phối Gạch Đồng Tâm</title>
+<meta name="description" content="Xem mặt tiền và sân vườn với bộ gạch Đồng Tâm đã phối.">
+<meta property="og:title" content="Mặt tiền &amp; sân vườn · Phối Gạch Đồng Tâm">
+<meta property="og:description" content="Bấm để xem nhà mẫu với bộ gạch đã phối.">
+<meta property="og:image" content="https://phoigach.github.io/mat-tien/nho/m12.jpg">
+<meta property="og:site_name" content="Phối Gạch Đồng Tâm">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#15161a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#15161a;color:#e8e4dc}
+body{font:15px/1.5 "Be Vietnam Pro","Segoe UI",Roboto,system-ui,-apple-system,sans-serif}
+a{color:#d9b678}
+#loi{padding:40px 24px;text-align:center}
+main{max-width:1100px;margin:0 auto;padding:12px}
+header{display:flex;align-items:center;gap:10px;padding:4px 0 12px}
+header img{width:30px;height:30px;border-radius:7px}
+header b{flex:1;font-size:16px}header small{display:block;color:#9a958c;font-weight:400;font-size:12.5px}
+.hinh{position:relative;background:#000;border-radius:12px;overflow:hidden}
+canvas{display:block;width:100%;height:auto}
+.dang,.goc{position:absolute;left:12px;background:rgba(10,11,12,.68);color:#fff;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px}
+.dang{top:12px}.goc{bottom:12px;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
+ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+li{display:flex;gap:10px;align-items:center;background:#1d1f23;border-radius:10px;padding:8px}
+li img{width:54px;height:54px;border-radius:7px;object-fit:cover;flex:0 0 54px}
+li b{display:block;font-size:13.5px}li small{display:block;color:#9a958c;font-size:12px}
+.mo{display:block;text-align:center;margin:18px auto 30px;padding:12px 18px;border-radius:12px;background:#C8A46A;color:#1a1408;font-weight:600;text-decoration:none;max-width:320px}
+.ghi{color:#9a958c;font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<p id="loi">Đang mở…</p>
+<main hidden>
+ <header><img src="icon-192.png" alt=""><b id="ten"></b></header>
+ <div class="hinh"><canvas id="cv" aria-label="Nhà mẫu đã phối gạch"></canvas><span class="dang">Đang phối gạch…</span><button class="goc">Giữ để xem ảnh gốc</button></div>
+ <ul id="ds"></ul>
+ <p class="ghi">Màu trên màn hình có thể khác gạch thật một chút, nên xem mẫu tại đại lý.</p>
+ <a class="mo" href="./">Mở app Phối Gạch · Đồng Tâm</a>
+</main>
+<script src="mat-tien.js"></script><script src="mat-tien-canh.js"></script>
+<script>
+// Trang khách bấm từ link: không cần đăng nhập, chỉ xem ảnh nhà mẫu với đúng bộ gạch đã chọn.
+// Link: xem-mt.html#<mã ảnh>.<mã gạch vùng 1>.<mã gạch vùng 2>… theo thứ tự vùng của ảnh, '-' là để như ảnh gốc, chữ c thường thay dấu +.
+(function () {
+'use strict';
+var loi = document.getElementById('loi'), $ = function (s) { return document.querySelector(s); };
+var hong = function (t) { loi.innerHTML = t + '<br><a href="./">Mở app Phối Gạch</a>'; };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var M = location.hash.slice(1).split('.'), canh = window.CANH_MT && CANH_MT.find(function (c) { return c.id === M[0]; });
+if (!canh) return hong('Link không đúng hoặc đã cũ.');
+var lay = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+Promise.all([lay('gach.json'), lay('anh-phoi.json').catch(function () { return {}; })]).then(function (r) {
+  var ds = r[0].gach.concat(r[1].them || []), theo = {}; ds.forEach(function (g) { theo[g.ma] = g; });
+  var vs = Object.keys(canh.mac), ch = {};
+  vs.forEach(function (v, i) { var m = M[i + 1]; if (!m || m === '-') return; var g = theo[m.replace(/c/g, '+')] || theo[m]; if (g) ch[v] = g; });
+  if (!Object.keys(ch).length) return hong('Mã gạch trong link không còn trong danh mục.');
+  loi.hidden = true; $('main').hidden = false; $('#ten').innerHTML = esc(canh.ten) + '<small>Mặt tiền &amp; sân vườn · bộ gạch đã phối</small>';
+  $('#ds').innerHTML = vs.filter(function (v) { return ch[v]; }).map(function (v) { var g = ch[v]; return '<li>' + (g.anh && g.anh[0] ? '<img src="' + esc(g.anh[0]) + '" alt="">' : '') + '<span><b>' + esc(CANH_MT.TEN[v]) + '</b><small>' + esc(g.ma) + ' · ' + g.rong / 10 + 'x' + g.dai / 10 + ' cm</small></span></li>'; }).join('');
+  var cv = $('#cv');
+  MatTien.ve(cv, canh, ch).then(function () { $('.dang').hidden = true; }, function () { $('.dang').textContent = 'Chưa tải được ảnh, kiểm tra mạng rồi mở lại.'; });
+  var cu = null, goc = $('.goc');
+  var bat = function (e) { e.preventDefault(); if (cu || !$('.dang').hidden) return; var x = cv.getContext('2d'); cu = x.getImageData(0, 0, cv.width, cv.height); var i = new Image(); i.onload = function () { if (cu) x.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = canh.anh; };
+  var tat = function () { if (!cu) return; cv.getContext('2d').putImageData(cu, 0, 0); cu = null; };
+  goc.addEventListener('pointerdown', bat); goc.addEventListener('pointerup', tat); goc.addEventListener('pointerleave', tat); goc.addEventListener('pointercancel', tat);
+}).catch(function () { hong('Chưa tải được dữ liệu. Kiểm tra mạng rồi mở lại link.'); });
+})();
+</script>
+</body>
+</html>
