@@ -40,7 +40,8 @@ function taiGach(g) { return Promise.all((g.anh || []).map(taiAnh)).then(functio
 function bam(i, j) { var h = (Math.imul(i * 73856093 ^ j * 19349663, 2654435761) >>> 0); return h / 4294967296; }
 function mauRon(g) { return 'rgb(' + (g.rgb || [200, 200, 200]).map(function (v) { return Math.round(v * 0.72); }).join(',') + ')'; }
 
-// Lát gạch g lên ngữ cảnh c (đơn vị mm, đã scale), phủ hình chữ nhật [x0,y0,x1,y1]. ngang: viên chữ nhật nằm ngang
+// Lát gạch g lên ngữ cảnh c (đơn vị mm, đã scale), phủ hình chữ nhật [x0,y0,x1,y1]. ngang: viên chữ nhật nằm ngang.
+// lech: true = hàng lẻ dịch nửa viên; số f = hàng thứ i dịch i×f viên (so le bậc thang)
 function lat(c, g, anh, x0, y0, x1, y1, ngang, ron, lech) {
   var a = Math.max(g.rong, g.dai), b = Math.min(g.rong, g.dai), w = ngang ? a : b, h = ngang ? b : a;
   ron = ron == null ? 2 : ron;
@@ -48,7 +49,7 @@ function lat(c, g, anh, x0, y0, x1, y1, ngang, ron, lech) {
   if (!anh.length) return;
   var i0 = Math.floor(y0 / h) - 1, i1 = Math.ceil(y1 / h) + 1;
   for (var i = i0; i < i1; i++) {
-    var dx = lech && (i & 1) ? w / 2 : 0, j0 = Math.floor((x0 - dx) / w) - 1, j1 = Math.ceil((x1 - dx) / w) + 1;
+    var dx = typeof lech === 'number' ? i * lech * w : lech && (i & 1) ? w / 2 : 0, j0 = Math.floor((x0 - dx) / w) - 1, j1 = Math.ceil((x1 - dx) / w) + 1;
     for (var j = j0; j < j1; j++) {
       var im = anh[Math.floor(bam(i, j) * anh.length) % anh.length], x = j * w + dx, y = i * h;
       var xoay = (im.width > im.height) !== (w > h) && Math.abs(w - h) > 1;
@@ -58,6 +59,47 @@ function lat(c, g, anh, x0, y0, x1, y1, ngang, ron, lech) {
       c.restore();
     }
   }
+}
+
+/* ---------- kiểu lát sân ---------- */
+// Mặt nền sân (có phối cảnh q) đổi được kiểu: ngang = caro 2 màu viên nằm ngang, sole = so le bậc thang 2 màu,
+// mot = 1 mã không phối, goc = như ảnh mẫu (khung viền, ô tâm, caro của ảnh). Kiểu ngang/sole dùng thêm vùng 'dam' (gạch đậm).
+var KIEU = ['ngang', 'sole', 'mot', 'goc'];
+function laSan(m) { return !!(m.q && (m.vung === 'san' || m.vung === 'via')); }
+function matSan(canh) { return canh.mat.find(laSan) || null; }
+function kieuMat(m, kieu) { return laSan(m) && KIEU.indexOf(kieu) >= 0 ? kieu : 'goc'; }
+function hai(k) { return k === 'ngang' || k === 'sole'; }
+// Các vùng của ảnh theo kiểu: bỏ vùng chỉ dùng để phối trên nền sân (khung viền, ô tâm, caro) khi không lát theo ảnh gốc
+function vungCua(canh, kieu) {
+  var v = Object.keys(canh.mac), s = matSan(canh), k = s ? kieuMat(s, kieu) : 'goc';
+  if (k === 'goc') return v;
+  var khac = {};
+  canh.mat.forEach(function (m) { if (m === s) return; khac[m.vung] = 1; if (m.caro) khac[m.caro] = 1; (m.phu || []).forEach(function (p) { khac[p.vung] = 1; }); });
+  var phoi = [s.caro].concat((s.phu || []).map(function (p) { return p.vung; }));
+  v = v.filter(function (x) { return x === s.vung || khac[x] || phoi.indexOf(x) < 0; });
+  if (hai(k) && v.indexOf('dam') < 0) v.splice(v.indexOf(s.vung) + 1, 0, 'dam');
+  if (!hai(k)) v = v.filter(function (x) { return x !== 'dam' || khac[x]; });
+  return v;
+}
+// Ô gạch đậm trên mặt phẳng (mm): trả về danh sách [x, y, rộng, cao] phủ [u0,v0,u1,v1]; tyLe = phần diện tích gạch đậm
+function oDam(m, k, gv, u0, v0, u1, v1) {
+  var r = [];
+  if (k === 'goc' && m.oCaro) { // caro sọc: cột và hàng xen kẽ bề rộng theo danh sách, ô (cột + hàng) chẵn là gạch đậm
+    var moc = function (ds, a, b) { var tong = ds.reduce(function (s, x) { return s + x; }, 0), o = [], t, q, p; for (t = Math.floor(a / tong) - 1; t * tong < b + tong; t++) for (q = 0, p = t * tong; q < ds.length; p += ds[q], q++) o.push([p, ds[q], t * ds.length + q]); return o; };
+    var cot = moc(m.oCaro.u, u0, u1);
+    moc(m.oCaro.v, v0, v1).forEach(function (h) { cot.forEach(function (c) { if (!((c[2] + h[2]) & 1)) r.push([c[0], h[0], c[1], h[1]]); }); });
+    return r;
+  }
+  var A = Math.max(gv.rong, gv.dai), B = Math.min(gv.rong, gv.dai), ng = k === 'goc' ? m.ngang !== false : true, w = ng ? A : B, h = ng ? B : A, f = k === 'sole' ? 0.5 : 0;
+  for (var i = Math.floor(v0 / h) - 1; i < Math.ceil(v1 / h) + 1; i++) {
+    var dx = i * f * w;
+    for (var j = Math.floor((u0 - dx) / w) - 1; j < Math.ceil((u1 - dx) / w) + 1; j++) if (k === 'sole' ? j & 1 : (i + j) & 1) r.push([j * w + dx, i * h, w, h]);
+  }
+  return r;
+}
+function tyLeDam(m, k) {
+  if (k === 'goc' && m.oCaro) { var cu = m.oCaro.u, cv = m.oCaro.v, d = 0, t = 0; cu.forEach(function (a, i) { cv.forEach(function (b, j) { t += a * b; if (!((i + j) & 1)) d += a * b; }); }); return t ? d / t : 0.5; }
+  return 0.5;
 }
 
 /* ---------- vẽ một mặt lên ảnh ---------- */
@@ -76,7 +118,7 @@ function chuan(canh) {
   if (canh._ok) return canh;
   var hcn = function (a) { return a.map(function (p) { return typeof p[0] === 'number' && p.length === 4 ? [[p[0], p[1]], [p[2], p[1]], [p[2], p[3]], [p[0], p[3]]] : p; }); };
   canh.mat.forEach(function (m) {
-    m.poly = hcn(m.poly); if (m.tru) m.tru = hcn(m.tru); if (m.cayVung) m.cayVung = hcn(m.cayVung);
+    m.poly = hcn(m.poly); if (m.tru) m.tru = hcn(m.tru); if (m.cayVung) m.cayVung = hcn(m.cayVung); if (m.vatVung) m.vatVung = hcn(m.vatVung);
     if (!m.q) {
       var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, k = m.mmpx || canh.mmpx || 10;
       m.poly.forEach(function (p) { p.forEach(function (q) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }); });
@@ -92,7 +134,7 @@ function chuan(canh) {
   canh._ok = 1; return canh;
 }
 
-function veMat(m, chon, anhVung) {
+function veMat(m, chon, anhVung, kieu) {
   var h = m.H, hn = m.Hn, pv = phamVi(m, hn);
   // mặt phẳng: kẹp phạm vi cho khỏi quá lớn khi gần đường chân trời
   var u0 = Math.max(pv[0], -20000), v0 = Math.max(pv[1], -20000), u1 = Math.min(pv[2], 40000), v1 = Math.min(pv[3], 40000);
@@ -100,16 +142,15 @@ function veMat(m, chon, anhVung) {
   var tw = Math.max(2, Math.ceil((u1 - u0) * tl)), th = Math.max(2, Math.ceil((v1 - v0) * tl));
   var t = document.createElement('canvas'); t.width = tw; t.height = th; var x = t.getContext('2d');
   x.scale(tl, tl); x.translate(-u0, -v0);
-  var gv = chon[m.vung]; if (gv) lat(x, gv, anhVung[m.vung], u0, v0, u1, v1, m.ngang !== false, 2, m.lech);
-  // caro: xen kẽ từng viên với gạch vùng m.caro, cùng khổ viên với gạch chính
-  var gc = m.caro && chon[m.caro];
+  var k = kieuMat(m, kieu), ng = k === 'goc' ? m.ngang !== false : true, lech = k === 'sole' ? 0.5 : k === 'goc' ? m.lech : 0;
+  var gv = chon[m.vung]; if (gv) lat(x, gv, anhVung[m.vung], u0, v0, u1, v1, ng, 2, lech);
+  // gạch đậm: caro từng viên (ngang, caro của ảnh), so le bậc thang, hoặc caro sọc theo m.oCaro; cùng lưới viên với gạch chính
+  var vd = hai(k) ? 'dam' : k === 'goc' ? m.caro : null, gc = vd && chon[vd];
   if (gv && gc) {
-    var A = Math.max(gv.rong, gv.dai), Bm = Math.min(gv.rong, gv.dai), cw = m.ngang !== false ? A : Bm, ch = m.ngang !== false ? Bm : A;
-    x.save(); x.beginPath();
-    for (var i = Math.floor(v0 / ch) - 1; i < Math.ceil(v1 / ch) + 1; i++) for (var j = Math.floor(u0 / cw) - 1; j < Math.ceil(u1 / cw) + 1; j++) if ((i + j) & 1) x.rect(j * cw, i * ch, cw, ch);
-    x.clip(); lat(x, gc, anhVung[m.caro], u0, v0, u1, v1, m.ngang !== false, 2); x.restore();
+    x.save(); x.beginPath(); oDam(m, k, gv, u0, v0, u1, v1).forEach(function (o) { x.rect(o[0], o[1], o[2], o[3]); });
+    x.clip(); lat(x, gc, anhVung[vd], u0, v0, u1, v1, ng, 2, lech); x.restore();
   }
-  (m.phu || []).forEach(function (p) {
+  if (k === 'goc') (m.phu || []).forEach(function (p) {
     var g = chon[p.vung]; if (!g) return;
     x.save(); x.beginPath(); duongDa(x, p.pl); x.clip('evenodd');
     lat(x, g, anhVung[p.vung], u0, v0, u1, v1, p.ngang != null ? p.ngang : m.ngang !== false, 2, p.lech); x.restore();
@@ -143,6 +184,16 @@ function matNa(m, W, H, goc) {
   if (m.cay) { var k = document.createElement('canvas'); k.width = W; k.height = H; var kx = k.getContext('2d'); kx.fillStyle = '#fff'; kx.beginPath(); duongDa(kx, m.cayVung || m.poly); kx.fill(); cayM = kx.getImageData(0, 0, W, H).data; }
   var a = x.getImageData(0, 0, W, H).data, r = new Uint8Array(W * H), i;
   for (i = 0; i < W * H; i++) r[i] = a[i * 4 + 3] > 127 ? 1 : 0;
+  if (m.vat) { // chừa vật có màu rõ (ghế mây, luống đất, chậu) trên nền xám: độ bão hoà ≥ m.vat, khép lỗ nhỏ rồi nới thêm
+    var vm = null;
+    if (m.vatVung) { var kv = document.createElement('canvas'); kv.width = W; kv.height = H; var kvx = kv.getContext('2d'); kvx.fillStyle = '#fff'; kvx.beginPath(); duongDa(kvx, m.vatVung); kvx.fill(); vm = kvx.getImageData(0, 0, W, H).data; }
+    var vt = new Uint8Array(W * H);
+    for (i = 0; i < W * H; i++) if (r[i] && (!vm || vm[i * 4 + 3])) { var R1 = goc[i * 4], G1 = goc[i * 4 + 1], B1 = goc[i * 4 + 2], mx1 = Math.max(R1, G1, B1); if (mx1 && (mx1 - Math.min(R1, G1, B1)) / mx1 >= m.vat) vt[i] = 1; }
+    var kh = m.vatKhep == null ? 4 : m.vatKhep;
+    vt = noRong(nho(noRong(vt, W, H, kh), W, H, kh), W, H, 1);
+    for (i = 0; i < W * H; i++) if (vt[i]) r[i] = 0;
+    r = noRong(nho(r, W, H, 2), W, H, 2); // bỏ các đốm gạch lẻ loi kẹt giữa vật
+  }
   if (cayM) {
     var la = new Uint8Array(W * H);
     for (i = 0; i < W * H; i++) if (r[i] && cayM[i * 4 + 3]) {
@@ -156,6 +207,16 @@ function matNa(m, W, H, goc) {
   }
   return r;
 }
+
+// nới (noRong) / co (nho) mặt nạ 0-1 theo ô vuông bán kính k, tách hai chiều cho nhanh
+function loc1(a, W, H, k, lon) {
+  var t = new Uint8Array(W * H), o = new Uint8Array(W * H), x, y, d, v;
+  for (y = 0; y < H; y++) for (x = 0; x < W; x++) { v = lon ? 0 : 1; for (d = -k; d <= k; d++) { var xx = x + d; if (xx < 0 || xx >= W) continue; var q = a[y * W + xx]; if (lon ? q : !q) { v = lon ? 1 : 0; break; } } t[y * W + x] = v; }
+  for (y = 0; y < H; y++) for (x = 0; x < W; x++) { v = lon ? 0 : 1; for (d = -k; d <= k; d++) { var yy = y + d; if (yy < 0 || yy >= H) continue; var q2 = t[yy * W + x]; if (lon ? q2 : !q2) { v = lon ? 1 : 0; break; } } o[y * W + x] = v; }
+  return o;
+}
+function noRong(a, W, H, k) { return k ? loc1(a, W, H, k, 1) : a; }
+function nho(a, W, H, k) { return k ? loc1(a, W, H, k, 0) : a; }
 
 /* ---------- ánh sáng: giữ sáng tối của ảnh gốc ---------- */
 function bongSang(anhGoc, W, H, k, rMax, rMo) {
@@ -198,15 +259,19 @@ function chuanBi(canh, goc) {
       s[e] = Math.max(0.3, Math.min(1.6, Math.pow(lu[e] / chuan, m.tuongPhan || 0.9)));
       if (m.phanChieu) ph[e] = Math.max(0, luma(gd, idx[e] * 4) - lu[e] - 12) * m.phanChieu; // chỉ vệt phản chiếu sáng hơn hẳn nền (đèn, cửa kính)
     }
+    // m.bong: bóng đổ mềm của vật đã chừa (ghế, chậu) vì lớp sáng tối đã lọc mất: [tâm x, tâm y, bán kính x, bán kính y, độ đậm]
+    (m.bong || []).forEach(function (b) {
+      for (e = 0; e < n; e++) { var p = idx[e], px = p % W, py = (p - px) / W, dx = (px - b[0]) / b[2], dy = (py - b[1]) / b[3], d = dx * dx + dy * dy; if (d < 1) s[e] *= 1 - b[4] * (1 - d) * (1 - d); }
+    });
     m._cb = { idx: idx, s: s, ph: ph };
   });
   return (canh._cb = { anh: anh });
 }
 
-// canh: { anh, w, h, mat: [...] }, chon: { vung: gach }
-function ve(cv, canh, chon) {
+// canh: { anh, w, h, mat: [...] }, chon: { vung: gach }, kieu: kiểu lát nền sân (KIEU), bỏ trống = như ảnh gốc
+function ve(cv, canh, chon, kieu) {
   chuan(canh); var W = canh.w, H = canh.h, vungDung = {};
-  canh.mat.forEach(function (m) { vungDung[m.vung] = 1; if (m.caro) vungDung[m.caro] = 1; (m.phu || []).forEach(function (p) { vungDung[p.vung] = 1; }); });
+  vungCua(canh, kieu).forEach(function (v) { vungDung[v] = 1; });
   var vs = Object.keys(vungDung);
   return Promise.all([taiAnh(canh.anh)].concat(vs.map(function (v) { return chon[v] ? taiGach(chon[v]) : Promise.resolve([]); }))).then(function (r) {
     var anhVung = {}; vs.forEach(function (v, i) { anhVung[v] = r[i + 1]; });
@@ -216,8 +281,8 @@ function ve(cv, canh, chon) {
     var cb = chuanBi(canh, r[0]), out = new ImageData(new Uint8ClampedArray(cb.anh.data), W, H), O = out.data;
     canh.mat.forEach(function (m) {
       if (!chon[m.vung]) return;
-      var khoa = [m.vung, m.caro].concat((m.phu || []).map(function (p) { return p.vung; })).map(function (v) { return v && chon[v] ? chon[v].ma : ''; }).join('|');
-      if (!m._lop || m._lop.k !== khoa) m._lop = { k: khoa, l: chieu(veMat(m, chon, anhVung), m._cb.idx, W) };
+      var k = kieuMat(m, kieu), khoa = k + '|' + [m.vung, m.caro, 'dam'].concat((m.phu || []).map(function (p) { return p.vung; })).map(function (v) { return v && chon[v] ? chon[v].ma : ''; }).join('|');
+      if (!m._lop || m._lop.k !== khoa) m._lop = { k: khoa, l: chieu(veMat(m, chon, anhVung, k), m._cb.idx, W) };
       var l = m._lop.l, idx = m._cb.idx, s = m._cb.s, ph = m._cb.ph;
       for (var e = 0; e < idx.length; e++) {
         if (!l.co[e]) continue; var q = idx[e] * 4, k = s[e], f = ph[e];
@@ -230,20 +295,21 @@ function ve(cv, canh, chon) {
 }
 
 // Diện tích (m²) từng vùng trên ảnh: chiếu ngược đa giác về mặt phẳng thật
-function dienTichVung(canh) {
+function dienTichVung(canh, kieu) {
   var r = {}; chuan(canh);
   canh.mat.forEach(function (m) {
-    var hn = m.Hn;
+    var hn = m.Hn, k = kieuMat(m, kieu);
     var ve = function (p) { return p.map(function (q) { return ap(hn, q[0], q[1]); }); };
     var tong = m.poly.reduce(function (s, p) { return s + dienTich(ve(p)); }, 0) - (m.tru || []).reduce(function (s, p) { return s + dienTich(ve(p)); }, 0);
     var phu = 0;
-    (m.phu || []).forEach(function (p) { var a = 0; p.pl.forEach(function (q, i) { a += (i ? -1 : 1) * dienTich(q); }); r[p.vung] = (r[p.vung] || 0) + a / 1e6; phu += a / 1e6; });
-    var con = tong / 1e6 - phu; if (m.caro) { r[m.caro] = (r[m.caro] || 0) + con / 2; con /= 2; }
+    if (k === 'goc') (m.phu || []).forEach(function (p) { var a = 0; p.pl.forEach(function (q, i) { a += (i ? -1 : 1) * dienTich(q); }); r[p.vung] = (r[p.vung] || 0) + a / 1e6; phu += a / 1e6; });
+    var con = tong / 1e6 - phu, vd = hai(k) ? 'dam' : k === 'goc' ? m.caro : null;
+    if (vd) { var t = tyLeDam(m, k); r[vd] = (r[vd] || 0) + con * t; con *= 1 - t; }
     r[m.vung] = (r[m.vung] || 0) + con;
   });
   Object.keys(r).forEach(function (k) { r[k] = Math.max(0, Math.round(r[k] * 10) / 10); });
   return r;
 }
 
-window.MatTien = { chuan: chuan, ve: ve, dienTichVung: dienTichVung, H4: H4, ap: ap };
+window.MatTien = { chuan: chuan, ve: ve, dienTichVung: dienTichVung, vungCua: vungCua, matSan: matSan, KIEU: KIEU, H4: H4, ap: ap };
 })();

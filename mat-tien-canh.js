@@ -3,10 +3,11 @@
 // [x0,y0,x1,y1] là hình chữ nhật. tru: chỗ che (cửa, đèn, chậu). cay: tự chừa lá cây, hoa. phu.a: hoa văn vẽ trên ảnh (đa giác đầu là ngoài, sau là lỗ).
 (function () {
 'use strict';
-var TEN = { tuong: 'Ốp tường mặt tiền', nhan: 'Ốp điểm nhấn', bac: 'Bậc tam cấp', san: 'Nền sân', vien: 'Khung viền sân', tam: 'Ô giữa sân', cot: 'Trụ cổng', via: 'Sân trước, vỉa hè' };
+var TEN = { tuong: 'Ốp tường mặt tiền', nhan: 'Ốp điểm nhấn', bac: 'Bậc tam cấp', san: 'Nền sân', vien: 'Khung viền sân', tam: 'Ô giữa sân', cot: 'Trụ cổng', via: 'Sân trước, vỉa hè', dam: 'Gạch đậm phối' };
 var GACH = {
   trangVan: '60120NILE001-H+', xamVan: '60120NILE003-H+', kem: '60120STONE003-FP-H+', nau: '60120LANGBIANG003FP-H+', den: '60120LANGBIANG007FP-H+',
-  terrazzo: '6060VICTORIA005', terrazzoXam: '6060VICTORIA007', denNen: '6060VICTORIA008', xamNen: '6060TRANGAN004-FP', kemNen: '6060VAMCOTAY004', xamNhat: '6060CATANIA003-FP-H+', gach: '1020ROCK014'
+  terrazzo: '6060VICTORIA005', terrazzoXam: '6060VICTORIA007', denNen: '6060VICTORIA008', xamNen: '6060TRANGAN004-FP', kemNen: '6060VAMCOTAY004', xamNhat: '6060CATANIA003-FP-H+', gach: '1020ROCK014',
+  nhatDai: '3060HOANGLIENSON006', damDai: '3060DATANLA002'
 };
 function C(id, ten, loai, w, h, mmpx, mac, mat) { return { id: id, ten: ten, loai: loai, anh: 'mat-tien/' + id + '.jpg', w: w, h: h, mmpx: mmpx, mac: mac, mat: mat }; }
 
@@ -129,11 +130,15 @@ window.CANH_MT = [
           { vung: 'vien', a: [[[460, 648], [795, 648], [870, 758], [405, 758]], [[515, 662], [755, 662], [770, 725], [505, 725]]] },
           { vung: 'tam', a: [[[515, 662], [755, 662], [770, 725], [505, 725]]] }] }
  ]),
- C('m15', 'Sân lát caro sọc dài', 'san', 859, 605, 10, { san: GACH.xamNhat, vien: GACH.denNen }, [
-  { vung: 'san', q: [[410, 600], [490, 600], [457.3, 400], [417.3, 400]], kt: [600, 1560], ngang: false, caro: 'vien', sang: [8, 9, 3], phanChieu: 0.3,
-    poly: [[[285, 318], [600, 318], [859, 400], [859, 605], [55, 605]]],
-    tru: [[[515, 345], [560, 330], [840, 330], [858, 362], [800, 445], [700, 455], [600, 432], [530, 400]]], cay: true }
+ C('m15', 'Sân lát caro sọc dài', 'san', 859, 605, 10, { san: GACH.nhatDai, dam: GACH.damDai }, [
+  // Đo trên ảnh: điểm tụ (427.3, 250), tiêu cự ~529 px, máy ảnh cao ~1,13 m; lưới gạch gốc: cột 30/90 cm, hàng 180/120 cm
+  { vung: 'san', q: [[411.8, 524], [776.2, 524], [618.3, 400], [418.8, 400]], kt: [1500, 1800], ngang: false, caro: 'dam', oCaro: { u: [300, 900], v: [1800, 1200] },
+    sang: [8, 9, 3], phanChieu: 0.3,
+    poly: [[[290, 316], [578, 316], [640, 331], [725, 343], [859, 352], [859, 605], [33, 605], [320, 347], [250, 347], [262, 331]]],
+    cay: true, vat: 0.2, bong: [[690, 438, 170, 22, 0.5], [600, 418, 70, 14, 0.3]] }
  ])
 ];
 window.CANH_MT.TEN = TEN;
+// Gạch mặc định khi đổi nền sân sang kiểu phối 2 màu (viên chữ nhật cho rõ kiểu nằm ngang, so le)
+window.CANH_MT.MAC_HAI = { nhat: GACH.nhatDai, dam: GACH.damDai };
 })();
