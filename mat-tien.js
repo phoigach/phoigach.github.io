@@ -117,21 +117,21 @@ function veMat(m, chon, anhVung) {
   return { d: x.getImageData(0, 0, tw, th).data, tw: tw, th: th, u0: u0, v0: v0, tl: tl, hn: hn };
 }
 
-// Lấy mẫu gạch cho từng điểm ảnh trong mặt (chiếu ngược chính xác, 2×2 mẫu chống răng cưa).
-// ma: mặt nạ vùng của mặt này (Uint8 W×H), ghi kết quả vào L (RGBA) và md (số thứ tự mặt).
-function chieu(T, ma, W, H, L, md, so) {
-  var h = T.hn, D = T.d, tw = T.tw, th = T.th, tl = T.tl, u0 = T.u0, v0 = T.v0, o = [0.25, 0.75];
-  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
-    var p = y * W + x; if (!ma[p]) continue;
-    var r = 0, g = 0, b = 0, n = 0;
+// Lấy mẫu gạch cho từng điểm ảnh của mặt (chiếu ngược chính xác, 2×2 mẫu chống răng cưa).
+// idx: các điểm ảnh thuộc mặt; trả về màu gạch (rgb) và cờ có gạch (co) cho từng điểm
+function chieu(T, idx, W) {
+  var h = T.hn, D = T.d, tw = T.tw, th = T.th, tl = T.tl, u0 = T.u0, v0 = T.v0, o = [0.25, 0.75], n0 = idx.length, rgb = new Uint8ClampedArray(n0 * 3), co = new Uint8Array(n0);
+  for (var e = 0; e < n0; e++) {
+    var p = idx[e], x = p % W, y = (p - x) / W, r = 0, g = 0, b = 0, n = 0;
     for (var a = 0; a < 2; a++) for (var c = 0; c < 2; c++) {
       var X = x + o[c], Y = y + o[a], w = h[6] * X + h[7] * Y + h[8], u = (h[0] * X + h[1] * Y + h[2]) / w, v = (h[3] * X + h[4] * Y + h[5]) / w;
       var i = Math.floor((u - u0) * tl), j = Math.floor((v - v0) * tl); if (i < 0 || j < 0 || i >= tw || j >= th) continue;
       var k = (j * tw + i) * 4; r += D[k]; g += D[k + 1]; b += D[k + 2]; n++;
     }
     if (!n) continue;
-    var q = p * 4; L[q] = r / n; L[q + 1] = g / n; L[q + 2] = b / n; L[q + 3] = 255; md[q] = so;
+    rgb[e * 3] = r / n; rgb[e * 3 + 1] = g / n; rgb[e * 3 + 2] = b / n; co[e] = 1;
   }
+  return { rgb: rgb, co: co };
 }
 
 // Mặt nạ: trong poly, trừ tru, trừ điểm ảnh màu cây lá / hoa (nếu m.cay) trong vùng m.cayVung (hoặc cả mặt)
@@ -177,32 +177,54 @@ function bongSang(anhGoc, W, H, k, rMax, rMo) {
 }
 function luma(d, i) { return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; }
 
+// Phần chỉ phụ thuộc ảnh (mặt nạ, sáng tối) tính một lần cho mỗi ảnh nhà; lớp gạch của từng mặt nhớ theo mã gạch,
+// nên đổi gạch một vùng chỉ lát lại mặt có vùng đó.
+var GAN = [];
+function chuanBi(canh, goc) {
+  if (canh._cb) return canh._cb;
+  var W = canh.w, H = canh.h, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(goc, 0, 0, W, H);
+  var anh = x.getImageData(0, 0, W, H), gd = anh.data, moKho = {};
+  var mo = function (m) { var a = m.sang || [6, 3, 2], k = a.join(); return moKho[k] || (moKho[k] = bongSang(goc, W, H, a[0], a[1], a[2])); };
+  canh.mat.forEach(function (m) {
+    var ma = matNa(m, W, H, gd), n = 0, i, e;
+    for (i = 0; i < ma.length; i++) n += ma[i];
+    var idx = new Int32Array(n); for (i = 0, e = 0; i < ma.length; i++) if (ma[i]) idx[e++] = i;
+    // m.sang = [ô px, bán kính lấy sáng nhất, bán kính làm mờ]: bán kính lớn hơn hoa văn gạch cũ thì hoa văn biến mất
+    var M = mo(m), lu = new Float32Array(n), mau = [];
+    for (e = 0; e < n; e++) { lu[e] = luma(M, idx[e] * 4); if (e % 7 === 0) mau.push(lu[e]); }
+    mau.sort(function (p, q) { return p - q; }); var chuan = mau[Math.floor(mau.length * 0.6)] || 128;
+    var s = new Float32Array(n), ph = new Float32Array(n);
+    for (e = 0; e < n; e++) {
+      s[e] = Math.max(0.3, Math.min(1.6, Math.pow(lu[e] / chuan, m.tuongPhan || 0.9)));
+      if (m.phanChieu) ph[e] = Math.max(0, luma(gd, idx[e] * 4) - lu[e] - 12) * m.phanChieu; // chỉ vệt phản chiếu sáng hơn hẳn nền (đèn, cửa kính)
+    }
+    m._cb = { idx: idx, s: s, ph: ph };
+  });
+  return (canh._cb = { anh: anh });
+}
+
 // canh: { anh, w, h, mat: [...] }, chon: { vung: gach }
 function ve(cv, canh, chon) {
   chuan(canh); var W = canh.w, H = canh.h, vungDung = {};
   canh.mat.forEach(function (m) { vungDung[m.vung] = 1; if (m.caro) vungDung[m.caro] = 1; (m.phu || []).forEach(function (p) { vungDung[p.vung] = 1; }); });
   var vs = Object.keys(vungDung);
   return Promise.all([taiAnh(canh.anh)].concat(vs.map(function (v) { return chon[v] ? taiGach(chon[v]) : Promise.resolve([]); }))).then(function (r) {
-    var goc = r[0], anhVung = {}; vs.forEach(function (v, i) { anhVung[v] = r[i + 1]; });
-    cv.width = W; cv.height = H; var c = cv.getContext('2d'); c.drawImage(goc, 0, 0, W, H);
-    var gd = c.getImageData(0, 0, W, H).data, moKho = {};
-    // lớp gạch mới
-    var L = new Uint8ClampedArray(W * H * 4), md = new Uint8Array(W * H * 4);
-    canh.mat.forEach(function (m, n) { if (!chon[m.vung]) return; chieu(veMat(m, chon, anhVung), matNa(m, W, H, gd), W, H, L, md, n + 1); });
-    // mức sáng chuẩn của từng mặt = trung vị độ sáng mờ trong mặt
-    var mau = {}, i, n;
-    // m.sang = [ô px, bán kính lấy sáng nhất, bán kính làm mờ]: bán kính lớn hơn hoa văn gạch cũ thì hoa văn biến mất
-    var mo = function (n) { var a = canh.mat[n - 1].sang || [6, 3, 2], k = a.join(); return moKho[k] || (moKho[k] = bongSang(goc, W, H, a[0], a[1], a[2])); };
-    for (i = 0; i < md.length; i += 4 * 7) { n = md[i]; if (n) (mau[n] = mau[n] || []).push(luma(mo(n), i)); }
-    var chuan = {}; Object.keys(mau).forEach(function (k) { var a = mau[k].sort(function (p, q) { return p - q; }); chuan[k] = a[Math.floor(a.length * 0.6)] || 128; });
-    var out = c.getImageData(0, 0, W, H), O = out.data;
-    for (i = 0; i < md.length; i += 4) {
-      n = md[i]; if (!n || !L[i + 3]) continue;
-      var m = canh.mat[n - 1], M = mo(n), k = luma(M, i) / chuan[n], s = Math.max(0.3, Math.min(1.6, Math.pow(k, m.tuongPhan || 0.9)));
-      var phan = m.phanChieu ? Math.max(0, luma(gd, i) - luma(M, i) - 12) * m.phanChieu : 0; // chỉ vệt phản chiếu sáng hơn hẳn nền (đèn, cửa kính)
-      O[i] = Math.min(255, L[i] * s + phan); O[i + 1] = Math.min(255, L[i + 1] * s + phan); O[i + 2] = Math.min(255, L[i + 2] * s + phan);
-    }
-    c.putImageData(out, 0, 0);
+    var anhVung = {}; vs.forEach(function (v, i) { anhVung[v] = r[i + 1]; });
+    // chỉ nhớ 4 nhà xem gần nhất cho đỡ tốn bộ nhớ điện thoại
+    GAN = [canh].concat(GAN.filter(function (c) { return c !== canh; }));
+    GAN.splice(4).forEach(function (c) { delete c._cb; c.mat.forEach(function (m) { delete m._cb; delete m._lop; }); });
+    var cb = chuanBi(canh, r[0]), out = new ImageData(new Uint8ClampedArray(cb.anh.data), W, H), O = out.data;
+    canh.mat.forEach(function (m) {
+      if (!chon[m.vung]) return;
+      var khoa = [m.vung, m.caro].concat((m.phu || []).map(function (p) { return p.vung; })).map(function (v) { return v && chon[v] ? chon[v].ma : ''; }).join('|');
+      if (!m._lop || m._lop.k !== khoa) m._lop = { k: khoa, l: chieu(veMat(m, chon, anhVung), m._cb.idx, W) };
+      var l = m._lop.l, idx = m._cb.idx, s = m._cb.s, ph = m._cb.ph;
+      for (var e = 0; e < idx.length; e++) {
+        if (!l.co[e]) continue; var q = idx[e] * 4, k = s[e], f = ph[e];
+        O[q] = l.rgb[e * 3] * k + f; O[q + 1] = l.rgb[e * 3 + 1] * k + f; O[q + 2] = l.rgb[e * 3 + 2] * k + f;
+      }
+    });
+    cv.width = W; cv.height = H; cv.getContext('2d').putImageData(out, 0, 0);
     return cv;
   });
 }

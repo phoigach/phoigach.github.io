@@ -31,12 +31,19 @@ function bang() {
 
 /* ---------- vẽ ---------- */
 function ve() {
+  // đổi sang nhà khác: hiện ngay ảnh gốc của nhà đó trong lúc lát gạch, không để ảnh nhà cũ
+  var h0 = $('#mt-cv');
+  if (h0.dataset.id !== canh.id) {
+    h0.dataset.id = canh.id; var c0 = canh, im = new Image();
+    im.onload = function () { if (canh !== c0 || h0.dataset.xong === c0.id) return; h0.width = c0.w; h0.height = c0.h; h0.getContext('2d').drawImage(im, 0, 0, c0.w, c0.h); };
+    im.src = canh.anh; h0.dataset.xong = '';
+  }
   clearTimeout(henVe); henVe = setTimeout(function () {
     var so = ++dangVe, cv = document.createElement('canvas'); $('.mt-dang').hidden = false;
     MatTien.ve(cv, canh, chonCua(canh)).then(function () {
-      if (so !== dangVe) return; var h = $('#mt-cv'); h.width = cv.width; h.height = cv.height; h.getContext('2d').drawImage(cv, 0, 0); $('.mt-dang').hidden = true;
+      if (so !== dangVe) return; var h = $('#mt-cv'); h.width = cv.width; h.height = cv.height; h.getContext('2d').drawImage(cv, 0, 0); h.dataset.xong = canh.id; $('.mt-dang').hidden = true;
     }, function () { if (so === dangVe) { $('.mt-dang').hidden = true; O.bao('Chưa tải được ảnh. Kiểm tra mạng rồi thử lại.'); } });
-  }, 60);
+  }, 30);
 }
 
 function veAnhMau() {
