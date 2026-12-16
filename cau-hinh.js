@@ -11,8 +11,7 @@ var CAU_HINH = {
   baoGia: [
     { u: 'nhatlam', ten: 'Trương Nhật Lam', sdt: '0705304244' },
     { ten: 'Đoàn Cao Thạch', sdt: '0939164171' },
-    // macDinh: tên và số in sẵn ở mục Nhân viên tư vấn khi tài khoản này lập báo giá (xoá được trên báo giá)
-    { ten: 'Nguyễn Thị Hằng', sdt: '0966110650', macDinh: { ten: 'Trương Nhật Lam', sdt: '0705304244' } },
+    { ten: 'Nguyễn Thị Hằng', sdt: '0966110650' },
     // khongLuu: người liên hệ và số Zalo để trống, chọn nhanh hoặc gõ tay mỗi lần (app không nhớ)
     { u: 'yencth', khongLuu: 1 }
   ],

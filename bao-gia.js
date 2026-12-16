@@ -269,7 +269,7 @@ var CSS = '#bg{position:fixed;inset:0;z-index:95;background:#F4EFE6;color:#2A221
 function rieng() { return !!(O.nv && O.nv.khongLuu); }
 function moi() {
   return { so: soMoi(), ngay: new Date().toISOString(), hieuLuc: nho('hieuLuc') || 7, khach: { ten: '', sdt: '', congTrinh: '', diaChi: '' }, dong: O.dongPhoi().map(function (x) { return { ma: x.ma, thung: x.thung, ck: nho('ck') || 0 }; }).concat([{ ma: '', thung: '', ck: nho('ck') || 0 }]),
-    ghiChu: nho('ghiChu') != null ? nho('ghiChu') : GHI_CHU, nv: rieng() ? { ten: '', sdt: '' } : { ten: nho('nvTen') || (O.nv && (O.nv.macDinh || O.nv).ten) || O.tk.ten || O.tk.u, sdt: nho('sdt') || (O.nv && (O.nv.macDinh || O.nv).sdt) || '' }, anh: '', phoi: O.phoi(), u: O.tk.u, tao: Date.now() };
+    ghiChu: nho('ghiChu') != null ? nho('ghiChu') : GHI_CHU, nv: rieng() ? { ten: '', sdt: '' } : { ten: nho('nvTen') || (O.nv && O.nv.ten) || O.tk.ten || O.tk.u, sdt: nho('sdt') || (O.nv && O.nv.sdt) || '' }, anh: '', phoi: O.phoi(), u: O.tk.u, tao: Date.now() };
 }
 function mo(o) {
   if (document.getElementById('bg')) return; O = o;
