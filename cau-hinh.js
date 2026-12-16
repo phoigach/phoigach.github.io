@@ -8,7 +8,11 @@ var CAU_HINH = {
   // Máy chủ nhỏ (Cloudflare) lưu ảnh góc đang xem để khung Zalo hiện đúng gạch. Để trống thì khung hiện ảnh mẫu của phòng.
   // Tài khoản được lập báo giá: khớp theo tên đăng nhập (u) hoặc tên hiển thị trên bảng tính (ten). Tài khoản quản lý luôn được.
   // sdt in ở mục Nhân viên tư vấn trên báo giá.
-  baoGia: [{ u: 'nhatlam', ten: 'Trương Nhật Lam', sdt: '0705304244' }],
+  baoGia: [
+    { u: 'nhatlam', ten: 'Trương Nhật Lam', sdt: '0705304244' },
+    { ten: 'Đoàn Cao Thạch', sdt: '' },
+    { ten: 'Nguyễn Thị Hằng', sdt: '' }
+  ],
   link360: 'https://phoigach-link.phoigach.workers.dev',
   // Địa chỉ Apps Script của bảng tính tài khoản (riêng tư). Để trống thì dùng tai-khoan.js.
   taiKhoan: 'https://script.google.com/macros/s/AKfycby25Mg6SdCkg4dHY7M9As0EASuq46_Ea_0AAsRHtXNU7kD6YTT2jEJkP_BM2-fFLklkcg/exec'
