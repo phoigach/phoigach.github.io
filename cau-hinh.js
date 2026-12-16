@@ -10,8 +10,8 @@ var CAU_HINH = {
   // sdt in ở mục Nhân viên tư vấn trên báo giá.
   baoGia: [
     { u: 'nhatlam', ten: 'Trương Nhật Lam', sdt: '0705304244' },
-    { ten: 'Đoàn Cao Thạch', sdt: '' },
-    { ten: 'Nguyễn Thị Hằng', sdt: '' }
+    { ten: 'Đoàn Cao Thạch', sdt: '0939164171' },
+    { ten: 'Nguyễn Thị Hằng', sdt: '0966110650' }
   ],
   link360: 'https://phoigach-link.phoigach.workers.dev',
   // Địa chỉ Apps Script của bảng tính tài khoản (riêng tư). Để trống thì dùng tai-khoan.js.
