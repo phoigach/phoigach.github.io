@@ -71,8 +71,10 @@ var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0,
     mat: [['bac', 3, 4.05, -4.5, 4.4, -0.3, 0.62], ['cot', 3, 0.9, -2.41, -1.73, -0.5, 3.0], ['cot', 3, 0.9, 1.70, 2.35, -0.5, 3.0],
       ['nhan', 3, 5.0, -8.0, -3.2, 2.15, 2.69], ['nhan', 3, 5.0, -3.2, 1.6, 2.15, 2.69], ['nhan', 3, 5.0, 1.6, 6.4, 2.15, 2.69], ['nhan', 3, 5.0, 6.4, 7.0, 2.15, 2.69],
       ['tuong', 3, 5.0, -8.0, -3.2, -0.5, 2.15], ['tuong', 3, 5.0, -3.2, 1.6, -0.5, 2.15], ['tuong', 3, 5.0, 1.6, 6.4, -0.5, 2.15], ['tuong', 3, 5.0, 6.4, 7.0, -0.5, 2.15],
-      ['tuong', 3, 5.0, -8.0, -3.2, 2.69, 6.0], ['tuong', 3, 5.0, -3.2, 1.6, 2.69, 6.0], ['tuong', 3, 5.0, 1.6, 6.4, 2.69, 6.0], ['tuong', 3, 5.0, 6.4, 7.0, 2.69, 6.0]] } };
+      ['tuong', 3, 5.0, -8.0, -3.2, 2.69, 7.0], ['tuong', 3, 5.0, -3.2, 1.6, 2.69, 7.0], ['tuong', 3, 5.0, 1.6, 6.4, 2.69, 7.0], ['tuong', 3, 5.0, 6.4, 7.0, 2.69, 7.0]] } };
 
+// cảnh dựng từ ảnh 360° chụp tại cổng: mở rộng tầm nhìn cho thấy trọn mặt tiền, không quay từ dưới chân lên (chỗ chân máy trong ảnh)
+function ANH360(P) { return /-anh$/.test(P.ma || ''); }
 var DINH = '#version 300 es\nin vec2 p;out vec2 q;void main(){q=p;gl_Position=vec4(p,0.,1.);}';
 var MAU = '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;' +
   'uniform sampler2D tS,tP,tD,tN,tT,tE;uniform vec3 R,c,s0,s1;uniform vec4 nhin;uniform vec2 bo,mp;uniform float tl,hk;uniform int nE;uniform vec4 eP[16],eQ[16],eT[16];' +
@@ -112,7 +114,7 @@ function bong(z) { return !z ? 0 : z.g.men === 'BÓNG' || z.g.men === 'DOUBLE_CH
 
 function Xem(P, cv) {
   var gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('Máy này chưa hỗ trợ xem 360°. Bạn mở bằng Chrome, Edge hoặc Safari bản mới.');
-  this.P = P; this.cv = cv; this.gl = gl; this.yaw = P.nhin[0]; this.pit = P.nhin[1]; this.mo = 1; this.U = {};
+  this.P = P; this.cv = cv; this.gl = gl; this.yaw = P.nhin[0]; this.pit = P.nhin[1]; this.mo = P.mo0 || (ANH360(P) ? 0.8 : 1); this.U = {};
   var ct = gl.createProgram(); gl.attachShader(ct, maGl(gl, gl.VERTEX_SHADER, DINH)); gl.attachShader(ct, maGl(gl, gl.FRAGMENT_SHADER, MAU)); gl.linkProgram(ct); if (!gl.getProgramParameter(ct, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(ct)); gl.useProgram(ct);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); var a = gl.getAttribLocation(ct, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   var self = this; ['R', 'c', 's0', 's1', 'nhin', 'bo', 'mp', 'tl', 'hk', 'nE', 'eP', 'eQ', 'eT'].forEach(function (k) { self.U[k] = gl.getUniformLocation(ct, k); });
@@ -371,7 +373,7 @@ function mo(o) {
   cv.addEventListener('wheel', function (e) { e.preventDefault(); dungXoay(); if (x) { x.mo *= Math.exp(-e.deltaY * 0.001); x.gioi(); } }, { passive: false });
   try { x = new Xem(P, cv); } catch (e) { x = null; return bao(e.message); } dang.x = x; x.sauVe = datNhan;
   cv.addEventListener('webglcontextlost', function () { if (dang) { bao('Máy vừa ngắt hình 3D. Bạn đóng rồi mở lại 360° giúp mình.'); } });
-  Promise.all([x.tai(), latVung('nen'), P.nha && o.ve360 ? x.latVe('tuong', o.ve360, B.tuong) : latTuong()]).then(function () { if (x.dong) return; x.san = 1; x.ve(); if (o.xong) requestAnimationFrame(function () { requestAnimationFrame(o.xong); }); if (o.tuXoay && !matchMedia('(prefers-reduced-motion: reduce)').matches) { if (o.chuyen) { xoay = 1; requestAnimationFrame(chayXoay); } else moDau(); } if (o.chuyen) bao(o.tin || '', 6000); else if (!o.chiXem) bao('Kéo để nhìn quanh phòng. Chạm vào nền hoặc tường để đổi gạch.', 5000); else bao(''); }, function (e) { o.xong && o.xong(); if (!x.dong) bao(e.message); });
+  Promise.all([x.tai(), latVung('nen'), P.nha && o.ve360 ? x.latVe('tuong', o.ve360, B.tuong) : latTuong()]).then(function () { if (x.dong) return; x.san = 1; x.ve(); if (o.xong) requestAnimationFrame(function () { requestAnimationFrame(o.xong); }); if (o.tuXoay && !matchMedia('(prefers-reduced-motion: reduce)').matches) { if (o.chuyen || ANH360(P)) { xoay = 1; requestAnimationFrame(chayXoay); } else moDau(); } if (o.chuyen) bao(o.tin || '', 6000); else if (!o.chiXem) bao('Kéo để nhìn quanh phòng. Chạm vào nền hoặc tường để đổi gạch.', 5000); else bao(''); }, function (e) { o.xong && o.xong(); if (!x.dong) bao(e.message); });
 }
 window.SAN_360 = SAN_360; // app.js đọc tên cảnh ngoài trời và nhà mẫu (tenPhong, laNgoai) khi gửi link
 window.Xem360 = { chia3: function (b) { CHIA3 = b; }, co: function (p) { return !!(PHONG_360[p] || SAN_360[p]); }, mo: mo, dang: function () { return dang; } };
