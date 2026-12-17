@@ -114,7 +114,8 @@ function bong(z) { return !z ? 0 : z.g.men === 'BÓNG' || z.g.men === 'DOUBLE_CH
 
 function Xem(P, cv) {
   var gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('Máy này chưa hỗ trợ xem 360°. Bạn mở bằng Chrome, Edge hoặc Safari bản mới.');
-  this.P = P; this.cv = cv; this.gl = gl; this.yaw = P.nhin[0]; this.pit = P.nhin[1]; this.mo = P.mo0 || (ANH360(P) ? 0.8 : 1); this.U = {};
+  // Ngoại thất/nhà mẫu: mở rộng khung hình mặc định để thấy sân và trọn mặt tiền; người xem vẫn zoom bằng lăn/chụm tay.
+  this.P = P; this.cv = cv; this.gl = gl; this.yaw = P.nhin[0]; this.pit = P.nhin[1]; this.mo = P.mo0 || (ANH360(P) ? 0.62 : 1); this.U = {};
   var ct = gl.createProgram(); gl.attachShader(ct, maGl(gl, gl.VERTEX_SHADER, DINH)); gl.attachShader(ct, maGl(gl, gl.FRAGMENT_SHADER, MAU)); gl.linkProgram(ct); if (!gl.getProgramParameter(ct, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(ct)); gl.useProgram(ct);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); var a = gl.getAttribLocation(ct, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   var self = this; ['R', 'c', 's0', 's1', 'nhin', 'bo', 'mp', 'tl', 'hk', 'nE', 'eP', 'eQ', 'eT'].forEach(function (k) { self.U[k] = gl.getUniformLocation(ct, k); });
