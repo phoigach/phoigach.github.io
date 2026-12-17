@@ -67,14 +67,14 @@ var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0,
       ['nhan', 3, 1.0, -0.997, 0.815, 2.72, 3.02, 2.15], ['nhan', 3, 1.0, -0.997, 0.972, 6.19, 10.1, 2.15],
       ['nhan', 3, 1.0, -0.997, -0.844, 3.0, 6.2, 2.15], ['nhan', 3, 1.0, 0.859, 0.972, 3.3, 6.2, 2.15],
       ['tuong', 3, 1.0, -1.03, 1.07, 1.98, 10.1, 2.15]] },
-  m10: { ten: 'Nhà cấp 4 cổng trụ đá', R: [6.0, 4.4, 7.0], may: [3.0, 1.6, 5.5], nhin: [0, -0.1], ma: 'm10-anh', nha: 1, san: [1.07, 5.55], sanK: 0.7,
+  m10: { ten: 'Nhà cấp 4 cổng trụ đá', R: [6.0, 4.4, 7.0], may: [3.0, 1.6, 5.5], nhin: [0, -0.1], ma: 'm10-anh2', nha: 1, san: [1.07, 5.55], sanK: 0.7,
     mat: [['bac', 3, 4.05, -4.5, 4.4, -0.3, 0.62], ['cot', 3, 0.9, -2.41, -1.73, -0.5, 3.0], ['cot', 3, 0.9, 1.70, 2.35, -0.5, 3.0],
       ['nhan', 3, 5.0, -8.0, -3.2, 2.15, 2.69], ['nhan', 3, 5.0, -3.2, 1.6, 2.15, 2.69], ['nhan', 3, 5.0, 1.6, 6.4, 2.15, 2.69], ['nhan', 3, 5.0, 6.4, 7.0, 2.15, 2.69],
       ['tuong', 3, 5.0, -8.0, -3.2, -0.5, 2.15], ['tuong', 3, 5.0, -3.2, 1.6, -0.5, 2.15], ['tuong', 3, 5.0, 1.6, 6.4, -0.5, 2.15], ['tuong', 3, 5.0, 6.4, 7.0, -0.5, 2.15],
       ['tuong', 3, 5.0, -8.0, -3.2, 2.69, 7.0], ['tuong', 3, 5.0, -3.2, 1.6, 2.69, 7.0], ['tuong', 3, 5.0, 1.6, 6.4, 2.69, 7.0], ['tuong', 3, 5.0, 6.4, 7.0, 2.69, 7.0]] } };
 
 // cảnh dựng từ ảnh 360° chụp tại cổng: mở rộng tầm nhìn cho thấy trọn mặt tiền, không quay từ dưới chân lên (chỗ chân máy trong ảnh)
-function ANH360(P) { return /-anh$/.test(P.ma || ''); }
+function ANH360(P) { return /-anh\d*$/.test(P.ma || ''); }
 var DINH = '#version 300 es\nin vec2 p;out vec2 q;void main(){q=p;gl_Position=vec4(p,0.,1.);}';
 var MAU = '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;' +
   'uniform sampler2D tS,tP,tD,tN,tT,tE;uniform vec3 R,c,s0,s1;uniform vec4 nhin;uniform vec2 bo,mp;uniform float tl,hk;uniform int nE;uniform vec4 eP[16],eQ[16],eT[16];' +
