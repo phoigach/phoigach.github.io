@@ -193,7 +193,7 @@ function ve360(canh, chon, kieu, P, loai, s) {
     o.forEach(function (q) { if (cx + q.w + 2 > rong) { cx = 0; cy += hh + 2; hh = 0; } q.x = cx; q.y = cy; cx += q.w + 2; hh = Math.max(hh, q.h); });
     c.width = rong; c.height = Math.max(1, cy + hh); x = c.getContext('2d');
     o.forEach(function (q) {
-      var g = chon[q.v], md = canh.mat.find(function (z) { return z.vung === q.r[0]; }) || {}, wm = (q.r[4] - q.r[3]) * 1000, hm = (q.r[6] - q.r[5]) * 1000; if (!g) return;
+      var g = chon[q.v], md = canh.mat.find(function (z) { return z.vung === q.r[0]; }) || {}, gk = q.r[7] || P.gk || 1, wm = (q.r[4] - q.r[3]) * 1000 * gk, hm = (q.r[6] - q.r[5]) * 1000 * gk; if (!g) return;
       x.save(); x.translate(q.x, q.y); x.beginPath(); x.rect(0, 0, q.w, q.h); x.clip(); x.scale(q.w / wm, q.h / hm);
       var ng = md.ngang !== false, h = ng ? Math.min(g.rong, g.dai) : Math.max(g.rong, g.dai);
       if (q.r[1] === 1) lat(x, g, anh[q.v], 0, 0, wm, hm, ng, 2, 0); else { x.translate(0, hm % h); lat(x, g, anh[q.v], 0, -h, wm, hm, ng, 2, 0); }
