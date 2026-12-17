@@ -766,9 +766,10 @@ function moMatTien(lai) {
         hopLink(chu + '\n' + l, false, 'Link xem mặt tiền đã sẵn sàng'); chep(chu + '\n' + l).catch(function () {});
       },
       // Xem 360° sân trước nhà: nền sân và tường mặt tiền lấy theo gạch đang phối, đổi trong 360° thì màn mặt tiền đổi theo
-      xem360: function (nen, tuong, chon, canh360) {
+      xem360: function (nen, tuong, chon, canh360, id) {
         var tai = window.Xem360 ? Promise.resolve() : napJS(['xem-360.js']);
         tai.then(function () {
+          if (id && Xem360.co(id)) canh360 = id;
           Xem360.mo({ phong: canh360 || 'san', cach: 'sangam',
             guiLink: function (B2, c, chup) { var p2 = document.querySelector('#x360 .x-phong [aria-pressed="true"]'), q = p2 && p2.dataset.p || canh360 || 'san', m = nen1(B2), x = [q, 'sangam', m.nen, m.tuong]; return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + q + '-sangam.html#' + x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'), q, B2, chup, 'sangam'); }, B: { nen: dat(nen, 'nen', null), tuong: dat(tuong, 'tuong', null) },
             ds: function (v) { return DS.filter(function (g) { return g.anh && g.anh.length && (v === 'nen' ? /LÁT/.test(g.congNang || 'LÁT') : true); }); },
