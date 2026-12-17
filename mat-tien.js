@@ -142,7 +142,12 @@ function veMat(m, chon, anhVung, kieu) {
   var tw = Math.max(2, Math.ceil((u1 - u0) * tl)), th = Math.max(2, Math.ceil((v1 - v0) * tl));
   var t = document.createElement('canvas'); t.width = tw; t.height = th; var x = t.getContext('2d');
   x.scale(tl, tl); x.translate(-u0, -v0);
-  var k = kieuMat(m, kieu), ng = k === 'goc' ? m.ngang !== false : true, lech = k === 'sole' ? 0.5 : k === 'goc' ? m.lech : 0;
+  phuMat(x, m, chon, anhVung, kieuMat(m, kieu), u0, v0, u1, v1);
+  return { d: x.getImageData(0, 0, tw, th).data, tw: tw, th: th, u0: u0, v0: v0, tl: tl, hn: hn };
+}
+// Lát mặt m (đơn vị mm trên mặt phẳng) lên ngữ cảnh x: gạch chính, gạch đậm theo kiểu lát, rồi các vùng phụ (khung viền, ô giữa)
+function phuMat(x, m, chon, anhVung, k, u0, v0, u1, v1) {
+  var ng = k === 'goc' ? m.ngang !== false : true, lech = k === 'sole' ? 0.5 : k === 'goc' ? m.lech : 0;
   var gv = chon[m.vung]; if (gv) lat(x, gv, anhVung[m.vung], u0, v0, u1, v1, ng, 2, lech);
   // gạch đậm: caro từng viên (ngang, caro của ảnh), so le bậc thang, hoặc caro sọc theo m.oCaro; cùng lưới viên với gạch chính
   var vd = hai(k) ? 'dam' : k === 'goc' ? m.caro : null, gc = vd && chon[vd];
@@ -155,7 +160,46 @@ function veMat(m, chon, anhVung, kieu) {
     x.save(); x.beginPath(); duongDa(x, p.pl); x.clip('evenodd');
     lat(x, g, anhVung[p.vung], u0, v0, u1, v1, p.ngang != null ? p.ngang : m.ngang !== false, 2, p.lech); x.restore();
   });
-  return { d: x.getImageData(0, 0, tw, th).data, tw: tw, th: th, u0: u0, v0: v0, tl: tl, hn: hn };
+}
+
+/* ---------- mặt gạch cho 360° riêng của nhà mẫu ---------- */
+// P: cảnh 360° (R: rộng, cao, sâu, mét). P.san = [x, z, chiều]: chỗ đặt gốc mặt phẳng nền sân của ảnh, u sang phải theo x; v vào phía nhà (z giảm), chiều = 1 thì v ra phía ngoài (z tăng).
+// P.dai = [[vùng, y0, y1]]: dải ngang trên tường mặt tiền (m). P.mat = [[vùng, trục, k, a0, a1, b0, b1]]: mặt phụ thẳng trục
+// (trục 0: x = k, a theo z, b theo y; 1: y = k, a theo x, b theo z; 2: z = k, a theo x, b theo y).
+// loai 'nen': tấm R.x × R.z; 'tuong': tấm dài × R.y, trên xuống; 'phu': các mặt phụ ghép một tấm, kèm toạ độ từng mặt.
+function ve360(canh, chon, kieu, P, loai, s) {
+  chuan(canh); var m = matSan(canh), k = m ? kieuMat(m, kieu) : 'goc', ten = function (v) { return chon[v] ? v : chon.tuong ? 'tuong' : Object.keys(chon)[0]; };
+  var can = loai === 'nen' ? [m.vung, hai(k) ? 'dam' : k === 'goc' ? m.caro : null].concat(k === 'goc' ? (m.phu || []).map(function (p) { return p.vung; }) : [])
+    : loai === 'tuong' ? [ten('tuong')].concat((P.dai || []).map(function (d) { return d[0]; })) : (P.mat || []).map(function (r) { return ten(r[0]); });
+  can = can.filter(function (v, i) { return v && chon[v] && can.indexOf(v) === i; });
+  return Promise.all(can.map(function (v) { return taiGach(chon[v]); })).then(function (a) {
+    var anh = {}, R = P.R, c = document.createElement('canvas'), x; can.forEach(function (v, i) { anh[v] = a[i]; });
+    if (loai === 'nen') {
+      var W = R[0] * 1000, H = R[2] * 1000, X0 = P.san[0] * 1000, Z0 = P.san[1] * 1000;
+      c.width = Math.round(W * s); c.height = Math.round(H * s); x = c.getContext('2d'); x.scale(s, s); x.translate(X0, Z0);
+      if (P.san[2] === 1) phuMat(x, m, chon, anh, k, -X0, -Z0, W - X0, H - Z0); else { x.scale(1, -1); phuMat(x, m, chon, anh, k, -X0, Z0 - H, W - X0, Z0); } return c;
+    }
+    if (loai === 'tuong') {
+      var Wt = Math.max(R[0], R[2]) * 1000, Ht = R[1] * 1000, vt = ten('tuong'), mt = canh.mat.find(function (q) { return q.vung === vt; }) || {};
+      c.width = Math.round(Wt * s); c.height = Math.round(Ht * s); x = c.getContext('2d'); x.scale(s, s);
+      var dong = function (v, y0, y1, ng) { var g = chon[v]; if (!g) return; var h = ng ? Math.min(g.rong, g.dai) : Math.max(g.rong, g.dai); x.save(); x.beginPath(); x.rect(0, y0, Wt, y1 - y0); x.clip(); x.translate(0, y1 % h); lat(x, g, anh[v], 0, y0 - y1 % h - h, Wt, y1, ng, 2, mt.lech); x.restore(); };
+      dong(vt, 0, Ht, mt.ngang !== false);
+      (P.dai || []).forEach(function (d) { var v = chon[d[0]] ? d[0] : vt, md = canh.mat.find(function (q) { return q.vung === d[0]; }) || mt; dong(v, Ht - d[2] * 1000, Ht - d[1] * 1000, md.ngang !== false); });
+      return c;
+    }
+    // mặt phụ: xếp từng hàng vào tấm rộng tối đa 2048 điểm
+    var o = (P.mat || []).map(function (r) { return { r: r, v: ten(r[0]), w: Math.max(1, Math.round((r[4] - r[3]) * 1000 * s)), h: Math.max(1, Math.round((r[6] - r[5]) * 1000 * s)) }; }), cx = 0, cy = 0, hh = 0, rong = 2048;
+    o.forEach(function (q) { if (cx + q.w + 2 > rong) { cx = 0; cy += hh + 2; hh = 0; } q.x = cx; q.y = cy; cx += q.w + 2; hh = Math.max(hh, q.h); });
+    c.width = rong; c.height = Math.max(1, cy + hh); x = c.getContext('2d');
+    o.forEach(function (q) {
+      var g = chon[q.v], md = canh.mat.find(function (z) { return z.vung === q.r[0]; }) || {}, wm = (q.r[4] - q.r[3]) * 1000, hm = (q.r[6] - q.r[5]) * 1000; if (!g) return;
+      x.save(); x.translate(q.x, q.y); x.beginPath(); x.rect(0, 0, q.w, q.h); x.clip(); x.scale(q.w / wm, q.h / hm);
+      var ng = md.ngang !== false, h = ng ? Math.min(g.rong, g.dai) : Math.max(g.rong, g.dai);
+      if (q.r[1] === 1) lat(x, g, anh[q.v], 0, 0, wm, hm, ng, 2, 0); else { x.translate(0, hm % h); lat(x, g, anh[q.v], 0, -h, wm, hm, ng, 2, 0); }
+      x.restore(); q.t = [q.x / rong, q.y / c.height, q.w / rong, q.h / c.height]; q.g = g;
+    });
+    return { c: c, mat: o.filter(function (q) { return q.t; }).map(function (q) { return { r: q.r, t: q.t, g: q.g }; }) };
+  });
 }
 
 // Lấy mẫu gạch cho từng điểm ảnh của mặt (chiếu ngược chính xác, 2×2 mẫu chống răng cưa).
@@ -311,5 +355,5 @@ function dienTichVung(canh, kieu) {
   return r;
 }
 
-window.MatTien = { chuan: chuan, ve: ve, dienTichVung: dienTichVung, vungCua: vungCua, matSan: matSan, KIEU: KIEU, H4: H4, ap: ap };
+window.MatTien = { chuan: chuan, ve: ve, ve360: ve360, dienTichVung: dienTichVung, vungCua: vungCua, matSan: matSan, KIEU: KIEU, H4: H4, ap: ap };
 })();
