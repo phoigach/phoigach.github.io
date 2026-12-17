@@ -23,6 +23,24 @@ var CACH_360 = ['sangam', 'marblekim', 'heritage', 'luxury', 'modern', 'scandina
 var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0, 1.5, 5.2], nhin: [0, -0.12], ma: 'san-capbon368' },
   pho: { ten: 'Mặt tiền nhà phố', R: [6.0, 12.0, 14.0], may: [3.0, 1.6, 5.0], nhin: [0, 0.2], ma: 'pho-3tang360' },
   // Nhà mẫu có 360° riêng (nha: 1): san = gốc mặt phẳng nền sân của ảnh mẫu, dai = dải ngang trên mặt tiền, mat = mặt phụ (bậc, trụ cổng)
+  // m11: ảnh 360° tạo sẵn của chính căn nhà, gạch thay ở nền sân, tường trắng và dải điểm nhấn (tường đá bên phải giữ như ảnh)
+  m11: { ten: 'Nhà cấp 4 có sân, hoa văn quả trám', R: [6.4, 4.5, 8.7], may: [3.1, 1.6, 4.68], nhin: [0, -0.15], ma: 'm11-anh', nha: 1, san: [0.72, 7.22], sanK: 0.72, dai: [['nhan', 1.73, 2.28]] },
+  m14: { ten: 'Nhà cấp 4 có sân, khung viền nâu', R: [7.8, 4.5, 9.5], may: [4.0, 1.6, 5.29], nhin: [0, -0.15], ma: 'm14-anh', nha: 1, san: [0.4, 6.9], sanK: 1.25, dai: [['nhan', 1.38, 1.8]] },
+  // m04: mặt tiền rộng trong ảnh 360° coi như mặt trụ tròn quanh chỗ đứng (trục 3)
+  m04: { ten: 'Nhà cấp 4 mái thái, cột đá nâu', R: [16.0, 5.0, 10.8], may: [8.0, 1.6, 4.83], nhin: [0, -0.1], ma: 'm04-anh', nha: 1, san: [0, 10.8],
+    mat: [['bac', 2, 2.42, 2, 12, 0, 0.15], ['bac', 1, 0.15, 2, 12, 2.16, 2.42], ['bac', 2, 2.16, 2, 12, 0.15, 0.3], ['bac', 1, 0.3, 2, 12, 1.88, 2.16], ['bac', 2, 1.88, 2, 12, 0.3, 0.45], ['bac', 1, 0.45, 2, 12, 0, 1.88],
+      ['tuong', 3, 4.8, -4.8, -3.1, 0.91, 4.5], ['tuong', 3, 4.8, 0.9, 2.0, 0.91, 4.5], ['tuong', 3, 4.8, 3.0, 5.9, 0.91, 4.5], ['tuong', 3, 4.8, 5.9, 8.6, 0.91, 4.5],
+      ['nhan', 3, 4.8, -4.8, -3.1, 0, 0.91], ['nhan', 3, 4.8, 0.9, 2.0, 0, 0.91], ['nhan', 3, 4.8, 3.0, 5.9, 0, 0.91], ['nhan', 3, 4.8, 5.9, 8.6, 0, 0.91],
+      ['nhan', 3, 4.75, -6.0, -4.7, 0, 4.5], ['nhan', 3, 4.75, 1.9, 3.1, 0, 4.5]] },
+  m01: { ten: 'Nhà phố 3 tầng terrazzo', R: [20.0, 12.0, 20.0], may: [10.0, 2.33, 10.0], nhin: [0, 0.1], ma: 'm01-anh', nha: 1, san: [0, 20.0],
+    mat: [['tuong', 3, 2.98, -3.0, 3.3, 0, 3.55], ['tuong', 3, 2.9, -2.8, 2.2, 3.5, 4.2], ['tuong', 3, 2.9, -2.65, 3.15, 6.6, 8.35], ['bac', 3, 2.7, -1.9, 2.3, 0, 0.3]] },
+  m02: { ten: 'Nhà phố 3 tầng đá trắng', R: [20.0, 12.0, 20.0], may: [10.0, 2.53, 10.0], nhin: [0, 0.1], ma: 'm02-anh', nha: 1, san: [0, 20.0],
+    mat: [['tuong', 3, 2.93, -2.3, 2.95, 0, 3.6], ['tuong', 3, 2.93, -2.4, 3.05, 3.55, 6.2], ['tuong', 3, 2.93, -2.0, 2.35, 6.15, 9.5],
+      ['nhan', 3, 2.9, -2.5, -1.9, 0, 9.5], ['nhan', 3, 2.9, 2.8, 3.4, 0, 3.7], ['bac', 3, 2.75, -1.4, 2.1, 0, 0.3]] },
+  m08: { ten: 'Nhà phố 3 tầng đá xám, khung terrazzo', R: [24.0, 20.0, 24.0], may: [12.0, 2.38, 12.0], nhin: [0, 0.1], ma: 'm08-anh', nha: 1, san: [0, 24.0],
+    mat: [['tuong', 3, 4.49, -3.55, 3.6, 0, 3.65], ['tuong', 3, 4.49, -3.55, 3.6, 4.2, 6.8], ['tuong', 3, 4.49, 1.0, 2.4, 8.7, 16],
+      ['nhan', 3, 4.45, -4.05, 4.05, 3.5, 4.45], ['nhan', 3, 4.45, -3.7, 3.0, 6.6, 8.95],
+      ['nhan', 3, 4.3, -5.6, -3.5, 0, 3.3], ['nhan', 3, 4.3, 4.3, 5.9, 0, 3.3], ['bac', 3, 4.3, -3.05, 2.85, 0, 0.3]] },
   m10: { ten: 'Nhà cấp 4 cổng trụ đá', R: [8.0, 4.4, 8.0], may: [4.0, 1.5, 6.6], nhin: [0, -0.1], ma: 'm10-san371', nha: 1, san: [1.25, 7.13], dai: [['nhan', 1.18, 1.45]],
     mat: [['bac', 1, 0.35, 0.05, 7.95, 0, 0.95], ['bac', 2, 0.95, 0.05, 7.95, 0, 0.35], ['bac', 0, 0.05, 0, 0.95, 0, 0.35], ['bac', 0, 7.95, 0, 0.95, 0, 0.35],
       ['bac', 1, 0.175, 0.6, 7.4, 0.95, 1.28], ['bac', 2, 1.28, 0.6, 7.4, 0, 0.175], ['bac', 0, 0.6, 0.95, 1.28, 0, 0.175], ['bac', 0, 7.4, 0.95, 1.28, 0, 0.175],
@@ -49,9 +67,11 @@ var MAU = '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;' +
   // bóng góc: chỗ sàn gặp tường, góc hai tường và sát trần tối dần, phòng có chiều sâu
   ' vec3 pp=c+d*min(t3.x,min(t3.y,t3.z));vec3 kc=min(pp,R-pp);bool ns=t3.y<t3.x&&t3.y<t3.z;float k0=ns?min(kc.x,kc.z):min(t3.x<t3.z?kc.z:kc.x,pp.y);float k1=ns?1e3:R.y-pp.y;g*=1.-.2*exp(-k0/.09)-.1*exp(-k1/.07);' +
   // mặt phụ (bậc tam cấp, trụ cổng): mặt phẳng thẳng trục gần hơn nền sân và tường mặt tiền thì lấy gạch của mặt đó
-  ' float te=min(t3.y,d.z<0.?t3.z:1e9);for(int i=0;i<16;i++){if(i>=nE)break;int ax=int(eP[i].x);float dd=d[ax];if(abs(dd)<1e-5)continue;float t=(eP[i].y-c[ax])/dd;if(t<=0.||t>=te)continue;vec3 p=c+d*t;float a=p[ax==0?2:0],bb=p[ax==1?2:1];' +
+  ' float te=min(t3.y,d.z<0.?t3.z:1e9);for(int i=0;i<16;i++){if(i>=nE)break;int ax=int(eP[i].x);float t,a,bb;' +
+  // ax 3: mặt trụ tròn bán kính k quanh chỗ đứng (mặt tiền trong ảnh 360° chụp sẵn), a = độ dài cung tính từ hướng chính diện
+  '  if(ax==3){float rr=length(d.xz);if(rr<1e-4)continue;t=eP[i].y/rr;a=atan(d.x,-d.z)*eP[i].y;bb=(c+d*t).y;}else{float dd=d[ax];if(abs(dd)<1e-5)continue;t=(eP[i].y-c[ax])/dd;vec3 p=c+d*t;a=p[ax==0?2:0];bb=p[ax==1?2:1];}if(t<=0.||t>=te)continue;' +
   '  if(a<eP[i].z||a>eP[i].w||bb<eQ[i].x||bb>eQ[i].y)continue;te=t;float fb=(bb-eQ[i].x)/(eQ[i].y-eQ[i].x);g=texture(tE,eT[i].xy+vec2((a-eP[i].z)/(eP[i].w-eP[i].z),ax==1?fb:1.-fb)*eT[i].zw).rgb;' +
-  '  bool nm=ax==1;m=nm?s0:s1;co=abs(n[ax]);b=eQ[i].z;k=nm?mp.x:mp.y;am=nm?1.1:.4;}' +
+  '  bool nm=ax==1;m=nm?s0:s1;co=ax==3?length(n.xz):abs(n[ax]);b=eQ[i].z;k=nm?mp.x:mp.y;am=nm?1.1:.4;}' +
   ' vec2 e=vec2(atan(n.x,-n.z)/6.2831853+.5,.5-asin(clamp(n.y,-1.,1.))/3.14159265);' +
   ' vec3 S=textureLod(tS,e,0.).rgb,P=textureLod(tP,e,0.).rgb;vec4 D=textureLod(tD,e,0.);' +
   ' g*=sang(S,m);float x=1.-co;float F=b*(.34+.6*x*x*x*x);float lg=max(g.r,max(g.g,g.b));vec3 y=(P-k)*F;y*=mix(vec3(1.35),vec3(mix(.35,am,smoothstep(.25,.75,lg))),step(y,vec3(0.)));g=g*(1.-.1*b)+y;' +
@@ -92,6 +112,8 @@ Xem.prototype.tai = function () {
       var T = n[k === 1 ? 0 : 1], x = 1 - Math.abs(d[k]), b = w * (0.12 + 0.6 * x * x * x * x);
       for (var e = 0; e < 3; e++) T[e] += w * Math.pow(Math.max(A[0][o + e] / 255, 0.004), DEU); T[3] += w; T[4] += b; T[5] += b * (0.2126 * A[1][o] + 0.7152 * A[1][o + 1] + 0.0722 * A[1][o + 2]);
     }
+    // ảnh 360° chỉ có gạch nền (tường là ảnh thật): mặt đứng như bậc, trụ lấy ánh sáng của nền
+    if (!n[1][3]) n[1] = n[0].slice(); if (!n[0][3]) n[0] = n[1].slice();
     var gl = self.gl; n.forEach(function (T, i) { gl.uniform3fv(self.U['s' + i], [0, 1, 2].map(function (e) { return Math.pow(T[e] / T[3], 1 / DEU); })); });
     // mở phòng bằng ảnh nhẹ trước, máy tính thì thay ảnh nét sau khi đã xem được
     var them = function (i, t) { return function () { return self.dong ? 0 : taiAnh(dg + t + '.webp').then(function (im) { if (!self.dong) { self.nap(i, im); self.ve(); } }, function () {}); }; };

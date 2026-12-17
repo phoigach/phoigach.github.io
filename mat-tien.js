@@ -163,7 +163,7 @@ function phuMat(x, m, chon, anhVung, k, u0, v0, u1, v1) {
 }
 
 /* ---------- mặt gạch cho 360° riêng của nhà mẫu ---------- */
-// P: cảnh 360° (R: rộng, cao, sâu, mét). P.san = [x, z, chiều]: chỗ đặt gốc mặt phẳng nền sân của ảnh, u sang phải theo x; v vào phía nhà (z giảm), chiều = 1 thì v ra phía ngoài (z tăng).
+// P: cảnh 360° (R: rộng, cao, sâu, mét). P.san = [x, z, chiều]: chỗ đặt gốc mặt phẳng nền sân của ảnh, u sang phải theo x; v vào phía nhà (z giảm), chiều = 1 thì v ra phía ngoài (z tăng). P.sanK: thu nhỏ cả mặt bằng cho vừa sân của ảnh 360° chụp thật.
 // P.dai = [[vùng, y0, y1]]: dải ngang trên tường mặt tiền (m). P.mat = [[vùng, trục, k, a0, a1, b0, b1]]: mặt phụ thẳng trục
 // (trục 0: x = k, a theo z, b theo y; 1: y = k, a theo x, b theo z; 2: z = k, a theo x, b theo y).
 // loai 'nen': tấm R.x × R.z; 'tuong': tấm dài × R.y, trên xuống; 'phu': các mặt phụ ghép một tấm, kèm toạ độ từng mặt.
@@ -177,7 +177,8 @@ function ve360(canh, chon, kieu, P, loai, s) {
     if (loai === 'nen') {
       var W = R[0] * 1000, H = R[2] * 1000, X0 = P.san[0] * 1000, Z0 = P.san[1] * 1000;
       c.width = Math.round(W * s); c.height = Math.round(H * s); x = c.getContext('2d'); x.scale(s, s); x.translate(X0, Z0);
-      if (P.san[2] === 1) phuMat(x, m, chon, anh, k, -X0, -Z0, W - X0, H - Z0); else { x.scale(1, -1); phuMat(x, m, chon, anh, k, -X0, Z0 - H, W - X0, Z0); } return c;
+      var kk = P.sanK || 1;
+      if (P.san[2] === 1) { x.scale(kk, kk); phuMat(x, m, chon, anh, k, -X0 / kk, -Z0 / kk, (W - X0) / kk, (H - Z0) / kk); } else { x.scale(kk, -kk); phuMat(x, m, chon, anh, k, -X0 / kk, (Z0 - H) / kk, (W - X0) / kk, Z0 / kk); } return c;
     }
     if (loai === 'tuong') {
       var Wt = Math.max(R[0], R[2]) * 1000, Ht = R[1] * 1000, vt = ten('tuong'), mt = canh.mat.find(function (q) { return q.vung === vt; }) || {};
@@ -188,7 +189,7 @@ function ve360(canh, chon, kieu, P, loai, s) {
       return c;
     }
     // mặt phụ: xếp từng hàng vào tấm rộng tối đa 2048 điểm
-    var o = (P.mat || []).map(function (r) { return { r: r, v: ten(r[0]), w: Math.max(1, Math.round((r[4] - r[3]) * 1000 * s)), h: Math.max(1, Math.round((r[6] - r[5]) * 1000 * s)) }; }), cx = 0, cy = 0, hh = 0, rong = 2048;
+    var o = (P.mat || []).map(function (r) { return { r: r, v: ten(r[0]), w: Math.max(1, Math.round((r[4] - r[3]) * 1000 * s)), h: Math.max(1, Math.round((r[6] - r[5]) * 1000 * s)) }; }), cx = 0, cy = 0, hh = 0, rong = 4096;
     o.forEach(function (q) { if (cx + q.w + 2 > rong) { cx = 0; cy += hh + 2; hh = 0; } q.x = cx; q.y = cy; cx += q.w + 2; hh = Math.max(hh, q.h); });
     c.width = rong; c.height = Math.max(1, cy + hh); x = c.getContext('2d');
     o.forEach(function (q) {
