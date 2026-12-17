@@ -39,8 +39,8 @@ var BO = { khach: {}, ngu: {}, bep: {}, tam: {}, vuon: {} }, M2 = { khach: {}, n
 function tien(n) { return Math.round(n).toLocaleString('vi-VN') + ' đ'; }
 function giaNgan(g) { return g.gia ? Math.round(g.gia / 1000).toLocaleString('vi-VN') + 'k/m²' : 'Liên hệ'; }
 function giaM2(g) { return g.gia ? tien(g.gia) + '/m²' : 'Giá: liên hệ'; }
-function tenPhong(p) { return p === 'vuon' ? 'Sân vườn' : p === 'san' ? 'Sân trước nhà' : p === 'pho' ? 'Mặt tiền nhà phố' : VePhong.PHONG[p].ten; }
-function laNgoai(p) { return p === 'san' || p === 'pho'; }
+function tenPhong(p) { return window.SAN_360 && SAN_360[p] ? SAN_360[p].ten : p === 'vuon' ? 'Sân vườn' : p === 'san' ? 'Sân trước nhà' : p === 'pho' ? 'Mặt tiền nhà phố' : VePhong.PHONG[p].ten; }
+function laNgoai(p) { return p === 'san' || p === 'pho' || !!(window.SAN_360 && SAN_360[p]); }
 function anhCua(g) { return ANH[g.ma] || []; }
 var ICON_PHONG = {
   khach: '<path d="M4 18v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5M3 18h18M6 11V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3M5 18v2M19 18v2"/>',
