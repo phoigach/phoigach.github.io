@@ -763,6 +763,15 @@ function moMatTien(lai) {
       guiLink: function (chu, l) {
         if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share) return navigator.share({ title: 'Mặt tiền & sân vườn · Phối Gạch Đồng Tâm', text: chu + '\n' + l }).catch(function (e) { if (e && e.name !== 'AbortError') chep(chu + '\n' + l).then(function () { bao('Đã chép link, dán vào Zalo gửi khách'); }); });
         hopLink(chu + '\n' + l, false, 'Link xem mặt tiền đã sẵn sàng'); chep(chu + '\n' + l).catch(function () {});
+      },
+      // Xem 360° sân trước nhà: nền sân và tường mặt tiền lấy theo gạch đang phối, đổi trong 360° thì màn mặt tiền đổi theo
+      xem360: function (nen, tuong, chon) {
+        var tai = window.Xem360 ? Promise.resolve() : napJS(['xem-360.js']);
+        tai.then(function () {
+          Xem360.mo({ phong: 'san', cach: 'sangam', B: { nen: dat(nen, 'nen', null), tuong: dat(tuong, 'tuong', null) },
+            ds: function (v) { return DS.filter(function (g) { return g.anh && g.anh.length && (v === 'nen' ? /LÁT/.test(g.congNang || 'LÁT') : true); }); },
+            chon: function (v, g) { chon(v, g); return dat(g, v === 'nen' ? 'nen' : 'tuong', null); }, dong: function () {} });
+        }).catch(function () { bao('Chưa mở được xem 360°. Kiểm tra mạng rồi thử lại.'); });
       } });
   }).catch(function () { bao('Chưa mở được phần mặt tiền. Kiểm tra mạng rồi thử lại.'); });
 }

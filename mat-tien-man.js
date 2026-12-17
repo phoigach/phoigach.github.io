@@ -120,7 +120,14 @@ function veTien() {
     return '<tr><td>' + esc(tenVung(h.v)) + '</td><td>' + esc(h.g.ma) + '</td><td><input data-m2="' + h.v + '" type="number" min="0" step="0.1" inputmode="decimal" value="' + Math.round(h.m2 * 10) / 10 + '" aria-label="Diện tích ' + esc(tenVung(h.v)) + '"></td><td>' + (h.thung || '–') + '</td><td>' + (h.g.gia ? tien(h.tien) : 'Liên hệ') + '</td></tr>';
   }).join('') + '</tbody><tfoot><tr><td colspan="4">Tổng tạm tính</td><td>' + tien(b.tong) + '</td></tr></tfoot></table><p class="mt-ghi">Diện tích ước theo ảnh mẫu, bạn sửa lại theo nhà thật. Đã cộng ' + (O.hao || 5) + '% hao hụt, giá bán lẻ niêm yết để tham khảo.</p>';
 }
-function veHet() { veAnhMau(); veKieu(); veVung(); veGach(); veTien(); $('#mt-ten').textContent = canh.ten; ve(); }
+// 360°: sân trước nhà dựng 3D, lát nền sân (vùng nền chính) và tường mặt tiền theo gạch đang chọn
+function vung360() { var s = MatTien.matSan(canh), v = vungCua(canh), t = v.indexOf('tuong') >= 0 ? 'tuong' : v.indexOf('nhan') >= 0 ? 'nhan' : ''; return s && t && O.xem360 ? { nen: s.vung, tuong: t } : null; }
+function xem360() {
+  var z = vung360(), ch = chonCua(canh); if (!z) return;
+  var nen = ch[z.nen] || O.theo[macDinh(canh, z.nen)], tuong = ch[z.tuong] || O.theo[macDinh(canh, z.tuong)]; if (!nen || !tuong) return O.bao('Chọn gạch nền sân và tường mặt tiền trước đã.');
+  O.xem360(nen, tuong, function (v, g) { vung = v === 'nen' ? z.nen : z.tuong; datGach(g.ma); });
+}
+function veHet() { $('#mt-360').hidden = !vung360(); veAnhMau(); veKieu(); veVung(); veGach(); veTien(); $('#mt-ten').textContent = canh.ten; ve(); }
 
 function chonCanh(id) {
   canh = dsCanh().find(function (c) { return c.id === id; }) || dsCanh()[0]; MatTien.chuan(canh);
@@ -193,7 +200,7 @@ function dung() {
   el.innerHTML = '<header><h2>Mặt tiền &amp; sân vườn<small id="mt-ten"></small></h2><button class="mt-x" aria-label="Đóng">×</button></header>' +
     '<div id="mt-ds" aria-label="Chọn ảnh nhà mẫu"></div>' +
     '<div class="mt-than"><div class="mt-trai"><div class="mt-hinh"><canvas id="mt-cv" aria-label="Ảnh nhà đã phối gạch"></canvas><span class="mt-dang">Đang phối gạch…</span><button class="mt-goc" title="Giữ để xem ảnh gốc">Giữ để xem ảnh gốc</button></div>' +
-    '<div class="mt-the mt-nut" style="margin-top:12px"><button id="mt-tai">Tải ảnh</button><button id="mt-link">Gửi link cho khách</button><button id="mt-bg" class="chinh" hidden>Báo giá</button></div></div>' +
+    '<div class="mt-the mt-nut" style="margin-top:12px"><button id="mt-360" hidden>Xem 360° sân</button><button id="mt-tai">Tải ảnh</button><button id="mt-link">Gửi link cho khách</button><button id="mt-bg" class="chinh" hidden>Báo giá</button></div></div>' +
     '<div class="mt-ben"><section class="mt-the" id="mt-kieu-the"><h3>Kiểu lát sân</h3><div id="mt-kieu" role="group" aria-label="Kiểu lát sân"></div><p class="mt-ghi" id="mt-kieu-ghi"></p></section><section class="mt-the"><h3>Vùng gạch</h3><div id="mt-vung"></div></section>' +
     '<section class="mt-the"><h3 id="mt-gach-ten">Gạch</h3><input class="mt-tim" type="search" placeholder="Tìm mã, khổ (60x120), màu, vân…" aria-label="Tìm gạch"><div id="mt-gach"></div><button id="mt-them">Xem thêm mẫu</button></section>' +
     '<section class="mt-the"><h3>Tạm tính</h3><div id="mt-tien"></div></section></div></div>';
@@ -207,6 +214,7 @@ function dung() {
   $('.mt-tim').oninput = function (e) { tim = e.target.value; hien = 24; veGach(); };
   $('#mt-tien').oninput = function (e) { var i = e.target.closest('[data-m2]'); if (!i) return; var l = S.m2[khoaM2(canh)] = S.m2[khoaM2(canh)] || {}, n = parseFloat(i.value); if (isNaN(n)) delete l[i.dataset.m2]; else l[i.dataset.m2] = Math.max(0, n); ghi(S); clearTimeout(veTien.h); veTien.h = setTimeout(function () { var f = document.activeElement && document.activeElement.dataset.m2; veTien(); veVung(); if (f) { var x = $('[data-m2="' + f + '"]'); if (x) { x.focus(); var v = x.value; x.value = ''; x.value = v; } } }, 700); };
   $('#mt-tai').onclick = taiAnh;
+  $('#mt-360').onclick = xem360;
   $('#mt-link').onclick = function () { O.guiLink(moTa() + '. Bấm link để xem:', link()); };
   $('#mt-bg').onclick = baoGia;
   // Giữ nút để so với ảnh gốc
