@@ -39,7 +39,8 @@ var BO = { khach: {}, ngu: {}, bep: {}, tam: {}, vuon: {} }, M2 = { khach: {}, n
 function tien(n) { return Math.round(n).toLocaleString('vi-VN') + ' đ'; }
 function giaNgan(g) { return g.gia ? Math.round(g.gia / 1000).toLocaleString('vi-VN') + 'k/m²' : 'Liên hệ'; }
 function giaM2(g) { return g.gia ? tien(g.gia) + '/m²' : 'Giá: liên hệ'; }
-function tenPhong(p) { return p === 'vuon' ? 'Sân vườn' : VePhong.PHONG[p].ten; }
+function tenPhong(p) { return p === 'vuon' ? 'Sân vườn' : p === 'san' ? 'Sân trước nhà' : p === 'pho' ? 'Mặt tiền nhà phố' : VePhong.PHONG[p].ten; }
+function laNgoai(p) { return p === 'san' || p === 'pho'; }
 function anhCua(g) { return ANH[g.ma] || []; }
 var ICON_PHONG = {
   khach: '<path d="M4 18v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5M3 18h18M6 11V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3M5 18v2M19 18v2"/>',
@@ -168,11 +169,11 @@ function mo360(chuyen) {
 // Gửi link 360° một lần. Có máy chủ link360: lưu ảnh góc đang xem (đúng gạch, có logo) để khung Zalo hiện đúng; không có thì khung hiện ảnh mẫu của phòng.
 var linkSan = {};
 function guiLink360(u, p, B, chup, cach) {
-  var s = tenPhong(p) + ' 360°, gạch nền ' + B.nen.g.ma + ', gạch tường ' + B.tuong.g.ma + '. Bấm link để xoay xem khắp phòng:', da = 'Đã chép link, dán vào Zalo gửi khách', dt = /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share;
+  var s = laNgoai(p) ? tenPhong(p) + ' 360°, gạch ' + (p === 'pho' ? 'vỉa hè ' : 'nền sân ') + B.nen.g.ma + ', gạch mặt tiền ' + B.tuong.g.ma + '. Bấm link để xoay nhìn quanh:' : tenPhong(p) + ' 360°, gạch nền ' + B.nen.g.ma + ', gạch tường ' + B.tuong.g.ma + '. Bấm link để xoay xem khắp phòng:', da = 'Đã chép link, dán vào Zalo gửi khách', dt = /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share;
   // Điện thoại: gửi chữ + link (Zalo bỏ chữ khi kèm tệp ảnh, nên ảnh đi theo khung xem trước của link: máy chủ link360 lưu ảnh góc đang xem).
   // Máy tính: lưu ảnh về máy và chép chữ + link
   var gui = function (l, f) {
-    if (dt) return navigator.share({ title: 'Phòng 360° · Phối Gạch Đồng Tâm', text: s + '\n' + l }).then(function () { return ''; }, function (e) { if (e && e.name === 'AbortError') return ''; if (e && e.name === 'NotAllowedError') return 'Ảnh đã sẵn sàng, bấm Gửi link 360° lần nữa để gửi'; return chep(l).then(function () { return da; }); });
+    if (dt) return navigator.share({ title: (laNgoai(p) ? tenPhong(p) : 'Phòng') + ' 360° · Phối Gạch Đồng Tâm', text: s + '\n' + l }).then(function () { return ''; }, function (e) { if (e && e.name === 'AbortError') return ''; if (e && e.name === 'NotAllowedError') return 'Ảnh đã sẵn sàng, bấm Gửi link 360° lần nữa để gửi'; return chep(l).then(function () { return da; }); });
     if (f) taiVe(f);
     // Máy tính: Safari (MacBook) không cho chép tự động sau khi chờ tạo link, nên luôn hiện hộp có link và nút Chép link
     hopLink(s + '\n' + l, !!f); return chep(s + '\n' + l).then(function () { return ''; }, function () { return ''; });
@@ -217,9 +218,9 @@ function anhKhung(p, cach, B, chup) {
       var bo = function (X, Y, w, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + w, r); x.arcTo(X + w, Y + w, X, Y + w, r); x.arcTo(X, Y + w, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
       if (A[1]) { x.save(); bo(32, H - 140, 108, 22); x.clip(); x.drawImage(A[1], 32, H - 140, 108, 108); x.restore(); }
       var cat = function (t, w) { if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
-      x.textBaseline = 'alphabetic'; x.fillStyle = '#EBD7AE'; var td = tenPhong(p) + ' 360° · ' + ((PHONG_CACH[cach] || {}).ten || ''), cd = 41; do { x.font = '700 ' + (--cd) + 'px "Be Vietnam Pro",system-ui,sans-serif'; } while (cd > 26 && x.measureText(td).width > 600); x.fillText(cat(td, 602), 162, H - 88);
+      x.textBaseline = 'alphabetic'; x.fillStyle = '#EBD7AE'; var td = tenPhong(p) + ' 360°' + (laNgoai(p) ? '' : ' · ' + ((PHONG_CACH[cach] || {}).ten || '')), cd = 41; do { x.font = '700 ' + (--cd) + 'px "Be Vietnam Pro",system-ui,sans-serif'; } while (cd > 26 && x.measureText(td).width > 600); x.fillText(cat(td, 602), 162, H - 88);
       x.fillStyle = '#E8E4DC'; x.font = '400 24px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText('Phối Gạch · Đồng Tâm', 164, H - 46);
-      [['Nền', B.nen.g.ma, A[2]], ['Tường', B.tuong.g.ma, A[3]]].forEach(function (r, i) {
+      [[laNgoai(p) ? (p === 'pho' ? 'Vỉa hè' : 'Nền sân') : 'Nền', B.nen.g.ma, A[2]], [laNgoai(p) ? 'Mặt tiền' : 'Tường', B.tuong.g.ma, A[3]]].forEach(function (r, i) {
         var X = 790, Y = H - 150 + i * 64; if (r[2]) { x.save(); bo(X, Y, 52, 8); x.clip(); x.drawImage(r[2], X, Y, 52, 52); x.restore(); }
         x.fillStyle = '#C9C3B8'; x.font = '400 18px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText(r[0], X + 64, Y + 20); x.fillStyle = '#fff'; var co = 23; do { x.font = '700 ' + (--co) + 'px "Be Vietnam Pro",system-ui,sans-serif'; } while (co > 13 && x.measureText(r[1]).width > 330); x.fillText(cat(r[1], 332), X + 64, Y + 46);
       });
@@ -765,10 +766,11 @@ function moMatTien(lai) {
         hopLink(chu + '\n' + l, false, 'Link xem mặt tiền đã sẵn sàng'); chep(chu + '\n' + l).catch(function () {});
       },
       // Xem 360° sân trước nhà: nền sân và tường mặt tiền lấy theo gạch đang phối, đổi trong 360° thì màn mặt tiền đổi theo
-      xem360: function (nen, tuong, chon) {
+      xem360: function (nen, tuong, chon, canh360) {
         var tai = window.Xem360 ? Promise.resolve() : napJS(['xem-360.js']);
         tai.then(function () {
-          Xem360.mo({ phong: 'san', cach: 'sangam', B: { nen: dat(nen, 'nen', null), tuong: dat(tuong, 'tuong', null) },
+          Xem360.mo({ phong: canh360 || 'san', cach: 'sangam',
+            guiLink: function (B2, c, chup) { var p2 = document.querySelector('#x360 .x-phong [aria-pressed="true"]'), q = p2 && p2.dataset.p || canh360 || 'san', m = nen1(B2), x = [q, 'sangam', m.nen, m.tuong]; return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + q + '-sangam.html#' + x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'), q, B2, chup, 'sangam'); }, B: { nen: dat(nen, 'nen', null), tuong: dat(tuong, 'tuong', null) },
             ds: function (v) { return DS.filter(function (g) { return g.anh && g.anh.length && (v === 'nen' ? /LÁT/.test(g.congNang || 'LÁT') : true); }); },
             chon: function (v, g) { chon(v, g); return dat(g, v === 'nen' ? 'nen' : 'tuong', null); }, dong: function () {} });
         }).catch(function () { bao('Chưa mở được xem 360°. Kiểm tra mạng rồi thử lại.'); });
