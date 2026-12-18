@@ -192,7 +192,11 @@ Xem.prototype.henNet = function () {
 };
 Xem.prototype.ve = function () {
   var self = this; if (this.cho || this.dong) return; this.cho = requestAnimationFrame(function () {
-    self.cho = 0; if (!self.san) return; var gl = self.gl, cv = self.cv, r = Math.min(window.devicePixelRatio || 1, NHE ? 1.75 : 2), W = Math.round(cv.clientWidth * r), H = Math.round(cv.clientHeight * r); if (!W || !H) return;
+    self.cho = 0; if (!self.san) return; var gl = self.gl, cv = self.cv, mem = navigator.deviceMemory || 4;
+    // Chất lượng hình 360° theo thiết bị: tăng mật độ điểm ảnh trên màn hình nét cao,
+    // nhưng giới hạn máy ít RAM và giới hạn kích thước renderbuffer để tránh tràn bộ nhớ.
+    var maxR = NHE ? (mem <= 2 ? 1.25 : 1.75) : (mem <= 4 ? 2 : 2.5), r = Math.min(window.devicePixelRatio || 1, maxR);
+    var lim = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), W = Math.round(cv.clientWidth * r), H = Math.round(cv.clientHeight * r), sc = Math.min(1, lim / Math.max(W, H)); W = Math.round(W * sc); H = Math.round(H * sc); if (!W || !H) return;
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } gl.viewport(0, 0, W, H);
     var tl = W / H, rong = Math.tan(Math.PI * 54 / 180) / self.mo, cao = Math.min(rong / tl, Math.tan(Math.PI * 43 / 180) / self.mo), e = self.hk || 0; self.k = cao; self.tl = tl; cao = cao + (Math.max(3, 3 / tl) - cao) * e; gl.uniform1f(self.U.hk, e);
     gl.uniform4f(self.U.nhin, self.yaw, self.pit, cao, 0); gl.uniform1f(self.U.tl, tl); gl.drawArrays(gl.TRIANGLES, 0, 3); if (self.sauVe) self.sauVe();
