@@ -20,7 +20,12 @@ function taiAnh(url) {
 function taiGach(g) { return Promise.all(g.anh.map(taiAnh)).then(function (a) { return a.filter(Boolean); }); }
 // Ảnh nét (anh-gach-hd/, cùng tên tệp) chỉ tải khi xem 360° cần soi kỹ. g.hd: mỗi ký tự ứng với một face, 1 là có ảnh nét; face nào chưa có thì dùng ảnh thường
 function taiNet(g) {
-  return Promise.all(g.anh.map(function (u, i) { return g.hd && g.hd[i] === '1' ? taiAnh(u.replace('anh-gach/', 'anh-gach-hd/')).then(function (im) { delete khoAnh[u.replace('anh-gach/', 'anh-gach-hd/')]; return im || taiAnh(u); }) : taiAnh(u); })).then(function (a) { return a.filter(Boolean); });
+  // Trong 360° ưu tiên ảnh HD cùng tên/mã ở anh-gach-hd; nếu chưa có thì tự fallback ảnh thường.
+  // Không phụ thuộc cờ g.hd cũ: thư mục HD có thể đã được bổ sung sau khi khai báo mã gạch.
+  return Promise.all(g.anh.map(function (u) {
+    var hd = u.replace('anh-gach/', 'anh-gach-hd/');
+    return taiAnh(hd).then(function (im) { delete khoAnh[hd]; return im || taiAnh(u); });
+  })).then(function (a) { return a.filter(Boolean); });
 }
 
 var RON = { trang: '#ECEAE4', xam: '#9B9B98', den: '#3B3B3B' };
