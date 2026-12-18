@@ -48,7 +48,7 @@ var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0,
   m13: { ten: 'Nhà cấp 4 có sân, ô vuông xám', R: [6.0, 4.4, 7.0], may: [3.0, 1.6, 5.73], nhin: [0, -0.1], ma: 'm13-anh', nha: 1, san: [1.5, 6.31], sanK: 0.55,
     mat: [['bac', 3, 4.2, -4.4, 4.9, -0.3, 0.6], ['nhan', 3, 5.7, -9.4, -8.25, -0.5, 6.7], ['nhan', 3, 5.7, 6.18, 7.25, -0.5, 6.7],
       ['tuong', 3, 5.7, -8.4, -3.6, -0.5, 6.7], ['tuong', 3, 5.7, -3.6, 1.2, -0.5, 6.7], ['tuong', 3, 5.7, 1.2, 6.0, -0.5, 6.7], ['tuong', 3, 5.7, 6.0, 6.4, -0.5, 6.7]] },
-  m15: { ten: 'Sân lát caro sọc dài', R: [8.0, 4.4, 8.0], may: [4.0, 1.6, 4.0], nhin: [0, -0.1], ma: 'm15-anh', nha: 1, san: [0, 8.0] },
+  m15: { ten: 'Sân lát caro sọc dài', R: [8.0, 4.4, 8.0], may: [4.0, 1.6, 4.0], nhin: [0, -0.1], mo0: 0.78, ma: 'm15-anh', nha: 1, san: [0, 8.0] },
   m03: { ten: 'Nhà cấp 4 ốp xám, mảng gạch đỏ', R: [8.0, 4.4, 6.0], may: [4.0, 1.6, 2.0], nhin: [0, -0.1], ma: 'm03-anh', nha: 1, san: [0, 6.0], sanK: 0.5, gk: 2,
     mat: [['bac', 3, 1.9, -1.2, 2.7, -0.2, 0.65], ['nhan', 3, 2.0, -3.2, -1.65, -0.5, 6.5], ['tuong', 3, 2.0, -1.65, 2.5, -0.5, 6.5]] },
   m05: { ten: 'Nhà cấp 4 đá trắng, cột đá xám', R: [10.0, 4.4, 6.5], may: [5.0, 1.6, 3.3], nhin: [0, -0.1], ma: 'm05-anh', nha: 1, san: [0, 6.5],
@@ -120,7 +120,7 @@ function Xem(P, cv) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); var a = gl.getAttribLocation(ct, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   var self = this; ['R', 'c', 's0', 's1', 'nhin', 'bo', 'mp', 'tl', 'hk', 'nE', 'eP', 'eQ', 'eT'].forEach(function (k) { self.U[k] = gl.getUniformLocation(ct, k); });
   this.T = ['tS', 'tP', 'tD', 'tN', 'tT', 'tE'].map(function (k, i) { gl.uniform1i(gl.getUniformLocation(ct, k), i); return gl.createTexture(); });
-  gl.uniform3fv(this.U.R, P.R); gl.uniform3fv(this.U.c, P.may); gl.uniform1f(this.U.netNgoai, P.laNgoai || ANH360(P) ? 0.78 : 0.45); this.dh = gl.getExtension('EXT_texture_filter_anisotropic');
+  gl.uniform3fv(this.U.R, P.R); gl.uniform3fv(this.U.c, P.may); gl.uniform1f(this.U.netNgoai, P.laNgoai || ANH360(P) ? 0.45 : 0.45); this.dh = gl.getExtension('EXT_texture_filter_anisotropic');
 }
 Xem.prototype.nap = function (i, im, gach) {
   var gl = this.gl; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.T[i]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i === 2);
