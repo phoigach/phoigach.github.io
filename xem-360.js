@@ -120,7 +120,7 @@ function Xem(P, cv) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); var a = gl.getAttribLocation(ct, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   var self = this; ['R', 'c', 's0', 's1', 'nhin', 'bo', 'mp', 'tl', 'hk', 'nE', 'eP', 'eQ', 'eT'].forEach(function (k) { self.U[k] = gl.getUniformLocation(ct, k); });
   this.T = ['tS', 'tP', 'tD', 'tN', 'tT', 'tE'].map(function (k, i) { gl.uniform1i(gl.getUniformLocation(ct, k), i); return gl.createTexture(); });
-  gl.uniform3fv(this.U.R, P.R); gl.uniform3fv(this.U.c, P.may); gl.uniform1f(this.U.netNgoai, P.laNgoai || ANH360(P) ? 0.45 : 0.45); this.dh = gl.getExtension('EXT_texture_filter_anisotropic');
+  gl.uniform3fv(this.U.R, P.R); gl.uniform3fv(this.U.c, P.may); gl.uniform1f(this.U.netNgoai, P.ma === 'm15-anh' ? 0.68 : P.laNgoai || ANH360(P) ? 0.45 : 0.45); this.dh = gl.getExtension('EXT_texture_filter_anisotropic');
 }
 Xem.prototype.nap = function (i, im, gach) {
   var gl = this.gl; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.T[i]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i === 2);
@@ -169,7 +169,7 @@ Xem.prototype.lat = function (san, ds) {
 };
 // Nhà mẫu: tấm gạch nền, tường vẽ sẵn theo cách phối của màn mặt tiền (kiểu lát, khung viền, dải điểm nhấn); mặt phụ ghép một tấm
 Xem.prototype.latVe = function (loai, f, gb) {
-  var self = this, R = this.P.R, w = (loai === 'nen' ? R[0] : Math.max(R[0], R[2])) * 1000, luot = this['l' + loai] = (this['l' + loai] || 0) + 1, s = loai === 'phu' ? (NHE ? 0.25 : 0.4) : Math.min(NHE ? 0.3 : 0.55, (NHE ? 2400 : 4600) / w);
+  var self = this, R = this.P.R, w = (loai === 'nen' ? R[0] : Math.max(R[0], R[2])) * 1000, luot = this['l' + loai] = (this['l' + loai] || 0) + 1, sanM15 = this.P.ma === 'm15-anh', s = loai === 'phu' ? (NHE ? 0.25 : 0.4) : Math.min(NHE ? (sanM15 ? 0.48 : 0.3) : (sanM15 ? 0.65 : 0.55), (NHE ? (sanM15 ? 3800 : 2400) : (sanM15 ? 5200 : 4600)) / w);
   return f(loai, this.P, s).then(function (r) {
     if (luot !== self['l' + loai] || self.dong) return; var gl = self.gl;
     if (loai !== 'phu') { self.nap(loai === 'nen' ? 3 : 4, r, true); r.width = r.height = 1; var sn = loai === 'nen'; self['b' + sn] = bong(gb); gl.uniform2f(self.U.bo, self.btrue || 0, (self.bfalse || 0) * 0.8); return self.ve(); }
