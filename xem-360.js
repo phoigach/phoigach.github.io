@@ -169,7 +169,7 @@ Xem.prototype.lat = function (san, ds) {
 };
 // Nhà mẫu: tấm gạch nền, tường vẽ sẵn theo cách phối của màn mặt tiền (kiểu lát, khung viền, dải điểm nhấn); mặt phụ ghép một tấm
 Xem.prototype.latVe = function (loai, f, gb) {
-  var self = this, R = this.P.R, w = (loai === 'nen' ? R[0] : Math.max(R[0], R[2])) * 1000, luot = this['l' + loai] = (this['l' + loai] || 0) + 1, sanM15 = this.P.ma === 'm15-anh', s = loai === 'phu' ? (NHE ? 0.25 : 0.4) : Math.min(NHE ? (sanM15 ? 0.48 : 0.3) : (sanM15 ? 0.75 : 0.55), (NHE ? (sanM15 ? 5600 : 2400) : (sanM15 ? 7600 : 4600)) / w);
+  var self = this, R = this.P.R, w = (loai === 'nen' ? R[0] : Math.max(R[0], R[2])) * 1000, luot = this['l' + loai] = (this['l' + loai] || 0) + 1, sanM15 = this.P.ma === 'm15-anh', canhCong = ANH360(this.P) || this.P.laNgoai, s = loai === 'phu' ? (NHE ? 0.25 : 0.4) : Math.min(NHE ? (canhCong ? 0.48 : 0.3) : (canhCong ? 0.75 : 0.55), (NHE ? (canhCong ? 5600 : 2400) : (canhCong ? 7600 : 4600)) / w);
   return f(loai, this.P, s).then(function (r) {
     if (luot !== self['l' + loai] || self.dong) return; var gl = self.gl;
     if (loai !== 'phu') { self.nap(loai === 'nen' ? 3 : 4, r, true); r.width = r.height = 1; var sn = loai === 'nen'; self['b' + sn] = bong(gb); gl.uniform2f(self.U.bo, self.btrue || 0, (self.bfalse || 0) * 0.8); return self.ve(); }
