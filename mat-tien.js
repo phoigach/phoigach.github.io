@@ -221,7 +221,9 @@ function chieu(T, idx, W) {
 }
 
 // Mặt nạ: trong poly, trừ tru, trừ điểm ảnh màu cây lá / hoa (nếu m.cay) trong vùng m.cayVung (hoặc cả mặt)
-function matNa(m, W, H, goc) {
+function matNa(m, W, H, goc, na) {
+  // ảnh dựng 3D: mặt nạ lấy thẳng từ ảnh vùng (kênh đỏ = m.na), đã tính sẵn chỗ bị cây, cột, nhà che
+  if (na && m.na) { var rn = new Uint8Array(W * H); for (var q = 0; q < W * H; q++) rn[q] = Math.abs(na[q * 4] - m.na) < 4 && na[q * 4 + 3] > 127 ? 1 : 0; return rn; }
   var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
   x.fillStyle = '#fff'; x.beginPath(); duongDa(x, m.poly); x.fill();
   if (m.tru) { x.globalCompositeOperation = 'destination-out'; x.beginPath(); duongDa(x, m.tru); x.fill(); x.globalCompositeOperation = 'source-over'; }
@@ -292,7 +294,7 @@ function chuanBi(canh, goc) {
   var anh = x.getImageData(0, 0, W, H), gd = anh.data, moKho = {};
   var mo = function (m) { var a = m.sang || [6, 3, 2], k = a.join(); return moKho[k] || (moKho[k] = bongSang(goc, W, H, a[0], a[1], a[2])); };
   canh.mat.forEach(function (m) {
-    var ma = matNa(m, W, H, gd), n = 0, i, e;
+    var ma = matNa(m, W, H, gd, canh._na), n = 0, i, e;
     for (i = 0; i < ma.length; i++) n += ma[i];
     var idx = new Int32Array(n); for (i = 0, e = 0; i < ma.length; i++) if (ma[i]) idx[e++] = i;
     // m.sang = [ô px, bán kính lấy sáng nhất, bán kính làm mờ]: bán kính lớn hơn hoa văn gạch cũ thì hoa văn biến mất
@@ -318,7 +320,8 @@ function ve(cv, canh, chon, kieu) {
   chuan(canh); var W = canh.w, H = canh.h, vungDung = {};
   vungCua(canh, kieu).forEach(function (v) { vungDung[v] = 1; });
   var vs = Object.keys(vungDung);
-  return Promise.all([taiAnh(canh.anh)].concat(vs.map(function (v) { return chon[v] ? taiGach(chon[v]) : Promise.resolve([]); }))).then(function (r) {
+  return Promise.all([taiAnh(canh.anh), canh.na && !canh._na ? taiAnh(canh.na) : null].concat(vs.map(function (v) { return chon[v] ? taiGach(chon[v]) : Promise.resolve([]); }))).then(function (r) {
+    var rn = r.splice(1, 1)[0]; if (rn) { var cn = document.createElement('canvas'); cn.width = W; cn.height = H; var xn = cn.getContext('2d'); xn.imageSmoothingEnabled = false; xn.drawImage(rn, 0, 0, W, H); canh._na = xn.getImageData(0, 0, W, H).data; }
     var anhVung = {}; vs.forEach(function (v, i) { anhVung[v] = r[i + 1]; });
     // chỉ nhớ 4 nhà xem gần nhất cho đỡ tốn bộ nhớ điện thoại
     GAN = [canh].concat(GAN.filter(function (c) { return c !== canh; }));

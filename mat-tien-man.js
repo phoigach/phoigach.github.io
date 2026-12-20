@@ -121,7 +121,7 @@ function veTien() {
   }).join('') + '</tbody><tfoot><tr><td colspan="4">Tổng tạm tính</td><td>' + tien(b.tong) + '</td></tr></tfoot></table><p class="mt-ghi">Diện tích ước theo ảnh mẫu, bạn sửa lại theo nhà thật. Đã cộng ' + (O.hao || 5) + '% hao hụt, giá bán lẻ niêm yết để tham khảo.</p>';
 }
 // 360°: sân trước nhà dựng 3D, lát nền sân (vùng nền chính) và tường mặt tiền theo gạch đang chọn
-function vung360() { var s = MatTien.matSan(canh), v = vungCua(canh), t = v.indexOf('tuong') >= 0 ? 'tuong' : v.indexOf('nhan') >= 0 ? 'nhan' : ''; return s && O.xem360 ? { nen: s.vung, tuong: t } : null; }
+function vung360() { var s = MatTien.matSan(canh), v = vungCua(canh), t = v.indexOf('tuong') >= 0 ? 'tuong' : v.indexOf('nhan') >= 0 ? 'nhan' : v.indexOf('cot') >= 0 ? 'cot' : ''; return s && O.xem360 ? { nen: s.vung, tuong: t } : null; }
 function xem360() {
   var z = vung360(), ch = chonCua(canh); if (!z) return;
   var nen = ch[z.nen] || O.theo[macDinh(canh, z.nen)], tuong = z.tuong ? ch[z.tuong] || O.theo[macDinh(canh, z.tuong)] : O.theo[dsCanh()[0].mac.tuong]; if (!nen || !tuong) return O.bao('Chọn gạch nền sân và tường mặt tiền trước đã.');
