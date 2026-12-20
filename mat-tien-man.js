@@ -125,11 +125,11 @@ function vung360() { var s = MatTien.matSan(canh), v = vungCua(canh), t = v.inde
 function xem360() {
   var z = vung360(), ch = chonCua(canh); if (!z) return;
   var nen = ch[z.nen] || O.theo[macDinh(canh, z.nen)], tuong = z.tuong ? ch[z.tuong] || O.theo[macDinh(canh, z.tuong)] : O.theo[dsCanh()[0].mac.tuong]; if (!nen || !tuong) return O.bao('Chọn gạch nền sân và tường mặt tiền trước đã.');
-  O.xem360(nen, tuong, function (v, g) { if (v !== 'nen' && !z.tuong) return; vung = v === 'nen' ? z.nen : z.tuong; datGach(g.ma); }, /nhà phố/i.test(canh.ten) && !/sân/i.test(canh.ten) ? 'pho' : 'san', canh.id, phoi360(canh));
+  O.xem360(nen, tuong, function (v, g) { if (v !== 'nen' && v !== 'tuong') { if (vungCua(canh).indexOf(v) < 0) return; vung = v; return datGach(g.ma); } if (v !== 'nen' && !z.tuong) return; vung = v === 'nen' ? z.nen : z.tuong; datGach(g.ma); }, /nhà phố/i.test(canh.ten) && !/sân/i.test(canh.ten) ? 'pho' : 'san', canh.id, phoi360(canh));
 }
 // 360° riêng của nhà mẫu: vẽ mặt gạch theo đúng cách đang phối (kiểu lát, mọi vùng), và đoạn link ghi lại cách phối đó
 function phoi360(c) {
-  return { ve: function (loai, P, s) { return MatTien.ve360(c, chonCua(c), kieuCua(c), P, loai, s); },
+  return { ve: function (loai, P, s) { return MatTien.ve360(c, chonCua(c), kieuCua(c), P, loai, s); }, gach: function (v) { return chonCua(c)[v]; },
     link: function () { var ch = chonCua(c); return kieuCua(c) + '!' + Object.keys(ch).map(function (v) { return v + '~' + ch[v].ma.replace(/\+/g, 'c'); }).join('!'); } };
 }
 function veHet() { $('#mt-360').hidden = !vung360(); veAnhMau(); veKieu(); veVung(); veGach(); veTien(); $('#mt-ten').textContent = canh.ten; ve(); }

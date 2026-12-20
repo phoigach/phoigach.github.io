@@ -772,8 +772,8 @@ function moMatTien(lai) {
           var rieng = id && Xem360.co(id); if (rieng) canh360 = id;
           Xem360.mo({ phong: canh360 || 'san', cach: 'sangam',
             guiLink: function (B2, c, chup) { var p2 = document.querySelector('#x360 .x-phong [aria-pressed="true"]'), q = p2 && p2.dataset.p || canh360 || 'san', m = nen1(B2), x = [q, 'sangam', m.nen, m.tuong]; if (rieng && phoi && q === id) x.push(phoi.link()); return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + q + '-sangam.html#' + x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'), q, B2, chup, 'sangam'); }, B: { nen: dat(nen, 'nen', null), tuong: dat(tuong, 'tuong', null) },
-            ds: function (v) { return DS.filter(function (g) { return g.anh && g.anh.length && (v === 'nen' ? /LÁT/.test(g.congNang || 'LÁT') : true); }); },
-            chon: function (v, g) { chon(v, g); return dat(g, v === 'nen' ? 'nen' : 'tuong', null); }, dong: function () {}, ve360: rieng && phoi ? phoi.ve : null });
+            ds: function (v) { return DS.filter(function (g) { return g.anh && g.anh.length && (v === 'nen' || v === 'tam' || v === 'bac' ? /LÁT/.test(g.congNang || 'LÁT') : true); }); },
+            chon: function (v, g) { chon(v, g); return dat(g, v === 'nen' ? 'nen' : 'tuong', null); }, dong: function () {}, ve360: rieng && phoi ? phoi.ve : null, gachV: rieng && phoi ? phoi.gach : null });
         }).catch(function () { bao('Chưa mở được xem 360°. Kiểm tra mạng rồi thử lại.'); });
       } });
   }).catch(function () { bao('Chưa mở được phần mặt tiền. Kiểm tra mạng rồi thử lại.'); });
