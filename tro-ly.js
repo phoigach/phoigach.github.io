@@ -1,0 +1,211 @@
+// Trợ lý hỏi đáp: câu trả lời soạn sẵn, không dùng AI, không tốn phí, chạy cả khi mất mạng.
+// Cách thêm câu hỏi không cần sửa code: trong Google Sheet mã gạch (CAU_HINH.sheet) tạo thêm trang tên HoiDap,
+// dòng 1 là tiêu đề: Câu hỏi | Từ khoá | Trả lời | Hiện đầu. Từ khoá cách nhau dấu phẩy; ghi X ở cột Hiện đầu để câu đó
+// hiện thành nút ngay khi mở. Câu trùng với câu soạn sẵn dưới đây thì lấy câu trên Sheet.
+// Câu soạn sẵn nằm ở mảng HOI_DAP bên dưới. Mỗi mục:
+//   hoi: câu hỏi hiện trên nút gợi ý
+//   tu:  các từ khoá khách hay gõ (gõ có dấu hay không dấu đều được)
+//   dap: câu trả lời, xuống dòng bằng \n
+//   lien: số thứ tự (id) các câu liên quan, hiện thành nút bấm dưới câu trả lời
+(function () {
+'use strict';
+var ZALO = (window.CAU_HINH && CAU_HINH.zalo) || '';
+var HOI_DAP = [
+  { id: 1, hoi: 'Bắt đầu phối gạch thế nào?', tu: ['bat dau', 'cach phoi', 'phoi gach', 'huong dan', 'su dung', 'dung app', 'lam sao', 'cach dung'],
+    dap: 'Bạn làm 3 bước ở mục Phối gạch:\n1. Chọn mã gạch (nên chọn mã có ảnh thực tế).\n2. Chọn phong cách thiết kế, hoặc bỏ qua.\n3. Chọn không gian: phòng khách, phòng ngủ, bếp, phòng tắm hay mặt tiền & sân vườn.\nSau đó chạm vào nền hoặc tường trên hình phòng để đổi gạch cho chỗ đó.', lien: [2, 3, 5] },
+  { id: 2, hoi: 'Đổi gạch nền, gạch tường thế nào?', tu: ['doi gach', 'gach nen', 'gach tuong', 'thay gach', 'cham', 'chon vung', 'op tuong', 'lat nen', 'vien', 'chi'],
+    dap: 'Chạm thẳng vào nền hoặc tường trên hình phòng, app sẽ chọn vùng đó. Rồi bấm một mã gạch trong danh sách là vùng đó đổi theo ngay.\nPhần "Bộ gạch bạn đã chọn" ghi lại mã của từng vùng.', lien: [3, 6, 8] },
+  { id: 3, hoi: 'Có những kiểu lát nào? Đổi màu ron ở đâu?', tu: ['kieu lat', 'xuong ca', 'so le', 'cheo', 'lat thang', 'ron', 'mau ron', 'mach', 'cach lat'],
+    dap: 'Bấm "Kiểu lát & màu ron" ngay dưới danh sách gạch. App có 5 kiểu: Thẳng, So le 1/2, So le 1/3, Chéo 45° và Xương cá, cùng nhiều màu ron để thử.\nKiểu lát càng cầu kỳ thì hao hụt càng nhiều, app tự cộng vào khi tính tiền.', lien: [11, 10] },
+  { id: 4, hoi: 'Xem phòng xoay 360° thế nào?', tu: ['360', 'xoay', '3d', 'toan canh', 'quay', 'goc nhin', 'xem phong'],
+    dap: 'Trên khung hình phòng, bấm nút 360°. Kéo ngón tay (hoặc chuột) để xoay nhìn quanh phòng, dùng hai ngón để phóng to thu nhỏ.\nTrong màn 360° có nút "Gửi link 360°" để gửi cho người khác xem cùng.', lien: [15, 5] },
+  { id: 5, hoi: 'Xem ảnh thực tế của mã gạch ở đâu?', tu: ['anh thuc te', 'anh that', 'cong trinh', 'hinh that', 'thuc te'],
+    dap: 'Bấm nút "Ảnh thật của từng mã" trên khung hình phòng. Khi chọn gạch, bạn bật ô "Có ảnh thực tế" để chỉ hiện những mã đã có ảnh công trình thật.', lien: [17, 1] },
+  { id: 6, hoi: 'Có những phòng nào để phối?', tu: ['phong khach', 'phong ngu', 'phong bep', 'bep', 'phong tam', 'nha tam', 've sinh', 'wc', 'khong gian', 'doi phong', 'mat tien', 'san vuon', 'san', 'loi di'],
+    dap: 'App có phòng khách, phòng ngủ, phòng bếp, phòng tắm và Mặt tiền & sân vườn (sân trước nhà, lối đi, tường mặt tiền). Chọn ở bước 3 "Chọn không gian", hoặc bấm mũi tên hai bên hình phòng để chuyển.\nMặt tiền & sân vườn tải thêm một phần riêng ở lần đầu bấm, chờ vài giây nhé.', lien: [18, 2] },
+  { id: 7, hoi: 'Phối theo phong cách có sẵn được không?', tu: ['phong cach', 'thu vien', 'mau co san', 'indochine', 'scandinavian', 'luxury', 'modern', 'tan co dien', 'bo phoi goi y', 'goi y'],
+    dap: 'Được. Vào mục Thư viện, chọn phòng rồi chọn phong cách (Modern, Scandinavian, Indochine, Luxury, Tân cổ điển...), bấm "Phối gạch theo mẫu này" là app mở ngay bộ gạch đó.\nỞ mục Phối gạch cũng có phần "Bộ phối gợi ý" để thử nhanh.', lien: [1, 18] },
+  { id: 8, hoi: 'Tìm một mã gạch cụ thể thế nào?', tu: ['tim ma', 'tim gach', 'ma gach', 'tra ma', 'kiem ma', 'san pham', 'tim nhanh'],
+    dap: 'Vào mục Sản phẩm hoặc dùng ô "Tìm nhanh mã gạch", gõ mã (ví dụ vài số đầu của mã) là ra. Bấm "Xem thêm mẫu" để mở thêm danh sách gạch.', lien: [2, 5] },
+  { id: 9, hoi: 'Giá gạch trong app là giá gì?', tu: ['gia', 'bao nhieu tien', 'gia ban', 'niem yet', 'chiet khau', 'giam gia', 're', 'mac'],
+    dap: 'Giá trong app là giá bán lẻ niêm yết trên mỗi m², để tham khảo. Giá thực tế khi mua (chiết khấu, khuyến mãi, phí vận chuyển) bạn nhắn Zalo để được báo chính xác.\nMã ghi "Liên hệ" là mã chưa có giá niêm yết.', lien: [10, 16] },
+  { id: 10, hoi: 'Tính tiền, tính số m² thế nào?', tu: ['tinh tien', 'chi phi', 'tam tinh', 'du toan', 'dien tich', 'm2', 'met vuong', 'tong tien', 'tinh chi phi'],
+    dap: 'Mục "Tạm tính" và "Tính chi phí chi tiết" tự tính theo diện tích phòng mẫu. Bạn sửa lại số m² theo nhà mình ở ô số của từng vùng, tổng tiền đổi theo.\nTiền = m² cần mua (đã cộng hao hụt) × giá niêm yết/m². Bảng chi tiết có thêm số viên và số thùng để tham khảo khi đặt hàng.', lien: [11, 9, 12] },
+  { id: 11, hoi: 'Hao hụt tính bao nhiêu %?', tu: ['hao hut', 'du', 'mua du', 'cong them', 'phan tram', 'du phong'],
+    dap: 'App tự cộng hao hụt theo kiểu lát:\n• Thẳng: 5%\n• So le 1/2, So le 1/3: 7%\n• Chéo 45°: 10%\n• Xương cá: 12%\nĐây là mức tham khảo, thợ lát có thể khuyên mua dư thêm tuỳ mặt bằng nhà bạn.', lien: [10, 3] },
+  { id: 12, hoi: 'Cần bao nhiêu viên, bao nhiêu thùng?', tu: ['so vien', 'bao nhieu vien', 'thung', 'hop', 'so luong', 'dat hang'],
+    dap: 'Bấm "Tính chi phí chi tiết". Mỗi vùng có số viên và số thùng ước tính (đã cộng hao hụt). Sửa diện tích theo nhà mình là số viên, số thùng đổi theo.', lien: [10, 11] },
+  { id: 13, hoi: 'Lưu bộ phối để xem lại thế nào?', tu: ['luu', 'bo suu tap', 'yeu thich', 'luu mau', 'xem lai', 'tim lai', 'trai tim'],
+    dap: 'Bấm "Lưu bộ sưu tập" (hoặc "Lưu mẫu") để giữ cả bộ phối, xem lại ở phần "Bộ sưu tập của bạn". Bấm hình trái tim trên mã gạch để đưa vào mục Yêu thích.\nBộ sưu tập lưu ngay trên máy bạn đang dùng, đổi máy khác sẽ không thấy.', lien: [14, 15] },
+  { id: 14, hoi: 'Tải ảnh phối về máy thế nào?', tu: ['tai anh', 'luu anh', 'tai xuong', 'chup', 'hinh anh', 'download'],
+    dap: 'Bấm "Tải ảnh xuống" (hoặc "Tải ảnh") ở phần bộ phối. Ảnh lưu vào máy, kèm danh sách mã gạch đã chọn.', lien: [15, 13] },
+  { id: 15, hoi: 'Gửi bộ phối qua Zalo thế nào?', tu: ['zalo', 'gui', 'chia se', 'share', 'gui link', 'tu van', 'gui cho'],
+    dap: '• Muốn được tư vấn: bấm "Gửi Zalo tư vấn". App lưu ảnh phối và chép sẵn nội dung, Zalo mở ra thì bạn dán vào khung chat, đính kèm ảnh rồi gửi.\n• Gửi cho người nhà, bạn bè: bấm "Chia sẻ Zalo", chọn người nhận rồi làm tương tự.\n• Gửi phòng xoay 360°: mở 360° rồi bấm "Gửi link 360°".', lien: [16, 4] },
+  { id: 16, hoi: 'Mua gạch, liên hệ tư vấn ở đâu?', tu: ['mua', 'lien he', 'dai ly', 'cua hang', 'dia chi', 'so dien thoai', 'sdt', 'goi', 'tu van', 'giao hang', 'van chuyen', 'xem mau'],
+    dap: 'Bạn nhắn Zalo ' + ZALO + ' để được tư vấn, báo giá và đặt hàng. Nên gửi kèm bộ phối (nút "Gửi Zalo tư vấn") để bên mình xem đúng mã bạn chọn.', zalo: 1, lien: [15, 9] },
+  { id: 17, hoi: 'Màu trên màn hình có giống gạch thật không?', tu: ['mau', 'giong that', 'khac that', 'sai mau', 'chinh xac', 'mau thuc'],
+    dap: 'Màu trên màn hình có thể khác gạch thật một chút, tuỳ độ sáng và loại màn hình. Bạn xem thêm "Ảnh thật của từng mã", và tốt nhất là xem mẫu gạch thật tại đại lý trước khi mua.', lien: [5, 16] },
+  { id: 18, hoi: 'Gạch nào hợp phòng tắm, sân vườn?', tu: ['chong tron', 'chong truot', 'tron', 'phong tam', 'nha tam', 'san vuon', 'ngoai troi', 'hop', 'nen chon', 'loai gach'],
+    dap: 'App đã lọc sẵn cho an toàn:\n• Nền phòng tắm: chỉ gợi ý gạch men mờ hoặc chống trượt, không dùng men bóng.\n• Sân vườn, lối đi: gạch chống trượt hoặc gạch dành cho sân.\n• Tường: gạch ốp tường, không đưa gạch chỉ dùng để lát nền lên tường.\nCần tư vấn kỹ hơn, bạn nhắn Zalo cho bên mình.', lien: [6, 16] },
+  { id: 19, hoi: 'Cài app vào điện thoại thế nào?', tu: ['cai app', 'cai dat', 'tai app', 'man hinh chinh', 'iphone', 'android', 'dien thoai', 'may tinh', 'icon'],
+    dap: '• Android (Chrome): bấm dấu ba chấm, chọn "Thêm vào màn hình chính".\n• iPhone (Safari): bấm nút Chia sẻ, chọn "Thêm vào MH chính".\n• Máy tính (Chrome, Edge): bấm biểu tượng cài đặt ở cuối thanh địa chỉ.\nHoặc bấm nút "Cài app" trên thanh menu.', lien: [20] },
+  { id: 20, hoi: 'Không có mạng có dùng được không?', tu: ['mat mang', 'khong co mang', 'offline', 'wifi', '4g', 'cham', 'load', 'tai lau', 'khong hien'],
+    dap: 'Phần lớn app vẫn mở được khi mất mạng, gạch và ảnh đã xem rồi thì máy giữ lại. Ảnh chưa xem lần nào, màn 360° và gửi link thì cần có mạng.\nNếu app chậm hoặc hiện lỗi, bạn tắt hẳn app rồi mở lại để lấy bản mới nhất.', lien: [19] },
+  { id: 21, hoi: 'Quên mật khẩu, xin tài khoản thế nào?', tu: ['mat khau', 'quen', 'tai khoan', 'dang nhap', 'dang ky', 'pass', 'doi mat khau', 'dang xuat', 'thoat'],
+    dap: 'Tài khoản do quản lý cấp. Quên mật khẩu hoặc muốn xin thêm tài khoản, bạn nhắn Zalo ' + ZALO + ' để được hỗ trợ.', zalo: 1, lien: [16] },
+  { id: 22, hoi: 'Lập báo giá cho khách ở đâu?', tu: ['bao gia', 'phieu', 'in', 'pdf', 'lap bao gia'],
+    dap: 'Nút "Báo giá" chỉ hiện với tài khoản nhân viên đã được cấp quyền. Nếu bạn là nhân viên mà chưa thấy nút này, nhắn quản lý để được mở quyền.', lien: [10, 21] }
+];
+var GOI_Y_DAU = [1, 4, 10, 15, 16, 19];
+function goiDau() { return THEM.map(function (h) { return h.id; }).concat(GOI_Y_DAU).slice(0, 8); }
+
+function bo(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function khoa(h) { h.k = h.tu.map(bo).filter(Boolean).concat(bo(h.hoi).split(' ').filter(function (w) { return w.length > 3; })); }
+HOI_DAP.forEach(khoa);
+// Câu hỏi thêm trên Google Sheet (trang HoiDap). Lưu lại trong máy để mất mạng vẫn dùng được.
+var LUU = 'pg_hoidap', THEM = [];
+function csv(t) {
+  var r = [], d = [], o = '', q = false;
+  for (var i = 0; i < t.length; i++) {
+    var c = t[i];
+    if (q) { if (c === '"' && t[i + 1] === '"') { o += '"'; i++; } else if (c === '"') q = false; else o += c; }
+    else if (c === '"') q = true; else if (c === ',') { d.push(o); o = ''; } else if (c === '\n') { d.push(o); r.push(d); d = []; o = ''; } else if (c !== '\r') o += c;
+  }
+  if (o || d.length) { d.push(o); r.push(d); }
+  return r;
+}
+function nhan(ds) {
+  THEM = [];
+  (ds || []).forEach(function (x, i) {
+    if (!x || !x[0] || !x[2]) return;
+    var h = { id: 1000 + i, hoi: x[0].trim(), tu: (x[1] || '').split(/[,;\n]/), dap: x[2].trim(), dau: /x/i.test(x[3] || ''), lien: [] };
+    khoa(h);
+    var cu = HOI_DAP.filter(function (y) { return bo(y.hoi) === bo(h.hoi); })[0];
+    if (cu) { cu.dap = h.dap; cu.k = cu.k.concat(h.k); if (h.dau) THEM.push(cu); } else { HOI_DAP.unshift(h); if (h.dau) THEM.push(h); }
+  });
+}
+try { nhan(JSON.parse(localStorage.getItem(LUU))); } catch (e) {}
+var daNap = false;
+function napSheet() {
+  if (daNap || !window.CAU_HINH || !CAU_HINH.sheet || !window.fetch) return; daNap = true;
+  fetch('https://docs.google.com/spreadsheets/d/' + CAU_HINH.sheet + '/gviz/tq?tqx=out:csv&sheet=HoiDap&t=' + Date.now())
+    .then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var r = csv(t || '');
+      // Chưa có trang HoiDap thì Google trả về trang đầu: chỉ nhận khi cột đầu đúng tiêu đề "Câu hỏi".
+      if (!r.length || bo(r[0][0]).indexOf('cau hoi') !== 0) return;
+      var ds = r.slice(1).map(function (x) { return x.slice(0, 4); });
+      HOI_DAP = HOI_DAP.filter(function (h) { return h.id < 1000; });
+      nhan(ds);
+      try { localStorage.setItem(LUU, JSON.stringify(ds)); } catch (e) {}
+    }).catch(function () {});
+}
+function tim(cau) {
+  var c = ' ' + bo(cau) + ' ', tot = null, max = 0;
+  HOI_DAP.forEach(function (h) {
+    var d = 0;
+    h.k.forEach(function (k) { if (c.indexOf(' ' + k + ' ') >= 0) d += k.split(' ').length * 3 + k.length / 10; else if (k.length > 4 && c.indexOf(k) >= 0) d += 1; });
+    if (d > max) { max = d; tot = h; }
+  });
+  return max >= 3 ? tot : null;
+}
+function lay(id) { for (var i = 0; i < HOI_DAP.length; i++) if (HOI_DAP[i].id === id) return HOI_DAP[i]; }
+
+var css = '#tl-nut{position:fixed;right:12px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:45;width:66px;height:66px;border:0;background:none;padding:0;cursor:pointer;transform:translateX(var(--x,0px));transition:transform 1.4s cubic-bezier(.45,0,.55,1);-webkit-tap-highlight-color:transparent}'
+  + 'html:not(.da-vao) #tl-nut,html:not(.da-vao) #tl-khung{display:none!important}'
+  + '#tl-nut[hidden]{display:none}'
+  + '#tl-nut img{display:block;width:100%;height:100%;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 18px rgba(240,217,164,.35);animation:tl-tho 3.2s ease-in-out infinite;transform-origin:50% 100%}'
+  + '#tl-nut.nhay img{animation:tl-nhay 1.4s ease-in-out}'
+  + '#tl-nut.vay img{animation:tl-vay 1s ease-in-out}'
+  + '#tl-nut::after{content:"";position:absolute;left:12%;right:12%;bottom:-8px;height:8px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(3px);transition:opacity .3s}'
+  + '@keyframes tl-tho{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}'
+  + '@keyframes tl-nhay{0%{transform:translateY(0) scale(1,1)}8%{transform:translateY(0) scale(1.12,.86)}24%{transform:translateY(-34px) scale(.94,1.08) rotate(calc(var(--h,1) * -10deg))}42%{transform:translateY(0) scale(1.08,.9)}50%{transform:translateY(0) scale(1.1,.88)}66%{transform:translateY(-26px) scale(.95,1.06) rotate(calc(var(--h,1) * -8deg))}84%{transform:translateY(0) scale(1.1,.9)}92%{transform:translateY(-4px) scale(.98,1.02)}100%{transform:translateY(0) scale(1,1)}}'
+  + '@keyframes tl-vay{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}'
+  + '.tl-bong{position:absolute;right:58px;top:-6px;white-space:nowrap;background:#F6EEDC;color:#10201A;font-size:13px;font-weight:600;padding:6px 11px;border-radius:14px 14px 4px 14px;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transform:translateY(6px) scale(.9);transition:opacity .3s,transform .3s;pointer-events:none}'
+  + '#tl-nut.noi .tl-bong{opacity:1;transform:none}'
+  + '#tl-khung header img{width:38px;height:38px;border-radius:50%}'
+  + '@media (prefers-reduced-motion:reduce){#tl-nut img{animation:none!important}#tl-nut{transition:none}}'
+  + '#tl-khung{position:fixed;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:46;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 140px));background:rgba(10,21,18,.97);border:1px solid var(--ke-2,#c29a5b);border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;color:var(--chu,#EEE6D3);font:inherit;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}'
+  + '#tl-khung[hidden]{display:none}'
+  + '#tl-khung header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--ke,rgba(215,181,123,.28))}'
+  + '#tl-khung header b{flex:1;font-size:15px;color:var(--vang-sang,#F0D9A4)}#tl-khung header small{display:block;font-weight:400;color:var(--mo,#A39B87);font-size:12px}'
+  + '#tl-dong{background:none;border:0;color:var(--chu,#EEE6D3);font-size:24px;line-height:1;cursor:pointer;padding:4px 8px}'
+  + '#tl-ds{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}'
+  + '.tl-tin{max-width:88%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-line;word-wrap:break-word}'
+  + '.tl-bot{align-self:flex-start;background:rgba(255,255,255,.06);border:1px solid var(--ke,rgba(215,181,123,.28));border-bottom-left-radius:4px}'
+  + '.tl-ban{align-self:flex-end;background:var(--vang-2,#C29A5B);color:#10201A;border-bottom-right-radius:4px}'
+  + '.tl-goi{display:flex;flex-wrap:wrap;gap:6px}'
+  + '.tl-goi button{background:none;border:1px solid var(--ke-2,#c29a5b);color:var(--vang-sang,#F0D9A4);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;text-align:left}'
+  + '.tl-goi a{background:var(--zalo,#0068FF);color:#fff;border-radius:999px;padding:6px 13px;font-size:13px;text-decoration:none}'
+  + '#tl-f{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--ke,rgba(215,181,123,.28))}'
+  + '#tl-o{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--ke,rgba(215,181,123,.28));color:var(--chu,#EEE6D3);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px}'
+  + '#tl-f button{background:var(--kim,#D7B57B);border:0;border-radius:12px;padding:0 14px;color:#10201A;font:inherit;font-weight:600;cursor:pointer}'
+  + '@media (max-width:520px){#tl-khung{right:0;left:0;bottom:0;width:100%;height:min(78vh,620px);border-radius:18px 18px 0 0;z-index:60}}';
+
+function dung() {
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  var nut = document.createElement('button');
+  nut.id = 'tl-nut'; nut.type = 'button'; nut.setAttribute('aria-label', 'Hỏi đáp nhanh');
+  nut.innerHTML = '<img src="tro-ly.webp" alt="" draggable="false"><span class="tl-bong">Hỏi mình nè!</span>';
+  var k = document.createElement('section');
+  k.id = 'tl-khung'; k.hidden = true; k.setAttribute('aria-label', 'Hỏi đáp nhanh');
+  k.innerHTML = '<header><img src="tro-ly.webp" alt=""><b>Hỏi đáp nhanh<small>Chọn câu hỏi hoặc gõ câu của bạn</small></b><button id="tl-dong" type="button" aria-label="Đóng">×</button></header>'
+    + '<div id="tl-ds" aria-live="polite"></div>'
+    + '<form id="tl-f"><input id="tl-o" placeholder="Ví dụ: hao hụt bao nhiêu?" autocomplete="off" enterkeyhint="send"><button type="submit">Gửi</button></form>';
+  document.body.appendChild(nut); document.body.appendChild(k);
+  var ds = k.querySelector('#tl-ds'), o = k.querySelector('#tl-o'), daChao = false;
+
+  function tin(chu, ai) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = chu; ds.appendChild(p); return p; }
+  function goi(ids, zalo) {
+    var w = document.createElement('div'); w.className = 'tl-goi';
+    if (zalo && ZALO) { var a = document.createElement('a'); a.href = 'https://zalo.me/' + ZALO; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Nhắn Zalo ' + ZALO; w.appendChild(a); }
+    ids.forEach(function (id) { var h = lay(id); if (!h) return; var b = document.createElement('button'); b.type = 'button'; b.textContent = h.hoi; b.onclick = function () { hoi(h.hoi, h); }; w.appendChild(b); });
+    ds.appendChild(w);
+  }
+  function cuon() { ds.scrollTop = ds.scrollHeight; }
+  function hoi(cau, h) {
+    tin(cau, true); h = h || tim(cau);
+    setTimeout(function () {
+      if (h) { tin(h.dap); goi(h.lien || [], h.zalo); }
+      else { tin('Mình chưa có sẵn câu trả lời cho câu này. Bạn thử gõ ngắn hơn (ví dụ "tính tiền", "360", "zalo"), hoặc nhắn Zalo để được tư vấn trực tiếp.'); goi(goiDau().slice(0, 4), 1); }
+      cuon();
+    }, 250);
+    cuon();
+  }
+  function mo() {
+    napSheet();
+    k.hidden = false; nut.hidden = true;
+    if (!daChao) { daChao = true; tin('Chào bạn! Mình là trợ lý của app Phối Gạch. Bạn cần hỏi gì?'); goi(goiDau()); }
+    if (window.matchMedia('(min-width:521px)').matches) o.focus();
+    cuon();
+  }
+  function dong() { k.hidden = true; nut.hidden = false; }
+  nut.onclick = mo;
+  nhun(nut, k);
+  k.querySelector('#tl-dong').onclick = dong;
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !k.hidden) dong(); });
+  k.querySelector('#tl-f').onsubmit = function (e) { e.preventDefault(); var c = o.value.trim(); if (!c) return; o.value = ''; hoi(c); };
+}
+// Bé trợ lý nhảy qua nhảy lại dọc mép dưới màn hình, thỉnh thoảng vẫy và mời hỏi.
+function nhun(nut, k) {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var x = 0, lan = 0;
+  function lop(c, ms) { nut.classList.remove(c); void nut.offsetWidth; nut.classList.add(c); setTimeout(function () { nut.classList.remove(c); }, ms); }
+  function buoc() {
+    if (!document.hidden && !nut.hidden && document.documentElement.classList.contains('da-vao')) {
+      lan++;
+      if (lan % 3 === 0) { lop('vay', 1000); lop('noi', 2600); }
+      else {
+        var xa = Math.min(window.innerWidth * 0.55, 340);
+        var moi = x < -20 ? 0 : -Math.round(xa * (0.5 + Math.random() * 0.5));
+        nut.style.setProperty('--h', moi < x ? 1 : -1);
+        x = moi; nut.style.setProperty('--x', x + 'px'); lop('nhay', 1400);
+      }
+    }
+    setTimeout(buoc, 5000 + Math.random() * 3000);
+  }
+  setTimeout(function () { lop('noi', 3000); lop('vay', 1000); }, 1500);
+  setTimeout(buoc, 6000);
+}
+window.TroLy = { tim: tim, HOI_DAP: HOI_DAP };
+if (document.body) dung(); else document.addEventListener('DOMContentLoaded', dung);
+})();
