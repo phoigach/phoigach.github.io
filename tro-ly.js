@@ -130,7 +130,7 @@ function laTenDong(so, chu, ds) {
 // Cỡ gạch khách gọi bằng nhiều cách: "60x60", "600x600", "1 mét", "1m", "100" → tiền tố mã 6060, 100. Trả về cỡ và phần câu còn lại.
 function maCo(a, b) { var n = Math.min(a, b), l = Math.max(a, b); return n === 100 && l === 100 ? '100' : '' + n + l; }
 function coGach(cau) {
-  var t = boGiu(cau) + ' ', co = '', coMa = /(?:^|\D)\d{3,6} ?[a-z]+\d/.test(t.replace(/\d+ ?x ?\d+/g, ' ')), hoi = hoiTon(cau) || /\b(gach|ma|co|loai|kho|size)\b/.test(t) || /^\W*\d+ ?(m|met)?\W*$/.test(t);
+  var t = boGiu(cau) + ' ', co = '', coMa = /(?:^|\D)\d{3,6} ?[a-z]+\d/.test(t.replace(/\d+ ?x ?\d+/g, ' ')), hoi = hoiTon(cau) || hoiSale(cau) || /\b(gach|ma|co|loai|kho|size)\b/.test(t) || /^\W*\d+ ?(m|met)?\W*$/.test(t);
   t = t.replace(/(^|[^\d.,])(\d{2,4}) ?(?:cm|mm)? ?[x×*] ?(\d{2,4})(?: ?x ?\d{1,2})?(?![\d])(?: ?(?:cm|mm)\b)?/g, function (m, d, a, b) {
     a = +a; b = +b; var l = Math.max(a, b); if (l > 180 || l > 120 && Math.min(a, b) >= 100) { a /= 10; b /= 10; }
     if (a < 5 || a % 1 || b % 1) return m; co = co || maCo(a, b); return d + ' ';
