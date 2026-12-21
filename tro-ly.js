@@ -148,7 +148,7 @@ function beMat(cau) {
   if (/ (ban bong|satin|semi) /.test(c)) return { be: '', nhac: 'Dữ liệu chưa ghi riêng loại bán bóng nên mình chưa lọc được theo loại này.' };
   if (/ (nham|san|chong tron|chong truot) /.test(c) && !/sân|sàn|sẵn|sản/.test(tho)) return { be: 'mờ', nhac: 'Dữ liệu chưa ghi riêng loại nhám, chống trượt; dưới đây là nhóm men mờ.' };
   var b = / (bong|polish|polished|glossy) /.test(c), m = / (mo|mat|matt|matte) /.test(c) && !/mở|mặt|mát|mất/.test(tho.replace(/bề mặt/g, '')) || /mờ/.test(tho);
-  return { be: b === m ? '' : b ? 'bóng' : 'mờ', nhac: '' };
+  return { be: b === m ? '' : b ? 'bóng' : 'mờ', hai: b && m, nhac: '' };
 }
 var MEN = { 'BÓNG': 'bóng', 'MỜ': 'mờ' };
 function duoiFP(m) { return /FP/.test(String(m).toUpperCase().replace(/^.*?\d{3,6}[A-Z]+\d*/, function (k) { return /FP$/.test(k) ? 'FP' : ''; })); }
@@ -347,8 +347,8 @@ function maCon(g, can) {
   ra.tom.sort(function (a, b) { return a.h - b.h || b.tong - a.tong; });
   return ra;
 }
-function vietTon(k, cau, maHoi, moiCo) {
-  var bm = beMat(cau), be = bm.be, can = soCan(cau), ra = [], g = gomMa(k, be), theoMa = g.theoMa, thuTu = g.thuTu, chuaRo = g.chuaRo;
+function vietTon(k, cau, maHoi, moiCo, ep) {
+  var bm = beMat(cau), be = ep || bm.be, can = soCan(cau), ra = [], g = gomMa(k, be), theoMa = g.theoMa, thuTu = g.thuTu, chuaRo = g.chuaRo;
   if (!g.co) return ['Hiện không thấy hàng khả dụng cho ' + maHoi.join(', ') + '.'];
   var chuCan = can && so(can.n) + ' ' + { m2: 'm²', thung: 'thùng', vien: 'viên' }[can.dv];
   var dongLo = function (r) { return '\n• ' + tenKho(r) + ' · lô ' + (r[5] || '(trống)') + ': ' + so(r[7]) + ' ' + donVi(r[6]) + tgKho(r); };
@@ -765,7 +765,15 @@ function dung() {
       return { at: ks[0].at, dong: ks.reduce(function (t, x) { return t.concat(x.dong); }, []) };
     }) : layTon(q);
     lay4.then(function (k) {
-      cho.remove(); vietTon(k, cau, maHoi, moiCo).forEach(function (t) { tin(t); });
+      cho.remove();
+      var nhieu = r.co && !r.ma.length && !(r.khong || []).length, bm = beMat(cau);
+      // Hỏi cả bóng lẫn mờ trong một câu: trả hai danh sách riêng.
+      if (nhieu && bm.hai) tin(vietTon(k, cau, maHoi, moiCo, 'bóng')[0]);
+      vietTon(k, cau, maHoi, moiCo, nhieu && bm.hai ? 'mờ' : '').forEach(function (t) { tin(t); });
+      if (nhieu && !bm.hai && !bm.be && !bm.nhac && !soCan(cau)) {
+        var w = hangNut(), ten = r.co === '100' ? 'Gạch 1 mét' : 'Mã ' + tenCo(r.co).replace('×', 'x');
+        ['bóng', 'mờ'].forEach(function (b) { nutBam(w, ten + ' ' + b + ' nào có hàng?', function () { hoi(ten + ' ' + b + ' nào có hàng?'); }, 1); });
+      }
       if (r.ma.length === 1) the(r.ma[0]);
       cuon();
     }).catch(function (e) {
