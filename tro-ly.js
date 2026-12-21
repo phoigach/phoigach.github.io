@@ -137,31 +137,33 @@ function timMa(cau) {
   return ra;
 }
 // ===== Tồn kho (chỉ người đã đăng nhập; máy chủ kiểm tra lại tài khoản). Địa chỉ ở CAU_HINH.tonKho =====
-// Thứ tự ưu tiên xem hàng Yến dặn. k: plant hoặc plant-kho con; ten: tên ngắn; tg: thời gian về hàng.
+// Thứ tự ưu tiên xem hàng Yến chốt 21/12/2026 (tối): lấy 1 lô, ưu tiên kho gần trước.
+// k: plant hoặc plant-kho con; re: nhận theo tên kho khi mã khác; ten: tên ngắn; tg: thời gian về hàng.
 var KHO = [
-  // Kho gần trước (Yến chốt 21/12/2026)
+  // Kho gần
+  { k: '2300', ten: 'Dota' },
+  { k: '2400', ten: 'BMP' },
+  { k: '1100-TG04', ten: 'Dota (TG04)' },
+  { k: '1100-TG03', ten: 'BMP (TG03)' },
   { k: '1121', ten: 'Cần Thơ' },
   { k: '1101', ten: 'Long An' },
-  { k: '2300', ten: 'Dota' },
-  { k: '1100-TG04', ten: 'Dota (TG04)' },
-  { k: '2400', ten: 'BMP' },
-  { k: '1100-TG03', ten: 'BMP (TG03)' },
-  { k: '1118', ten: 'Tân Kiên' },
   { k: '1120', ten: 'Đồng Tháp' },
-  { k: '1100-TG02', ten: 'MN Miền Trung (TG02)' },
+  { k: '1118', ten: 'Tân Kiên' },
   { k: '1125', ten: 'Bình Dương', tg: 'điều chuyển 2-3 ngày' },
   { k: '1115', ten: 'Đồng Nai', tg: 'điều chuyển 2-3 ngày' },
+  // Kho xa
   { k: '2200', ten: 'NM Miền Trung', tg: 'đi tàu theo lịch' },
-  { re: /nha trang|khanh hoa/, ten: 'Nha Trang', tg: '7 ngày' },
-  { re: /binh dinh|quy nhon/, ten: 'Bình Định', tg: '7 ngày' },
-  { re: /dak ?lak|buon ma/, ten: 'Daklak', tg: '14 ngày' },
-  { re: /quang nam|tam ky/, ten: 'Quảng Nam', tg: 'đi tàu theo lịch' }
+  { k: '1100-TG02', ten: 'MN Miền Trung (TG02)' },
+  { k: '1110', re: /quang nam|tam ky/, ten: 'Quảng Nam', tg: 'đi tàu theo lịch' },
+  { k: '1111', re: /binh dinh|quy nhon/, ten: 'Bình Định', tg: '7 ngày' },
+  { k: '1112', re: /nha trang|khanh hoa/, ten: 'Nha Trang', tg: '7 ngày' },
+  { k: '1113', re: /dak ?lak|buon ma/, ten: 'Daklak', tg: '14 ngày' }
 ];
 // dòng máy chủ trả: [plant, tên kho, mã vật tư, mô tả, kho con, lô, ĐVT, khả dụng]
 function hang(r) {
   for (var i = 0; i < KHO.length; i++) {
     var k = KHO[i];
-    if (k.re ? k.re.test(bo(r[1])) : (k.k === r[0] || k.k === r[0] + '-' + String(r[4]).toUpperCase())) return i;
+    if (k.k === r[0] || k.k === r[0] + '-' + String(r[4]).toUpperCase() || (k.re && k.re.test(bo(r[1])))) return i;
   }
   return 99;
 }
@@ -210,7 +212,7 @@ function vietTon(k, cau, maHoi) {
       if (can && !mt) t += '\nMã này chưa có số viên/thùng nên mình chưa quy ' + so(can) + ' m² ra ' + dv + ' được. Các lô hiện có:';
       else if (can) {
         var lo = chonLo(ds, sl);
-        t += lo ? '\nĐủ ' + canChu + (lo.length === 1 ? ' trong 1 lô:' : ', phải ghép ' + lo.length + ' lô:') + lo.map(function (r) { return '\n• ' + tenKho(r) + ' · lô ' + (r[5] || '(trống)') + ': ' + so(r[7]) + ' ' + dv + tgKho(r); }).join('')
+        t += lo ? (lo.length === 1 ? '\nĐủ ' + canChu + ' trong 1 lô:' : '\nKhông có lô đơn nào đủ ' + canChu + '. Phải ghép ' + lo.length + ' lô cùng kho:') + lo.map(function (r) { return '\n• ' + tenKho(r) + ' · lô ' + (r[5] || '(trống)') + ': ' + so(r[7]) + ' ' + dv + tgKho(r); }).join('')
           : '\nKhông kho nào đủ ' + canChu + ' trong 3 lô. Các lô lớn nhất:';
         if (lo) { ra.push(t); return; }
       }
