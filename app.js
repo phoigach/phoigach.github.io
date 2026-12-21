@@ -971,7 +971,7 @@ DangNhap.cho().then(function (tk) {
   return Promise.all([lay('gach.json'), lay('anh-phoi.json').catch(function () { return { bo: [], them: [] }; }), laySheet()]);
 }).then(function (r) {
   var d = r[0], a = r[1];
-  DS = apSheet(d.gach.concat(a.them || []), r[2]); BO_HANG = d.boHang || []; DS.forEach(function (g) { THEO[g.ma] = g; });
+  DS = apSheet(d.gach.concat(a.them || []), r[2]); BO_HANG = d.boHang || []; DS.forEach(function (g) { THEO[g.ma] = g; }); window.DS_GACH = DS; /* bé trợ lý (tro-ly.js) tra hình, giá theo mã */
   (a.bo || []).forEach(function (b) { ANH[b.ma] = b.anh; });
   THICH = (nho('thich') || []).filter(function (m) { return THEO[m]; }); tinhTien = !!nho('tinhTien');
   var cu = nho('dang'), lk = null;

@@ -108,6 +108,111 @@ function tim(cau) {
   });
   return max >= 3 ? tot : null;
 }
+// Tra mã gạch: "cho mình hình 4080snow001" -> ảnh viên gạch, kích thước, màu, bề mặt, giá niêm yết (giá theo Sheet như trong app).
+function dsGach() { return window.DS_GACH || []; }
+function dep(s) { s = String(s || '').replace(/_/g, ' ').toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); }
+function timMa(cau) {
+  var c = bo(cau).toUpperCase(), ds = dsGach(), ra = { ma: [], co: '' }, re = /\b(\d{4,6})( ?)([A-Z]+\d*)?\b/g, k;
+  function goc(g) { return g.ma.replace(/-.*$/, ''); }
+  while ((k = re.exec(c))) {
+    var so = k[1], t = so + (k[3] || ''), hit = [];
+    if (k[3]) {
+      hit = ds.filter(function (g) { return goc(g) === t; });
+      if (!hit.length) hit = ds.filter(function (g) { return g.ma.indexOf(t) === 0; }).slice(0, 6);
+    }
+    hit.forEach(function (g) { if (ra.ma.indexOf(g) < 0) ra.ma.push(g); });
+    if (hit.length) continue;
+    if (k[3] && !k[2]) { ra.khong = (ra.khong || []).concat(t); continue; }
+    if (!ra.co && ds.some(function (g) { return g.ma.indexOf(so) === 0 && /[A-Z]/.test(g.ma.charAt(so.length)); })) ra.co = so;
+  }
+  return ra;
+}
+// ===== Tồn kho (chỉ người đã đăng nhập; máy chủ kiểm tra lại tài khoản). Địa chỉ ở CAU_HINH.tonKho =====
+// Thứ tự ưu tiên xem hàng Yến dặn. k: plant hoặc plant-kho con; ten: tên ngắn; tg: thời gian về hàng.
+var KHO = [
+  { k: '2200', ten: 'NM Miền Trung', tg: 'đi tàu theo lịch' },
+  { k: '2300', ten: 'Dota' },
+  { k: '2400', ten: 'BMP' },
+  { k: '1100-TG04', ten: 'Dota (TG04)' },
+  { k: '1100-TG03', ten: 'BMP (TG03)' },
+  { k: '1100-TG02', ten: 'MN Miền Trung (TG02)' },
+  { k: '1121', ten: 'Cần Thơ' },
+  { k: '1120', ten: 'Đồng Tháp' },
+  { k: '1101', ten: 'Long An' },
+  { k: '1118', ten: 'Tân Kiên' },
+  { k: '1125', ten: 'Bình Dương', tg: 'điều chuyển 2-3 ngày' },
+  { k: '1115', ten: 'Đồng Nai', tg: 'điều chuyển 2-3 ngày' },
+  { re: /nha trang|khanh hoa/, ten: 'Nha Trang', tg: '7 ngày' },
+  { re: /binh dinh|quy nhon/, ten: 'Bình Định', tg: '7 ngày' },
+  { re: /dak ?lak|buon ma/, ten: 'Daklak', tg: '14 ngày' },
+  { re: /quang nam|tam ky/, ten: 'Quảng Nam', tg: 'đi tàu theo lịch' }
+];
+// dòng máy chủ trả: [plant, tên kho, mã vật tư, mô tả, kho con, lô, ĐVT, khả dụng]
+function hang(r) {
+  for (var i = 0; i < KHO.length; i++) {
+    var k = KHO[i];
+    if (k.re ? k.re.test(bo(r[1])) : (k.k === r[0] || k.k === r[0] + '-' + String(r[4]).toUpperCase())) return i;
+  }
+  return 99;
+}
+function tenKho(r) { var i = hang(r); return i < 99 ? (KHO[i].k || '') + ' ' + KHO[i].ten : r[0] + ' ' + (r[1] || '') + (r[4] ? ' (' + r[4] + ')' : ''); }
+function tgKho(r) { var i = hang(r); return i < 99 && KHO[i].tg ? ' · ' + KHO[i].tg : ''; }
+function so(n) { return (Math.round(n * 100) / 100).toLocaleString('vi-VN'); }
+function tenMa(r) { var m = String(r[3]).toUpperCase().match(/\d{4,6}[A-Z]+\d*/); return m ? m[0] : r[3] || r[2]; }
+function hoiTon(cau) { return /con hang|ton kho|het hang|con khong|con ko|con bao nhieu|\bton\b|\blo\b|\bkho\b|xem hang|giu hang|co hang/.test(bo(cau)); }
+function soCan(cau) { var m = bo(cau).match(/(\d+(?:[.,]\d+)?) ?(m2|met|m )/); return m ? parseFloat(m[1].replace(',', '.')) : 0; }
+function layTon(q) {
+  var url = window.CAU_HINH && CAU_HINH.tonKho, s = null;
+  try { s = JSON.parse(localStorage.getItem('pg_tk')); } catch (e) {}
+  if (!url) return Promise.reject(new Error('CHUA_NOI'));
+  if (!s || !s.u || !s.h) return Promise.reject(new Error('TAI_KHOAN'));
+  return fetch(url, { method: 'POST', body: JSON.stringify({ u: s.u, h: s.h, q: q }) }).then(function (r) { return r.json(); })
+    .then(function (k) { if (!k || !k.ok) throw new Error(k && k.loi || 'LOI'); return k; });
+}
+// Chọn lô cho số lượng cần: theo thứ tự kho, ưu tiên 1 lô đủ; không có mới ghép 2 lô, rồi 3 lô trong cùng kho.
+function chonLo(dong, can) {
+  var theoKho = {};
+  dong.forEach(function (r) { var k = hang(r) + '|' + r[0] + '|' + r[4]; (theoKho[k] = theoKho[k] || []).push(r); });
+  var khoa = Object.keys(theoKho).sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); });
+  for (var n = 1; n <= 3; n++) for (var i = 0; i < khoa.length; i++) {
+    var lo = theoKho[khoa[i]].slice().sort(function (a, b) { return b[7] - a[7]; }).slice(0, n);
+    if (lo.length === n && lo.reduce(function (t, r) { return t + r[7]; }, 0) >= can) return lo;
+  }
+  return null;
+}
+function vietTon(k, cau, maHoi) {
+  var dong = k.dong || [], can = soCan(cau), ra = [];
+  if (!dong.length) return ['Hiện không thấy hàng khả dụng cho ' + maHoi.join(', ') + '.'];
+  var theoMa = {}, thuTu = [];
+  dong.forEach(function (r) { if (!theoMa[r[2]]) { theoMa[r[2]] = []; thuTu.push(r[2]); } theoMa[r[2]].push(r); });
+  var sx = function (a, b) { return hang(a) - hang(b) || b[7] - a[7]; };
+  if (thuTu.length <= 3) {
+    thuTu.forEach(function (m) {
+      var ds = theoMa[m].sort(sx), dv = ds[0][6], tong = ds.reduce(function (t, r) { return t + r[7]; }, 0);
+      var t = tenMa(ds[0]) + ' · tổng khả dụng ' + so(tong) + ' ' + dv;
+      if (can) {
+        var lo = chonLo(ds, can);
+        t += lo ? '\nĐủ ' + so(can) + ' ' + dv + (lo.length === 1 ? ' trong 1 lô:' : ', phải ghép ' + lo.length + ' lô:') + lo.map(function (r) { return '\n• ' + tenKho(r) + ' · lô ' + (r[5] || '(trống)') + ': ' + so(r[7]) + ' ' + dv + tgKho(r); }).join('')
+          : '\nKhông kho nào đủ ' + so(can) + ' ' + dv + ' trong 3 lô. Các lô lớn nhất:';
+        if (lo) { ra.push(t); return; }
+      }
+      t += ds.slice(0, 6).map(function (r) { return '\n• ' + tenKho(r) + ' · lô ' + (r[5] || '(trống)') + ': ' + so(r[7]) + ' ' + dv + tgKho(r); }).join('');
+      if (ds.length > 6) t += '\n… còn ' + (ds.length - 6) + ' lô khác';
+      ra.push(t);
+    });
+  } else {
+    var tom = thuTu.map(function (m) {
+      var ds = theoMa[m].sort(sx), r = ds[0];
+      return { r: r, h: hang(r), tong: ds.reduce(function (t, x) { return t + x[7]; }, 0) };
+    }).sort(function (a, b) { return a.h - b.h || b.tong - a.tong; });
+    ra.push('Có ' + tom.length + ' mã còn hàng. Lô ưu tiên của từng mã:\n' + tom.slice(0, 20).map(function (x) {
+      return '• ' + tenMa(x.r) + ': ' + so(x.r[7]) + ' ' + x.r[6] + ' lô ' + (x.r[5] || '(trống)') + ' tại ' + tenKho(x.r) + tgKho(x.r) + ' (tổng ' + so(x.tong) + ')';
+    }).join('\n') + (tom.length > 20 ? '\n… còn ' + (tom.length - 20) + ' mã khác' : ''));
+    ra.push('Hỏi riêng một mã (ví dụ "4080SNOW001 còn hàng không") để xem từng lô.');
+  }
+  ra.push('Tồn kho cập nhật lúc ' + new Date(k.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) + '.');
+  return ra;
+}
 function lay(id) { for (var i = 0; i < HOI_DAP.length; i++) if (HOI_DAP[i].id === id) return HOI_DAP[i]; }
 
 var css = '#tl-nut{position:fixed;right:12px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:45;width:66px;height:66px;border:0;background:none;padding:0;cursor:pointer;transform:translateX(var(--x,0px));transition:transform 1.4s cubic-bezier(.45,0,.55,1);-webkit-tap-highlight-color:transparent}'
@@ -122,6 +227,10 @@ var css = '#tl-nut{position:fixed;right:12px;bottom:calc(100px + env(safe-area-i
   + '@keyframes tl-vay{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}'
   + '.tl-bong{position:absolute;right:58px;top:-6px;white-space:nowrap;background:#F6EEDC;color:#10201A;font-size:13px;font-weight:600;padding:6px 11px;border-radius:14px 14px 4px 14px;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transform:translateY(6px) scale(.9);transition:opacity .3s,transform .3s;pointer-events:none}'
   + '#tl-nut.noi .tl-bong{opacity:1;transform:none}'
+  + '#tl-ds>*{flex-shrink:0}'
+  + '.tl-the{align-self:flex-start;width:88%;background:rgba(255,255,255,.06);border:1px solid var(--ke,rgba(215,181,123,.28));border-radius:14px;overflow:hidden;font-size:13.5px}'
+  + '.tl-the figure{margin:0;padding:14px;background:radial-gradient(circle at 50% 40%,#3a3d40,#1c1e20);display:grid;place-items:center}.tl-the img{display:block;max-width:100%;max-height:240px;box-shadow:0 6px 18px rgba(0,0,0,.55)}'
+  + '.tl-the div{padding:9px 12px;line-height:1.5}.tl-the b{color:var(--vang-sang,#F0D9A4);font-size:15px}.tl-the em{display:block;font-style:normal;font-weight:700;color:var(--vang,#D7B57B);font-size:15px;margin-top:2px}'
   + '#tl-khung header img{width:38px;height:38px;border-radius:50%}'
   + '@media (prefers-reduced-motion:reduce){#tl-nut img{animation:none!important}#tl-nut{transition:none}}'
   + '#tl-khung{position:fixed;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:46;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 140px));background:rgba(10,21,18,.97);border:1px solid var(--ke-2,#c29a5b);border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;color:var(--chu,#EEE6D3);font:inherit;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}'
@@ -161,10 +270,61 @@ function dung() {
     ids.forEach(function (id) { var h = lay(id); if (!h) return; var b = document.createElement('button'); b.type = 'button'; b.textContent = h.hoi; b.onclick = function () { hoi(h.hoi, h); }; w.appendChild(b); });
     ds.appendChild(w);
   }
+  function the(g) {
+    var d = document.createElement('div'); d.className = 'tl-the';
+    var a = (g.anh || [])[0];
+    if (a) { var fg = document.createElement('figure'), i = document.createElement('img'); i.src = a; i.alt = g.ma; i.onload = cuon; fg.appendChild(i); d.appendChild(fg); }
+    var t = document.createElement('div');
+    var dong = [Math.round(g.rong / 10) + '×' + Math.round(g.dai / 10) + ' cm', g.mau && dep(g.mau), g.van && dep(g.van), g.men && 'Men ' + dep(g.men).toLowerCase()].filter(Boolean).join(' · ');
+    t.innerHTML = '<b></b><br><span></span><em></em>';
+    t.querySelector('b').textContent = g.ma.replace(/-.*$/, '');
+    t.querySelector('span').textContent = dong + (g.sap ? ' · SAP ' + g.sap : '');
+    t.querySelector('em').textContent = g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : 'Giá: liên hệ';
+    d.appendChild(t); ds.appendChild(d);
+  }
+  function traMa(cau) {
+    var r = timMa(cau);
+    if ((r.ma.length || r.co || r.khong) && hoiTon(cau)) { traTon(cau, r); return true; }
+    if (r.ma.length) {
+      var n = r.ma.length;
+      tin(n === 1 ? 'Đây là mã ' + r.ma[0].ma.replace(/-.*$/, '') + ' nè:' : 'Mình tìm được ' + n + ' mã:');
+      r.ma.slice(0, 6).forEach(the);
+      if (r.khong) tin('Mình chưa có mã ' + r.khong.join(', ') + ' trong app.');
+      return true;
+    }
+    if (r.khong) { tin('Mình chưa có mã ' + r.khong.join(', ') + ' trong app. Bạn xem lại mã, hoặc gõ phần đầu của mã (ví dụ 4080SNOW) để mình tìm gần đúng.'); goi([8], 1); return true; }
+    if (r.co) {
+      var ds2 = dsGach().filter(function (g) { return g.ma.indexOf(r.co) === 0; });
+      tin('App có ' + ds2.length + ' mã ' + r.co + '. Bấm vào mã để xem hình và giá:');
+      var w = document.createElement('div'); w.className = 'tl-goi';
+      ds2.slice(0, 30).forEach(function (g) { var b = document.createElement('button'); b.type = 'button'; b.textContent = g.ma.replace(/-.*$/, ''); b.onclick = function () { hoi('Cho mình hình ' + b.textContent); }; w.appendChild(b); });
+      ds.appendChild(w); return true;
+    }
+    return false;
+  }
+  function traTon(cau, r) {
+    var q = r.ma.map(function (g) { return g.sap || g.ma.replace(/-.*$/, ''); }).concat(r.khong || []);
+    if (r.co) q.push(r.co);
+    var maHoi = r.ma.map(function (g) { return g.ma.replace(/-.*$/, ''); }).concat(r.khong || [], r.co ? ['mã ' + r.co] : []);
+    var cho = tin('Đợi mình xem kho chút nha…');
+    layTon(q).then(function (k) {
+      cho.remove(); vietTon(k, cau, maHoi).forEach(function (t) { tin(t); });
+      if (r.ma.length === 1) the(r.ma[0]);
+      cuon();
+    }).catch(function (e) {
+      cho.remove();
+      var m = String(e && e.message);
+      tin(m === 'CHUA_NOI' ? 'Phần xem tồn kho mình đang được nối thêm, chưa trả lời được. Bạn nhắn Zalo ' + ZALO + ' để hỏi hàng nhé.'
+        : m === 'TAI_KHOAN' ? 'Bạn đăng nhập lại app rồi hỏi tồn kho nhé.'
+        : 'Mình chưa xem được kho lúc này (' + m + '). Bạn thử lại sau ít phút nhé.');
+      cuon();
+    });
+  }
   function cuon() { ds.scrollTop = ds.scrollHeight; }
   function hoi(cau, h) {
-    tin(cau, true); h = h || tim(cau);
+    var chon = !!h; tin(cau, true); h = h || tim(cau);
     setTimeout(function () {
+      if (!chon && traMa(cau)) { cuon(); return; }
       if (h) { tin(h.dap); goi(h.lien || [], h.zalo); }
       else { tin('Mình chưa có sẵn câu trả lời cho câu này. Bạn thử gõ ngắn hơn (ví dụ "tính tiền", "360", "zalo"), hoặc nhắn Zalo để được tư vấn trực tiếp.'); goi(goiDau().slice(0, 4), 1); }
       cuon();

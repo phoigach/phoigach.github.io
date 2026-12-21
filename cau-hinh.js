@@ -15,6 +15,8 @@ var CAU_HINH = {
     // khongLuu: người liên hệ và số Zalo để trống, chọn nhanh hoặc gõ tay mỗi lần (app không nhớ)
     { u: 'yencth', khongLuu: 1 }
   ],
+  // Máy chủ đọc tồn kho cho bé trợ lý (Apps Script be-bot-ton-kho.gs). Để trống thì bé báo chưa nối.
+  tonKho: '',
   link360: 'https://phoigach-link.phoigach.workers.dev',
   // Địa chỉ Apps Script của bảng tính tài khoản (riêng tư). Để trống thì dùng tai-khoan.js.
   taiKhoan: 'https://script.google.com/macros/s/AKfycby25Mg6SdCkg4dHY7M9As0EASuq46_Ea_0AAsRHtXNU7kD6YTT2jEJkP_BM2-fFLklkcg/exec'
