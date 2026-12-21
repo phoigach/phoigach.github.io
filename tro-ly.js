@@ -301,52 +301,63 @@ function dung() {
     t.querySelector('span').textContent = dong + (g.sap ? ' · SAP ' + g.sap : '');
     t.querySelector('em').textContent = g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : 'Giá: liên hệ';
     var nz = document.createElement('button'); nz.type = 'button'; nz.className = 'tl-zalo'; nz.textContent = 'Gửi qua Zalo';
-    // Chuẩn bị sẵn ảnh PNG ngay khi hiện thẻ: điện thoại chỉ cho mở bảng chia sẻ ngay lúc bấm, không chờ tải ảnh.
-    var san = { b: null }; if (a) anhPng(a).then(function (b) { san.b = b; }, function () {});
-    nz.onclick = function () { guiZalo(g, dong, san, nz); };
+    // Vẽ sẵn hình ngay khi hiện thẻ: điện thoại chỉ cho mở bảng chia sẻ ngay lúc bấm, không chờ vẽ.
+    var san = { b: null, cho: null }; san.cho = hinhGui(g, dong, a).then(function (b) { san.b = b; return b; }); san.cho.catch(function () {});
+    nz.onclick = function () { guiZalo(g, san); };
     t.appendChild(nz);
     d.appendChild(t); ds.appendChild(d);
   }
-  // Gửi thông tin mã cho khách qua Zalo. Điện thoại: mở bảng chia sẻ (chọn Zalo) kèm ảnh viên gạch + chữ.
-  // Máy tính: chép ảnh + chữ vào bộ nhớ tạm rồi mở Zalo, chọn khách và dán (Ctrl+V).
-  function chuGui(g, dong) {
-    var n = nvTk();
-    return ['Mã gạch ' + g.ma.replace(/-.*$/, ''), dong, g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : 'Giá: liên hệ',
-      n ? 'Tư vấn: ' + (n.ten ? n.ten + ' · ' : '') + 'Zalo ' + n.so : ''].filter(Boolean).join('\n');
+  // Gửi mã cho khách qua Zalo: ghép ảnh viên gạch + thông tin thành 1 hình PNG (Zalo hay bỏ chữ khi gửi kèm ảnh).
+  // Điện thoại: mở bảng chia sẻ với hình. Máy tính: chép hình rồi mở Zalo để Ctrl+V; không chép được thì tải hình về.
+  function taiAnh(src) {
+    return new Promise(function (ok) { if (!src) return ok(null); var i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; });
   }
-  function anhPng(src) {
-    return new Promise(function (ok, loi) {
-      var i = new Image(); i.crossOrigin = 'anonymous';
-      i.onload = function () { var c = document.createElement('canvas'), k = Math.min(1, 1200 / Math.max(i.naturalWidth, i.naturalHeight)); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); c.toBlob(function (b) { b ? ok(b) : loi(); }, 'image/png'); };
-      i.onerror = loi; i.src = src;
+  function hinhGui(g, dong, src) {
+    var phong = document.fonts && document.fonts.ready || Promise.resolve();
+    return Promise.all([taiAnh(src), taiAnh('icon-192.png'), phong]).then(function (r) {
+      var anh = r[0], logo = r[1], W = 1080, LE = 60, n = nvTk(), font = getComputedStyle(document.body).fontFamily || 'sans-serif';
+      var c = document.createElement('canvas'), x = c.getContext('2d');
+      function kieu(co, dam) { x.font = (dam || 400) + ' ' + co + 'px ' + font; }
+      function ngat(chu, rong) { // xuống dòng theo bề rộng
+        var ra = [], d = ''; chu.split(' ').forEach(function (t) { var thu = d ? d + ' ' + t : t; if (d && x.measureText(thu).width > rong) { ra.push(d); d = t; } else d = thu; }); if (d) ra.push(d); return ra;
+      }
+      var k = anh ? Math.min((W - LE * 2) / anh.naturalWidth, 820 / anh.naturalHeight) : 0;
+      var aw = anh ? Math.round(anh.naturalWidth * k) : 0, ah = anh ? Math.round(anh.naturalHeight * k) : 0;
+      kieu(36); var mt = ngat(dong, W - LE * 2);
+      var tv = n ? ngat('Tư vấn: ' + (n.ten ? n.ten + ' · ' : '') + 'Zalo ' + n.so, W - LE * 2) : [];
+      var yAnh = 170, yChu = yAnh + (anh ? ah + 80 : 0);
+      var H = yChu + 100 + mt.length * 50 + 80 + (tv.length ? 40 + tv.length * 50 : 0) + 20;
+      c.width = W; c.height = H; // đổi cỡ thì canvas quên kiểu chữ, nên đặt lại ở từng dòng
+      x.fillStyle = '#0E1B17'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
+      if (logo) x.drawImage(logo, LE, 36, 92, 92);
+      x.fillStyle = '#F0D9A4'; kieu(44, 700); x.fillText('Phối Gạch', LE + (logo ? 116 : 0), 80);
+      x.fillStyle = '#A39B87'; kieu(28); x.fillText('phoigach.github.io', LE + (logo ? 116 : 0), 120);
+      if (anh) { x.fillStyle = '#25292B'; x.fillRect(0, yAnh - 20, W, ah + 40); x.drawImage(anh, Math.round((W - aw) / 2), yAnh, aw, ah); }
+      var y = yChu + 30;
+      x.fillStyle = '#F0D9A4'; kieu(60, 700); x.fillText(g.ma.replace(/-.*$/, ''), LE, y); y += 65;
+      x.fillStyle = '#EEE6D3'; kieu(36); mt.forEach(function (d) { x.fillText(d, LE, y); y += 50; });
+      x.fillStyle = '#D7B57B'; kieu(44, 700); y += 12; x.fillText(g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : 'Giá: liên hệ', LE, y); y += 40;
+      if (tv.length) { x.fillStyle = '#C29A5B'; x.fillRect(LE, y, W - LE * 2, 2); y += 52; x.fillStyle = '#EEE6D3'; kieu(36); tv.forEach(function (d) { x.fillText(d, LE, y); y += 50; }); }
+      return new Promise(function (ok, loi) { c.toBlob(function (b) { b ? ok(b) : loi(new Error('PNG')); }, 'image/png'); });
     });
   }
-  function chepChu(s) {
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(s);
-    var t = document.createElement('textarea'); t.value = s; document.body.appendChild(t); t.select(); var ok = document.execCommand('copy'); t.remove(); return ok ? Promise.resolve() : Promise.reject();
-  }
-  function guiZalo(g, dong, san, nut) {
-    var chu = chuGui(g, dong), dt = /Android|iPhone|iPad/i.test(navigator.userAgent);
-    var moZalo = function () { window.open(dt ? 'https://zalo.me/' : 'https://chat.zalo.me/', '_blank', 'noopener'); };
+  function guiZalo(g, san) {
+    var ma = g.ma.replace(/-.*$/, ''), ten = ma + '.png', dt = /Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
     var bao = function (s) { tin(s); cuon(); };
-    (function (b) {
-      if (dt && navigator.share) {
-        var f = b && new File([b], g.ma.replace(/-.*$/, '') + '.png', { type: 'image/png' });
-        var co = f && navigator.canShare && navigator.canShare({ files: [f] });
-        // Zalo bỏ chữ khi nhận kèm ảnh, nên chép sẵn chữ để dán thêm nếu cần.
-        chepChu(chu).catch(function () {});
-        return navigator.share(co ? { files: [f], text: chu } : { text: chu })
-          .then(function () { if (co) bao('Đã gửi. Nếu Zalo chỉ nhận ảnh, bạn dán (giữ ô chat → Dán) để gửi thêm thông tin mã nhé.'); }, function (e) { if (e && e.name === 'AbortError') return; bao('Đã chép thông tin mã, bạn mở Zalo chọn khách rồi dán nhé.'); moZalo(); });
-      }
-      var xong = function (s) { bao(s); moZalo(); };
-      if (b && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write && window.isSecureContext) {
-        return navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function () {
-          xong('Đã chép ẢNH mã ' + g.ma.replace(/-.*$/, '') + '. Trong Zalo chọn khách, bấm Ctrl+V để dán ảnh, rồi bấm lại nút "Gửi qua Zalo" lần nữa nếu muốn chép thông tin chữ.');
-          nut.onclick = function () { chepChu(chu).then(function () { bao('Đã chép thông tin chữ, dán (Ctrl+V) vào Zalo nhé.'); }); nut.onclick = function () { guiZalo(g, dong, san, nut); }; };
-        }, function () { return chepChu(chu).then(function () { xong('Đã chép thông tin mã, chọn khách trong Zalo rồi dán (Ctrl+V).'); }); });
-      }
-      return chepChu(chu).then(function () { xong('Đã chép thông tin mã, chọn khách trong Zalo rồi dán (Ctrl+V).'); }, function () { bao(chu); });
-    })(san.b);
+    function taiVe(b) { var l = document.createElement('a'), u = URL.createObjectURL(b); l.href = u; l.download = ten; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); bao('Đã tải hình ' + ten + ' về máy. Bạn mở Zalo chọn khách rồi gửi hình này nhé.'); }
+    if (!san.b) { san.cho.then(function () { bao('Hình vừa vẽ xong, bạn bấm "Gửi qua Zalo" lần nữa nhé.'); }, function () { bao('Chưa vẽ được hình của mã này, bạn thử hỏi lại mã nhé.'); }); return; }
+    var b = san.b;
+    if (dt) {
+      var f = new File([b], ten, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function (e) { if (!e || e.name !== 'AbortError') taiVe(b); });
+      else taiVe(b);
+      return;
+    }
+    if (!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write)) { taiVe(b); return; }
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function () {
+      bao('Đã chép hình mã ' + ma + '. Trong Zalo chọn khách rồi bấm Ctrl+V để dán.');
+      window.open('https://chat.zalo.me/', '_blank', 'noopener');
+    }, function () { taiVe(b); });
   }
   function traMa(cau) {
     var r = timMa(cau);
