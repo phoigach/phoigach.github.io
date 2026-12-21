@@ -43,6 +43,8 @@ try {
   else L = JSON.parse(decodeURIComponent(T));
 } catch (e) { L = null; }
 if (!L || !L.b || !window.Xem360 || !Xem360.co(L.p)) return hong('Link xem 360° không đúng hoặc đã cũ.');
+// Tải ảnh phòng ngay, song song với danh mục gạch: phòng mở nhanh hơn
+if (Xem360.taiTruoc) Xem360.taiTruoc(L.p, L.c);
 var lay = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
 var CHU = /^[a-z0-9]{1,12}$/;
 Promise.all([lay('gach.json'), lay('anh-phoi.json').catch(function () { return {}; })]).then(function (r) {

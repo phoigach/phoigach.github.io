@@ -63,7 +63,7 @@ function veVien(c, anh, g, x, y, w, h, i, j, r) {
 // o = {x,y,w,h} tính bằng mm trên mặt; s = px/mm; opt = {kieu, ngang, ron}
 function lat(c, s, o, g, anh, opt, tuDay) {
   var L = g.dai * s, S = g.rong * s, w = opt.ngang ? L : S, h = opt.ngang ? S : L;
-  var X = o.x * s, Y = o.y * s, W = o.w * s, H = o.h * s, r = Math.max(2.4 * s, 1.4), i, j;
+  var X = o.x * s, Y = o.y * s, W = o.w * s, H = o.h * s, r = Math.max(2.4 * s, opt.ronMin || 1.4), i, j;  // ronMin: mặt lát nét trong 360° (ảnh to, máy thu nhỏ khi vẽ) giữ ron đủ dày để vẫn thấy từng viên
   c.save(); c.beginPath(); c.rect(X, Y, W, H); c.clip();
   c.fillStyle = mauRon(g, opt.ron); c.fillRect(X, Y, W, H);
   if (opt.kieu === 'cheo' || opt.kieu === 'xuongca') {
