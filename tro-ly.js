@@ -193,6 +193,9 @@ function chonLo(dong, can) {
   }
   return null;
 }
+// Đơn vị tính của SAP viết ra chữ; mã lạ thì giữ nguyên
+var DVT = { TH: 'thùng', M2: 'm²', VIE: 'viên', M: 'm', PAC: 'gói', BAG: 'bao', EA: 'cái', L: 'lít', SOI: 'sợi' };
+function donVi(d) { return DVT[String(d || '').toUpperCase()] || d || ''; }
 // Kho tính theo thùng (TH), khách hỏi theo m²: m² mỗi thùng = số viên/thùng × cỡ viên của mã đó. Không có số viên/thùng thì trả 0.
 function m2Thung(sap, dv) {
   if (/^m2$/i.test(dv)) return 1;
@@ -208,16 +211,16 @@ function vietTon(k, cau, maHoi) {
   if (thuTu.length <= 3) {
     thuTu.forEach(function (m) {
       var ds = theoMa[m].sort(sx), dv = ds[0][6], tong = ds.reduce(function (t, r) { return t + r[7]; }, 0);
-      var mt = m2Thung(m, dv), sl = mt ? Math.ceil(can / mt - 1e-6) : 0, canChu = so(can) + ' m²' + (mt && mt !== 1 ? ' (' + so(sl) + ' ' + dv + ')' : '');
-      var t = tenMa(ds[0]) + ' · tổng khả dụng ' + so(tong) + ' ' + dv + (mt && mt !== 1 ? ' (khoảng ' + so(tong * mt) + ' m²)' : '');
-      if (can && !mt) t += '\nMã này chưa có số viên/thùng nên mình chưa quy ' + so(can) + ' m² ra ' + dv + ' được. Các lô hiện có:';
+      var mt = m2Thung(m, dv), dvc = donVi(dv), sl = mt ? Math.ceil(can / mt - 1e-6) : 0, canChu = so(can) + ' m²' + (mt && mt !== 1 ? ' (' + so(sl) + ' ' + dvc + ')' : '');
+      var t = tenMa(ds[0]) + ' · tổng khả dụng ' + so(tong) + ' ' + dvc + (mt && mt !== 1 ? ' (khoảng ' + so(tong * mt) + ' m²)' : '');
+      if (can && !mt) t += '\nMã này chưa có số viên/thùng nên mình chưa quy ' + so(can) + ' m² ra ' + dvc + ' được. Các lô hiện có:';
       else if (can) {
         var lo = chonLo(ds, sl);
-        t += lo ? (lo.length === 1 ? '\nĐủ ' + canChu + ' trong 1 lô:' : '\nKhông có lô đơn nào đủ ' + canChu + '. Phải ghép ' + lo.length + ' lô cùng kho:') + lo.map(function (r) { return '\n• ' + tenKho(r) + ' · lô ' + (r[5] || '(trống)') + ': ' + so(r[7]) + ' ' + dv + tgKho(r); }).join('')
+        t += lo ? (lo.length === 1 ? '\nĐủ ' + canChu + ' trong 1 lô:' : '\nKhông có lô đơn nào đủ ' + canChu + '. Phải ghép ' + lo.length + ' lô cùng kho:') + lo.map(function (r) { return '\n• ' + tenKho(r) + ' · lô ' + (r[5] || '(trống)') + ': ' + so(r[7]) + ' ' + dvc + tgKho(r); }).join('')
           : '\nKhông kho nào đủ ' + canChu + ' trong 3 lô. Các lô lớn nhất:';
         if (lo) { ra.push(t); return; }
       }
-      t += ds.slice(0, 6).map(function (r) { return '\n• ' + tenKho(r) + ' · lô ' + (r[5] || '(trống)') + ': ' + so(r[7]) + ' ' + dv + tgKho(r); }).join('');
+      t += ds.slice(0, 6).map(function (r) { return '\n• ' + tenKho(r) + ' · lô ' + (r[5] || '(trống)') + ': ' + so(r[7]) + ' ' + dvc + tgKho(r); }).join('');
       if (ds.length > 6) t += '\n… còn ' + (ds.length - 6) + ' lô khác';
       ra.push(t);
     });
@@ -227,7 +230,7 @@ function vietTon(k, cau, maHoi) {
       return { r: r, h: hang(r), tong: ds.reduce(function (t, x) { return t + x[7]; }, 0) };
     }).sort(function (a, b) { return a.h - b.h || b.tong - a.tong; });
     ra.push('Có ' + tom.length + ' mã còn hàng. Lô ưu tiên của từng mã:\n' + tom.slice(0, 20).map(function (x) {
-      return '• ' + tenMa(x.r) + ': ' + so(x.r[7]) + ' ' + x.r[6] + ' lô ' + (x.r[5] || '(trống)') + ' tại ' + tenKho(x.r) + tgKho(x.r) + ' (tổng ' + so(x.tong) + ')';
+      return '• ' + tenMa(x.r) + ': ' + so(x.r[7]) + ' ' + donVi(x.r[6]) + ' lô ' + (x.r[5] || '(trống)') + ' tại ' + tenKho(x.r) + tgKho(x.r) + ' (tổng ' + so(x.tong) + ' ' + donVi(x.r[6]) + ')';
     }).join('\n') + (tom.length > 20 ? '\n… còn ' + (tom.length - 20) + ' mã khác' : ''));
     ra.push('Hỏi riêng một mã (ví dụ "4080SNOW001 còn hàng không") để xem từng lô.');
   }
