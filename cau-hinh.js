@@ -16,7 +16,7 @@ var CAU_HINH = {
     { u: 'yencth', khongLuu: 1 }
   ],
   // Máy chủ đọc tồn kho cho bé trợ lý (Apps Script be-bot-ton-kho.gs). Để trống thì bé báo chưa nối.
-  tonKho: '',
+  tonKho: 'https://script.google.com/macros/s/AKfycbya58sfFGSEHL7ZT6wcPivnnVKcFq0qPqJyUXM-g-5u0RrA1UKF-Z0mAMmochi1wLSgQg/exec',
   link360: 'https://phoigach-link.phoigach.workers.dev',
   // Địa chỉ Apps Script của bảng tính tài khoản (riêng tư). Để trống thì dùng tai-khoan.js.
   taiKhoan: 'https://script.google.com/macros/s/AKfycby25Mg6SdCkg4dHY7M9As0EASuq46_Ea_0AAsRHtXNU7kD6YTT2jEJkP_BM2-fFLklkcg/exec'
