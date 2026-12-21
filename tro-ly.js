@@ -9,7 +9,16 @@
 //   lien: số thứ tự (id) các câu liên quan, hiện thành nút bấm dưới câu trả lời
 (function () {
 'use strict';
-var ZALO = (window.CAU_HINH && CAU_HINH.zalo) || '';
+// Số Zalo để khách liên hệ: lấy theo tài khoản đang đăng nhập (danh sách nhân viên có sđt ở CAU_HINH.baoGia).
+// Tài khoản không có số thì bé chỉ bảo liên hệ người đã cấp tài khoản, không đưa số nào.
+function nvTk() {
+  var s = null; try { s = JSON.parse(localStorage.getItem('pg_tk')); } catch (e) {}
+  if (!s) return null;
+  var u = String(s.u || '').toLowerCase(), t = bo(s.ten || '');
+  var x = ((window.CAU_HINH && CAU_HINH.baoGia) || []).filter(function (x) { return x && typeof x === 'object' && x.sdt && ((x.u && x.u.toLowerCase() === u) || (x.ten && t && bo(x.ten) === t)); })[0];
+  return x ? { ten: x.ten || '', so: String(x.sdt).replace(/\D/g, '') } : null;
+}
+function lienHe() { var n = nvTk(); return n ? 'nhắn Zalo ' + n.so + (n.ten ? ' (' + n.ten + ')' : '') : 'liên hệ nhân viên tư vấn đã cấp tài khoản cho bạn'; }
 var HOI_DAP = [
   { id: 1, hoi: 'Bắt đầu phối gạch thế nào?', tu: ['bat dau', 'cach phoi', 'phoi gach', 'huong dan', 'su dung', 'dung app', 'lam sao', 'cach dung'],
     dap: 'Bạn làm 3 bước ở mục Phối gạch:\n1. Chọn mã gạch (nên chọn mã có ảnh thực tế).\n2. Chọn phong cách thiết kế, hoặc bỏ qua.\n3. Chọn không gian: phòng khách, phòng ngủ, bếp, phòng tắm hay mặt tiền & sân vườn.\nSau đó chạm vào nền hoặc tường trên hình phòng để đổi gạch cho chỗ đó.', lien: [2, 3, 5] },
@@ -28,7 +37,7 @@ var HOI_DAP = [
   { id: 8, hoi: 'Tìm một mã gạch cụ thể thế nào?', tu: ['tim ma', 'tim gach', 'ma gach', 'tra ma', 'kiem ma', 'san pham', 'tim nhanh'],
     dap: 'Vào mục Sản phẩm hoặc dùng ô "Tìm nhanh mã gạch", gõ mã (ví dụ vài số đầu của mã) là ra. Bấm "Xem thêm mẫu" để mở thêm danh sách gạch.', lien: [2, 5] },
   { id: 9, hoi: 'Giá gạch trong app là giá gì?', tu: ['gia', 'bao nhieu tien', 'gia ban', 'niem yet', 'chiet khau', 'giam gia', 're', 'mac'],
-    dap: 'Giá trong app là giá bán lẻ niêm yết trên mỗi m², để tham khảo. Giá thực tế khi mua (chiết khấu, khuyến mãi, phí vận chuyển) bạn nhắn Zalo để được báo chính xác.\nMã ghi "Liên hệ" là mã chưa có giá niêm yết.', lien: [10, 16] },
+    dap: 'Giá trong app là giá bán lẻ niêm yết trên mỗi m², để tham khảo. Giá thực tế khi mua (chiết khấu, khuyến mãi, phí vận chuyển) bạn {lh} để được báo chính xác.\nMã ghi "Liên hệ" là mã chưa có giá niêm yết.', lien: [10, 16] },
   { id: 10, hoi: 'Tính tiền, tính số m² thế nào?', tu: ['tinh tien', 'chi phi', 'tam tinh', 'du toan', 'dien tich', 'm2', 'met vuong', 'tong tien', 'tinh chi phi'],
     dap: 'Mục "Tạm tính" và "Tính chi phí chi tiết" tự tính theo diện tích phòng mẫu. Bạn sửa lại số m² theo nhà mình ở ô số của từng vùng, tổng tiền đổi theo.\nTiền = m² cần mua (đã cộng hao hụt) × giá niêm yết/m². Bảng chi tiết có thêm số viên và số thùng để tham khảo khi đặt hàng.', lien: [11, 9, 12] },
   { id: 11, hoi: 'Hao hụt tính bao nhiêu %?', tu: ['hao hut', 'du', 'mua du', 'cong them', 'phan tram', 'du phong'],
@@ -42,17 +51,17 @@ var HOI_DAP = [
   { id: 15, hoi: 'Gửi bộ phối qua Zalo thế nào?', tu: ['zalo', 'gui', 'chia se', 'share', 'gui link', 'tu van', 'gui cho'],
     dap: '• Muốn được tư vấn: bấm "Gửi Zalo tư vấn". App lưu ảnh phối và chép sẵn nội dung, Zalo mở ra thì bạn dán vào khung chat, đính kèm ảnh rồi gửi.\n• Gửi cho người nhà, bạn bè: bấm "Chia sẻ Zalo", chọn người nhận rồi làm tương tự.\n• Gửi phòng xoay 360°: mở 360° rồi bấm "Gửi link 360°".', lien: [16, 4] },
   { id: 16, hoi: 'Mua gạch, liên hệ tư vấn ở đâu?', tu: ['mua', 'lien he', 'dai ly', 'cua hang', 'dia chi', 'so dien thoai', 'sdt', 'goi', 'tu van', 'giao hang', 'van chuyen', 'xem mau'],
-    dap: 'Bạn nhắn Zalo ' + ZALO + ' để được tư vấn, báo giá và đặt hàng. Nên gửi kèm bộ phối (nút "Gửi Zalo tư vấn") để bên mình xem đúng mã bạn chọn.', zalo: 1, lien: [15, 9] },
+    dap: 'Bạn {lh} để được tư vấn, báo giá và đặt hàng. Nên gửi kèm bộ phối (nút "Gửi Zalo tư vấn") để bên mình xem đúng mã bạn chọn.', zalo: 1, lien: [15, 9] },
   { id: 17, hoi: 'Màu trên màn hình có giống gạch thật không?', tu: ['mau', 'giong that', 'khac that', 'sai mau', 'chinh xac', 'mau thuc'],
     dap: 'Màu trên màn hình có thể khác gạch thật một chút, tuỳ độ sáng và loại màn hình. Bạn xem thêm "Ảnh thật của từng mã", và tốt nhất là xem mẫu gạch thật tại đại lý trước khi mua.', lien: [5, 16] },
   { id: 18, hoi: 'Gạch nào hợp phòng tắm, sân vườn?', tu: ['chong tron', 'chong truot', 'tron', 'phong tam', 'nha tam', 'san vuon', 'ngoai troi', 'hop', 'nen chon', 'loai gach'],
-    dap: 'App đã lọc sẵn cho an toàn:\n• Nền phòng tắm: chỉ gợi ý gạch men mờ hoặc chống trượt, không dùng men bóng.\n• Sân vườn, lối đi: gạch chống trượt hoặc gạch dành cho sân.\n• Tường: gạch ốp tường, không đưa gạch chỉ dùng để lát nền lên tường.\nCần tư vấn kỹ hơn, bạn nhắn Zalo cho bên mình.', lien: [6, 16] },
+    dap: 'App đã lọc sẵn cho an toàn:\n• Nền phòng tắm: chỉ gợi ý gạch men mờ hoặc chống trượt, không dùng men bóng.\n• Sân vườn, lối đi: gạch chống trượt hoặc gạch dành cho sân.\n• Tường: gạch ốp tường, không đưa gạch chỉ dùng để lát nền lên tường.\nCần tư vấn kỹ hơn, bạn {lh}.', lien: [6, 16] },
   { id: 19, hoi: 'Cài app vào điện thoại thế nào?', tu: ['cai app', 'cai dat', 'tai app', 'man hinh chinh', 'iphone', 'android', 'dien thoai', 'may tinh', 'icon'],
     dap: '• Android (Chrome): bấm dấu ba chấm, chọn "Thêm vào màn hình chính".\n• iPhone (Safari): bấm nút Chia sẻ, chọn "Thêm vào MH chính".\n• Máy tính (Chrome, Edge): bấm biểu tượng cài đặt ở cuối thanh địa chỉ.\nHoặc bấm nút "Cài app" trên thanh menu.', lien: [20] },
   { id: 20, hoi: 'Không có mạng có dùng được không?', tu: ['mat mang', 'khong co mang', 'offline', 'wifi', '4g', 'cham', 'load', 'tai lau', 'khong hien'],
     dap: 'Phần lớn app vẫn mở được khi mất mạng, gạch và ảnh đã xem rồi thì máy giữ lại. Ảnh chưa xem lần nào, màn 360° và gửi link thì cần có mạng.\nNếu app chậm hoặc hiện lỗi, bạn tắt hẳn app rồi mở lại để lấy bản mới nhất.', lien: [19] },
   { id: 21, hoi: 'Quên mật khẩu, xin tài khoản thế nào?', tu: ['mat khau', 'quen', 'tai khoan', 'dang nhap', 'dang ky', 'pass', 'doi mat khau', 'dang xuat', 'thoat'],
-    dap: 'Tài khoản do quản lý cấp. Quên mật khẩu hoặc muốn xin thêm tài khoản, bạn nhắn Zalo ' + ZALO + ' để được hỗ trợ.', zalo: 1, lien: [16] },
+    dap: 'Tài khoản do quản lý cấp. Quên mật khẩu hoặc muốn xin thêm tài khoản, bạn liên hệ người đã cấp tài khoản cho bạn để được hỗ trợ.', zalo: 1, lien: [16] },
   { id: 22, hoi: 'Lập báo giá cho khách ở đâu?', tu: ['bao gia', 'phieu', 'in', 'pdf', 'lap bao gia'],
     dap: 'Nút "Báo giá" chỉ hiện với tài khoản nhân viên đã được cấp quyền. Nếu bạn là nhân viên mà chưa thấy nút này, nhắn quản lý để được mở quyền.', lien: [10, 21] }
 ];
@@ -130,18 +139,19 @@ function timMa(cau) {
 // ===== Tồn kho (chỉ người đã đăng nhập; máy chủ kiểm tra lại tài khoản). Địa chỉ ở CAU_HINH.tonKho =====
 // Thứ tự ưu tiên xem hàng Yến dặn. k: plant hoặc plant-kho con; ten: tên ngắn; tg: thời gian về hàng.
 var KHO = [
-  { k: '2200', ten: 'NM Miền Trung', tg: 'đi tàu theo lịch' },
-  { k: '2300', ten: 'Dota' },
-  { k: '2400', ten: 'BMP' },
-  { k: '1100-TG04', ten: 'Dota (TG04)' },
-  { k: '1100-TG03', ten: 'BMP (TG03)' },
-  { k: '1100-TG02', ten: 'MN Miền Trung (TG02)' },
+  // Kho gần trước (Yến chốt 21/12/2026)
   { k: '1121', ten: 'Cần Thơ' },
-  { k: '1120', ten: 'Đồng Tháp' },
   { k: '1101', ten: 'Long An' },
+  { k: '2300', ten: 'Dota' },
+  { k: '1100-TG04', ten: 'Dota (TG04)' },
+  { k: '2400', ten: 'BMP' },
+  { k: '1100-TG03', ten: 'BMP (TG03)' },
   { k: '1118', ten: 'Tân Kiên' },
+  { k: '1120', ten: 'Đồng Tháp' },
+  { k: '1100-TG02', ten: 'MN Miền Trung (TG02)' },
   { k: '1125', ten: 'Bình Dương', tg: 'điều chuyển 2-3 ngày' },
   { k: '1115', ten: 'Đồng Nai', tg: 'điều chuyển 2-3 ngày' },
+  { k: '2200', ten: 'NM Miền Trung', tg: 'đi tàu theo lịch' },
   { re: /nha trang|khanh hoa/, ten: 'Nha Trang', tg: '7 ngày' },
   { re: /binh dinh|quy nhon/, ten: 'Bình Định', tg: '7 ngày' },
   { re: /dak ?lak|buon ma/, ten: 'Daklak', tg: '14 ngày' },
@@ -263,10 +273,11 @@ function dung() {
   document.body.appendChild(nut); document.body.appendChild(k);
   var ds = k.querySelector('#tl-ds'), o = k.querySelector('#tl-o'), daChao = false;
 
-  function tin(chu, ai) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = chu; ds.appendChild(p); return p; }
+  function tin(chu, ai) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = ai ? chu : chu.replace(/\{lh\}/g, lienHe()); ds.appendChild(p); return p; }
   function goi(ids, zalo) {
     var w = document.createElement('div'); w.className = 'tl-goi';
-    if (zalo && ZALO) { var a = document.createElement('a'); a.href = 'https://zalo.me/' + ZALO; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Nhắn Zalo ' + ZALO; w.appendChild(a); }
+    var n = zalo && nvTk();
+    if (n) { var a = document.createElement('a'); a.href = 'https://zalo.me/' + n.so; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Nhắn Zalo ' + n.so; w.appendChild(a); }
     ids.forEach(function (id) { var h = lay(id); if (!h) return; var b = document.createElement('button'); b.type = 'button'; b.textContent = h.hoi; b.onclick = function () { hoi(h.hoi, h); }; w.appendChild(b); });
     ds.appendChild(w);
   }
@@ -314,7 +325,7 @@ function dung() {
     }).catch(function (e) {
       cho.remove();
       var m = String(e && e.message);
-      tin(m === 'CHUA_NOI' ? 'Phần xem tồn kho mình đang được nối thêm, chưa trả lời được. Bạn nhắn Zalo ' + ZALO + ' để hỏi hàng nhé.'
+      tin(m === 'CHUA_NOI' ? 'Phần xem tồn kho mình đang được nối thêm, chưa trả lời được. Bạn ' + lienHe() + ' để hỏi hàng nhé.'
         : m === 'TAI_KHOAN' ? 'Bạn đăng nhập lại app rồi hỏi tồn kho nhé.'
         : 'Mình chưa xem được kho lúc này (' + m + '). Bạn thử lại sau ít phút nhé.');
       cuon();
@@ -326,7 +337,7 @@ function dung() {
     setTimeout(function () {
       if (!chon && traMa(cau)) { cuon(); return; }
       if (h) { tin(h.dap); goi(h.lien || [], h.zalo); }
-      else { tin('Mình chưa có sẵn câu trả lời cho câu này. Bạn thử gõ ngắn hơn (ví dụ "tính tiền", "360", "zalo"), hoặc nhắn Zalo để được tư vấn trực tiếp.'); goi(goiDau().slice(0, 4), 1); }
+      else { tin('Mình chưa có sẵn câu trả lời cho câu này. Bạn thử gõ ngắn hơn (ví dụ "tính tiền", "360", "zalo"), hoặc ' + lienHe() + ' để được tư vấn trực tiếp.'); goi(goiDau().slice(0, 4), 1); }
       cuon();
     }, 250);
     cuon();
