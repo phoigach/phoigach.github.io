@@ -242,22 +242,25 @@ function lay(id) { for (var i = 0; i < HOI_DAP.length; i++) if (HOI_DAP[i].id ==
 var css = '#tl-nut{position:fixed;right:12px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:45;width:66px;height:66px;border:0;background:none;padding:0;cursor:pointer;transform:translateX(var(--x,0px));transition:transform 1.4s cubic-bezier(.45,0,.55,1);-webkit-tap-highlight-color:transparent}'
   + 'html:not(.da-vao) #tl-nut,html:not(.da-vao) #tl-khung{display:none!important}'
   + '#tl-nut[hidden]{display:none}'
-  + '#tl-nut img{display:block;width:100%;height:100%;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 18px rgba(240,217,164,.35);animation:tl-tho 3.2s ease-in-out infinite;transform-origin:50% 100%}'
+  + '#tl-nut img{display:block;width:100%;height:100%;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 18px rgba(240,217,164,.35);animation:tl-mua 1.8s ease-in-out infinite;transform-origin:50% 100%}'
   + '#tl-nut.nhay img{animation:tl-nhay 1.4s ease-in-out}'
   + '#tl-nut.vay img{animation:tl-vay 1s ease-in-out}'
-  + '#tl-nut::after{content:"";position:absolute;left:12%;right:12%;bottom:-8px;height:8px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(3px);transition:opacity .3s}'
-  + '@keyframes tl-tho{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}'
+  + '#tl-nut::after{content:"";position:absolute;left:12%;right:12%;bottom:-8px;height:8px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(3px);animation:tl-bong-mua 1.8s ease-in-out infinite}'
+  + '#tl-nut.nhay::after,#tl-nut.vay::after,#tl-nut.yen::after,#tl-nut.yen img{animation:none}'
+  + '@keyframes tl-mua{0%,100%{transform:translate(0,0) rotate(0) scale(1.08,.92)}14%{transform:translate(-4px,-14px) rotate(-10deg) scale(.97,1.04)}28%{transform:translate(-3px,0) rotate(-4deg) scale(1.08,.92)}36%{transform:translate(3px,0) rotate(5deg) scale(1.02,.98)}43%{transform:translate(-3px,0) rotate(-5deg) scale(1.02,.98)}50%{transform:translate(0,0) rotate(0) scale(1.08,.92)}64%{transform:translate(4px,-14px) rotate(10deg) scale(.97,1.04)}78%{transform:translate(3px,0) rotate(4deg) scale(1.08,.92)}86%{transform:translate(-3px,0) rotate(-5deg) scale(1.02,.98)}93%{transform:translate(3px,0) rotate(5deg) scale(1.02,.98)}}'
+  + '@keyframes tl-bong-mua{0%,28%,50%,78%,100%{transform:scale(1.06);opacity:1}14%,64%{transform:scale(.72);opacity:.6}}'
   + '@keyframes tl-nhay{0%{transform:translateY(0) scale(1,1)}8%{transform:translateY(0) scale(1.12,.86)}24%{transform:translateY(-34px) scale(.94,1.08) rotate(calc(var(--h,1) * -10deg))}42%{transform:translateY(0) scale(1.08,.9)}50%{transform:translateY(0) scale(1.1,.88)}66%{transform:translateY(-26px) scale(.95,1.06) rotate(calc(var(--h,1) * -8deg))}84%{transform:translateY(0) scale(1.1,.9)}92%{transform:translateY(-4px) scale(.98,1.02)}100%{transform:translateY(0) scale(1,1)}}'
   + '@keyframes tl-vay{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}'
-  + '.tl-bong{position:absolute;right:58px;top:-6px;white-space:nowrap;background:#F6EEDC;color:#10201A;font-size:13px;font-weight:600;padding:6px 11px;border-radius:14px 14px 4px 14px;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transform:translateY(6px) scale(.9);transition:opacity .3s,transform .3s;pointer-events:none}'
+  + '.tl-bong{position:absolute;right:58px;top:-14px;white-space:nowrap;text-align:left;line-height:1.35;background:#F6EEDC;color:#10201A;font-size:13px;font-weight:600;padding:6px 11px;border-radius:14px 14px 4px 14px;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transform:translateY(6px) scale(.9);transition:opacity .3s,transform .3s;pointer-events:none}'
   + '#tl-nut.noi .tl-bong{opacity:1;transform:none}'
+  + '#tl-nut.trai .tl-bong{right:auto;left:58px;border-radius:14px 14px 14px 4px}'
   + '#tl-ds>*{flex-shrink:0}'
   + '.tl-the{align-self:flex-start;width:88%;background:rgba(255,255,255,.06);border:1px solid var(--ke,rgba(215,181,123,.28));border-radius:14px;overflow:hidden;font-size:13.5px}'
   + '.tl-the figure{margin:0;padding:14px;background:radial-gradient(circle at 50% 40%,#3a3d40,#1c1e20);display:grid;place-items:center}.tl-the img{display:block;max-width:100%;max-height:240px;box-shadow:0 6px 18px rgba(0,0,0,.55)}'
   + '.tl-the div{padding:9px 12px;line-height:1.5}.tl-the b{color:var(--vang-sang,#F0D9A4);font-size:15px}.tl-the em{display:block;font-style:normal;font-weight:700;color:var(--vang,#D7B57B);font-size:15px;margin-top:2px}'
   + '.tl-zalo{display:block;margin-top:8px;background:var(--zalo,#0068FF);color:#fff;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}'
   + '#tl-khung header img{width:38px;height:38px;border-radius:50%}'
-  + '@media (prefers-reduced-motion:reduce){#tl-nut img{animation:none!important}#tl-nut{transition:none}}'
+  + '@media (prefers-reduced-motion:reduce){#tl-nut img,#tl-nut::after{animation:none!important}#tl-nut{transition:none}}'
   + '#tl-khung{--chu:#EEE6D3;--mo:#A39B87;--vang:#D7B57B;--vang-sang:#F0D9A4;position:fixed;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:46;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 140px));background:rgba(10,21,18,.97);border:1px solid var(--ke-2,#c29a5b);border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;color:var(--chu,#EEE6D3);font:inherit;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}'
   + '#tl-khung[hidden]{display:none}'
   + '#tl-khung header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--ke,rgba(215,181,123,.28))}'
@@ -279,7 +282,7 @@ function dung() {
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var nut = document.createElement('button');
   nut.id = 'tl-nut'; nut.type = 'button'; nut.setAttribute('aria-label', 'Hỏi đáp nhanh');
-  nut.innerHTML = '<img src="tro-ly.webp" alt="" draggable="false"><span class="tl-bong">Hỏi mình nè!</span>';
+  nut.innerHTML = '<img src="tro-ly.webp" alt="" draggable="false"><span class="tl-bong">Hỏi mình nè,<br>mình biết nhiều lắm!</span>';
   var k = document.createElement('section');
   k.id = 'tl-khung'; k.hidden = true; k.setAttribute('aria-label', 'Hỏi đáp nhanh');
   k.innerHTML = '<header><img src="tro-ly.webp" alt=""><b>Hỏi đáp nhanh<small>Chọn câu hỏi hoặc gõ câu của bạn</small></b><button id="tl-dong" type="button" aria-label="Đóng">×</button></header>'
@@ -423,25 +426,62 @@ function dung() {
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !k.hidden) dong(); });
   k.querySelector('#tl-f').onsubmit = function (e) { e.preventDefault(); var c = o.value.trim(); if (!c) return; o.value = ''; hoi(c); };
 }
-// Bé trợ lý nhảy qua nhảy lại dọc mép dưới màn hình, thỉnh thoảng vẫy và mời hỏi.
+// Lúc đang phối (chạm, kéo, cuộn, gõ) bé đứng yên, 20 giây không thao tác mới múa lại. Bé múa tại chỗ (tl-mua), xen kẽ nhảy qua nhảy lại dọc mép dưới màn hình, thỉnh thoảng vẫy và mời hỏi.
 function nhun(nut, k) {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var x = 0, lan = 0;
   function lop(c, ms) { nut.classList.remove(c); void nut.offsetWidth; nut.classList.add(c); setTimeout(function () { nut.classList.remove(c); }, ms); }
+  var yen = false, cuoi = 0, hen = 0;
+  function dangXem() { return !!document.querySelector('dialog[open],#x360:not([hidden]),#hop-link'); }
+  function dungYen() {
+    cuoi = Date.now();
+    if (yen) return;
+    yen = true;
+    var g = getComputedStyle(hinh).transform, m = getComputedStyle(nut).transform;
+    // Đang nhảy ngang thì dừng ngay tại chỗ; đang trên không thì đáp nhẹ xuống.
+    if (m && m !== 'none') { x = Math.round(new DOMMatrixReadOnly(m).m41); nut.style.transition = 'none'; nut.style.setProperty('--x', x + 'px'); void nut.offsetWidth; nut.style.transition = ''; }
+    nut.classList.remove('nhay', 'vay', 'noi'); nut.classList.add('yen');
+    if (g && g !== 'none' && hinh.animate) hinh.animate([{ transform: g }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+    clearTimeout(hen); hen = setTimeout(thucDay, 20000);
+  }
+  function thucDay() {
+    var con = 20000 - (Date.now() - cuoi);
+    if (dangXem()) { cuoi = Date.now(); con = 20000; }
+    if (con > 0) { hen = setTimeout(thucDay, con); return; }
+    yen = false; nut.classList.remove('yen');
+  }
+  function thaoTac(e) {
+    if (e.type === 'pointermove' && !e.buttons) return;
+    if (!document.documentElement.classList.contains('da-vao')) return;
+    if (e.target instanceof Node && (nut.contains(e.target) || k.contains(e.target))) return;
+    dungYen();
+  }
+  ['pointerdown', 'pointermove', 'touchmove', 'wheel', 'keydown'].forEach(function (t) { window.addEventListener(t, thaoTac, { capture: true, passive: true }); });
+  // Đợi bé đáp xuống hết một nhịp múa rồi mới đổi động tác, để không giật giữa chừng.
+  var hinh = nut.querySelector('img');
+  function dap(f) {
+    var xong = false;
+    function lam() { if (xong) return; xong = true; hinh.removeEventListener('animationiteration', lam); if (!nut.hidden && !yen) f(); }
+    hinh.addEventListener('animationiteration', lam); setTimeout(lam, 2000);
+  }
+  // Hiện bong bóng; bé đứng gần mép trái thì bong bóng quay sang phải để không tràn màn hình.
+  function moi_(ms) { nut.classList.toggle('trai', nut.getBoundingClientRect().left < 150); lop('noi', ms); }
   function buoc() {
-    if (!document.hidden && !nut.hidden && document.documentElement.classList.contains('da-vao')) {
+    if (!yen && dangXem()) dungYen();
+    if (!yen && !document.hidden && !nut.hidden && document.documentElement.classList.contains('da-vao')) {
       lan++;
-      if (lan % 3 === 0) { lop('vay', 1000); lop('noi', 2600); }
-      else {
+      if (lan % 3 === 0) dap(function () { lop('vay', 1000); moi_(3200); });
+      else dap(function () {
         var xa = Math.min(window.innerWidth * 0.55, 340);
         var moi = x < -20 ? 0 : -Math.round(xa * (0.5 + Math.random() * 0.5));
         nut.style.setProperty('--h', moi < x ? 1 : -1);
         x = moi; nut.style.setProperty('--x', x + 'px'); lop('nhay', 1400);
-      }
+      });
     }
-    setTimeout(buoc, 5000 + Math.random() * 3000);
+    setTimeout(buoc, 4000 + Math.random() * 2000);
   }
-  setTimeout(function () { lop('noi', 3000); lop('vay', 1000); }, 1500);
+  // Chào khi vừa vào app (chờ đăng nhập xong nếu chưa).
+  (function chao() { setTimeout(function () { if (!document.documentElement.classList.contains('da-vao')) return chao(); if (yen) return; moi_(3600); lop('vay', 1000); }, 1500); })();
   setTimeout(buoc, 6000);
 }
 window.TroLy = { tim: tim, HOI_DAP: HOI_DAP };
