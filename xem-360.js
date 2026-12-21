@@ -201,9 +201,7 @@ Xem.prototype.latVe = function (loai, f, gb) {
 };
 Xem.prototype.veMat = function (san, ds, anh, w, h, s) {
   var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
-  // ron trên mặt lát nét giữ bề rộng như bản nhẹ (nền ~5,6 mm, tường ~4,4 mm): nhìn xa, nhìn xiên vẫn thấy rõ từng viên
-  var z1 = function (z) { return s > 0.3 ? Object.assign({}, z, { ronMin: (san ? 5.6 : 4.4) * s }) : z; };
-  ds.forEach(function (p, i) { V.lat(x, s, { x: 0, y: p.y || 0, w: w, h: p.h || h }, p.z.g, anh[i], z1(p.z), !san); }); return c;
+  ds.forEach(function (p, i) { V.lat(x, s, { x: 0, y: p.y || 0, w: w, h: p.h || h }, p.z.g, anh[i], p.z, !san); }); return c;
 };
 // Lát lại bằng ảnh nét khi khách dừng tay: máy tính tự làm sau khi phòng đã mở, điện thoại chỉ làm khi khách phóng to
 Xem.prototype.henNet = function () {
