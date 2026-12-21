@@ -316,8 +316,8 @@ function dung() {
   }
   function hinhGui(g, dong, src) {
     var phong = document.fonts && document.fonts.ready || Promise.resolve();
-    return Promise.all([taiAnh(src), taiAnh('icon-192.png'), phong]).then(function (r) {
-      var anh = r[0], logo = r[1], W = 1080, LE = 60, n = nvTk(), font = getComputedStyle(document.body).fontFamily || 'sans-serif';
+    return Promise.all([taiAnh(src), phong]).then(function (r) {
+      var anh = r[0], W = 1080, LE = 60, font = getComputedStyle(document.body).fontFamily || 'sans-serif';
       var c = document.createElement('canvas'), x = c.getContext('2d');
       function kieu(co, dam) { x.font = (dam || 400) + ' ' + co + 'px ' + font; }
       function ngat(chu, rong) { // xuống dòng theo bề rộng
@@ -326,20 +326,15 @@ function dung() {
       var k = anh ? Math.min((W - LE * 2) / anh.naturalWidth, 820 / anh.naturalHeight) : 0;
       var aw = anh ? Math.round(anh.naturalWidth * k) : 0, ah = anh ? Math.round(anh.naturalHeight * k) : 0;
       kieu(36); var mt = ngat(dong, W - LE * 2);
-      var tv = n ? ngat('Tư vấn: ' + (n.ten ? n.ten + ' · ' : '') + 'Zalo ' + n.so, W - LE * 2) : [];
-      var yAnh = 170, yChu = yAnh + (anh ? ah + 80 : 0);
-      var H = yChu + 100 + mt.length * 50 + 80 + (tv.length ? 40 + tv.length * 50 : 0) + 20;
+      var yAnh = 40, yChu = anh ? yAnh + ah + 40 : 0; // hình chỉ có ảnh gạch + mã + thông số + giá (Yến bỏ logo, địa chỉ web, tư vấn)
+      var H = yChu + 90 + 65 + mt.length * 50 + 12 + 50;
       c.width = W; c.height = H; // đổi cỡ thì canvas quên kiểu chữ, nên đặt lại ở từng dòng
       x.fillStyle = '#0E1B17'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
-      if (logo) x.drawImage(logo, LE, 36, 92, 92);
-      x.fillStyle = '#F0D9A4'; kieu(44, 700); x.fillText('Phối Gạch', LE + (logo ? 116 : 0), 80);
-      x.fillStyle = '#A39B87'; kieu(28); x.fillText('phoigach.github.io', LE + (logo ? 116 : 0), 120);
-      if (anh) { x.fillStyle = '#25292B'; x.fillRect(0, yAnh - 20, W, ah + 40); x.drawImage(anh, Math.round((W - aw) / 2), yAnh, aw, ah); }
-      var y = yChu + 30;
+      if (anh) { x.fillStyle = '#25292B'; x.fillRect(0, 0, W, ah + yAnh * 2); x.drawImage(anh, Math.round((W - aw) / 2), yAnh, aw, ah); }
+      var y = yChu + 90;
       x.fillStyle = '#F0D9A4'; kieu(60, 700); x.fillText(g.ma.replace(/-.*$/, ''), LE, y); y += 65;
       x.fillStyle = '#EEE6D3'; kieu(36); mt.forEach(function (d) { x.fillText(d, LE, y); y += 50; });
-      x.fillStyle = '#D7B57B'; kieu(44, 700); y += 12; x.fillText(g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : 'Giá: liên hệ', LE, y); y += 40;
-      if (tv.length) { x.fillStyle = '#C29A5B'; x.fillRect(LE, y, W - LE * 2, 2); y += 52; x.fillStyle = '#EEE6D3'; kieu(36); tv.forEach(function (d) { x.fillText(d, LE, y); y += 50; }); }
+      x.fillStyle = '#D7B57B'; kieu(44, 700); y += 12; x.fillText(g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : 'Giá: liên hệ', LE, y);
       return new Promise(function (ok, loi) { c.toBlob(function (b) { b ? ok(b) : loi(new Error('PNG')); }, 'image/png'); });
     });
   }
