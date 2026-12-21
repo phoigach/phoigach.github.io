@@ -138,6 +138,7 @@ function timMa(cau) {
 }
 // ===== Tồn kho (chỉ người đã đăng nhập; máy chủ kiểm tra lại tài khoản). Địa chỉ ở CAU_HINH.tonKho =====
 // Thứ tự ưu tiên xem hàng Yến chốt 21/12/2026 (tối): lấy 1 lô, ưu tiên kho gần trước.
+// Chỉ báo các kho trong danh sách này; kho khác (miền Bắc...) bỏ hẳn, kể cả trong tổng. Sửa ở đây thì sửa cả KHO trong be-bot-ton-kho.gs.
 // k: plant hoặc plant-kho con; re: nhận theo tên kho khi mã khác; ten: tên ngắn; tg: thời gian về hàng.
 var KHO = [
   // Kho gần
@@ -199,7 +200,7 @@ function m2Thung(sap, dv) {
   return g && g.vien ? g.vien * g.rong * g.dai / 1e6 : 0;
 }
 function vietTon(k, cau, maHoi) {
-  var dong = k.dong || [], can = soCan(cau), ra = [];
+  var dong = (k.dong || []).filter(function (r) { return hang(r) < 99; }), can = soCan(cau), ra = [];
   if (!dong.length) return ['Hiện không thấy hàng khả dụng cho ' + maHoi.join(', ') + '.'];
   var theoMa = {}, thuTu = [];
   dong.forEach(function (r) { if (!theoMa[r[2]]) { theoMa[r[2]] = []; thuTu.push(r[2]); } theoMa[r[2]].push(r); });
