@@ -190,6 +190,12 @@ function chonLo(dong, can) {
   }
   return null;
 }
+// Kho tính theo thùng (TH), khách hỏi theo m²: m² mỗi thùng = số viên/thùng × cỡ viên của mã đó. Không có số viên/thùng thì trả 0.
+function m2Thung(sap, dv) {
+  if (/^m2$/i.test(dv)) return 1;
+  var g = dv === 'TH' && dsGach().filter(function (x) { return String(x.sap || '') === String(sap); })[0];
+  return g && g.vien ? g.vien * g.rong * g.dai / 1e6 : 0;
+}
 function vietTon(k, cau, maHoi) {
   var dong = k.dong || [], can = soCan(cau), ra = [];
   if (!dong.length) return ['Hiện không thấy hàng khả dụng cho ' + maHoi.join(', ') + '.'];
@@ -199,11 +205,13 @@ function vietTon(k, cau, maHoi) {
   if (thuTu.length <= 3) {
     thuTu.forEach(function (m) {
       var ds = theoMa[m].sort(sx), dv = ds[0][6], tong = ds.reduce(function (t, r) { return t + r[7]; }, 0);
-      var t = tenMa(ds[0]) + ' · tổng khả dụng ' + so(tong) + ' ' + dv;
-      if (can) {
-        var lo = chonLo(ds, can);
-        t += lo ? '\nĐủ ' + so(can) + ' ' + dv + (lo.length === 1 ? ' trong 1 lô:' : ', phải ghép ' + lo.length + ' lô:') + lo.map(function (r) { return '\n• ' + tenKho(r) + ' · lô ' + (r[5] || '(trống)') + ': ' + so(r[7]) + ' ' + dv + tgKho(r); }).join('')
-          : '\nKhông kho nào đủ ' + so(can) + ' ' + dv + ' trong 3 lô. Các lô lớn nhất:';
+      var mt = m2Thung(m, dv), sl = mt ? Math.ceil(can / mt - 1e-6) : 0, canChu = so(can) + ' m²' + (mt && mt !== 1 ? ' (' + so(sl) + ' ' + dv + ')' : '');
+      var t = tenMa(ds[0]) + ' · tổng khả dụng ' + so(tong) + ' ' + dv + (mt && mt !== 1 ? ' (khoảng ' + so(tong * mt) + ' m²)' : '');
+      if (can && !mt) t += '\nMã này chưa có số viên/thùng nên mình chưa quy ' + so(can) + ' m² ra ' + dv + ' được. Các lô hiện có:';
+      else if (can) {
+        var lo = chonLo(ds, sl);
+        t += lo ? '\nĐủ ' + canChu + (lo.length === 1 ? ' trong 1 lô:' : ', phải ghép ' + lo.length + ' lô:') + lo.map(function (r) { return '\n• ' + tenKho(r) + ' · lô ' + (r[5] || '(trống)') + ': ' + so(r[7]) + ' ' + dv + tgKho(r); }).join('')
+          : '\nKhông kho nào đủ ' + canChu + ' trong 3 lô. Các lô lớn nhất:';
         if (lo) { ra.push(t); return; }
       }
       t += ds.slice(0, 6).map(function (r) { return '\n• ' + tenKho(r) + ' · lô ' + (r[5] || '(trống)') + ': ' + so(r[7]) + ' ' + dv + tgKho(r); }).join('');
@@ -220,7 +228,7 @@ function vietTon(k, cau, maHoi) {
     }).join('\n') + (tom.length > 20 ? '\n… còn ' + (tom.length - 20) + ' mã khác' : ''));
     ra.push('Hỏi riêng một mã (ví dụ "4080SNOW001 còn hàng không") để xem từng lô.');
   }
-  ra.push('Tồn kho cập nhật lúc ' + new Date(k.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) + '.');
+  ra.push('Đọc từ file tồn kho lúc ' + new Date(k.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) + '.');
   return ra;
 }
 function lay(id) { for (var i = 0; i < HOI_DAP.length; i++) if (HOI_DAP[i].id === id) return HOI_DAP[i]; }
@@ -241,9 +249,10 @@ var css = '#tl-nut{position:fixed;right:12px;bottom:calc(100px + env(safe-area-i
   + '.tl-the{align-self:flex-start;width:88%;background:rgba(255,255,255,.06);border:1px solid var(--ke,rgba(215,181,123,.28));border-radius:14px;overflow:hidden;font-size:13.5px}'
   + '.tl-the figure{margin:0;padding:14px;background:radial-gradient(circle at 50% 40%,#3a3d40,#1c1e20);display:grid;place-items:center}.tl-the img{display:block;max-width:100%;max-height:240px;box-shadow:0 6px 18px rgba(0,0,0,.55)}'
   + '.tl-the div{padding:9px 12px;line-height:1.5}.tl-the b{color:var(--vang-sang,#F0D9A4);font-size:15px}.tl-the em{display:block;font-style:normal;font-weight:700;color:var(--vang,#D7B57B);font-size:15px;margin-top:2px}'
+  + '.tl-zalo{display:block;margin-top:8px;background:var(--zalo,#0068FF);color:#fff;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}'
   + '#tl-khung header img{width:38px;height:38px;border-radius:50%}'
   + '@media (prefers-reduced-motion:reduce){#tl-nut img{animation:none!important}#tl-nut{transition:none}}'
-  + '#tl-khung{position:fixed;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:46;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 140px));background:rgba(10,21,18,.97);border:1px solid var(--ke-2,#c29a5b);border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;color:var(--chu,#EEE6D3);font:inherit;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}'
+  + '#tl-khung{--chu:#EEE6D3;--mo:#A39B87;--vang:#D7B57B;--vang-sang:#F0D9A4;position:fixed;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:46;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 140px));background:rgba(10,21,18,.97);border:1px solid var(--ke-2,#c29a5b);border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;color:var(--chu,#EEE6D3);font:inherit;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}'
   + '#tl-khung[hidden]{display:none}'
   + '#tl-khung header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--ke,rgba(215,181,123,.28))}'
   + '#tl-khung header b{flex:1;font-size:15px;color:var(--vang-sang,#F0D9A4)}#tl-khung header small{display:block;font-weight:400;color:var(--mo,#A39B87);font-size:12px}'
@@ -291,7 +300,53 @@ function dung() {
     t.querySelector('b').textContent = g.ma.replace(/-.*$/, '');
     t.querySelector('span').textContent = dong + (g.sap ? ' · SAP ' + g.sap : '');
     t.querySelector('em').textContent = g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : 'Giá: liên hệ';
+    var nz = document.createElement('button'); nz.type = 'button'; nz.className = 'tl-zalo'; nz.textContent = 'Gửi qua Zalo';
+    // Chuẩn bị sẵn ảnh PNG ngay khi hiện thẻ: điện thoại chỉ cho mở bảng chia sẻ ngay lúc bấm, không chờ tải ảnh.
+    var san = { b: null }; if (a) anhPng(a).then(function (b) { san.b = b; }, function () {});
+    nz.onclick = function () { guiZalo(g, dong, san, nz); };
+    t.appendChild(nz);
     d.appendChild(t); ds.appendChild(d);
+  }
+  // Gửi thông tin mã cho khách qua Zalo. Điện thoại: mở bảng chia sẻ (chọn Zalo) kèm ảnh viên gạch + chữ.
+  // Máy tính: chép ảnh + chữ vào bộ nhớ tạm rồi mở Zalo, chọn khách và dán (Ctrl+V).
+  function chuGui(g, dong) {
+    var n = nvTk();
+    return ['Mã gạch ' + g.ma.replace(/-.*$/, ''), dong, g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : 'Giá: liên hệ',
+      n ? 'Tư vấn: ' + (n.ten ? n.ten + ' · ' : '') + 'Zalo ' + n.so : ''].filter(Boolean).join('\n');
+  }
+  function anhPng(src) {
+    return new Promise(function (ok, loi) {
+      var i = new Image(); i.crossOrigin = 'anonymous';
+      i.onload = function () { var c = document.createElement('canvas'), k = Math.min(1, 1200 / Math.max(i.naturalWidth, i.naturalHeight)); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); c.toBlob(function (b) { b ? ok(b) : loi(); }, 'image/png'); };
+      i.onerror = loi; i.src = src;
+    });
+  }
+  function chepChu(s) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(s);
+    var t = document.createElement('textarea'); t.value = s; document.body.appendChild(t); t.select(); var ok = document.execCommand('copy'); t.remove(); return ok ? Promise.resolve() : Promise.reject();
+  }
+  function guiZalo(g, dong, san, nut) {
+    var chu = chuGui(g, dong), dt = /Android|iPhone|iPad/i.test(navigator.userAgent);
+    var moZalo = function () { window.open(dt ? 'https://zalo.me/' : 'https://chat.zalo.me/', '_blank', 'noopener'); };
+    var bao = function (s) { tin(s); cuon(); };
+    (function (b) {
+      if (dt && navigator.share) {
+        var f = b && new File([b], g.ma.replace(/-.*$/, '') + '.png', { type: 'image/png' });
+        var co = f && navigator.canShare && navigator.canShare({ files: [f] });
+        // Zalo bỏ chữ khi nhận kèm ảnh, nên chép sẵn chữ để dán thêm nếu cần.
+        chepChu(chu).catch(function () {});
+        return navigator.share(co ? { files: [f], text: chu } : { text: chu })
+          .then(function () { if (co) bao('Đã gửi. Nếu Zalo chỉ nhận ảnh, bạn dán (giữ ô chat → Dán) để gửi thêm thông tin mã nhé.'); }, function (e) { if (e && e.name === 'AbortError') return; bao('Đã chép thông tin mã, bạn mở Zalo chọn khách rồi dán nhé.'); moZalo(); });
+      }
+      var xong = function (s) { bao(s); moZalo(); };
+      if (b && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write && window.isSecureContext) {
+        return navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function () {
+          xong('Đã chép ẢNH mã ' + g.ma.replace(/-.*$/, '') + '. Trong Zalo chọn khách, bấm Ctrl+V để dán ảnh, rồi bấm lại nút "Gửi qua Zalo" lần nữa nếu muốn chép thông tin chữ.');
+          nut.onclick = function () { chepChu(chu).then(function () { bao('Đã chép thông tin chữ, dán (Ctrl+V) vào Zalo nhé.'); }); nut.onclick = function () { guiZalo(g, dong, san, nut); }; };
+        }, function () { return chepChu(chu).then(function () { xong('Đã chép thông tin mã, chọn khách trong Zalo rồi dán (Ctrl+V).'); }); });
+      }
+      return chepChu(chu).then(function () { xong('Đã chép thông tin mã, chọn khách trong Zalo rồi dán (Ctrl+V).'); }, function () { bao(chu); });
+    })(san.b);
   }
   function traMa(cau) {
     var r = timMa(cau);
