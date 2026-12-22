@@ -32,7 +32,7 @@ var CACH = {}, TRUOC = {};
 var KIEU = { thang: 'Thẳng', sole2: 'So le 1/2', sole3: 'So le 1/3', cheo: 'Chéo 45°', xuongca: 'Xương cá' };
 var HAO = { thang: CAU_HINH.haoHut, sole2: CAU_HINH.haoHut + 2, sole3: CAU_HINH.haoHut + 2, cheo: CAU_HINH.haoHut + 5, xuongca: CAU_HINH.haoHut + 7 };
 var TEN_RON = { cung: 'Cùng màu', trang: 'Trắng', xam: 'Xám', den: 'Đen' };
-var DS = [], THEO = {}, BO_HANG = [], ANH = {}, TK = null, cheDo = 'phong', dsAnh = [], iAnh = 0, chiAnh = false, bv, phong = 'khach', vung = 'nen', vong = 0, hien = 9, goi = [], loai = 'tat', goiChon = 0, tinhTien = false;
+var DS = [], THEO = {}, MA_AN = {}, BO_HANG = [], ANH = {}, TK = null, cheDo = 'phong', dsAnh = [], iAnh = 0, chiAnh = false, bv, phong = 'khach', vung = 'nen', vong = 0, hien = 9, goi = [], loai = 'tat', goiChon = 0, tinhTien = false;
 var BO = { khach: {}, ngu: {}, bep: {}, tam: {}, vuon: {} }, M2 = { khach: {}, ngu: {}, bep: {}, tam: {}, vuon: {} };
 
 /* ---------- tiện ích ---------- */
@@ -61,6 +61,9 @@ function chuMen(g) { return { 'BÓNG': 'men bóng', 'MỜ': 'men mờ', 'DOUBLE_
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 var hen; function bao(t) { var b = $('bao'); b.textContent = t; b.hidden = false; clearTimeout(hen); hen = setTimeout(function () { b.hidden = true; }, 3200); }
 function tim(ma) { return THEO[ma] || DS.find(function (g) { return g.ma.indexOf(ma) === 0; }) || null; }
+// Mã bỏ đuôi: 3060SNOW001-H+ và 3060SNOW001, 60120LANGBIANG005-FP-H+ và 60120LANGBIANG005FP-H+ coi như cùng gốc
+function boDuoi(m) { return String(m).toUpperCase().replace(/[\s_-]+/g, '').replace(/H\+$/, '').replace(/FP$/, ''); }
+function timDuoi(ma) { var k = boDuoi(ma); return k ? DS.filter(function (g) { return boDuoi(g.ma) === k; }) : []; }
 function nho(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('pg_' + k)); localStorage.setItem('pg_' + k, JSON.stringify(v)); return true; } catch (e) { return v === undefined ? null : false; } }
 function tenVung(p, v) { return VUNG[p].find(function (x) { return x[0] === v; })[1]; }
 
@@ -755,7 +758,7 @@ function moBaoGia(ghiDe) {
   ghiDe = ghiDe && ghiDe.dongPhoi ? ghiDe : null;
   var tai = window.BaoGia ? Promise.resolve() : new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'bao-gia.js'; s.onload = ok; s.onerror = function () { s.remove(); loi(); }; document.head.appendChild(s); });
   tai.then(function () {
-    BaoGia.mo(Object.assign({ tk: TK, nv: nvBG(TK), ds: DS.filter(function (g) { return g.gia; }), tim: function (m) { return THEO[m] || null; }, timGan: tim, tenSP: tenSP, anhPhoi: anhPhoi, anhTheoMa: anhTheoMa, phieuGiao: moPhieuGiao,
+    BaoGia.mo(Object.assign({ tk: TK, nv: nvBG(TK), ds: DS.filter(function (g) { return g.gia; }), tim: function (m) { return THEO[m] || null; }, timGan: tim, timDuoi: timDuoi, maAn: function (m) { return !!MA_AN[m] && !THEO[m]; }, tenSP: tenSP, anhPhoi: anhPhoi, anhTheoMa: anhTheoMa, phieuGiao: moPhieuGiao,
       dongPhoi: dongPhoiBG,
       phoi: function () { return { p: phong, b: nen1(BO[phong]), c: CACH[phong] || '', m2: M2[phong] || {} }; },
       moPhoi: function (s) { if (s && s.mt) return moMatTien(s.mt); if (!s || !VUNG[s.p]) return; phong = s.p; BO[phong] = mo1(s.b, phong, true); M2[phong] = s.m2 || {}; if (PHONG_CACH[s.c]) CACH[phong] = s.c; ghimBo(phong); cheDo = 'phong'; vung = 'nen'; doi(true); } }, ghiDe || {}));
@@ -961,6 +964,7 @@ function apSheet(ds, t) {
   var h = docCsv(t), theo = {}, an = {}, ma = function (x) { return (x || '').trim().replace(/\s+/g, '_'); };
   ds.forEach(function (g) { theo[g.ma] = g; });
   h.slice(1).forEach(function (r) {
+    if (/x/i.test(r[8] || '')) MA_AN[(r[0] || '').trim().toUpperCase()] = 1;
     var g = theo[(r[0] || '').trim()]; if (!g) return;
     if (/x/i.test(r[8] || '')) { an[g.ma] = 1; return; }
     var gia = +String(r[1] || '').replace(/[^\d]/g, ''), rong = +r[2], dai = +r[3];
