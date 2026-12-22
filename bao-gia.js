@@ -301,7 +301,7 @@ function lap() {
     '<fieldset><legend>Ảnh phối và ghi chú</legend><div class="bg-hang" style="margin:0 0 8px"><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-anh style="width:auto"' + (BG.anh || BG.khongAnh !== 1 ? ' checked' : '') + '> Kèm ảnh phối (tự lát theo các mã báo giá)</label><button class="chip2" data-chupl="1">Dựng lại ảnh phối</button></div><label>Ghi chú (mỗi dòng một ý)<textarea data-k="ghiChu">' + esc(BG.ghiChu) + '</textarea></label><div class="bg-2" style="margin-top:8px"><label>Số báo giá<input data-k="so" value="' + esc(BG.so) + '"></label><label>Hiệu lực (ngày)<input type="number" min="1" max="90" data-k="hieuLuc" value="' + esc(BG.hieuLuc) + '"></label></div></fieldset>' +
     '<fieldset><legend>Nhân viên tư vấn</legend><div class="bg-2"><label style="position:relative">Họ và tên<input data-k="nv.ten" value="' + esc(BG.nv.ten) + '" autocomplete="off" placeholder="Gõ tên, ví dụ Lam"><div class="bg-goiy" hidden></div></label><label>Zalo / Điện thoại<input data-k="nv.sdt" value="' + esc(BG.nv.sdt) + '" inputmode="tel"></label></div></fieldset></div>' +
     '<div class="bg-xem"><div class="co"></div></div>';
-  d.querySelector('footer').innerHTML = '<span class="tb" aria-live="polite"></span><button data-luu="1">Lưu</button><button data-moi="1">Báo giá mới</button><button data-xls="1">Xuất Excel</button><button data-pdf="1">Xuất PDF</button><button class="chinh" data-jpg="1">Gửi ảnh Zalo</button>';
+  d.querySelector('footer').innerHTML = '<span class="tb" aria-live="polite"></span><button data-luu="1">Lưu</button><button data-moi="1">Báo giá mới</button><button data-pgh="1">Lập phiếu giao</button><button data-xls="1">Xuất Excel</button><button data-pdf="1">Xuất PDF</button><button class="chinh" data-jpg="1">Gửi ảnh Zalo</button>';
   veDong(); veXem();
 }
 function veDong() {
@@ -341,6 +341,8 @@ function luuVa2(xuat) {
   tb(xuat === 'jpg' ? 'Đang tạo ảnh báo giá…' : 'Đang tạo tệp ' + (xuat === 'pdf' ? 'PDF' : 'Excel') + '…');
   (xuat === 'pdf' ? xuatPDF(bg) : xuat === 'jpg' ? xuatAnh(bg) : xuatExcel(bg)).then(function (f) { tb('Đã tạo ' + f.name); return giao(f); }, function (e) { boDan(); console.error(e); tb(e && e.message ? e.message : 'Chưa tạo được tệp, thử lại giúp mình.'); });
 }
+// Chuyển khách, mã gạch, số m² và giá sau giảm sang phiếu giao hàng (phieu-giao.js), không phải nhập lại
+function phieuGiao(bg) { O.phieuGiao({ khach: bg.khach, dong: tinhBG(bg).dong.filter(function (x) { return !x.thieu; }).map(function (x) { return { ma: x.ma, m2: x.m2, gia: x.giaSau }; }) }); }
 function lichSuVe() {
   d.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === 'ls'); });
   d.querySelector('footer').innerHTML = '<span class="tb" aria-live="polite"></span><button class="chinh" data-tab="lap">Quay lại lập báo giá</button>';
@@ -348,13 +350,14 @@ function lichSuVe() {
   var ve = function (r) {
     if (!d) return; var l = r.l;
     th.innerHTML = '<div class="bg-ls">' + (r.may ? '' : '<p style="color:#8A7B62;font-size:12.5px;margin:0 0 10px">Đang hiện lịch sử lưu trên máy này.</p>') + (l.map(function (x, i) {
-      return '<article><div class="h" style="' + (x.anh ? 'background-image:url(' + x.anh + ')' : '') + '"></div><div><b>' + esc(x.so) + ' · ' + esc(x.khach.ten) + '</b><br><small>' + ngayVN(x.ngay) + (x.khach.diaChi ? ' · ' + esc(x.khach.diaChi) : '') + ' · ' + x.dong.length + ' mã</small><br><b style="color:#5E3E10">' + so(x.tong) + ' đ</b></div><div class="n"><button class="chip2" data-mo="' + i + '">Mở lại</button>' + (x.phoi ? '<button class="chip2" data-mophoi="' + i + '">Xem phối</button>' : '') + '<button class="chip2" data-lpdf="' + i + '">PDF</button><button class="chip2" data-lxls="' + i + '">Excel</button><button class="chip2" data-ljpg="' + i + '">Ảnh Zalo</button><button class="chip2" data-xoa="' + i + '" style="color:#B04040">Xoá</button></div></article>';
+      return '<article><div class="h" style="' + (x.anh ? 'background-image:url(' + x.anh + ')' : '') + '"></div><div><b>' + esc(x.so) + ' · ' + esc(x.khach.ten) + '</b><br><small>' + ngayVN(x.ngay) + (x.khach.diaChi ? ' · ' + esc(x.khach.diaChi) : '') + ' · ' + x.dong.length + ' mã</small><br><b style="color:#5E3E10">' + so(x.tong) + ' đ</b></div><div class="n"><button class="chip2" data-mo="' + i + '">Mở lại</button>' + (x.phoi ? '<button class="chip2" data-mophoi="' + i + '">Xem phối</button>' : '') + '<button class="chip2" data-lpdf="' + i + '">PDF</button><button class="chip2" data-lxls="' + i + '">Excel</button><button class="chip2" data-ljpg="' + i + '">Ảnh Zalo</button><button class="chip2" data-lpgh="' + i + '">Phiếu giao</button><button class="chip2" data-xoa="' + i + '" style="color:#B04040">Xoá</button></div></article>';
     }).join('') || '<p>Chưa có báo giá nào.</p>') + '</div>';
     th.onclick = function (e) {
-      var b = e.target.closest('button'); if (!b) return; var x = l[+(b.dataset.mo || b.dataset.mophoi || b.dataset.lpdf || b.dataset.lxls || b.dataset.ljpg || b.dataset.xoa)]; if (!x) return;
+      var b = e.target.closest('button'); if (!b) return; var x = l[+(b.dataset.mo || b.dataset.mophoi || b.dataset.lpdf || b.dataset.lxls || b.dataset.ljpg || b.dataset.lpgh || b.dataset.xoa)]; if (!x) return;
       if (b.dataset.mo != null) { BG = JSON.parse(JSON.stringify(x)); BG.dong = BG.dong.map(doiCu); BG.dong.push({ ma: '', m2: '', ck: 0 }); th.onclick = null; lap(); }
       else if (b.dataset.mophoi != null) { O.moPhoi(x.phoi); dong(); }
       else if (b.dataset.lpdf != null || b.dataset.lxls != null || b.dataset.ljpg != null) { if (b.dataset.ljpg != null) moDan(); tb('Đang tạo tệp…'); (b.dataset.lpdf != null ? xuatPDF(x) : b.dataset.ljpg != null ? xuatAnh(x) : xuatExcel(x)).then(function (f) { tb('Đã tạo ' + f.name); return giao(f); }, function (e) { boDan(); tb(e && e.message || 'Chưa tạo được tệp.'); }); }
+      else if (b.dataset.lpgh != null) phieuGiao(x);
       else if (b.dataset.xoa != null && confirm('Xoá báo giá ' + x.so + ' của ' + x.khach.ten + '?')) { ghiMay(dsMay().filter(function (y) { return y.so !== x.so; })); hoiMay('xoaBG', { so: x.so }); l.splice(l.indexOf(x), 1); ve({ l: l, may: r.may }); }
     };
   };
@@ -381,6 +384,7 @@ function ganSuKien() {
     else if (b.dataset.bo != null) { BG.dong.splice(+b.dataset.bo, 1); if (!BG.dong.length) BG.dong.push({ ma: '', m2: '', ck: 0 }); veDong(); xemSau(); anhSau(); }
     else if (b.dataset.phoi) { var co = BG.dong.filter(function (x) { return x.ma; }); O.dongPhoi().forEach(function (x) { if (!co.some(function (y) { return y.ma === x.ma; })) co.push(doiCu({ ma: x.ma, thung: x.thung, ck: nho('ck') || 0 })); }); co.push({ ma: '', m2: '', ck: nho('ck') || 0 }); BG.dong = co; veDong(); xemSau(); anhSau(); }
     else if (b.dataset.chupl) { d.querySelector('[data-anh]').checked = true; damBaoAnh(true); }
+    else if (b.dataset.pgh) phieuGiao(BG);
     else if (b.dataset.luu) luuVa();
     else if (b.dataset.pdf) luuVa('pdf');
     else if (b.dataset.xls) luuVa('xls');

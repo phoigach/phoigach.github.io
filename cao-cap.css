@@ -24,8 +24,8 @@
 .cao-cap .tron svg{width:18px;height:18px}
 .cao-cap .tron .so{background:var(--vang)}
 .cao-cap #chu-tk{background:var(--the-2);color:var(--vang-sang);border:1px solid var(--ke-2);font-size:14px}
-.cao-cap #nut-cai,.cao-cap #nut-bg{height:38px;border:1px solid var(--ke-2);background:none;color:var(--chu);font-weight:500;font-size:13px}
-.cao-cap #nut-cai:hover,.cao-cap #nut-bg:hover{background:var(--o)}
+.cao-cap #nut-cai,.cao-cap #nut-bg,.cao-cap #nut-pgh{height:38px;border:1px solid var(--ke-2);background:none;color:var(--chu);font-weight:500;font-size:13px}
+.cao-cap #nut-cai:hover,.cao-cap #nut-bg:hover,.cao-cap #nut-pgh:hover{background:var(--o)}
 .cao-cap .nhan-cc{display:inline-flex}
 
 /* ---- khối, tiêu đề mục: phẳng, chữ nhỏ in hoa như bảng điều khiển ---- */
@@ -258,7 +258,7 @@
 .cao-cap.sang .logo b{color:#1E1D1B;font-family:"Playfair Display",Georgia,serif}
 .cao-cap.sang #chu-tk{background:#1E1D1B;color:#F3F0EA;border:0}
 .cao-cap.sang .tron{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.cao-cap.sang #nut-cai,.cao-cap.sang #nut-bg{background:#fff}
+.cao-cap.sang #nut-cai,.cao-cap.sang #nut-bg,.cao-cap.sang #nut-pgh{background:#fff}
 .cao-cap.sang #b3,.cao-cap.sang #tab-cc,.cao-cap.sang #b1,.cao-cap.sang #b2,.cao-cap.sang #goi-khoi,.cao-cap.sang #tien-khoi{background:#FAF8F4!important}
 .cao-cap.sang .buoc,.cao-cap.sang .the-k{background:#fff}
 .cao-cap.sang #khung,.cao-cap.sang #anh-that{background:#E9E4DB}
@@ -298,4 +298,7 @@
 .cao-cap #nut-sang .mat-trang{display:none}
 .cao-cap.sang #nut-sang .mat-troi{display:none}
 .cao-cap.sang #nut-sang .mat-trang{display:block}
-@media(max-width:560px){.cao-cap body>header{gap:5px}.cao-cap .tron,.cao-cap #nut-cai,.cao-cap #nut-bg,.cao-cap #chu-tk{width:34px;height:34px;padding:0;justify-content:center}.cao-cap .logo b{font-size:17px}.cao-cap .logo .dau-logo{width:28px;height:28px}}
+@media(max-width:560px){.cao-cap body>header{gap:5px}.cao-cap .tron,.cao-cap #nut-cai,.cao-cap #nut-bg,.cao-cap #nut-pgh,.cao-cap #chu-tk{width:34px;height:34px;padding:0;justify-content:center}.cao-cap .logo b{font-size:17px}.cao-cap .logo .dau-logo{width:28px;height:28px}}
+/* Thêm nút Phiếu giao: màn hẹp chỉ hiện hình xe, điện thoại nhỏ ẩn chữ tên app cho khỏi cụt */
+@media(max-width:1640px){#nut-pgh span{display:none}.cao-cap #menu button{padding:8px 10px}}
+@media(max-width:480px){.cao-cap body>header:has(#nut-pgh:not([hidden])) .logo span{display:none}}
