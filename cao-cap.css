@@ -299,6 +299,12 @@
 .cao-cap.sang #nut-sang .mat-troi{display:none}
 .cao-cap.sang #nut-sang .mat-trang{display:block}
 @media(max-width:560px){.cao-cap body>header{gap:5px}.cao-cap .tron,.cao-cap #nut-cai,.cao-cap #nut-bg,.cao-cap #nut-pgh,.cao-cap #chu-tk{width:34px;height:34px;padding:0;justify-content:center}.cao-cap .logo b{font-size:17px}.cao-cap .logo .dau-logo{width:28px;height:28px}}
-/* Thêm nút Phiếu giao: màn hẹp chỉ hiện hình xe, điện thoại nhỏ ẩn chữ tên app cho khỏi cụt */
-@media(max-width:1640px){#nut-pgh span{display:none}.cao-cap #menu button{padding:8px 10px}}
-@media(max-width:480px){.cao-cap body>header:has(#nut-pgh:not([hidden])) .logo span{display:none}}
+/* Nút Phiếu giao luôn có chữ. Màn vừa thu gọn thực đơn và chữ nút Cài app để đủ chỗ; điện thoại ẩn chữ tên app */
+@media(max-width:1640px){.cao-cap #menu button{padding:8px 10px}}
+@media(max-width:1430px){.cao-cap #menu button{padding:8px 7px;gap:5px}}
+@media(max-width:1500px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #nut-cai span{display:none}}
+@media(max-width:560px){.cao-cap #nut-pgh{width:auto;padding:0 9px;gap:4px;font-size:11.5px;font-weight:600}.cao-cap #nut-pgh svg{width:16px;height:16px}}
+.cao-cap #nut-pgh span{display:inline}
+@media(max-width:400px){.cao-cap #nut-pgh svg{display:none}}
+@media(max-width:380px){.cao-cap body>header:has(#nut-pgh:not([hidden])){gap:4px}.cao-cap #nut-pgh{padding:0 7px;font-size:11px}}
+@media(max-width:680px){.cao-cap body>header:has(#nut-pgh:not([hidden])) .logo span{display:none}}
