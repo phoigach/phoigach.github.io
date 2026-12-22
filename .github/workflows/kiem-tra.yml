@@ -1,0 +1,24 @@
+# Tự kiểm tra app mỗi lần cập nhật và mỗi sáng 7:00 (giờ Việt Nam). Hỏng thì GitHub gửi email cho người đẩy bản đó.
+# Chỉ báo, không chặn: GitHub Pages vẫn đưa bản mới lên web.
+name: Kiểm tra app
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+  schedule: [{ cron: '0 0 * * *' }]
+permissions: { contents: read }
+concurrency: { group: "kiem-tra-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  kiem-tra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Tệp và dữ liệu
+        run: node kiem-tra/du-lieu.js
+      - name: Cài Chrome để thử
+        run: npm install --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
+      - name: Dùng thử app
+        run: node kiem-tra/trinh-duyet.js
