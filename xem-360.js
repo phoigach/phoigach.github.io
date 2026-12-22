@@ -29,28 +29,28 @@ var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0,
   pho: { ten: 'Mặt tiền nhà phố', R: [6.0, 12.0, 14.0], may: [3.0, 1.6, 5.0], nhin: [0, 0.2], ma: 'pho-3tang360' },
   // Nhà mẫu có 360° riêng (nha: 1): san = gốc mặt phẳng nền sân của ảnh mẫu, dai = dải ngang trên mặt tiền, mat = mặt phụ (bậc, trụ cổng)
   // m11: ảnh 360° tạo sẵn của chính căn nhà, gạch thay ở nền sân, tường trắng và dải điểm nhấn (tường đá bên phải giữ như ảnh)
-  m11: { ten: 'Nhà cấp 4 có sân, hoa văn quả trám', R: [6.4, 4.5, 8.7], may: [3.1, 1.6, 4.68], nhin: [0, -0.15], ma: 'm11-anh', nha: 1, san: [0.72, 7.22], sanK: 0.72, dai: [['nhan', 1.73, 2.28]] },
-  m14: { ten: 'Nhà cấp 4 có sân, khung viền nâu', R: [7.8, 4.5, 9.5], may: [4.0, 1.6, 5.29], nhin: [0, -0.15], ma: 'm14-anh', nha: 1, san: [0.4, 7.3], sanK: 1.25, dai: [['nhan', 1.38, 1.8]] },
+  m11: { ten: 'Nhà cấp 4 có sân, hoa văn quả trám', R: [6.4, 4.5, 8.7], may: [3.1, 1.6, 4.68], nhin: [0, -0.15], ma: 'm11-anh2', nha: 1, san: [0.72, 7.22], sanK: 0.72, dai: [['nhan', 1.73, 2.28]] },
+  m14: { ten: 'Nhà cấp 4 có sân, khung viền nâu', R: [7.8, 4.5, 9.5], may: [4.0, 1.6, 5.29], nhin: [0, -0.15], ma: 'm14-anh2', nha: 1, san: [0.4, 7.3], sanK: 1.25, dai: [['nhan', 1.38, 1.8]] },
   // m04: mặt tiền rộng trong ảnh 360° coi như mặt trụ tròn quanh chỗ đứng (trục 3)
-  m04: { ten: 'Nhà cấp 4 mái thái, cột đá nâu', R: [16.0, 5.0, 10.8], may: [8.0, 1.6, 4.83], nhin: [0, -0.1], ma: 'm04-anh', nha: 1, san: [0, 10.8],
+  m04: { ten: 'Nhà cấp 4 mái thái, cột đá nâu', R: [16.0, 5.0, 10.8], may: [8.0, 1.6, 4.83], nhin: [0, -0.1], ma: 'm04-anh2', nha: 1, san: [0, 10.8],
     mat: [['bac', 2, 2.42, 2, 12, 0, 0.15], ['bac', 1, 0.15, 2, 12, 2.16, 2.42], ['bac', 2, 2.16, 2, 12, 0.15, 0.3], ['bac', 1, 0.3, 2, 12, 1.88, 2.16], ['bac', 2, 1.88, 2, 12, 0.3, 0.45], ['bac', 1, 0.45, 2, 12, 0, 1.88],
       ['tuong', 3, 4.8, -4.8, -3.1, 0.91, 4.5], ['tuong', 3, 4.8, 0.9, 2.0, 0.91, 4.5], ['tuong', 3, 4.8, 3.0, 5.9, 0.91, 4.5], ['tuong', 3, 4.8, 5.9, 8.6, 0.91, 4.5],
       ['nhan', 3, 4.8, -4.8, -3.1, 0, 0.91], ['nhan', 3, 4.8, 0.9, 2.0, 0, 0.91], ['nhan', 3, 4.8, 3.0, 5.9, 0, 0.91], ['nhan', 3, 4.8, 5.9, 8.6, 0, 0.91],
       ['nhan', 3, 4.75, -6.0, -4.7, 0, 4.5], ['nhan', 3, 4.75, 1.9, 3.1, 0, 4.5]] },
-  m01: { ten: 'Nhà phố 3 tầng terrazzo', R: [20.0, 12.0, 20.0], may: [10.0, 2.33, 10.0], nhin: [0, 0.1], ma: 'm01-anh', nha: 1, san: [0, 20.0],
+  m01: { ten: 'Nhà phố 3 tầng terrazzo', R: [20.0, 12.0, 20.0], may: [10.0, 2.33, 10.0], nhin: [0, 0.1], ma: 'm01-anh2', nha: 1, san: [0, 20.0],
     mat: [['tuong', 3, 2.98, -3.0, 3.3, 0, 3.55], ['tuong', 3, 2.9, -2.8, 2.2, 3.5, 4.2], ['tuong', 3, 2.9, -2.65, 3.15, 6.6, 8.35], ['bac', 3, 2.7, -1.9, 2.3, 0, 0.3]] },
-  m02: { ten: 'Nhà phố 3 tầng đá trắng', R: [20.0, 12.0, 20.0], may: [10.0, 2.53, 10.0], nhin: [0, 0.1], ma: 'm02-anh', nha: 1, san: [0, 20.0],
+  m02: { ten: 'Nhà phố 3 tầng đá trắng', R: [20.0, 12.0, 20.0], may: [10.0, 2.53, 10.0], nhin: [0, 0.1], ma: 'm02-anh2', nha: 1, san: [0, 20.0],
     mat: [['tuong', 3, 2.93, -2.3, 2.95, 0, 3.6], ['tuong', 3, 2.93, -2.4, 3.05, 3.55, 6.2], ['tuong', 3, 2.93, -2.0, 2.35, 6.15, 9.5],
       ['nhan', 3, 2.9, -2.5, -1.9, 0, 9.5], ['nhan', 3, 2.9, 2.8, 3.4, 0, 3.7], ['bac', 3, 2.75, -1.4, 2.1, 0, 0.3]] },
-  m08: { ten: 'Nhà phố 3 tầng đá xám, khung terrazzo', R: [24.0, 20.0, 24.0], may: [12.0, 2.38, 12.0], nhin: [0, 0.1], ma: 'm08-anh', nha: 1, san: [0, 24.0],
+  m08: { ten: 'Nhà phố 3 tầng đá xám, khung terrazzo', R: [24.0, 20.0, 24.0], may: [12.0, 2.38, 12.0], nhin: [0, 0.1], ma: 'm08-anh2', nha: 1, san: [0, 24.0],
     mat: [['tuong', 3, 4.49, -3.55, 3.6, 0, 3.65], ['tuong', 3, 4.49, -3.55, 3.6, 4.2, 6.8], ['tuong', 3, 4.49, 1.0, 2.4, 8.7, 16],
       ['nhan', 3, 4.45, -4.05, 4.05, 3.5, 4.45], ['nhan', 3, 4.45, -3.7, 3.0, 6.6, 8.95],
       ['nhan', 3, 4.3, -5.6, -3.5, 0, 3.3], ['nhan', 3, 4.3, 4.3, 5.9, 0, 3.3], ['bac', 3, 4.3, -3.05, 2.85, 0, 0.3]] },
-  m12: { ten: 'Nhà cấp 4 có sân, khung viền đen', R: [6.0, 4.4, 6.5], may: [3.0, 1.6, 4.52], nhin: [0, -0.1], ma: 'm12-anh', nha: 1, san: [1.62, 4.61], sanK: 0.6,
+  m12: { ten: 'Nhà cấp 4 có sân, khung viền đen', R: [6.0, 4.4, 6.5], may: [3.0, 1.6, 4.52], nhin: [0, -0.1], ma: 'm12-anh2', nha: 1, san: [1.62, 4.61], sanK: 0.6,
     mat: [['nhan', 3, 4.5, -5.6, -0.8, 1.86, 2.31], ['nhan', 3, 4.5, -0.8, 4.0, 1.86, 2.31], ['nhan', 3, 4.5, 4.0, 5.2, 1.86, 2.31],
       ['tuong', 3, 4.5, -5.6, -0.8, -0.5, 1.86], ['tuong', 3, 4.5, -0.8, 4.0, -0.5, 1.86], ['tuong', 3, 4.5, 4.0, 5.2, -0.5, 1.86],
       ['tuong', 3, 4.5, -5.6, -0.8, 2.31, 6.0], ['tuong', 3, 4.5, -0.8, 4.0, 2.31, 6.0], ['tuong', 3, 4.5, 4.0, 5.2, 2.31, 6.0]] },
-  m13: { ten: 'Nhà cấp 4 có sân, ô vuông xám', R: [6.0, 4.4, 7.0], may: [3.0, 1.6, 5.73], nhin: [0, -0.1], ma: 'm13-anh', nha: 1, san: [1.5, 6.31], sanK: 0.55,
+  m13: { ten: 'Nhà cấp 4 có sân, ô vuông xám', R: [6.0, 4.4, 7.0], may: [3.0, 1.6, 5.73], nhin: [0, -0.1], ma: 'm13-anh2', nha: 1, san: [1.5, 6.31], sanK: 0.55,
     mat: [['bac', 3, 4.2, -4.4, 4.9, -0.3, 0.6], ['nhan', 3, 5.7, -9.4, -8.25, -0.5, 6.7], ['nhan', 3, 5.7, 6.18, 7.25, -0.5, 6.7],
       ['tuong', 3, 5.7, -8.4, -3.6, -0.5, 6.7], ['tuong', 3, 5.7, -3.6, 1.2, -0.5, 6.7], ['tuong', 3, 5.7, 1.2, 6.0, -0.5, 6.7], ['tuong', 3, 5.7, 6.0, 6.4, -0.5, 6.7]] },
   // m16: nhà vườn mái Thái sân rộng dựng 3D theo video mẫu, đứng giữa sân nhìn vào nhà; tấm thảm giữa sân, sảnh + bậc tam cấp, trụ cổng là mặt phụ
@@ -58,27 +58,27 @@ var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0,
     mat: [['tam', 1, 0.004, 6.5, 11.5, 9.0, 14.0], ['bac', 1, 0.45, 6.6, 11.4, 3.0, 6.0], ['bac', 1, 0.3, 6.4, 11.6, 6.0, 6.3], ['bac', 1, 0.15, 6.4, 11.6, 6.3, 6.6],
       ['bac', 2, 6.003, 6.4, 11.6, 0.3, 0.45], ['bac', 2, 6.303, 6.4, 11.6, 0.15, 0.3], ['bac', 2, 6.603, 6.4, 11.6, 0, 0.15],
       ['cot', 2, 19.399, 6.9, 7.5, 0, 2.6], ['cot', 2, 19.399, 10.5, 11.1, 0, 2.6], ['cot', 0, 7.501, 19.4, 20.0, 0, 2.6], ['cot', 0, 10.499, 19.4, 20.0, 0, 2.6]] },
-  m15: { ten: 'Sân lát caro sọc dài', R: [8.0, 4.4, 8.0], may: [4.0, 1.6, 4.0], nhin: [0, -0.1], mo0: 0.78, ma: 'm15-anh', nha: 1, san: [0, 8.0] },
-  m03: { ten: 'Nhà cấp 4 ốp xám, mảng gạch đỏ', R: [8.0, 4.4, 6.0], may: [4.0, 1.6, 2.0], nhin: [0, -0.1], ma: 'm03-anh', nha: 1, san: [0, 6.0], sanK: 0.5, gk: 2,
+  m15: { ten: 'Sân lát caro sọc dài', R: [8.0, 4.4, 8.0], may: [4.0, 1.6, 4.0], nhin: [0, -0.1], mo0: 0.78, ma: 'm15-anh2', nha: 1, san: [0, 8.0] },
+  m03: { ten: 'Nhà cấp 4 ốp xám, mảng gạch đỏ', R: [8.0, 4.4, 6.0], may: [4.0, 1.6, 2.0], nhin: [0, -0.1], ma: 'm03-anh2', nha: 1, san: [0, 6.0], sanK: 0.5, gk: 2,
     mat: [['bac', 3, 1.9, -1.2, 2.7, -0.2, 0.65], ['nhan', 3, 2.0, -3.2, -1.65, -0.5, 6.5], ['tuong', 3, 2.0, -1.65, 2.5, -0.5, 6.5]] },
-  m05: { ten: 'Nhà cấp 4 đá trắng, cột đá xám', R: [10.0, 4.4, 6.5], may: [5.0, 1.6, 3.3], nhin: [0, -0.1], ma: 'm05-anh', nha: 1, san: [0, 6.5],
+  m05: { ten: 'Nhà cấp 4 đá trắng, cột đá xám', R: [10.0, 4.4, 6.5], may: [5.0, 1.6, 3.3], nhin: [0, -0.1], ma: 'm05-anh2', nha: 1, san: [0, 6.5],
     mat: [['bac', 3, 1.35, -1.5, 2.4, -0.2, 0.9], ['nhan', 3, 3.3, -2.43, -1.49, -0.5, 5.0], ['nhan', 3, 3.3, 3.92, 4.78, -0.5, 5.0],
       ['tuong', 3, 3.3, -6.1, -1.3, -0.5, 5.0], ['tuong', 3, 3.3, -1.3, 3.5, -0.5, 5.0], ['tuong', 3, 3.3, 3.5, 5.1, -0.5, 5.0]] },
-  m07: { ten: 'Nhà cấp 4 terrazzo, đá đen vân vàng', R: [10.0, 4.4, 7.0], may: [5.0, 1.6, 3.6], nhin: [0, -0.1], ma: 'm07-anh', nha: 1, san: [0, 7.0],
+  m07: { ten: 'Nhà cấp 4 terrazzo, đá đen vân vàng', R: [10.0, 4.4, 7.0], may: [5.0, 1.6, 3.6], nhin: [0, -0.1], ma: 'm07-anh2', nha: 1, san: [0, 7.0],
     mat: [['bac', 3, 2.25, -1.7, 3.75, -0.2, 0.7], ['nhan', 3, 3.6, -1.7, -0.74, -0.5, 4.3], ['nhan', 3, 3.6, 0.2, 5.3, 3.6, 5.8], ['nhan', 3, 3.6, 3.68, 4.6, -0.5, 3.7],
       ['tuong', 3, 3.6, -6.2, -1.7, -0.5, 4.5]] },
-  m06: { ten: 'Nhà phố 2 tầng có sân trước', R: [6.0, 4.4, 6.0], may: [3.0, 1.6, 3.9], nhin: [0, -0.1], ma: 'm06-anh', nha: 1, san: [0.9, 4.4],
+  m06: { ten: 'Nhà phố 2 tầng có sân trước', R: [6.0, 4.4, 6.0], may: [3.0, 1.6, 3.9], nhin: [0, -0.1], ma: 'm06-anh2', nha: 1, san: [0.9, 4.4],
     mat: [['nhan', 3, 0.5, -1.212, -1.008, -0.5, 2.0], ['nhan', 3, 0.5, 0.994, 1.252, -0.5, 2.0],
       ['nhan', 3, 2.6, 2.07, 5.17, 0, 3.1], ['nhan', 3, 2.6, -4.29, -2.58, -0.5, 2.5],
       ['tuong', 3, 1.5, -1.63, 1.75, 2.86, 12.0, 2.67], ['tuong', 3, 4.0, -3.97, 3.18, -0.5, 4.96]] },
-  m09: { ten: 'Nhà phố 3 tầng đá đen', R: [6.0, 4.4, 4.5], may: [3.0, 1.6, 2.15], nhin: [0, -0.1], ma: 'm09-anh', nha: 1, san: [0, 2.7],
-    mat: [['bac', 2, 0.735, 1.63, 4.2, 0, 0.15], ['bac', 1, 0.15, 1.63, 4.2, 0.51, 0.735], ['bac', 2, 0.51, 1.63, 4.2, 0.15, 0.3], ['bac', 1, 0.3, 1.63, 4.2, 0, 0.51],
+  m09: { ten: 'Nhà phố 3 tầng đá đen', R: [6.0, 4.4, 4.5], may: [3.0, 1.6, 2.15], nhin: [0, -0.1], ma: 'm09-anh2', nha: 1, san: [0, 2.7],
+    mat: [['bac', 3, 1.45, -1.18, 1.08, 0, 0.54],
       ['nhan', 3, 2.15, -2.195, 2.28, 2.1, 2.42], ['tuong', 3, 2.15, -1.984, 1.984, -0.5, 2.1],
       ['nhan', 3, 1.0, -0.997, 0.815, 2.72, 3.02, 2.15], ['nhan', 3, 1.0, -0.997, 0.972, 6.19, 10.1, 2.15],
       ['nhan', 3, 1.0, -0.997, -0.844, 3.0, 6.2, 2.15], ['nhan', 3, 1.0, 0.859, 0.972, 3.3, 6.2, 2.15],
       ['tuong', 3, 1.0, -1.03, 1.07, 1.98, 10.1, 2.15]] },
-  m10: { ten: 'Nhà cấp 4 cổng trụ đá', R: [6.0, 4.4, 7.0], may: [3.0, 1.6, 5.5], nhin: [0, -0.1], ma: 'm10-anh2', nha: 1, san: [1.07, 5.55], sanK: 0.7,
-    mat: [['bac', 3, 4.05, -4.5, 4.4, -0.3, 0.62], ['cot', 3, 0.9, -2.41, -1.73, -0.5, 3.0], ['cot', 3, 0.9, 1.70, 2.35, -0.5, 3.0],
+  m10: { ten: 'Nhà cấp 4 cổng trụ đá', R: [6.0, 4.4, 7.0], may: [3.0, 1.6, 5.5], nhin: [0, -0.1], ma: 'm10-anh3', nha: 1, san: [1.07, 5.55], sanK: 0.7,
+    mat: [['bac', 3, 4.05, -4.5, 4.4, -0.3, 0.62], ['cot', 3, 0.56, -1.5, -1.07, 0, 2.48], ['cot', 3, 0.56, 1.05, 1.47, 0, 2.48],
       ['nhan', 3, 5.0, -8.0, -3.2, 2.15, 2.69], ['nhan', 3, 5.0, -3.2, 1.6, 2.15, 2.69], ['nhan', 3, 5.0, 1.6, 6.4, 2.15, 2.69], ['nhan', 3, 5.0, 6.4, 7.0, 2.15, 2.69],
       ['tuong', 3, 5.0, -8.0, -3.2, -0.5, 2.15], ['tuong', 3, 5.0, -3.2, 1.6, -0.5, 2.15], ['tuong', 3, 5.0, 1.6, 6.4, -0.5, 2.15], ['tuong', 3, 5.0, 6.4, 7.0, -0.5, 2.15],
       ['tuong', 3, 5.0, -8.0, -3.2, 2.69, 7.0], ['tuong', 3, 5.0, -3.2, 1.6, 2.69, 7.0], ['tuong', 3, 5.0, 1.6, 6.4, 2.69, 7.0], ['tuong', 3, 5.0, 6.4, 7.0, 2.69, 7.0]] } };
@@ -107,7 +107,7 @@ var MAU = '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;' +
   ' if(nhin.w>0.){float K=atan(nhin.z),lo=nhin.x+q.x*tl*K,la=clamp(nhin.y+q.y*K,-1.56,1.56);d=normalize(mix(normalize(d),vec3(sin(lo)*cos(la),sin(la),-cos(lo)*cos(la)),nhin.w));}' +
   ' vec3 t3=vec3((d.x>0.?R.x-c.x:-c.x)/d.x,(d.y>0.?R.y-c.y:-c.y)/d.y,(d.z>0.?R.z-c.z:-c.z)/d.z);' +
   // toạ độ trên từng mặt tính cho mọi điểm ảnh để vân gạch không bị gợn ở góc tường
-  ' float w=max(R.x,R.z);vec3 px=c+d*t3.x,pz=c+d*t3.z;vec3 dyP=normalize(d);float pLo=atan(dyP.x,-dyP.z),pLa=asin(clamp(dyP.y,-1.,1.));dyP=normalize(mix(dyP,normalize(vec3(pLo,pLa,-1.)),sanPh*nhin.w*smoothstep(2.6,2.,abs(pLo))));vec3 py=c+dyP*(-c.y/min(dyP.y,-1e-4));' +
+  ' float w=max(R.x,R.z);vec3 px=c+d*t3.x,pz=c+d*t3.z;vec3 dyP=normalize(d);float pLo=atan(dyP.x,-dyP.z),pLa=asin(clamp(dyP.y,-1.,1.));dyP=normalize(mix(dyP,normalize(vec3(pLo,pLa,-1.)),sanPh*nhin.w));vec3 py=c+dyP*(-c.y/min(dyP.y,-1e-4));' +
   ' vec2 us=vec2(py.x/R.x,py.z/R.z),ux=vec2((d.x>0.?px.z:R.z-px.z)/w,1.-px.y/R.y),uz=vec2((d.z>0.?R.x-pz.x:pz.x)/w,1.-pz.y/R.y);' +
   ' vec3 gs=texture(tN,us).rgb,gx=texture(tT,ux).rgb,gz=texture(tT,uz).rgb,g,m;' +
   // làm nét nhẹ lớp gạch: cộng phần chênh với bản mờ hơn một bậc, ron và vân gạch rõ hơn khi nhìn xa
@@ -115,13 +115,15 @@ var MAU = '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;' +
   ' if(t3.y<t3.x&&t3.y<t3.z){g=gs;m=s0;co=abs(n.y);b=bo.x;k=mp.x;am=1.1;}else{if(t3.x<t3.z){g=gx;co=abs(n.x);}else{g=gz;co=abs(n.z);}m=s1;b=bo.y;k=mp.y;am=.4;}' +
   // bóng góc: chỗ sàn gặp tường, góc hai tường và sát trần tối dần, phòng có chiều sâu
   ' vec3 pp=c+d*min(t3.x,min(t3.y,t3.z));vec3 kc=min(pp,R-pp);bool ns=t3.y<t3.x&&t3.y<t3.z;float k0=ns?min(kc.x,kc.z):min(t3.x<t3.z?kc.z:kc.x,pp.y);float k1=ns?1e3:R.y-pp.y;g*=1.-.2*exp(-k0/.09)-.1*exp(-k1/.07);' +
+  // kênh trong suốt của lớp ánh sáng < 0,9: chỗ này là nền sân thật (chân bậc, quanh chậu cây), không lấy gạch của mặt phụ
+  ' vec2 e=vec2(atan(n.x,-n.z)/6.2831853+.5,.5-asin(clamp(n.y,-1.,1.))/3.14159265);bool chiNen=textureLod(tS,e,0.).a<.9;' +
   // mặt phụ (bậc tam cấp, trụ cổng): mặt phẳng thẳng trục gần hơn nền sân và tường mặt tiền thì lấy gạch của mặt đó
   ' float te=min(d.y<0.?t3.y:1e9,d.z<0.?t3.z:1e9);for(int i=0;i<16;i++){if(i>=nE)break;int ax=int(eP[i].x);float t,a,bb;' +
+  // độ dốc vân gạch (dFdx, dFdy) tính trước khi loại điểm: mép mặt phụ không bị đứt thành nét đen
   // ax 3: mặt trụ tròn bán kính k quanh chỗ đứng (mặt tiền trong ảnh 360° chụp sẵn), a = độ dài cung tính từ hướng chính diện
-  '  if(ax==3){float rr=length(d.xz);if(rr<1e-4)continue;t=eP[i].y/rr;a=atan(d.x,-d.z)*eP[i].y;bb=(c+d*t).y;}else{float dd=d[ax];if(abs(dd)<1e-5)continue;t=(eP[i].y-c[ax])/dd;vec3 p=c+d*t;a=p[ax==0?2:0];bb=p[ax==1?2:1];}if(t<=0.||t>=te)continue;' +
-  '  if(a<eP[i].z||a>eP[i].w||bb<eQ[i].x||bb>eQ[i].y)continue;te=t;float fb=(bb-eQ[i].x)/(eQ[i].y-eQ[i].x);g=texture(tE,eT[i].xy+vec2((a-eP[i].z)/(eP[i].w-eP[i].z),ax==1?fb:1.-fb)*eT[i].zw).rgb;' +
+  '  if(ax==3){float rr=max(length(d.xz),1e-4);t=eP[i].y/rr;a=atan(d.x,-d.z)*eP[i].y;bb=(c+d*t).y;}else{float dd=d[ax];if(abs(dd)<1e-5)dd=1e-5;t=(eP[i].y-c[ax])/dd;vec3 p=c+d*t;a=p[ax==0?2:0];bb=p[ax==1?2:1];}float fb=(bb-eQ[i].x)/(eQ[i].y-eQ[i].x);vec2 v=eT[i].xy+vec2((a-eP[i].z)/(eP[i].w-eP[i].z),ax==1?fb:1.-fb)*eT[i].zw,vx=dFdx(v),vy=dFdy(v);if(chiNen||t<=0.||t>=te)continue;' +
+  '  if(a<eP[i].z||a>eP[i].w||bb<eQ[i].x||bb>eQ[i].y)continue;te=t;g=textureGrad(tE,v,vx,vy).rgb;' +
   '  bool nm=ax==1;m=nm?s0:s1;co=ax==3?length(n.xz):abs(n[ax]);b=eQ[i].z;k=nm?mp.x:mp.y;am=nm?1.1:.4;}' +
-  ' vec2 e=vec2(atan(n.x,-n.z)/6.2831853+.5,.5-asin(clamp(n.y,-1.,1.))/3.14159265);' +
   ' vec3 S=textureLod(tS,e,0.).rgb,P=textureLod(tP,e,0.).rgb;vec4 D=textureLod(tD,e,0.);' +
   ' g*=sang(S,m)*(1.+.07*step(.6,netNgoai));float x=1.-co;float F=b*(.34+.6*x*x*x*x);float lg=max(g.r,max(g.g,g.b));vec3 y=(P-k)*F;y*=mix(vec3(1.35),vec3(mix(.35,am,smoothstep(.25,.75,lg))),step(y,vec3(0.)));g=g*(1.-.1*b)+y;' +
   ' float mx=max(g.r,max(g.g,g.b));if(mx>.9255)g*=(1.-.0745*exp((.9255-mx)/.0745))/mx;' +
@@ -141,11 +143,12 @@ function Xem(P, cv) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); var a = gl.getAttribLocation(ct, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   var self = this; ['R', 'c', 's0', 's1', 'nhin', 'bo', 'mp', 'tl', 'hk', 'sanPh', 'nE', 'eP', 'eQ', 'eT'].forEach(function (k) { self.U[k] = gl.getUniformLocation(ct, k); });
   this.T = ['tS', 'tP', 'tD', 'tN', 'tT', 'tE'].map(function (k, i) { gl.uniform1i(gl.getUniformLocation(ct, k), i); return gl.createTexture(); });
-  gl.uniform3fv(this.U.R, P.R); gl.uniform3fv(this.U.c, P.may); gl.uniform1f(this.U.netNgoai, P.ma === 'm15-anh' ? 0.78 : 0.45); this.dh = gl.getExtension('EXT_texture_filter_anisotropic'); this.manh = manh(gl);
+  gl.uniform3fv(this.U.R, P.R); gl.uniform3fv(this.U.c, P.may); gl.uniform1f(this.U.netNgoai, P.ma === 'm15-anh2' ? 0.78 : 0.45); this.dh = gl.getExtension('EXT_texture_filter_anisotropic'); this.manh = manh(gl);
 }
 Xem.prototype.nap = function (i, im, gach) {
   var gl = this.gl; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.T[i]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i === 2);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gach ? gl.CLAMP_TO_EDGE : gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); var g360 = i === 3 && ANH360(this.P); // nền ảnh 360°: ra ngoài tấm gạch thì lát tiếp (soi gương), không kéo dài hàng cuối thành sọc
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, g360 ? gl.MIRRORED_REPEAT : gach ? gl.CLAMP_TO_EDGE : gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, g360 ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gach ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (gach) { gl.generateMipmap(gl.TEXTURE_2D); if (this.dh) gl.texParameterf(gl.TEXTURE_2D, this.dh.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(NHE ? 8 : 16, gl.getParameter(this.dh.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); }
 };
 // Tải ảnh phòng rồi lấy trung bình ánh sáng, phản chiếu trên phần gạch nhìn thấy
@@ -192,7 +195,7 @@ Xem.prototype.lat = function (san, ds) {
 };
 // Nhà mẫu: tấm gạch nền, tường vẽ sẵn theo cách phối của màn mặt tiền (kiểu lát, khung viền, dải điểm nhấn); mặt phụ ghép một tấm
 Xem.prototype.latVe = function (loai, f, gb) {
-  var self = this, R = this.P.R, w = (loai === 'nen' ? R[0] : Math.max(R[0], R[2])) * 1000, luot = this['l' + loai] = (this['l' + loai] || 0) + 1, sanM15 = this.P.ma === 'm15-anh', canhCong = ANH360(this.P) || this.P.laNgoai, s = loai === 'phu' ? (NHE ? 0.25 : 0.4) : Math.min(NHE ? (canhCong ? 0.48 : 0.3) : (canhCong ? 0.75 : 0.55), (NHE ? (canhCong ? 5600 : 2400) : (canhCong ? 7600 : 4600)) / w);
+  var self = this, R = this.P.R, w = (loai === 'nen' ? R[0] : Math.max(R[0], R[2])) * 1000, luot = this['l' + loai] = (this['l' + loai] || 0) + 1, sanM15 = this.P.ma === 'm15-anh2', canhCong = ANH360(this.P) || this.P.laNgoai, s = loai === 'phu' ? (NHE ? 0.25 : 0.4) : Math.min(NHE ? (canhCong ? 0.48 : 0.3) : (canhCong ? 0.75 : 0.55), (NHE ? (canhCong ? 5600 : 2400) : (canhCong ? 7600 : 4600)) / w);
   return f(loai, this.P, s).then(function (r) {
     if (luot !== self['l' + loai] || self.dong) return; var gl = self.gl;
     if (loai !== 'phu') { self.nap(loai === 'nen' ? 3 : 4, r, true); r.width = r.height = 1; var sn = loai === 'nen'; self['b' + sn] = bong(gb); gl.uniform2f(self.U.bo, self.btrue || 0, (self.bfalse || 0) * 0.8); return self.ve(); }
@@ -222,10 +225,12 @@ Xem.prototype.ve = function () {
     var lim = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), W = Math.round(cv.clientWidth * r), H = Math.round(cv.clientHeight * r), sc = Math.min(1, lim / Math.max(W, H)); W = Math.round(W * sc); H = Math.round(H * sc); if (!W || !H) return;
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } gl.viewport(0, 0, W, H);
     var tl = W / H; if (self.dauGoc) { self.dauGoc = 0; self.mo = Math.max(0.3, Math.min(Math.tan(Math.PI * 54 / 180) / tl, Math.tan(Math.PI * 43 / 180)) / Math.tan(Math.min((self.P.goc || 2.3) / tl, 1.2))); }
-    var rong = Math.tan(Math.PI * 54 / 180) / self.mo, cao = Math.min(rong / tl, Math.tan(Math.PI * 43 / 180) / self.mo), e = self.hk || 0; self.k = cao; self.tl = tl; cao = cao + (Math.max(3, 3 / tl) - cao) * e; gl.uniform1f(self.U.hk, e);
+    var rong = Math.tan(Math.PI * 54 / 180) / self.mo, cao = Math.min(rong / tl, Math.tan(Math.PI * 43 / 180) / self.mo), e = self.hk || 0; self.k = cao; self.tl = tl; if (ANH360(self.P) && self.P.phang !== 0) self.giuKhung(cao); cao = cao + (Math.max(3, 3 / tl) - cao) * e; gl.uniform1f(self.U.hk, e);
     self.w = e ? 0 : self.phang(); gl.uniform4f(self.U.nhin, self.yaw, self.pit, cao, self.w); gl.uniform1f(self.U.sanPh, self.P.sanPh != null ? self.P.sanPh : window.__sanPh != null ? window.__sanPh : 1); gl.uniform1f(self.U.tl, tl); gl.drawArrays(gl.TRIANGLES, 0, 3); if (self.sauVe) self.sauVe();
   });
 };
+// Ảnh 360° nhà mẫu: mép dưới, mép trên khung hình không vượt quá đỉnh cầu (vượt là nền gạch bị kéo thành sọc)
+Xem.prototype.giuKhung = function (cao) { var K = Math.atan(cao), d = K - 1.3, t = 1.5 - K; this.pit = d > t ? (d + t) / 2 : Math.max(d, Math.min(t, this.pit)); };
 // Ảnh khổ ngang đúng hướng đang nhìn (cho khung Zalo): điện thoại xem khổ đứng vẫn ra ảnh rộng, thấy cả nền lẫn tường
 Xem.prototype.khung = function (W, H) {
   var gl = this.gl, cv = this.cv, w0 = cv.width, h0 = cv.height, tl = W / H, k = document.createElement('canvas'); k.width = cv.width = W; k.height = cv.height = H;
