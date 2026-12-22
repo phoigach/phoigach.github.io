@@ -1,9 +1,9 @@
 // Ảnh phối sẵn (anh-phoi/), ảnh mặt gạch (anh-gach/), ảnh phong cách: giữ lại sau lần xem đầu, mỗi ngày hỏi lại mạng một lần xem ảnh có được sửa không.
-// Đổi số bản mỗi khi sửa app. Trang và dữ liệu: lấy mạng trước, mất mạng thì dùng bản đã lưu. Ảnh gạch: giữ lại sau lần xem đầu.
-var BAN = 'phoi-gach-108', ANH = 'phoi-gach-anh';
+// Đổi số bản mỗi khi sửa app. Trang và dữ liệu: mở từ bản đã lưu, không chờ mạng. Ảnh gạch: giữ lại sau lần xem đầu.
+var BAN = 'phoi-gach-109', ANH = 'phoi-gach-anh';
 // Ảnh phòng để riêng, ra bản mới không phải tải lại. Thay ảnh phòng trùng tên tệp thì tăng số ở cuối.
 var ANH_PHONG = 'phoi-gach-phong-1';
-var TEP = ['./', 'index.html', 'cao-cap.css', 'bo-chon.css', 'cau-hinh.js', 'du-lieu.js', 'tai-khoan.js', 'dang-nhap.js', 've-phong.js', 'dai-vien.js', 'bao-gia.js', 'phieu-giao.js', 'goi-y.js', 'xem-360.js', 'xem.html', 'mat-tien.js', 'mat-tien-canh.js', 'mat-tien-man.js', 'xem-mt.html', 'app.js', 'tro-ly.js', 'tro-ly.webp', 'gach.json', 'anh-phoi.json', 'anh-gui.json', 'icon-192.png', 'manifest.webmanifest'];
+var TEP = ['./', 'index.html', 'cao-cap.css', 'bo-chon.css', 'dien-thoai.css', 'dien-thoai.js', 'cau-hinh.js', 'du-lieu.js', 'tai-khoan.js', 'dang-nhap.js', 've-phong.js', 'dai-vien.js', 'bao-gia.js', 'phieu-giao.js', 'goi-y.js', 'xem-360.js', 'xem.html', 'mat-tien.js', 'mat-tien-canh.js', 'mat-tien-man.js', 'xem-mt.html', 'app.js', 'tro-ly.js', 'tro-ly.webp', 'gach.json', 'anh-phoi.json', 'anh-gui.json', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(BAN).then(function (c) { return c.addAll(TEP.map(function (t) { return new Request(t, { cache: 'no-cache' }); })); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.map(function (x) { if (x.indexOf('phoi-gach-') === 0 && x !== BAN && x !== ANH && x !== ANH_PHONG) return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 // Ảnh đã lưu: hiện ngay bản trong máy cho nhanh. Bản lưu đã quá 1 ngày thì hỏi lại mạng ở phía sau
@@ -33,16 +33,26 @@ function anhLuu(e, ten, toiDa, boQuery) {
     });
   });
 }
+// Trang, mã và dữ liệu của app: đã lưu trong máy thì mở ngay, không chờ mạng. Mọi tệp cùng một bản (BAN) nên không lẫn cũ mới.
+// Ra bản mới: trình duyệt thấy sw.js đổi thì tải trọn bản mới ở phía sau, trang tự mở lại nếu khách chưa thao tác (xem cuối app.js).
+// Vì vậy sửa bất kỳ tệp nào cũng PHẢI tăng BAN, không thì máy khách giữ mãi tệp cũ.
+function tepApp(e) {
+  return caches.open(BAN).then(function (c) {
+    return c.match(e.request, { ignoreSearch: true }).then(function (r) {
+      return r || fetch(e.request, { cache: 'no-cache' }).then(function (m) { if (m.ok) c.put(e.request, m.clone()); return m; });
+    });
+  });
+}
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url); if (e.request.method !== 'GET') return;
   // Ảnh phòng dựng sẵn: giữ lại sau lần xem đầu, khỏi hỏi mạng mỗi lần đổi phòng
   if (u.origin === location.origin && /\/phong(-360)?\/[^/]+\.webp$/.test(u.pathname)) {
     e.respondWith(anhLuu(e, ANH_PHONG, 600, true));
   } else if (u.origin === location.origin && /\/(anh-phoi|anh-gach|anh-gach-hd|phong-cach|phong-cach-lon|mat-tien)\//.test(u.pathname)) {
-    e.respondWith(anhLuu(e, ANH, 1500, false));
+    e.respondWith(anhLuu(e, ANH, 2500, false));
   } else if (u.pathname.indexOf('/anh/face/') >= 0) {
     e.respondWith(caches.open(ANH).then(function (c) { return c.match(u.href).then(function (r) { return r || fetch(u.href, { mode: 'cors' }).then(function (m) { if (m.ok) c.put(u.href, m.clone()); return m; }); }); }));
   } else if (u.origin === location.origin) {
-    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(function (m) { if (m.ok) { var b = m.clone(); caches.open(BAN).then(function (c) { c.put(e.request, b); }); } return m; }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); }));
+    e.respondWith(tepApp(e));
   }
 });

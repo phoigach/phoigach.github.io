@@ -1,0 +1,74 @@
+/* Giao diện điện thoại (≤700px): nút cao từ 44px, chữ từ 12px, thanh công cụ nằm dưới hình, bốn bước chọn thay cho trang dài. Đi cùng dien-thoai.js */
+#buoc-dt,#nut-them-dt,#menu-dt{display:none}
+@media(max-width:700px){
+ /* đầu trang: tìm, báo giá, phiếu giao có chữ; phần ít dùng gom vào nút ⋯ */
+ .cao-cap.co-dt body>header{gap:6px;padding:7px 10px;position:relative}
+ .cao-cap.co-dt body>header .logo span{display:none}
+ .cao-cap.co-dt body>header .logo{margin-right:auto}
+ .cao-cap.co-dt body>header #nut-luu,.cao-cap.co-dt body>header #nut-sang,.cao-cap.co-dt body>header #nut-cai,.cao-cap.co-dt body>header #chu-tk{display:none}
+ .cao-cap.co-dt #nut-tim,.cao-cap.co-dt #nut-them-dt{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none}
+ .cao-cap.co-dt #nut-bg:not([hidden]),.cao-cap.co-dt #nut-pgh:not([hidden]){display:flex;align-items:center;justify-content:center;width:auto;height:44px;padding:0 13px;font-size:13.5px;font-weight:600;gap:0;white-space:nowrap}
+ .cao-cap.co-dt #nut-bg span,.cao-cap.co-dt #nut-pgh span{display:inline}
+ .cao-cap.co-dt #nut-bg svg,.cao-cap.co-dt #nut-pgh svg{display:none}
+ #nut-them-dt svg{width:22px;height:22px}
+ #menu-dt:not([hidden]){display:grid;position:absolute;right:10px;top:calc(100% - 2px);z-index:60;min-width:220px;padding:6px;border-radius:14px;background:#1B1E22;color:#EDE8DF;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+ .sang #menu-dt{background:#fff;color:#1E1D1B}
+ #menu-dt button{min-height:48px;padding:0 14px;text-align:left;font-size:15px;border-radius:9px;background:none;border:0;color:inherit}
+ #menu-dt button:active{background:rgba(150,120,70,.18)}
+
+ /* thanh công cụ: một hàng dưới hình, không che phòng */
+ .cao-cap.co-dt #phai>#che-do:not([hidden]),.cao-cap.co-dt main>#che-do:not([hidden]){position:static;order:0;transform:none;display:flex;flex-direction:row;align-items:stretch;gap:2px;margin:0;padding:4px 6px;border-radius:0;background:#141619;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .cao-cap.co-dt.sang #phai>#che-do,.cao-cap.co-dt.sang main>#che-do{background:#fff;border-bottom:1px solid rgba(60,50,30,.1)}
+ .cao-cap.co-dt #che-do button,.cao-cap.co-dt #che-do #cd-anh,.cao-cap.co-dt #che-do #nut-360{flex:1 1 0;width:auto;min-width:0;height:52px;min-height:52px;padding:4px 2px;font-size:12px;font-weight:500;gap:3px;border-radius:10px;white-space:nowrap}
+ .cao-cap.co-dt #che-do button svg{width:20px;height:20px;flex:none}
+ .cao-cap.co-dt #che-do #cd-anh .ah{display:none}
+ .cao-cap.co-dt #che-do #cd-anh svg{display:block}
+ .cao-cap.co-dt #che-do .chu-ah{font-size:0;margin:0;line-height:1.2}
+ .cao-cap.co-dt #che-do .chu-ah:after{content:"Ảnh thật";font-size:12px}
+ .cao-cap.co-dt #che-do b{top:2px;right:calc(50% - 24px);font-size:12px}
+ .cao-cap.co-dt #g-phai,.cao-cap.co-dt #at-phai{right:10px}
+ .cao-cap.co-dt #at-nho{right:10px}
+ .cao-cap.co-dt #meo{left:50%;font-size:13px}
+ .cao-cap.co-dt #khung .mui{width:44px;height:44px}
+
+ /* bốn bước: mỗi lần chỉ hiện một phần */
+ .cao-cap.co-dt #buoc-dt{display:flex;order:0;position:sticky;top:75vw;z-index:4;gap:4px;padding:6px 8px;background:#141619}
+ .cao-cap.co-dt.sang #buoc-dt{background:#FAF8F4}
+ #buoc-dt button{flex:1 1 0;min-width:0;min-height:46px;padding:4px 2px;border-radius:11px;border:1px solid transparent;background:none;color:inherit;opacity:.78;font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap}
+ #buoc-dt button i{display:block;font-style:normal;font-weight:500;font-size:12px;opacity:.75}
+ #buoc-dt button[aria-selected=true]{opacity:1;background:rgba(190,148,80,.18);border-color:rgba(176,130,62,.65)}
+ .cao-cap.co-dt main:not([data-b="1"]) #b1,.cao-cap.co-dt main:not([data-b="2"]) #b2,.cao-cap.co-dt main:not([data-b="3"]) #b3,
+ .cao-cap.co-dt main:not([data-b="4"]) #goi-khoi,.cao-cap.co-dt main:not([data-b="4"]) #tien-khoi,.cao-cap.co-dt main:not([data-b="4"]) #bp-khoi,.cao-cap.co-dt main:not([data-b="4"]) #bst-khoi{display:none!important}
+ .cao-cap.co-dt #b1{scroll-margin-top:calc(75vw + 62px)}
+ .cao-cap.co-dt #phong{flex-wrap:wrap;overflow:visible;gap:12px 10px}
+ .cao-cap.co-dt #phong button{width:calc(50% - 5px);font-size:14px}
+ .cao-cap.co-dt #phong button .anh-p{width:100%;height:92px}
+
+ /* cỡ chữ và nút */
+ .cao-cap.co-dt .buoc h2,.cao-cap.co-dt .the-k h3,.cao-cap.co-dt #duoi #tien-ten,.cao-cap.co-dt #duoi #goi-ten{font-size:13.5px;letter-spacing:.06em}
+ .cao-cap.co-dt .buoc h2 em{font-size:12px;letter-spacing:.02em}
+ .cao-cap.co-dt .so-buoc{font-size:13px}
+ .cao-cap.co-dt #tim,.cao-cap.co-dt #tt-o{min-height:48px;font-size:16px}
+ .cao-cap.co-dt #vung button{min-height:44px;min-width:44px;font-size:14px}
+ .cao-cap.co-dt .loc select{min-height:46px;font-size:14px}
+ .cao-cap.co-dt .chip,.cao-cap.co-dt .xem-them,.cao-cap.co-dt .lien{min-height:44px;font-size:14px}
+ .cao-cap.co-dt #dang-chon .chip{min-width:44px}
+ .cao-cap.co-dt .luoi{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+ .cao-cap.co-dt .luoi .the b{font-size:14px;line-height:1.3}
+ .cao-cap.co-dt .luoi .the small{font-size:13px}
+ .cao-cap.co-dt .luoi .the .gia{font-size:13.5px}
+ .cao-cap.co-dt .luoi .dau-anh{font-size:12px}
+ .cao-cap.co-dt .luoi .thich{width:44px;height:44px}
+ .cao-cap.co-dt #tuy-ten,.cao-cap.co-dt #dem{font-size:13px}
+ .cao-cap.co-dt #ds-cach .cach b{font-size:14px}
+ .cao-cap.co-dt #ds-cach small,.cao-cap.co-dt #goi-ct small,.cao-cap.co-dt .goi-o small,.cao-cap.co-dt #tien-ct small,.cao-cap.co-dt .the-k small{font-size:12.5px}
+ .cao-cap.co-dt #goi-ten b,.cao-cap.co-dt #goi-ten span,.cao-cap.co-dt .goi-o b{font-size:13px}
+ .cao-cap.co-dt #goi-tab button{min-height:44px;min-width:44px;font-size:13.5px}
+ .cao-cap.co-dt #dc-khoi .dc-dau h3{font-size:13px;letter-spacing:.03em}
+ .cao-cap.co-dt #dc-mo{min-height:44px;font-size:13.5px}
+ .cao-cap.co-dt #dc-khoi:not(.mo) .dc-loai{font-size:12px}
+ .cao-cap.co-dt #dc-khoi:not(.mo) .dc-ma b{font-size:12.5px}
+ .cao-cap.co-dt #dc-khoi:not(.mo) .dc-nut .chip{min-height:44px;min-width:60px;font-size:14px}
+ .cao-cap.co-dt #day .nut{min-height:48px}
+ .cao-cap.co-dt .cong-tac{min-height:44px;font-size:14px}
+}

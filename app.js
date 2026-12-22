@@ -258,9 +258,14 @@ function henTaiTruoc() {
   them(p0, 0, c0, []); them(p0, 2, c0, []);
   ['tam', 'bep', 'ngu', 'khach'].forEach(function (p) { if (p !== p0) them(p, 1, CACH[p], Object.keys(BO[p]).filter(function (v) { return BO[p][v]; }).map(function (v) { return BO[p][v].g; })); });
   henTruoc = setTimeout(function tiep() {
-    var x; while ((x = ds.shift()) && daTruoc[x.slice(0, 3)]); if (!x || lan !== lanTruoc) return;
+    var x; while ((x = ds.shift()) && daTruoc[x.slice(0, 3)]); if (lan !== lanTruoc) return; if (!x) return tai360Truoc(p0, c0);
     VePhong.taiTruoc(x[0], x[1], x[2], x[3]).then(function () { daTruoc[x.slice(0, 3)] = 1; setTimeout(tiep, 30); }, function () {});
   }, 400);
+}
+// Cuối cùng tải sẵn phần xem 360° của phòng đang mở (khoảng 0,7 MB) để bấm nút 360° là vào ngay
+function tai360Truoc(p, c) {
+  if (!CO_360[p]) return;
+  (window.Xem360 ? Promise.resolve() : napJS(['xem-360.js'])).then(function () { Xem360.taiTruoc(p, c); }, function () {});
 }
 // Vẽ nhanh bản nhỏ trước cho thấy ngay, rồi vẽ nét ở khung hình sau
 var henNet = 0;
@@ -302,12 +307,12 @@ function veAnhThat() {
   var im = $('at-img');
   var ds = n ? maCoAnh() : []; $('at-ma').hidden = !n; $('at-nhan').hidden = !!n;
   if (!n) {
-    var z = BO[phong][vung] || BO[phong].nen; im.src = z ? z.g.anh[0] : '';
+    var z = BO[phong][vung] || BO[phong].nen; im.style.background = ''; im.onload = null; im.src = z ? z.g.anh[0] : '';
     $('at-nhan').textContent = z ? z.g.ma + ': chưa có ảnh phối cảnh, đang xem mặt gạch' : 'Chọn một mẫu gạch bên dưới';
     $('at-nho').innerHTML = ''; $('at-trai').hidden = $('at-phai').hidden = true; return true;
   }
   if (iAnh >= n || iAnh < 0) iAnh = 0;
-  var a = dsAnh[iAnh]; im.src = 'anh-phoi/' + a.f;
+  hinhThat(im, dsAnh[iAnh].f); var a = dsAnh[iAnh];
   $('at-ma').innerHTML = ds.map(function (v) {
     var g = BO[phong][v].g, k = anhCua(g), d = v === vAnh, o = k.filter(function (x) { return !x.mat; })[0] || k[0];
     return '<button data-v="' + v + '" aria-pressed="' + d + '"><i style="background-image:url(anh-phoi/nho/' + o.f + ')"></i><span><small>' + tenVung(phong, v) + '</small><b>' + esc(g.ma) + '</b><em>' + (d ? (a.mat ? 'Mặt gạch ' : 'Ảnh phối thật ') + (iAnh + 1) + '/' + n : k.length + ' ảnh thật') + '</em></span></button>';
@@ -316,6 +321,16 @@ function veAnhThat() {
   $('at-nho').innerHTML = n < 2 ? '' : dsAnh.map(function (x, i) { return '<button data-a="' + i + '" aria-label="Ảnh ' + (i + 1) + '" aria-current="' + (i === iAnh) + '" style="background-image:url(anh-phoi/nho/' + x.f + ')"></button>'; }).join('');
   var nut = $('at-nho').children[iAnh]; if (nut && nut.scrollIntoView) nut.scrollIntoView({ block: 'nearest', inline: 'center' });
   return true;
+}
+// Ảnh thật: hiện ngay ảnh nhỏ (nền), ảnh nét tải xong thì đè lên; rồi tải sẵn ảnh kế và ảnh trước để bấm là có
+function hinhThat(im, f) {
+  var u = 'anh-phoi/' + f; if (im.getAttribute('src') === u) return;
+  im.style.background = 'url("anh-phoi/nho/' + f + '") center/contain no-repeat'; im.style.color = 'transparent'; im.removeAttribute('src');
+  im.onload = function () {
+    im.style.background = ''; var mang = navigator.connection || {}, n = dsAnh.length; if (mang.saveData || n < 2) return;
+    [1, n - 1].forEach(function (k) { var x = dsAnh[(iAnh + k) % n]; if (x && x.f !== f) { var i = new Image(); i.crossOrigin = 'anonymous'; i.src = 'anh-phoi/' + x.f; } });
+  };
+  im.src = u;
 }
 function doiAnh(d) { if (dsAnh.length < 2) return; iAnh = (iAnh + d + dsAnh.length) % dsAnh.length; veAnhThat(); }
 function nguonAnh() { if (!$('anh-that').hidden) return $('at-img'); veNet(); return $('cv'); }
@@ -438,9 +453,15 @@ function taiMat(o) {
   choMat.push(g); clearTimeout(henMat);
   henMat = setTimeout(function tiep() { var x = choMat.shift(); if (x) VePhong.taiGach(x).then(function (a) { a.forEach(function (i) { if (i.decode) i.decode().catch(function () {}); }); setTimeout(tiep, 20); }); }, 300);
 }
+// Danh sách dùng ảnh nhỏ (anh-gach/nho/, cùng tên tệp) cho nhanh; mã mới chưa có ảnh nhỏ thì lấy ảnh thường
+function hinhNho(o) {
+  var u = o.dataset.u, n = u.replace(/^anh-gach\/(?!nho\/)/, 'anh-gach/nho/'), i = new Image(), dat1 = function (x) { o.style.backgroundImage = 'url(' + x + ')'; };
+  if (n === u) return dat1(u);
+  i.onload = function () { dat1(n); }; i.onerror = function () { dat1(u); }; i.src = n;
+}
 // Chỉ tải ảnh mẫu khi cuộn tới
-var mat = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.style.backgroundImage = 'url(' + e.target.dataset.u + ')'; mat.unobserve(e.target); taiMat(e.target.closest('[data-ma]')); } }); }, { rootMargin: '300px' }) : null;
-function luoi(g) { g.querySelectorAll('[data-u]').forEach(function (i) { if (mat) mat.observe(i); else i.style.backgroundImage = 'url(' + i.dataset.u + ')'; }); }
+var mat = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { hinhNho(e.target); mat.unobserve(e.target); taiMat(e.target.closest('[data-ma]')); } }); }, { rootMargin: '300px' }) : null;
+function luoi(g) { g.querySelectorAll('[data-u]').forEach(function (i) { if (mat) mat.observe(i); else hinhNho(i); }); }
 function oGach(v, g) { var m = (chuMen(g) || '').replace(/^men /, ''); return '<div class="goi-o"><span class="o" style="background-color:rgb(' + g.rgb + ');background-image:url(' + g.anh[0] + ')"></span><small>' + v + '</small><b title="' + esc(g.ma) + '">' + esc(g.ma) + '</b><small>' + (g.rong / 10) + 'x' + (g.dai / 10) + (m ? ' - ' + m.charAt(0).toUpperCase() + m.slice(1) : '') + '</small></div>'; }
 function boDung(x) { return VUNG[phong].every(function (v) { v = v[0]; if (v === 'nen') return true; var a = BO[phong][v], b = x.B[v]; return (!a && !b) || (a && b && a.g.ma === b.ma); }); }
 function veGoi(moi) {
@@ -1010,5 +1031,14 @@ DangNhap.cho().then(function (tk) {
   if (lk && VUNG[lk.p]) { var m = mo1(lk.b, lk.p, true); if (m.nen) { phong = lk.p; BO[phong] = m; M2[phong] = {}; if (PHONG_CACH[lk.c]) CACH[phong] = lk.c; ghimBo(phong); } }
   bv = new VePhong.BoVe($('cv')); gan(); ganDaChon(); veLuu(); window.PG = { bv: bv, BO: BO, tinh: tinh }; if (SHEET_TRE) nhanGia(SHEET_TRE[0]); else veGiaCu(); return doi(true);
 }).catch(function (e) { console.error(e); $('dang').textContent = 'Chưa tải được dữ liệu gạch. Kiểm tra mạng rồi mở lại.'; });
-if ('serviceWorker' in navigator && /^http/.test(location.protocol)) navigator.serviceWorker.register('sw.js');
+// App mở ngay từ bản đã lưu trong máy (sw.js). Có bản mới: khách chưa chạm gì thì tự mở lại bằng bản mới, đang dùng thì chỉ báo, lần mở sau sẽ là bản mới
+if ('serviceWorker' in navigator && /^http/.test(location.protocol)) {
+  var daCham = false, coBanCu = !!navigator.serviceWorker.controller;
+  ['pointerdown', 'keydown'].forEach(function (k) { addEventListener(k, function () { daCham = true; }, { once: true, capture: true }); });
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!coBanCu) { coBanCu = true; return; }
+    if (daCham) bao('App vừa có bản mới. Đóng rồi mở lại để dùng.'); else location.reload();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { if (r) r.update().catch(function () {}); }, function () {});
+}
 })();

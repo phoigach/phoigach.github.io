@@ -1,0 +1,25 @@
+// Kiểm tra tệp và dữ liệu, không cần trình duyệt: cú pháp, tệp app cần có đủ không, ảnh khai báo có thật không
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const GOC = path.resolve(__dirname, '..'), co = f => fs.existsSync(path.join(GOC, f)), doc = f => fs.readFileSync(path.join(GOC, f), 'utf8');
+const loi = [];
+for (const f of fs.readdirSync(GOC).filter(f => f.endsWith('.js'))) { try { execFileSync(process.execPath, ['--check', path.join(GOC, f)], { stdio: 'pipe' }); } catch (e) { loi.push('Sai cú pháp: ' + f + '\n' + String(e.stderr).slice(0, 400)); } }
+
+const sw = doc('sw.js'), tep = [...sw.match(/var TEP = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+tep.filter(f => f !== './' && !co(f)).forEach(f => loi.push('sw.js giữ tệp không có thật (app sẽ không cài được bản mới): ' + f));
+const trang = doc('index.html');
+[...trang.matchAll(/(?:src|href)="([^":#?]+\.(?:js|css|webp|png|webmanifest))"/g)].map(m => m[1]).forEach(f => { if (!co(f)) loi.push('index.html gọi tệp không có: ' + f); if (/\.(js|css)$/.test(f) && !tep.includes(f)) loi.push('Thiếu trong TEP của sw.js: ' + f); });
+
+const G = JSON.parse(doc('gach.json')), P = JSON.parse(doc('anh-phoi.json')), ds = G.gach.concat(P.them || []);
+if (ds.length < 300) loi.push('Danh mục chỉ còn ' + ds.length + ' mã');
+ds.forEach(g => {
+  if (!g.ma || !(g.rong > 0) || !(g.dai > 0) || !Array.isArray(g.anh) || !g.anh.length) return loi.push('Mã gạch thiếu dữ liệu: ' + g.ma);
+  g.anh.filter(u => !/^https?:/.test(u) && !co(u)).forEach(u => loi.push(g.ma + ': không có ảnh ' + u));
+});
+(P.bo || []).forEach(b => b.anh.forEach(a => ['anh-phoi/', 'anh-phoi/nho/'].forEach(d => { if (!co(d + a.f)) loi.push(b.ma + ': không có ảnh ' + d + a.f); })));
+
+// Mỗi nhà mẫu phải có trang link 360° và ảnh xem trước cho Zalo
+fs.readdirSync(path.join(GOC, 'xem')).filter(f => f.endsWith('.html')).forEach(f => { const m = /og:image" content="https:\/\/phoigach\.github\.io\/([^"]+)"/.exec(doc('xem/' + f)); if (!m || !co(m[1])) loi.push('xem/' + f + ': thiếu ảnh xem trước ' + (m ? m[1] : '')); });
+[...new Set([...doc('xem-360.js').matchAll(/^\s*(m\d\d): \{/gm)].map(m => m[1]))].forEach(m => { if (!co('xem/' + m + '-sangam.html')) loi.push('Nhà mẫu ' + m + ' chưa có trang link 360°'); });
+
+if (loi.length) { console.error('KHÔNG ĐẠT, ' + loi.length + ' lỗi:\n- ' + loi.slice(0, 40).join('\n- ')); process.exit(1); }
+console.log('Đạt: ' + ds.length + ' mã gạch, ' + tep.length + ' tệp app.');

@@ -1,0 +1,50 @@
+// Mở app thật trong Chrome (điện thoại và máy tính), làm các việc chính như một nhân viên, báo lỗi nếu có việc hỏng.
+// Google Sheet, Apps Script và trợ lý được thay bằng câu trả lời giả: chỉ kiểm tra app, không đụng dữ liệu thật.
+const path = require('path'), { chromium } = require('playwright'), moMay = require('./may-chu');
+const GOC = path.resolve(__dirname, '..');
+(async () => {
+  const may = await moMay(GOC), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
+  const loi = [], dat = [];
+  const mo = async (ten, kho, dangNhap) => {
+    const c = await b.newContext(Object.assign({ serviceWorkers: 'block' }, kho));
+    // Mọi địa chỉ ngoài app: trả lời giả, không gọi ra mạng
+    await c.route(u => !u.href.startsWith(may.url), r => /script\.google/.test(r.request().url()) ? r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: '{"ok":true,"ten":"Kiểm tra","quyen":"quan-ly"}' }) : r.abort());
+    if (dangNhap) await c.addInitScript(() => localStorage.setItem('pg_tk', JSON.stringify({ u: 'kiemtra', h: 'x', ten: 'Kiểm tra', quyen: 'quan-ly', sheet: 1, han: Date.now() + 864e5 })));
+    const p = await c.newPage(); p.setDefaultTimeout(30000);
+    p.on('pageerror', e => loi.push(ten + ': lỗi mã ' + e.message));
+    // ảnh nét (anh-gach-hd) không bắt buộc có đủ, app tự dùng ảnh thường
+    p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(may.url) && !/anh-gach-hd\//.test(r.url())) loi.push(ten + ': không có tệp ' + r.url().slice(may.url.length)); });
+    return p;
+  };
+  const viec = async (ten, f) => { const t = Date.now(); try { await f(); dat.push(ten + ' (' + ((Date.now() - t) / 1000).toFixed(1) + 's)'); } catch (e) { loi.push(ten + ': ' + String(e.message).split('\n')[0]); } };
+  const xong = p => p.waitForFunction(() => window.PG && document.getElementById('dang').hidden);
+  const coHinh = (p, sel) => p.waitForFunction(s => { const c = [...document.querySelectorAll(s)].find(x => x.width > 100); if (!c) return false; const k = document.createElement('canvas'); k.width = k.height = 12; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 12, 12); const d = g.getImageData(0, 0, 12, 12).data, m = new Set(); for (let i = 0; i < d.length; i += 4) m.add(d[i] >> 4); return m.size > 3; }, sel);
+  const can = (dk, chu) => { if (!dk) throw new Error(chu); };
+
+  const dt = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, mt = { viewport: { width: 1366, height: 768 } };
+  await viec('Chưa đăng nhập thì hiện màn đăng nhập', async () => { const p = await mo('Đăng nhập', mt, false); await p.goto(may.url); await p.waitForSelector('#f-vao', { state: 'visible' }); can(!(await p.evaluate(() => !!window.PG)), 'app mở khi chưa đăng nhập'); await p.context().close(); });
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) {
+    const p = await mo(ten, kho, true);
+    await viec(ten + ': mở phòng', async () => { await p.goto(may.url); await xong(p); await coHinh(p, '#cv'); });
+    await viec(ten + ': đổi gạch', async () => {
+      const ma = await p.evaluate(() => { const t = [...document.querySelectorAll('#b1 .the')].find(x => x.getAttribute('aria-pressed') !== 'true'); t.click(); return t.dataset.ma; });
+      await xong(p); can(await p.evaluate(m => JSON.stringify(PG.BO).includes(m), ma), 'bấm mã ' + ma + ' nhưng phòng không đổi');
+    });
+    await viec(ten + ': đổi 4 phòng', async () => { for (const k of ['ngu', 'bep', 'tam', 'khach']) { await p.evaluate(k => document.querySelector('#phong [data-p="' + k + '"]').click(), k); await p.waitForTimeout(300); await xong(p); await coHinh(p, '#cv'); } });
+    if (ten === 'Điện thoại') await viec('Điện thoại: nút đủ to, không tràn ngang', async () => {
+      const k = await p.evaluate(() => { const R = []; for (const b of '1234') { document.querySelector('#buoc-dt [data-b="' + b + '"]').click(); if (document.documentElement.scrollWidth > innerWidth) R.push('bước ' + b + ' tràn ngang'); document.querySelectorAll('main button,body>header button,#day button').forEach(e => { const r = e.getBoundingClientRect(); if (e.offsetParent && (r.height < 40 || r.width < 40)) R.push((e.id || e.className || e.textContent.trim()) + ' ' + Math.round(r.width) + '×' + Math.round(r.height)); }); } return [...new Set(R)]; });
+      can(!k.length, k.slice(0, 8).join(', '));
+    });
+    await viec(ten + ': mở màn Báo giá', async () => { await p.evaluate(() => document.getElementById('nut-bg').click()); await p.waitForFunction(() => /báo giá/i.test(document.body.innerText) && [...document.querySelectorAll('dialog[open],[role=dialog]')].some(d => d.getBoundingClientRect().height > 200)); });
+    await p.context().close();
+  }
+  for (const [ten, link] of [['Link 360° phòng khách', 'khach-sangam.html#khach.sangam.'], ['Link 360° nhà mẫu', 'm12-sangam.html#m12.sangam.'], ['Link 360° nhà vườn', 'm16-sangam.html#m16.sangam.']]) await viec(ten, async () => {
+    const p = await mo(ten, { viewport: { width: 800, height: 420 } }, false); await p.goto(may.url + 'xem/' + link + '3060DATANLA002_thang_0_cung.6060VICTORIA005_thang_0_cung'); await coHinh(p, '#x360 canvas');
+    if (process.env.CHUP) { await p.waitForTimeout(9000); await p.screenshot({ path: path.join(process.env.CHUP, link.split('-')[0] + '.png') }); }
+    await p.context().close();
+  });
+  await b.close(); may.dong();
+  console.log('Đạt:\n- ' + dat.join('\n- '));
+  if (loi.length) { console.error('KHÔNG ĐẠT:\n- ' + [...new Set(loi)].slice(0, 40).join('\n- ')); process.exit(1); }
+})().catch(e => { console.error(e); process.exit(1); });
+setTimeout(() => { console.error('KHÔNG ĐẠT: quá ' + 300 + ' giây'); process.exit(1); }, 300000).unref();
