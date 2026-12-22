@@ -169,9 +169,14 @@ function taiAnh() {
 function luuPhoi() { return { id: canh.id, kieu: kieuCua(canh), chon: S.chon[canh.id] || {}, m2: S.m2[khoaM2(canh)] || {} }; }
 function baoGia() {
   if (!O.baoGia) return;
-  var b = bang(), dong = b.hang.filter(function (h) { return h.thung; }).reduce(function (r, h) { var c = r.find(function (x) { return x.ma === h.g.ma; }); if (c) c.thung += h.thung; else r.push({ ma: h.g.ma, thung: h.thung }); return r; }, []);
+  var b = bang(), nhap = S.m2[khoaM2(canh)] || {}, l = S.chon[canh.id] || {};
+  // Chỉ đưa số m² khi khách đã tự nhập; diện tích ước theo ảnh nhà mẫu thì để trống
+  var lay = function (chiChon) { return b.hang.filter(function (h) { return !chiChon || l[h.v] === h.g.ma; }).reduce(function (r, h) {
+    var m2 = nhap[h.v] == null ? '' : Math.round((h.thung ? h.thung * h.g.vien * h.g.rong * h.g.dai / 1e6 : h.mua) * 100) / 100, c = r.find(function (x) { return x.ma === h.g.ma; });
+    if (c) c.m2 = c.m2 === '' || m2 === '' ? '' : Math.round((c.m2 + m2) * 100) / 100; else r.push({ ma: h.g.ma, m2: m2 }); return r;
+  }, []); };
   O.baoGia({
-    dongPhoi: function () { return dong; },
+    dongPhoi: lay,
     phoi: function () { return { mt: luuPhoi() }; },
     anhTheoMa: function () { return Promise.resolve({ anh: anh(1000).toDataURL('image/jpeg', 0.82), phoi: { mt: luuPhoi() } }); },
     anhPhoi: function () { return Promise.resolve(anh(1000).toDataURL('image/jpeg', 0.82)); }

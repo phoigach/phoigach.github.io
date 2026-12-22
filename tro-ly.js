@@ -238,6 +238,14 @@ function soCan(cau) {
   var t = m[1].replace(/[.,]$/, ''), n = parseFloat(/^\d{1,3}([.,]\d{3})+$/.test(t) ? t.replace(/[.,]/g, '') : t.replace(',', '.'));
   return n > 0 ? { n: n, dv: /thung|hop/.test(m[2]) ? 'thung' : m[2] === 'vien' ? 'vien' : 'm2' } : null;
 }
+// Ngày số liệu, không phải giờ đọc Sheet. k.sap.tep: biết đúng giờ xuất SAP (theo tệp XLSX); không thì là lúc nội dung bảng tồn kho đổi.
+// Bảng vừa đổi sau lần máy chủ đọc (nhớ tạm 10 phút) thì chưa ghi ngày mới cho số liệu cũ
+function chuNgaySap(k) {
+  if (!k.sap || new Date(k.at) < k.sap.len) return 'Đọc bảng tồn kho lúc ' + new Date(k.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) + '. Chưa rõ ngày xuất SAP.';
+  var d = new Date(k.sap.sap), hai = function (n) { return ('0' + n).slice(-2); }, n = 0, i = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), nay = new Date();
+  for (; i <= nay && n < 60; i.setDate(i.getDate() + 1)) if (i.getDay()) n++; // số ngày làm việc đã qua, không tính Chủ nhật
+  return 'Hàng khả dụng, ' + (k.sap.tep ? 'xuất SAP' : 'bảng tồn kho cập nhật') + ' lúc ' + hai(d.getHours()) + ':' + hai(d.getMinutes()) + ' ngày ' + hai(d.getDate()) + '/' + hai(d.getMonth() + 1) + '/' + d.getFullYear() + '.' + (n >= 2 ? ' Số liệu đã ' + n + ' ngày làm việc chưa cập nhật, bạn hỏi lại kho trước khi hứa giao.' : '');
+}
 function goiKho(gui) {
   var url = window.CAU_HINH && CAU_HINH.tonKho, s = null;
   try { s = JSON.parse(localStorage.getItem('pg_tk')); } catch (e) {}
@@ -246,7 +254,7 @@ function goiKho(gui) {
   return fetch(url, { method: 'POST', body: JSON.stringify(Object.assign({ u: s.u, h: s.h }, gui)) }).then(function (r) { return r.json(); })
     .then(function (k) { if (!k || !k.ok) throw new Error(k && k.loi || 'LOI'); return k; });
 }
-function layTon(q) { return goiKho({ q: q }); }
+function layTon(q) { return Promise.all([goiKho({ q: q }), window.DuLieu ? DuLieu.ngaySap() : null]).then(function (r) { r[0].sap = r[1]; return r[0]; }); }
 // ===== Hàng sale: bảng nằm ở Google Sheet riêng tư, máy chủ chỉ trả cho người đã đăng nhập và tự bỏ khi hết hạn. Không ghi giá sale vào mã web. =====
 // Ai xem giá nào do máy chủ quyết theo tài khoản (trang Quyen của Sheet sale): xem = 'C2' giá đại lý, 'LE' giá khách lẻ, 'CA2' cả hai.
 // Dòng: [mã SAP, mã gạch, ngành, cỡ, giỏ, lẻ/m², lẻ/thùng, C2 thường: nhận/m², nhận/thùng, giao/m², giao/thùng, C2 vét kho: 4 giá như trên, TB lẻ, TB C2, từ, đến (yyyymmdd), loại]
@@ -381,7 +389,7 @@ function vietTon(k, cau, maHoi, moiCo, ep) {
       + (chuaRo ? '\n' + chuaRo + ' mã còn hàng chưa rõ bóng hay mờ nên không đưa vào.' : ''));
     ra.push('Hỏi riêng một mã (ví dụ "4080FAME005 còn hàng không") để xem từng lô.');
   }
-  ra.push('Đọc từ file tồn kho lúc ' + new Date(k.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) + '.');
+  ra.push(chuNgaySap(k));
   return ra;
 }
 function lay(id) { for (var i = 0; i < HOI_DAP.length; i++) if (HOI_DAP[i].id === id) return HOI_DAP[i]; }
@@ -772,7 +780,7 @@ function dung() {
     var cho = tin('Đợi mình xem kho chút nha…');
     // Hỏi mọi cỡ thì chia thành vài lượt, vì máy chủ trả tối đa 3.000 dòng mỗi lượt.
     var lay4 = moiCo ? Promise.all([['6060'], ['3060'], ['8080', '1000X1000', '60120'], ['4080', '4040', '3030', '2020', '1530', '1020', '2080', '20120', '3045', '1560']].map(layTon)).then(function (ks) {
-      return { at: ks[0].at, dong: ks.reduce(function (t, x) { return t.concat(x.dong); }, []) };
+      return { at: ks[0].at, sap: ks[0].sap, dong: ks.reduce(function (t, x) { return t.concat(x.dong); }, []) };
     }) : layTon(q);
     lay4.then(function (k) {
       cho.remove();

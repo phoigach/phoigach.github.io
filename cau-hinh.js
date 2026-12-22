@@ -3,15 +3,16 @@ var CAU_HINH = {
   ten: 'Phối Gạch',
   zalo: '0942535649',        // số Zalo nhận bộ phối
   haoHut: 5,                 // % hao hụt cộng thêm khi lát thẳng
-  // Google Sheet chứa mã gạch + giá niêm yết. Sửa giá, kích thước, bề mặt, màu, vân trên Sheet là app đổi theo; ghi X ở cột Ẩn để ẩn mã.
+  // Google Sheet chứa mã gạch + giá niêm yết. Sheet là nguồn duy nhất: thêm dòng là app có thêm mã, xoá dòng hoặc ghi X ở cột Ẩn là mã không hiện.
+  // Muốn mã mới tính được số thùng thì thêm cột "Viên/thùng" ở cuối bảng (không bắt buộc).
   sheet: '1aCCNp4kD3rKFIdHDl6ppc-dlLEz3f0PiTsNT1I1rj08',
   // Máy chủ nhỏ (Cloudflare) lưu ảnh góc đang xem để khung Zalo hiện đúng gạch. Để trống thì khung hiện ảnh mẫu của phòng.
   // Tài khoản được lập báo giá: khớp theo tên đăng nhập (u) hoặc tên hiển thị trên bảng tính (ten). Tài khoản quản lý luôn được.
-  // sdt in ở mục Nhân viên tư vấn trên báo giá.
+  // Số điện thoại in trên báo giá nằm ở trang NhanVien của bảng tính tài khoản (riêng tư), không ghi vào đây vì tệp này ai cũng đọc được.
   baoGia: [
-    { u: 'nhatlam', ten: 'Trương Nhật Lam', sdt: '0705304244' },
-    { ten: 'Đoàn Cao Thạch', sdt: '0939164171' },
-    { ten: 'Nguyễn Thị Hằng', sdt: '0966110650' },
+    { u: 'nhatlam', ten: 'Trương Nhật Lam' },
+    { ten: 'Đoàn Cao Thạch' },
+    { ten: 'Nguyễn Thị Hằng' },
     // khongLuu: người liên hệ và số Zalo để trống, chọn nhanh hoặc gõ tay mỗi lần (app không nhớ)
     { u: 'yencth', khongLuu: 1 }
   ],

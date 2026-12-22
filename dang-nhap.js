@@ -47,6 +47,6 @@ function cho() {
     };
   });
 }
-function thoat() { try { localStorage.removeItem(KHOA); localStorage.removeItem('pg_cc'); } catch (e) {} location.reload(); }
+function thoat() { try { localStorage.removeItem(KHOA); localStorage.removeItem('pg_cc'); localStorage.removeItem('pg_gia'); localStorage.removeItem('pg_sheet'); } catch (e) {} location.reload(); }
 window.DangNhap = { cho: cho, thoat: thoat, bam: bam };
 })();
