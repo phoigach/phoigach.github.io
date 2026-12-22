@@ -1,6 +1,6 @@
 // Ảnh phối sẵn (anh-phoi/), ảnh mặt gạch (anh-gach/), ảnh phong cách: giữ lại sau lần xem đầu, mỗi ngày hỏi lại mạng một lần xem ảnh có được sửa không.
 // Đổi số bản mỗi khi sửa app. Trang và dữ liệu: mở từ bản đã lưu, không chờ mạng. Ảnh gạch: giữ lại sau lần xem đầu.
-var BAN = 'phoi-gach-113', ANH = 'phoi-gach-anh';
+var BAN = 'phoi-gach-114', ANH = 'phoi-gach-anh';
 // Ảnh phòng để riêng, ra bản mới không phải tải lại. Thay ảnh phòng trùng tên tệp thì tăng số ở cuối.
 var ANH_PHONG = 'phoi-gach-phong-1';
 var TEP = ['./', 'index.html', 'cao-cap.css', 'bo-chon.css', 'dien-thoai.css', 'dien-thoai.js', 'thong-ke.css', 'thong-ke.js', 'cau-hinh.js', 'du-lieu.js', 'tai-khoan.js', 'dang-nhap.js', 've-phong.js', 'dai-vien.js', 'bao-gia.js', 'phieu-giao.js', 'goi-y.js', 'xem-360.js', 'xem.html', 'mat-tien.js', 'mat-tien-canh.js', 'mat-tien-man.js', 'xem-mt.html', 'app.js', 'tro-ly.js', 'tro-ly.webp', 'gach.json', 'anh-phoi.json', 'anh-gui.json', 'icon-192.png', 'manifest.webmanifest'];

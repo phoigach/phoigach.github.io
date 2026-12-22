@@ -263,7 +263,8 @@ function layTon(q) {
   var key = [].concat(q).join(','), c = TON[key];
   if (c && Date.now() - c.luc < 180000) return c.cho;
   var m = TON[key] = { luc: Date.now(), cho: Promise.all([goiKho({ q: q }), window.DuLieu ? DuLieu.ngaySap() : null]).then(function (r) { r[0].sap = r[1]; return r[0]; }) };
-  m.cho.catch(function () { if (TON[key] === m) delete TON[key]; });
+  // Kết quả rỗng (máy chủ đang bận, Sheet đang cập nhật) thì không giữ, lần hỏi sau gọi lại.
+  m.cho.then(function (k) { if ((!k || !k.dong || !k.dong.length) && TON[key] === m) delete TON[key]; }, function () { if (TON[key] === m) delete TON[key]; });
   return m.cho;
 }
 // Mở khung hỏi đáp là đánh thức máy chủ và lấy sẵn sale + cỡ hay hỏi, để lúc gõ xong câu hỏi đã có dữ liệu.
@@ -932,14 +933,17 @@ function Giong(k, o, hoi) {
   var bat = localStorage.getItem('pg_tl_doc') === '1', lanNay = false, viet = null, nghe = null;
   // Giọng bé: ưu tiên giọng nữ tiếng Việt (Google, HoaiMy, Linh), tránh giọng nam (An, NamMinh)
   function diem(x) { return /hoaimy|linh|google/i.test(x.name) ? 2 : /\ban\b|namminh|male/i.test(x.name) ? 0 : 1; }
-  function chonGiong() { var v = tts && tts.getVoices() || []; viet = v.filter(function (x) { return /^vi/i.test(x.lang); }).sort(function (a, b) { return diem(b) - diem(a); })[0] || null; loa.hidden = !viet; }
+  function chonGiong() { var v = tts && tts.getVoices() || []; viet = v.filter(function (x) { return /^vi/i.test(String(x.lang).replace('_', '-')); }).sort(function (a, b) { return diem(b) - diem(a); })[0] || null; }
+  loa.hidden = !tts; // máy chưa báo giọng tiếng Việt vẫn thử đọc bằng lang vi-VN
   if (tts) { chonGiong(); if (tts.addEventListener) tts.addEventListener('voiceschanged', chonGiong); else tts.onvoiceschanged = chonGiong; }
   function veLoa() { loa.classList.toggle('bat', bat); loa.textContent = bat ? '🔊' : '🔈'; loa.setAttribute('aria-pressed', bat); }
   veLoa();
   loa.onclick = function () { bat = !bat; localStorage.setItem('pg_tl_doc', bat ? '1' : '0'); veLoa(); im(); if (bat) moi(); };
   function im() { if (tts) tts.cancel(); }
   // iPhone chỉ cho đọc khi đã có một lần chạm: mồi một câu rỗng ngay lúc bấm.
-  function moi() { if (tts && viet) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.voice = viet; tts.speak(u); } }
+  function moi() { if (tts) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'vi-VN'; if (viet) u.voice = viet; tts.speak(u); } }
+  var ds = k.querySelector('#tl-ds'), daBao = false;
+  function bao(t) { if (daBao) return; daBao = true; var p = document.createElement('div'); p.className = 'tl-tin tl-bot'; p.textContent = t; ds.appendChild(p); ds.scrollTop = ds.scrollHeight; }
   // Viết lại cho dễ nghe: đơn vị đọc thành chữ, bỏ ký hiệu; câu dài chỉ đọc phần đầu.
   function deNghe(t) {
     t = String(t).replace(/đ\/m²/g, ' đồng một mét vuông').replace(/đ\/thùng/g, ' đồng một thùng').replace(/m²/g, ' mét vuông').replace(/(\d)\s*[×x]\s*(\d)/g, '$1 nhân $2')
@@ -948,20 +952,75 @@ function Giong(k, o, hoi) {
     for (var i = 0; i < dong.length; i++) { if (ra.length + dong[i].length > 320 && ra) { ra += '. Chi tiết mình để trên màn hình nha.'; break; } ra += (ra ? '. ' : '') + dong[i]; }
     return ra.replace(/\s*,\s*(,\s*)+/g, ', ').replace(/\s+/g, ' ');
   }
+  // Android cắt câu dài và hay kẹt hàng đợi: chia từng đoạn ngắn, gọi resume trước khi đọc. Không đọc được thì báo một lần cách cài giọng.
+  var daNoi = false;
   function doc(t) {
-    if (!tts || !viet || !(bat || lanNay)) return;
+    if (!(bat || lanNay)) return;
+    if (!tts) { bao('Máy này chưa cho trang web đọc thành tiếng. Bạn mở app bằng Chrome (Android) hoặc Safari (iPhone) để nghe bé nói nhé.'); return; }
     var c = deNghe(t); if (!c) return;
-    var u = new SpeechSynthesisUtterance(c); u.voice = viet; u.lang = viet.lang; u.rate = 1.08; u.pitch = 1.7; tts.speak(u);
+    var doan = c.match(/[^.!?]+[.!?]*/g) || [c], gom = [], d = '';
+    doan.forEach(function (x) { if (d && (d + x).length > 180) { gom.push(d); d = x; } else d += x; }); if (d) gom.push(d);
+    try { tts.resume(); } catch (e) {}
+    gom.forEach(function (x) {
+      var u = new SpeechSynthesisUtterance(x.trim()); u.lang = viet ? viet.lang : 'vi-VN'; if (viet) u.voice = viet; u.rate = 1.05; u.pitch = 1.5;
+      u.onstart = function () { daNoi = true; };
+      tts.speak(u);
+    });
+    if (!daNoi) setTimeout(function () { if (!daNoi && !tts.speaking) bao('Bé chưa nói được trên máy này vì máy chưa có giọng đọc tiếng Việt. Android: Cài đặt → Quản lý chung → Chuyển văn bản thành giọng nói → chọn Google, tải tiếng Việt. iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt, tải giọng Linh. Xong mở lại app.'); }, 3000);
   }
+  // Giọng nói hay nhận sai số: "sáu không sáu không", "sáu mươi sáu mươi", "60 x 60" đều đổi thành 6060; "một trăm nhân một trăm" thành 1 mét.
+  var SO = { khong: 0, mot: 1, hai: 2, ba: 3, bon: 4, tu: 4, nam: 5, lam: 5, sau: 6, bay: 7, tam: 8, chin: 9 };
+  function laSo(w) { return /^\d+$/.test(w) || w in SO || w === 'muoi' || w === 'tram'; }
+  function docSo(ds) { // ds: các từ số liền nhau -> danh sách số
+    var ra = [], i = 0, cu = null;
+    while (i < ds.length) {
+      var w = ds[i];
+      if (/^\d+$/.test(w)) { ra.push(w); i++; continue; }
+      if (w === 'muoi') { var y = SO[ds[i + 1]]; ra.push(10 + (y > 0 ? y : 0)); i += y > 0 ? 2 : 1; continue; }
+      var x = SO[w];
+      if (ds[i + 1] === 'muoi') { var z = SO[ds[i + 2]]; ra.push(x * 10 + (z > 0 && ds[i + 3] !== 'muoi' ? z : 0)); i += z > 0 && ds[i + 3] !== 'muoi' ? 3 : 2; continue; }
+      if (ds[i + 1] === 'tram') { ra.push(x * 100); i += 2; continue; }
+      ra.push(x); i++;
+    }
+    // các chữ số đơn liền nhau ghép thành một số: 6 0 6 0 -> 6060
+    var gop = [];
+    ra.forEach(function (n) { var v = String(n), t = gop[gop.length - 1]; if (v.length === 1 && t && t.don) { t.s += v; } else gop.push({ s: v, don: v.length === 1 }); });
+    return gop.map(function (g) { return g.s; });
+  }
+  function chuanNoi(t) {
+    var w = String(t).trim().split(/\s+/), k = w.map(function (x) { return bo(x); }), ra = [], i = 0;
+    while (i < w.length) {
+      if (!laSo(k[i]) || (!/^\d+$/.test(k[i]) && !laSo(k[i + 1] || '') && !/^(x|nhan|tren)$/.test(k[i + 1] || ''))) { ra.push(w[i]); i++; continue; }
+      var j = i, ds = [];
+      while (j < w.length && (laSo(k[j]) || (/^(x|nhan|tren)$/.test(k[j]) && laSo(k[j + 1] || '') && ds.length))) { if (laSo(k[j])) ds.push(k[j]); j++; }
+      var so = docSo(ds), s = so.join('');
+      if (so.length === 2 && so[0].length === 2 && so[1].length === 2) s = so[0] + so[1];
+      if (so.length === 2 && so[0] === '100' && so[1] === '100' || s === '100100' || s === '10001000') s = '100';
+      if (s === '1' && /^(met|m)$/.test(k[j] || '')) s = '1';
+      ra.push(s); i = j;
+    }
+    // "4080 fame 005" -> 4080FAME005
+    return ra.join(' ').replace(/\s+/g, ' ').trim().replace(/\b(\d{3,6}) ?([a-zA-Z]{2,12}) ?(\d{3})\b/g, function (m, a, b, c) { return (a + b + c).toUpperCase(); });
+  }
+  function diemCau(c) { var b = bo(c), d = 0; if (/\b\d{4,6}\b|\b\d{3,6}[a-z]{2,}/.test(b)) d += 2; if (tim(c)) d += 1; try { if (doanCo(c).length) d += 1; } catch (e) {} return d; }
   if (Nhan) {
     mic.hidden = false;
     mic.onclick = function () {
       if (nghe) { nghe.stop(); return; }
       im(); moi();
       var r = nghe = new Nhan(), cuoi = '';
-      r.lang = 'vi-VN'; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
+      r.lang = 'vi-VN'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
       mic.classList.add('nghe'); o.placeholder = 'Mình đang nghe, bạn nói đi...';
-      r.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; o.value = t; cuoi = t; };
+      // Câu cuối: trong các cách nghe máy đưa ra, chọn câu có mã/cỡ gạch hoặc khớp câu hỏi có sẵn.
+      r.onresult = function (e) {
+        var t = '';
+        for (var i = 0; i < e.results.length; i++) {
+          var kq = e.results[i], tot = chuanNoi(kq[0].transcript), dt = diemCau(tot);
+          if (kq.isFinal) for (var a = 1; a < kq.length; a++) { var c = chuanNoi(kq[a].transcript), dc = diemCau(c); if (dc > dt) { tot = c; dt = dc; } }
+          t += (t ? ' ' : '') + tot;
+        }
+        o.value = t; cuoi = t;
+      };
       r.onerror = function (e) {
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') alert('Bạn cho phép app dùng micro (trong cài đặt trình duyệt hoặc điện thoại) để hỏi bằng giọng nói nhé.');
         else if (e.error === 'network') alert('Hỏi bằng giọng nói cần có mạng. Bạn kiểm tra mạng rồi thử lại nhé.');
