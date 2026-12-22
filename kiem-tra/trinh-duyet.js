@@ -36,6 +36,7 @@ const GOC = path.resolve(__dirname, '..');
       can(!k.length, k.slice(0, 8).join(', '));
     });
     await viec(ten + ': mở màn Báo giá', async () => { await p.evaluate(() => document.getElementById('nut-bg').click()); await p.waitForFunction(() => /báo giá/i.test(document.body.innerText) && [...document.querySelectorAll('dialog[open],[role=dialog]')].some(d => d.getBoundingClientRect().height > 200)); });
+    await viec(ten + ': quản lý mở được Thống kê', async () => { await p.evaluate(() => { document.querySelector('#bg .bg-x').click(); document.getElementById('nut-tk').click(); }); await p.waitForFunction(() => { const t = document.querySelector('#tk .tk-than'); return t && /thống kê|Tỷ lệ chốt/i.test(t.innerText); }); });
     await p.context().close();
   }
   for (const [ten, link] of [['Link 360° phòng khách', 'khach-sangam.html#khach.sangam.'], ['Link 360° nhà mẫu', 'm12-sangam.html#m12.sangam.'], ['Link 360° nhà vườn', 'm16-sangam.html#m16.sangam.']]) await viec(ten, async () => {

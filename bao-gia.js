@@ -72,8 +72,15 @@ function guiXoa() { return dsXoa().reduce(function (t, id) { return t.then(funct
 function luu(bg) {
   bg.sua = Date.now(); delete bg.len; var l = dsMay().filter(function (x) { return ma(x) !== ma(bg); }); l.unshift(bg);
   var ok = ghiMay(l); if (!ok) { l.forEach(function (x, i) { if (i > 20) x.anh = ''; }); ok = ghiMay(l); }
+  if (window.ThongKe) ThongKe.baoGia(bg);
   guiLen(bg);
   return ok;
+}
+// Tình trạng báo giá cho trang thống kê: gui = lúc xuất ảnh/PDF/Excel lần đầu, tt = 'chot' | 'mat' | '' (đang chờ)
+function daGui(bg) { if (bg.gui) return; bg.gui = Date.now(); if (BG && BG.tao === bg.tao) BG.gui = bg.gui; luu(bg); }
+function datTT(bg, tt) {
+  bg.tt = tt; bg.ttNgay = tt ? Date.now() : 0; if (tt && !bg.gui) bg.gui = Date.parse(bg.ngay) || Date.now(); // đã có kết quả thì chắc chắn đã gửi
+  if (BG && BG.tao === bg.tao) { BG.tt = bg.tt; BG.ttNgay = bg.ttNgay; BG.gui = bg.gui; } luu(bg);
 }
 function lichSu() {
   var l = dsMay();
@@ -292,9 +299,10 @@ var CSS = '#bg{position:fixed;inset:0;z-index:95;background:#F4EFE6;color:#2A221
   '#bg .bg-xem{background:#E9E1D2;border-radius:14px;padding:12px;overflow:hidden;align-self:start;position:sticky;top:0}#bg .bg-xem .co{transform-origin:0 0}' +
   '#bg .bg-goiy{margin-top:4px;background:#fff;border:1px solid #D9CBAE;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);overflow:hidden}#bg .bg-goiy button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:9px 12px;font:inherit;color:#2A2218;cursor:pointer}#bg .bg-goiy button:hover{background:#F6EFE2}#bg .bg-goiy small{color:#8A7B62;margin-left:6px}#bg .bg-goiy[hidden]{display:none}' +
   '#bg footer{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:10px 16px;background:#fff;border-top:1px solid #E6DCC8}#bg footer button{border:1px solid #D9CBAE;background:#fff;border-radius:10px;padding:9px 16px;cursor:pointer;font:inherit;font-weight:600;color:#5A4C36}#bg footer .chinh{background:#8C5F1E;border-color:#8C5F1E;color:#fff}#bg footer .tb{margin-right:auto;align-self:center;color:#2D7A3E;font-size:13px}' +
-  '#bg .bg-ls{max-width:900px;margin:auto;width:100%}#bg .bg-ls article{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:1px solid #E2D6BE;border-radius:14px;padding:10px;margin-bottom:10px}#bg .bg-ls .h{width:96px;height:64px;border-radius:8px;background:#EEE6D6 center/cover}#bg .bg-ls small{color:#8A7B62}#bg .bg-ls .n{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}' +
+  '#bg .bg-ls{grid-column:1/-1;max-width:900px;margin:0 auto;width:100%}#bg .bg-ls article{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,440px);gap:12px;align-items:center;background:#fff;border:1px solid #E2D6BE;border-radius:14px;padding:10px;margin-bottom:10px}#bg .bg-ls .h{width:96px;height:64px;border-radius:8px;background:#EEE6D6 center/cover}#bg .bg-ls small{color:#8A7B62}#bg .bg-ls .n{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}' +
+  '#bg .bg-tt{font:inherit;font-size:13px;font-weight:600;min-height:36px;border:1px solid #D9CBAE;border-radius:999px;background:#FFFDF9;color:#5A4C36;padding:0 10px}#bg .bg-tt.chot{background:#E6F2E8;border-color:#9CC7A6;color:#24693A}#bg .bg-tt.mat{background:#FAEAEA;border-color:#E0B4B4;color:#A83232}' +
   '#bg datalist{display:none}#bg .bg-gia{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;padding:6px 14px;font-size:13px;color:#6B5D45;background:#FBF7EF}#bg .bg-gia.cu{background:#FFF1CC;color:#5A3B00;font-weight:600}#bg .bg-gia button{border:1px solid #A9792E;background:#fff;color:#5A3B00;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}' +
-  '@media(max-width:600px){#bg .bg-cot{display:none}#bg .bg-dong{grid-template-columns:44px 1fr 1fr 30px}#bg .bg-dong .h{grid-area:1/1/3/2;align-self:start;width:44px}#bg .bg-dong [data-f=ma]{grid-area:1/2/2/4}#bg .bg-dong [data-f=m2]{grid-area:2/2/3/3}#bg .bg-dong [data-f=ck]{grid-area:2/3/3/4}#bg .bg-dong .bg-bo{grid-area:1/4/2/5}#bg .bg-dong>span{display:none}#bg .bg-dong .tt{grid-area:3/1/4/5}}' +
+  '@media(max-width:600px){#bg .bg-tt{min-height:44px;font-size:16px}#bg header{flex-wrap:wrap}#bg .bg-tab{order:3;flex:1 0 100%}#bg .bg-tab button{flex:1;padding:8px 4px;white-space:nowrap}#bg .bg-cot{display:none}#bg .bg-dong{grid-template-columns:44px 1fr 1fr 30px}#bg .bg-dong .h{grid-area:1/1/3/2;align-self:start;width:44px}#bg .bg-dong [data-f=ma]{grid-area:1/2/2/4}#bg .bg-dong [data-f=m2]{grid-area:2/2/3/3}#bg .bg-dong [data-f=ck]{grid-area:2/3/3/4}#bg .bg-dong .bg-bo{grid-area:1/4/2/5}#bg .bg-dong>span{display:none}#bg .bg-dong .tt{grid-area:3/1/4/5}}' +
   '@media(max-width:900px){#bg .bg-than{grid-template-columns:minmax(0,1fr);padding:10px}#bg .bg-xem{position:static}#bg .bg-2{grid-template-columns:1fr}#bg footer button{flex:1 1 40%}#bg footer .tb{flex-basis:100%}#bg .bg-ls article{grid-template-columns:72px minmax(0,1fr)}#bg .bg-ls .h{width:72px;height:52px}#bg .bg-ls .n{grid-column:1/-1;justify-content:flex-start}}';
 
 // Tài khoản khongLuu: người liên hệ để trống, tự chọn hoặc gõ mỗi lần, app không nhớ. Lưu và lịch sử vẫn như các tài khoản khác
@@ -308,7 +316,7 @@ function mo(o) {
   if (document.getElementById('bg')) return; O = o;
   if (!document.getElementById('bg-css')) { var st = document.createElement('style'); st.id = 'bg-css'; st.textContent = CSS + CSS_TO; document.head.appendChild(st); }
   d = document.createElement('div'); d.id = 'bg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Báo giá');
-  d.innerHTML = '<header><b>Báo giá<small>' + esc(O.tk.ten || O.tk.u) + '</small></b><div class="bg-tab"><button data-tab="lap" aria-pressed="true">Lập báo giá</button><button data-tab="ls" aria-pressed="false">Lịch sử</button></div><button class="bg-x" aria-label="Đóng">×</button></header><div class="bg-gia" role="status"></div><div class="bg-than"></div><footer></footer><datalist id="bg-ma"></datalist>';
+  d.innerHTML = '<header><b>Báo giá<small>' + esc(O.tk.ten || O.tk.u) + '</small></b><div class="bg-tab"><button data-tab="lap" aria-pressed="true">Lập báo giá</button><button data-tab="ls" aria-pressed="false">Lịch sử</button>' + (O.thongKe ? '<button data-tk="1">Thống kê</button>' : '') + '</div><button class="bg-x" aria-label="Đóng">×</button></header><div class="bg-gia" role="status"></div><div class="bg-than"></div><footer></footer><datalist id="bg-ma"></datalist>';
   document.body.appendChild(d);
   d.querySelector('#bg-ma').innerHTML = O.ds.map(function (g) { return '<option value="' + esc(g.ma) + '">'; }).join('');
   BG = moi(); lap(); ganSuKien(); damBaoAnh(true); veGia(); addEventListener('pg-gia', giaMoi);
@@ -377,7 +385,7 @@ function luuVa(xuat) {
   var loi = kiemTra(); if (loi) { boDan(); return tb(loi); }
   if (dangLuu) return; dangLuu = 1;
   // Mở báo giá cũ rồi đổi số: thành báo giá mới, bản cũ giữ nguyên
-  if (dsMay().some(function (x) { return ma(x) === ma(BG) && x.so !== tri(BG.so); })) BG.tao = Date.now();
+  if (dsMay().some(function (x) { return ma(x) === ma(BG) && x.so !== tri(BG.so); })) { BG.tao = Date.now(); delete BG.gui; delete BG.tt; delete BG.ttNgay; }
   if (!tri(BG.so)) tb('Đang cấp số báo giá…'); var bg = BG;
   return damBaoAnh().then(function () { return capSo(bg); }).then(function (tam) {
     dangLuu = 0; if (!d || BG !== bg) return boDan(); var o = d.querySelector('[data-k=so]'); if (o) o.value = BG.so; veXem(); luuVa2(xuat, tam);
@@ -389,7 +397,7 @@ function luuVa2(xuat, tam) {
   if (!luu(bg)) tb('Máy không cho lưu lịch sử (chế độ ẩn danh?).');
   if (!xuat) return tb('Đã lưu báo giá ' + bg.so + (tam ? '. Chưa gọi được máy chủ nên dùng số tạm' : ''));
   tb(xuat === 'jpg' ? 'Đang tạo ảnh báo giá…' : 'Đang tạo tệp ' + (xuat === 'pdf' ? 'PDF' : 'Excel') + '…');
-  (xuat === 'pdf' ? xuatPDF(bg) : xuat === 'jpg' ? xuatAnh(bg) : xuatExcel(bg)).then(function (f) { tb('Đã tạo ' + f.name); return giao(f); }, function (e) { boDan(); console.error(e); tb(e && e.message ? e.message : 'Chưa tạo được tệp, thử lại giúp mình.'); });
+  (xuat === 'pdf' ? xuatPDF(bg) : xuat === 'jpg' ? xuatAnh(bg) : xuatExcel(bg)).then(function (f) { tb('Đã tạo ' + f.name); daGui(bg); return giao(f); }, function (e) { boDan(); console.error(e); tb(e && e.message ? e.message : 'Chưa tạo được tệp, thử lại giúp mình.'); });
 }
 // Chuyển khách, mã gạch, số m² và giá sau giảm sang phiếu giao hàng (phieu-giao.js), không phải nhập lại
 function phieuGiao(bg) { O.phieuGiao({ khach: bg.khach, dong: tinhBG(bg).dong.filter(function (x) { return !x.thieu; }).map(function (x) { return { ma: x.ma, m2: x.m2, gia: x.giaSau }; }) }); }
@@ -400,15 +408,16 @@ function lichSuVe() {
   var ve = function (r) {
     if (!d) return; var l = r.l;
     th.innerHTML = '<div class="bg-ls">' + (r.may ? '' : '<p style="color:#8A7B62;font-size:12.5px;margin:0 0 10px">Đang hiện lịch sử lưu trên máy này.</p>') + (l.map(function (x, i) {
-      return '<article><div class="h" style="' + (x.anh ? 'background-image:url(' + x.anh + ')' : '') + '"></div><div><b>' + esc(x.so) + ' · ' + esc(x.khach.ten) + '</b><br><small>' + ngayVN(x.ngay) + (x.khach.diaChi ? ' · ' + esc(x.khach.diaChi) : '') + ' · ' + x.dong.length + ' mã</small><br><b style="color:#5E3E10">' + so(x.tong) + ' đ</b></div><div class="n"><button class="chip2" data-mo="' + i + '">Mở lại</button>' + (x.phoi ? '<button class="chip2" data-mophoi="' + i + '">Xem phối</button>' : '') + '<button class="chip2" data-lpdf="' + i + '">PDF</button><button class="chip2" data-lxls="' + i + '">Excel</button><button class="chip2" data-ljpg="' + i + '">Ảnh Zalo</button><button class="chip2" data-lpgh="' + i + '">Phiếu giao</button><button class="chip2" data-xoa="' + i + '" style="color:#B04040">Xoá</button></div></article>';
+      return '<article><div class="h" style="' + (x.anh ? 'background-image:url(' + x.anh + ')' : '') + '"></div><div><b>' + esc(x.so) + ' · ' + esc(x.khach.ten) + '</b><br><small>' + ngayVN(x.ngay) + (x.khach.diaChi ? ' · ' + esc(x.khach.diaChi) : '') + ' · ' + x.dong.length + ' mã' + (x.gui ? ' · Gửi ' + ngayVN(x.gui) : ' · Chưa gửi') + '</small><br><b style="color:#5E3E10">' + so(x.tong) + ' đ</b></div><div class="n"><select class="bg-tt ' + (x.tt || '') + '" data-tt="' + i + '" aria-label="Tình trạng đơn">' + [['', 'Đang chờ'], ['chot', 'Đã chốt'], ['mat', 'Không chốt']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === (x.tt || '') ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select><button class="chip2" data-mo="' + i + '">Mở lại</button>' + (x.phoi ? '<button class="chip2" data-mophoi="' + i + '">Xem phối</button>' : '') + '<button class="chip2" data-lpdf="' + i + '">PDF</button><button class="chip2" data-lxls="' + i + '">Excel</button><button class="chip2" data-ljpg="' + i + '">Ảnh Zalo</button><button class="chip2" data-lpgh="' + i + '">Phiếu giao</button><button class="chip2" data-xoa="' + i + '" style="color:#B04040">Xoá</button></div></article>';
     }).join('') || '<p>Chưa có báo giá nào.</p>') + '</div>';
+    th.onchange = function (e) { var s = e.target; if (s.dataset.tt == null) return; var x = l[+s.dataset.tt]; datTT(x, s.value); s.className = 'bg-tt ' + s.value; tb(x.so + ': ' + s.options[s.selectedIndex].text.toLowerCase()); };
     th.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return; var x = l[+(b.dataset.mo || b.dataset.mophoi || b.dataset.lpdf || b.dataset.lxls || b.dataset.ljpg || b.dataset.lpgh || b.dataset.xoa)]; if (!x) return;
       if (b.dataset.mo != null) { BG = JSON.parse(JSON.stringify(x)); BG.dong = BG.dong.map(doiCu); BG.dong.push({ ma: '', m2: '', ck: 0 }); th.onclick = null; lap(); }
       else if (b.dataset.mophoi != null) { O.moPhoi(x.phoi); dong(); }
-      else if (b.dataset.lpdf != null || b.dataset.lxls != null || b.dataset.ljpg != null) { if (b.dataset.ljpg != null) moDan(); tb('Đang tạo tệp…'); (b.dataset.lpdf != null ? xuatPDF(x) : b.dataset.ljpg != null ? xuatAnh(x) : xuatExcel(x)).then(function (f) { tb('Đã tạo ' + f.name); return giao(f); }, function (e) { boDan(); tb(e && e.message || 'Chưa tạo được tệp.'); }); }
-      else if (b.dataset.lpgh != null) phieuGiao(x);
-      else if (b.dataset.xoa != null && confirm('Xoá báo giá ' + x.so + ' của ' + x.khach.ten + '?')) { ghiMay(dsMay().filter(function (y) { return ma(y) !== ma(x); })); dsXoa(dsXoa().concat(ma(x))); guiXoa(); l.splice(l.indexOf(x), 1); ve({ l: l, may: r.may }); }
+      else if (b.dataset.lpdf != null || b.dataset.lxls != null || b.dataset.ljpg != null) { if (b.dataset.ljpg != null) moDan(); tb('Đang tạo tệp…'); (b.dataset.lpdf != null ? xuatPDF(x) : b.dataset.ljpg != null ? xuatAnh(x) : xuatExcel(x)).then(function (f) { tb('Đã tạo ' + f.name); daGui(x); return giao(f); }, function (e) { boDan(); tb(e && e.message || 'Chưa tạo được tệp.'); }); }
+      else if (b.dataset.lpgh != null) { if (!x.tt) { datTT(x, 'chot'); ve({ l: l, may: r.may }); tb('Đã đánh dấu ' + x.so + ' là đã chốt vì có phiếu giao'); } phieuGiao(x); }
+      else if (b.dataset.xoa != null && confirm('Xoá báo giá ' + x.so + ' của ' + x.khach.ten + '?')) { if (window.ThongKe) ThongKe.xoaBG(x); ghiMay(dsMay().filter(function (y) { return ma(y) !== ma(x); })); dsXoa(dsXoa().concat(ma(x))); guiXoa(); l.splice(l.indexOf(x), 1); ve({ l: l, may: r.may }); }
     };
   };
   lichSu().then(ve);
@@ -430,6 +439,7 @@ function ganSuKien() {
     if (b.classList.contains('bg-x')) return dong();
     if (b.dataset.tab === 'lap') { d.querySelector('.bg-than').onclick = null; return lap(); }
     if (b.dataset.tab === 'ls') return lichSuVe();
+    if (b.dataset.tk) return O.thongKe();
     if (b.dataset.gia) { b.disabled = true; b.textContent = 'Đang lấy…'; O.thuGia().then(veGia); }
     else if (b.dataset.them) { BG.dong.push({ ma: '', m2: '', ck: nho('ck') || 0 }); veDong(); var ip = d.querySelectorAll('.bg-dong input[data-f=ma]'); ip[ip.length - 1].focus(); }
     else if (b.dataset.bo != null) { BG.dong.splice(+b.dataset.bo, 1); if (!BG.dong.length) BG.dong.push({ ma: '', m2: '', ck: 0 }); veDong(); xemSau(); anhSau(); }

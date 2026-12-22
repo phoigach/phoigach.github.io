@@ -220,7 +220,7 @@ function dung() {
   $('#mt-ds').onclick = function (e) { var b = e.target.closest('[data-c]'); if (b) chonCanh(b.dataset.c); };
   $('#mt-kieu').onclick = function (e) { var b = e.target.closest('[data-k]'); if (b && b.dataset.k !== kieuCua(canh)) doiKieu(b.dataset.k); };
   $('#mt-vung').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; vung = b.dataset.v; hien = 24; veVung(); veGach(); };
-  $('#mt-gach').onclick = function (e) { var b = e.target.closest('[data-ma]'); if (b) datGach(b.dataset.ma || null); };
+  $('#mt-gach').onclick = function (e) { var b = e.target.closest('[data-ma]'); if (!b) return; datGach(b.dataset.ma || null); if (b.dataset.ma && O.demPhoi) O.demPhoi(O.theo[b.dataset.ma]); };
   $('#mt-them').onclick = function () { hien += 24; veGach(); };
   $('.mt-tim').oninput = function (e) { tim = e.target.value; hien = 24; veGach(); };
   $('#mt-tien').oninput = function (e) { var i = e.target.closest('[data-m2]'); if (!i) return; var l = S.m2[khoaM2(canh)] = S.m2[khoaM2(canh)] || {}, n = parseFloat(i.value); if (isNaN(n)) delete l[i.dataset.m2]; else l[i.dataset.m2] = Math.max(0, n); ghi(S); clearTimeout(veTien.h); veTien.h = setTimeout(function () { var f = document.activeElement && document.activeElement.dataset.m2; veTien(); veVung(); if (f) { var x = $('[data-m2="' + f + '"]'); if (x) { x.focus(); var v = x.value; x.value = ''; x.value = v; } } }, 700); };

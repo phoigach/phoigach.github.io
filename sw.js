@@ -1,9 +1,9 @@
 // Ảnh phối sẵn (anh-phoi/), ảnh mặt gạch (anh-gach/), ảnh phong cách: giữ lại sau lần xem đầu, mỗi ngày hỏi lại mạng một lần xem ảnh có được sửa không.
 // Đổi số bản mỗi khi sửa app. Trang và dữ liệu: mở từ bản đã lưu, không chờ mạng. Ảnh gạch: giữ lại sau lần xem đầu.
-var BAN = 'phoi-gach-109', ANH = 'phoi-gach-anh';
+var BAN = 'phoi-gach-110', ANH = 'phoi-gach-anh';
 // Ảnh phòng để riêng, ra bản mới không phải tải lại. Thay ảnh phòng trùng tên tệp thì tăng số ở cuối.
 var ANH_PHONG = 'phoi-gach-phong-1';
-var TEP = ['./', 'index.html', 'cao-cap.css', 'bo-chon.css', 'dien-thoai.css', 'dien-thoai.js', 'cau-hinh.js', 'du-lieu.js', 'tai-khoan.js', 'dang-nhap.js', 've-phong.js', 'dai-vien.js', 'bao-gia.js', 'phieu-giao.js', 'goi-y.js', 'xem-360.js', 'xem.html', 'mat-tien.js', 'mat-tien-canh.js', 'mat-tien-man.js', 'xem-mt.html', 'app.js', 'tro-ly.js', 'tro-ly.webp', 'gach.json', 'anh-phoi.json', 'anh-gui.json', 'icon-192.png', 'manifest.webmanifest'];
+var TEP = ['./', 'index.html', 'cao-cap.css', 'bo-chon.css', 'dien-thoai.css', 'dien-thoai.js', 'thong-ke.css', 'thong-ke.js', 'cau-hinh.js', 'du-lieu.js', 'tai-khoan.js', 'dang-nhap.js', 've-phong.js', 'dai-vien.js', 'bao-gia.js', 'phieu-giao.js', 'goi-y.js', 'xem-360.js', 'xem.html', 'mat-tien.js', 'mat-tien-canh.js', 'mat-tien-man.js', 'xem-mt.html', 'app.js', 'tro-ly.js', 'tro-ly.webp', 'gach.json', 'anh-phoi.json', 'anh-gui.json', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(BAN).then(function (c) { return c.addAll(TEP.map(function (t) { return new Request(t, { cache: 'no-cache' }); })); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.map(function (x) { if (x.indexOf('phoi-gach-') === 0 && x !== BAN && x !== ANH && x !== ANH_PHONG) return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 // Ảnh đã lưu: hiện ngay bản trong máy cho nhanh. Bản lưu đã quá 1 ngày thì hỏi lại mạng ở phía sau
