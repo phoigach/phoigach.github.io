@@ -264,7 +264,7 @@ var CSS = '#bg{position:fixed;inset:0;z-index:95;background:#F4EFE6;color:#2A221
   '#bg .bg-dong{display:grid;grid-template-columns:52px minmax(0,1fr) 92px 74px 30px;gap:6px;align-items:center;padding:7px 0;border-bottom:1px dashed #E8DCC4}#bg .bg-dong .h{width:52px;height:40px;border-radius:6px;background:#EEE6D6 center/cover}' +
   '#bg .bg-dong .tt{font-size:12px;color:#7A6B52;grid-column:2/6}#bg .bg-dong .tt b{color:#5E3E10}#bg .bg-dong .tt.loi{color:#C62828}#bg .bg-bo{border:0;background:none;font-size:20px;color:#B04040;cursor:pointer}' +
   '#bg .bg-dong input[type=number]{padding-left:8px;padding-right:6px;-moz-appearance:textfield;appearance:textfield}#bg .bg-dong input[type=number]::-webkit-inner-spin-button,#bg .bg-dong input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}' +
-  '#bg .bg-dong .tt button{border:1px solid #D9CBAE;background:#FFFDF9;border-radius:999px;padding:6px 12px;margin:4px 6px 0 0;cursor:pointer;font:inherit;font-weight:600;color:#7A5214}#bg .bg-dong .tt em{font-style:normal;color:#2D7A3E}' +
+  '#bg .bg-dong .tt em{font-style:normal;color:#2D7A3E}' +
   '#bg .bg-cot{display:grid;grid-template-columns:52px minmax(0,1fr) 92px 74px 30px;gap:6px;font-size:11.5px;color:#8A7B62;padding-bottom:2px}' +
   '#bg .bg-hang{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}#bg .chip2{border:1px solid #D9CBAE;background:#FFFDF9;border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px;color:#5A4C36}' +
   '#bg .bg-sum{display:flex;justify-content:space-between;font-weight:700;margin-top:10px;color:#5E3E10;font-size:15px}' +
@@ -306,13 +306,13 @@ function lap() {
   d.querySelector('footer').innerHTML = '<span class="tb" aria-live="polite"></span><button data-luu="1">Lưu</button><button data-moi="1">Báo giá mới</button><button data-pgh="1">Lập phiếu giao</button><button data-xls="1">Xuất Excel</button><button data-pdf="1">Xuất PDF</button><button class="chinh" data-jpg="1">Gửi ảnh Zalo</button>';
   veDong(); veXem();
 }
-// Chữ dưới mỗi dòng. Mã không khớp: báo mã đang ẩn, hoặc đưa ra các mã chỉ khác đuôi (-H+, -FP) để bấm chọn
+// Chữ dưới mỗi dòng. Mã không khớp: báo mã đang ẩn, hoặc mã đúng khi chỉ khác đuôi (-H+, -FP); rời ô là app tự đổi
 function chuDong(x, z) {
   if (!z) return '';
   if (!z.thieu) return (x.tu ? '<em>Đã đổi từ ' + esc(x.tu) + ' sang mã đúng ' + esc(z.ma) + '</em><br>' : '') + esc(z.ten) + ' · ' + esc(z.qc) + '<br>' + (z.gia ? so(z.gia) + ' đ/m²' + (z.ck ? ' → ' + so(z.giaSau) + ' đ/m²' : '') : 'Giá liên hệ') + ' · ' + soM2(z.m2) + ' m²' + (z.vt && z.m2v && z.m2 ? ' (≈ ' + soM2(z.m2 / (z.vt * z.m2v)) + ' thùng)' : '') + ' · <b>' + so(z.thanhTien) + ' đ</b>';
   if (O.maAn(z.ma)) return 'Mã này đang ẩn khỏi app';
   var l = O.timDuoi(z.ma);
-  return l.length ? 'Không có đúng mã này. Bấm để chọn:<br>' + l.map(function (g) { return '<button type="button" data-machon="' + esc(g.ma) + '">' + esc(g.ma) + (g.gia ? ' · ' + so(g.gia) + ' đ/m²' : '') + '</button>'; }).join('') : 'Không có mã này trong bảng giá';
+  return l.length ? '<em>Mã đúng: ' + esc(l[0].ma) + (l[0].gia ? ' · ' + so(l[0].gia) + ' đ/m²' : '') + '</em>' : 'Không có mã này trong bảng giá';
 }
 // Đổi mã của một dòng, giữ số m² và % giảm. tu = mã người dùng đã gõ, khi app tự đổi đuôi
 function doiMa(n, ma, tu) { var y = BG.dong[n]; BG.dong[n] = { ma: ma, m2: doiCu(y).m2, ck: y.ck }; if (tu) BG.dong[n].tu = tu; }
@@ -410,12 +410,11 @@ function ganSuKien() {
     if (i.dataset.k) { datGT(i.dataset.k, i.dataset.k === 'hieuLuc' ? +i.value || 7 : i.value); xemSau(); if (i.dataset.k === 'nv.ten') goiY(i); }
     if (i.dataset.anh != null) xemSau();
   });
-  d.addEventListener('mousedown', function (e) { var b = e.target.closest && e.target.closest('[data-machon]'); if (!b) return; e.preventDefault(); doiMa(+b.closest('.bg-dong').dataset.i, b.dataset.machon); veDong(); xemSau(); anhSau(); });
   d.addEventListener('mousedown', function (e) { var b = e.target.closest && e.target.closest('[data-nvgoi]'); if (!b) return; e.preventDefault(); BG.nv.ten = b.dataset.nvgoi; BG.nv.sdt = b.dataset.nvsdt; d.querySelector('[data-k="nv.ten"]').value = BG.nv.ten; d.querySelector('[data-k="nv.sdt"]').value = BG.nv.sdt; b.parentNode.hidden = true; xemSau(); });
   d.addEventListener('focusout', function (e) { if (e.target.dataset && e.target.dataset.k === 'nv.ten') setTimeout(function () { var h = d && d.querySelector('.bg-goiy'); if (h) h.hidden = true; }, 150); });
   d.addEventListener('change', function (e) { var i = e.target; if (i.dataset && i.dataset.f === 'ma') { var m = i.value.trim().toUpperCase(), n = +i.closest('.bg-dong').dataset.i, g = O.tim(m), l;
       if (g) { if (BG.dong[n].ma !== g.ma) doiMa(n, g.ma); }
-      else if (m && !O.maAn(m)) { l = O.timDuoi(m); if (l.length === 1) doiMa(n, l[0].ma, m); else if (!l.length && (g = O.timGan(m))) doiMa(n, g.ma); }
+      else if (m && !O.maAn(m)) { l = O.timDuoi(m); if (l.length) doiMa(n, l[0].ma, m); else if (g = O.timGan(m)) doiMa(n, g.ma); }
       // Chỉ thay chữ trong ô, không vẽ lại dòng: vẽ lại làm mất con trỏ khi vừa bấm sang ô Số m²
       i.value = BG.dong[n].ma; var o2 = i.closest('.bg-dong').querySelector('[data-f=m2]'), m2 = BG.dong[n].m2; o2.value = m2 == null ? '' : m2;
       capNhatDong(); xemSau(); anhSau(); } if (i.dataset && i.dataset.anh != null) { veXem(); if (i.checked) damBaoAnh(); } });

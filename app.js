@@ -63,7 +63,7 @@ var hen; function bao(t) { var b = $('bao'); b.textContent = t; b.hidden = false
 function tim(ma) { return THEO[ma] || DS.find(function (g) { return g.ma.indexOf(ma) === 0; }) || null; }
 // Mã bỏ đuôi: 3060SNOW001-H+ và 3060SNOW001, 60120LANGBIANG005-FP-H+ và 60120LANGBIANG005FP-H+ coi như cùng gốc
 function boDuoi(m) { return String(m).toUpperCase().replace(/[\s_-]+/g, '').replace(/H\+$/, '').replace(/FP$/, ''); }
-function timDuoi(ma) { var k = boDuoi(ma); return k ? DS.filter(function (g) { return boDuoi(g.ma) === k; }) : []; }
+function timDuoi(ma) { var k = boDuoi(ma); return k ? DS.filter(function (g) { return boDuoi(g.ma) === k; }).sort(function (a, b) { return !!b.sap - !!a.sap; }) : []; } // mã có số SAP đứng trước: dòng không có là dòng nhập trùng
 function nho(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('pg_' + k)); localStorage.setItem('pg_' + k, JSON.stringify(v)); return true; } catch (e) { return v === undefined ? null : false; } }
 function tenVung(p, v) { return VUNG[p].find(function (x) { return x[0] === v; })[1]; }
 
