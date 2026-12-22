@@ -171,9 +171,17 @@ function mo360(chuyen) {
 // Link xem 360° gửi khách: mở trang xem.html, không cần đăng nhập, chỉ xoay xem với đúng gạch đã chọn
 // Gửi link 360° một lần. Có máy chủ link360: lưu ảnh góc đang xem (đúng gạch, có logo) để khung Zalo hiện đúng; không có thì khung hiện ảnh mẫu của phòng.
 var linkSan = {};
-function guiLink360(u, p, B, chup, cach) {
+// Các vùng thật sự có lát gạch trong cảnh: [tên vùng, gạch]. Nhà mẫu có thể lát thêm gạch phối kèm, hoặc không có tường mặt tiền
+function vungGui(p, B, phoi) {
+  var n = laNgoai(p), V = [[n ? (p === 'pho' ? 'Vỉa hè' : 'Nền sân') : 'Nền', B.nen.g]];
+  if (phoi) V = V.concat(phoi.kem());
+  if (!phoi || phoi.coTuong()) V.push([n ? 'Mặt tiền' : 'Tường', B.tuong.g]);
+  return V;
+}
+function guiLink360(u, p, B, chup, cach, phoi) {
+  var V = vungGui(p, B, phoi);
   var ca = [B.nen, B.tuong].filter(function (z) { return z && z.g.chuaAnh; })[0]; if (ca) return bao('Mã ' + ca.g.ma + ' chưa có ảnh trong app nên chưa gửi link 360° được.');
-  var s = laNgoai(p) ? tenPhong(p) + ' 360°, gạch ' + (p === 'pho' ? 'vỉa hè ' : 'nền sân ') + B.nen.g.ma + ', gạch mặt tiền ' + B.tuong.g.ma + '. Bấm link để xoay nhìn quanh:' : tenPhong(p) + ' 360°, gạch nền ' + B.nen.g.ma + ', gạch tường ' + B.tuong.g.ma + '. Bấm link để xoay xem khắp phòng:', da = 'Đã chép link, dán vào Zalo gửi khách', dt = /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share;
+  var s = laNgoai(p) ? tenPhong(p) + ' 360°, gạch ' + V.map(function (r) { return r[0].toLowerCase() + ' ' + r[1].ma; }).join(', ') + '. Bấm link để xoay nhìn quanh:' : tenPhong(p) + ' 360°, gạch nền ' + B.nen.g.ma + ', gạch tường ' + B.tuong.g.ma + '. Bấm link để xoay xem khắp phòng:', da = 'Đã chép link, dán vào Zalo gửi khách', dt = /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share;
   // Điện thoại: gửi chữ + link (Zalo bỏ chữ khi kèm tệp ảnh, nên ảnh đi theo khung xem trước của link: máy chủ link360 lưu ảnh góc đang xem).
   // Máy tính: lưu ảnh về máy và chép chữ + link
   var gui = function (l, f) {
@@ -185,7 +193,7 @@ function guiLink360(u, p, B, chup, cach) {
   var tep = function (d) { if (!d) return null; try { var b = atob(d.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new File([a], 'phong-360-' + p + '.jpg', { type: 'image/jpeg' }); } catch (e) { return null; } };
   if (!chup) return gui(u);
   if (linkSan[u]) return gui(linkSan[u].l, linkSan[u].f);
-  return anhKhung(p, cach, B, chup).then(function (anh) {
+  return anhKhung(p, cach, V, chup).then(function (anh) {
     var f = tep(anh); if (!anh || !CAU_HINH.link360) { if (f) linkSan[u] = { l: u, f: f }; return gui(u, f); }
     var h = u.slice(u.indexOf('#') + 1), may = CAU_HINH.link360.replace(/\/$/, '');
     var huy = new AbortController(); setTimeout(function () { huy.abort(); }, 8000);
@@ -210,22 +218,29 @@ function hopLink(t, coAnh, tieuDe) {
   setTimeout(function () { h.querySelector('[data-c]').focus(); }, 30);
 }
 // Ảnh khung 1200×630: góc đang xem + logo + tên phòng, phong cách + mã gạch nền, tường
-function anhKhung(p, cach, B, chup) {
+function anhKhung(p, cach, V, chup) {
+  var du = V.length > 5 ? V.length - 4 : 0; if (du) V = V.slice(0, 4);
   var tai = function (u) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = u; }); };
   return chup().then(function (b) {
     if (!b) return null; var u = URL.createObjectURL(b);
-    return Promise.all([tai(u), tai('icon-192.png'), tai(B.nen.g.anh[0]), tai(B.tuong.g.anh[0])]).then(function (A) {
+    return Promise.all([tai(u), tai('icon-192.png')].concat(V.map(function (r) { return r[1].anh && r[1].anh[0] ? tai(r[1].anh[0]) : null; }))).then(function (A) {
       URL.revokeObjectURL(u); var im = A[0]; if (!im) return null;
       var W = 1200, H = 630, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), k = Math.max(W / im.width, H / im.height);
       x.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
-      var g = x.createLinearGradient(0, H - 190, 0, H); g.addColorStop(0, 'rgba(15,16,18,0)'); g.addColorStop(0.4, 'rgba(15,16,18,.82)'); g.addColorStop(1, 'rgba(15,16,18,.9)'); x.fillStyle = g; x.fillRect(0, H - 190, W, 190);
+      var cao = V.length > 2 ? 90 + (V.length + (du ? 1 : 0)) * 46 : 190, g = x.createLinearGradient(0, H - cao, 0, H); g.addColorStop(0, 'rgba(15,16,18,0)'); g.addColorStop(0.4, 'rgba(15,16,18,.82)'); g.addColorStop(1, 'rgba(15,16,18,.9)'); x.fillStyle = g; x.fillRect(0, H - cao, W, cao);
       var bo = function (X, Y, w, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + w, r); x.arcTo(X + w, Y + w, X, Y + w, r); x.arcTo(X, Y + w, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
       if (A[1]) { x.save(); bo(32, H - 140, 108, 22); x.clip(); x.drawImage(A[1], 32, H - 140, 108, 108); x.restore(); }
       var cat = function (t, w) { if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
       x.textBaseline = 'alphabetic'; x.fillStyle = '#EBD7AE'; var td = tenPhong(p) + ' 360°' + (laNgoai(p) ? '' : ' · ' + ((PHONG_CACH[cach] || {}).ten || '')), cd = 41; do { x.font = '700 ' + (--cd) + 'px "Be Vietnam Pro",system-ui,sans-serif'; } while (cd > 26 && x.measureText(td).width > 600); x.fillText(cat(td, 602), 162, H - 88);
       x.fillStyle = '#E8E4DC'; x.font = '400 24px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText('Phối Gạch · Đồng Tâm', 164, H - 46);
-      [[laNgoai(p) ? (p === 'pho' ? 'Vỉa hè' : 'Nền sân') : 'Nền', B.nen.g.ma, A[2]], [laNgoai(p) ? 'Mặt tiền' : 'Tường', B.tuong.g.ma, A[3]]].forEach(function (r, i) {
-        var X = 790, Y = H - 150 + i * 64; if (r[2]) { x.save(); bo(X, Y, 52, 8); x.clip(); x.drawImage(r[2], X, Y, 52, 52); x.restore(); }
+      var hang = V.map(function (r, i) { return [r[0], r[1].ma, A[2 + i]]; }); if (du) hang.push(['Và', du + ' mã khác', null]);
+      // 1 hoặc 2 mã: hàng lớn như cũ. Từ 3 mã: hàng nhỏ hơn, xếp từ dưới lên
+      if (hang.length > 2) hang.forEach(function (r, i) {
+        var X = 790, Y = H - 20 - (hang.length - i) * 46; if (r[2]) { x.save(); bo(X, Y, 38, 6); x.clip(); x.drawImage(r[2], X, Y, 38, 38); x.restore(); }
+        x.fillStyle = '#C9C3B8'; x.font = '400 15px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText(cat(r[0], 340), X + 50, Y + 14); x.fillStyle = '#fff'; var co = 20; do { x.font = '700 ' + (--co) + 'px "Be Vietnam Pro",system-ui,sans-serif'; } while (co > 13 && x.measureText(r[1]).width > 340); x.fillText(cat(r[1], 342), X + 50, Y + 35);
+      });
+      else hang.forEach(function (r, i) {
+        var X = 790, Y = H - (hang.length > 1 ? 150 : 118) + i * 64; if (r[2]) { x.save(); bo(X, Y, 52, 8); x.clip(); x.drawImage(r[2], X, Y, 52, 52); x.restore(); }
         x.fillStyle = '#C9C3B8'; x.font = '400 18px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText(r[0], X + 64, Y + 20); x.fillStyle = '#fff'; var co = 23; do { x.font = '700 ' + (--co) + 'px "Be Vietnam Pro",system-ui,sans-serif'; } while (co > 13 && x.measureText(r[1]).width > 330); x.fillText(cat(r[1], 332), X + 64, Y + 46);
       });
       var q = 0.85, d = c.toDataURL('image/jpeg', q); while (d.length > 600000 && q > 0.5) { q -= 0.1; d = c.toDataURL('image/jpeg', q); } return d;
@@ -830,7 +845,7 @@ function moMatTien(lai) {
         tai.then(function () {
           var rieng = id && Xem360.co(id); if (rieng) canh360 = id;
           Xem360.mo({ phong: canh360 || 'san', cach: 'sangam',
-            guiLink: function (B2, c, chup) { var p2 = document.querySelector('#x360 .x-phong [aria-pressed="true"]'), q = p2 && p2.dataset.p || canh360 || 'san', m = nen1(B2), x = [q, 'sangam', m.nen, m.tuong]; if (rieng && phoi && q === id) x.push(phoi.link()); return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + q + '-sangam.html#' + x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'), q, B2, chup, 'sangam'); }, B: { nen: dat(nen, 'nen', null), tuong: dat(tuong, 'tuong', null) },
+            guiLink: function (B2, c, chup) { var p2 = document.querySelector('#x360 .x-phong [aria-pressed="true"]'), q = p2 && p2.dataset.p || canh360 || 'san', m = nen1(B2), x = [q, 'sangam', m.nen, m.tuong]; if (rieng && phoi && q === id) x.push(phoi.link()); return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + q + '-sangam.html#' + x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'), q, B2, chup, 'sangam', rieng && phoi && q === id ? phoi : null); }, B: { nen: dat(nen, 'nen', null), tuong: dat(tuong, 'tuong', null) },
             ds: function (v) { return DS.filter(function (g) { return g.anh && g.anh.length && (v === 'nen' || v === 'tam' || v === 'bac' ? /LÁT/.test(g.congNang || 'LÁT') : true); }); },
             chon: function (v, g) { chon(v, g); return dat(g, v === 'nen' ? 'nen' : 'tuong', null); }, dong: function () {}, ve360: rieng && phoi ? phoi.ve : null, gachV: rieng && phoi ? phoi.gach : null });
         }).catch(function () { bao('Chưa mở được xem 360°. Kiểm tra mạng rồi thử lại.'); });

@@ -130,6 +130,9 @@ function xem360() {
 // 360° riêng của nhà mẫu: vẽ mặt gạch theo đúng cách đang phối (kiểu lát, mọi vùng), và đoạn link ghi lại cách phối đó
 function phoi360(c) {
   return { ve: function (loai, P, s) { return MatTien.ve360(c, chonCua(c), kieuCua(c), P, loai, s); }, gach: function (v) { return chonCua(c)[v]; },
+    // Gạch lát ngoài nền sân chính và tường (gạch đậm phối, thảm, bậc...), để câu gửi khách ghi đủ mã
+    coTuong: function () { return !!(vung360() || {}).tuong; },
+    kem: function () { var z = vung360() || {}, ch = chonCua(c); return vungCua(c).filter(function (v) { return v !== z.nen && v !== z.tuong && ch[v]; }).map(function (v) { return [tenVung(v), ch[v]]; }); },
     link: function () { var ch = chonCua(c); return kieuCua(c) + '!' + Object.keys(ch).map(function (v) { return v + '~' + ch[v].ma.replace(/\+/g, 'c'); }).join('!'); } };
 }
 function veHet() { $('#mt-360').hidden = !vung360(); veAnhMau(); veKieu(); veVung(); veGach(); veTien(); $('#mt-ten').textContent = canh.ten; ve(); }
