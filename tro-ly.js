@@ -476,38 +476,48 @@ function dung() {
     }).catch(function () {});
     var nz = document.createElement('button'); nz.type = 'button'; nz.className = 'tl-zalo'; nz.textContent = 'Gửi qua Zalo';
     // Vẽ sẵn hình ngay khi hiện thẻ: điện thoại chỉ cho mở bảng chia sẻ ngay lúc bấm, không chờ vẽ.
-    var san = { b: null, cho: null }; san.cho = hinhGui(g, dong, a).then(function (b) { san.b = b; return b; }); san.cho.catch(function () {});
+    var san = { b: null, cho: null }; san.cho = anhGui(g).then(function (u) { return hinhGui(g, dong, u); }).then(function (b) { san.b = b; return b; }); san.cho.catch(function () {});
     nz.onclick = function () { guiZalo(g, san); };
     t.appendChild(nz);
     d.appendChild(t); ds.appendChild(d);
   }
   // Gửi mã cho khách qua Zalo: ghép ảnh viên gạch + thông tin thành 1 hình PNG (Zalo hay bỏ chữ khi gửi kèm ảnh).
   // Điện thoại: mở bảng chia sẻ với hình. Máy tính: chép hình rồi mở Zalo để Ctrl+V; không chép được thì tải hình về.
-  function taiAnh(src) {
+  function taiMot(src) {
     return new Promise(function (ok) { if (!src) return ok(null); var i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; });
   }
+  // Hình gửi khách: ảnh nét (anh-gach-hd/) lỗi thì lùi về ảnh thường cùng tên
+  function taiAnh(src) {
+    if (!src || src.indexOf('anh-gach-hd/') < 0) return taiMot(src);
+    return taiMot(src).then(function (i) { return i || taiMot(src.replace('anh-gach-hd/', 'anh-gach/')); });
+  }
+  // Ảnh face nét nhất của từng mã (chọn sẵn giữa ảnh gốc web và ảnh công ty, anh-gui.json); mã không có trong bảng thì dùng ảnh đầu.
+  var GUI = null;
+  function bangGui() { if (!GUI) GUI = fetch('anh-gui.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); return GUI; }
+  function anhGui(g) { return bangGui().then(function (m) { return m[g.ma] || g.anh[0]; }); }
+  function net(x) { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; }
   function hinhGui(g, dong, src, jpg) {
     var phong = document.fonts && document.fonts.ready || Promise.resolve();
     return Promise.all([taiAnh(src), phong]).then(function (r) {
-      var anh = r[0], W = 1080, LE = 60, font = getComputedStyle(document.body).fontFamily || 'sans-serif';
+      var anh = r[0], W = 1440, LE = 80, font = getComputedStyle(document.body).fontFamily || 'sans-serif';
       var c = document.createElement('canvas'), x = c.getContext('2d');
       function kieu(co, dam) { x.font = (dam || 400) + ' ' + co + 'px ' + font; }
       function ngat(chu, rong) { // xuống dòng theo bề rộng
         var ra = [], d = ''; chu.split(' ').forEach(function (t) { var thu = d ? d + ' ' + t : t; if (d && x.measureText(thu).width > rong) { ra.push(d); d = t; } else d = thu; }); if (d) ra.push(d); return ra;
       }
-      var k = anh ? Math.min((W - LE * 2) / anh.naturalWidth, 820 / anh.naturalHeight) : 0;
+      var k = anh ? Math.min((W - LE * 2) / anh.naturalWidth, 1100 / anh.naturalHeight) : 0;
       var aw = anh ? Math.round(anh.naturalWidth * k) : 0, ah = anh ? Math.round(anh.naturalHeight * k) : 0;
-      kieu(36); var mt = ngat(dong, W - LE * 2);
-      var yAnh = 40, yChu = anh ? yAnh + ah + 40 : 0; // hình chỉ có ảnh gạch + mã + thông số + giá (Yến bỏ logo, địa chỉ web, tư vấn)
-      var H = yChu + 90 + 65 + mt.length * 50 + 12 + 50;
+      kieu(48); var mt = ngat(dong, W - LE * 2);
+      var yAnh = 54, yChu = anh ? yAnh + ah + 54 : 0; // hình chỉ có ảnh gạch + mã + thông số + giá (Yến bỏ logo, địa chỉ web, tư vấn)
+      var H = yChu + 120 + 87 + mt.length * 67 + 16 + 67;
       c.width = W; c.height = H; // đổi cỡ thì canvas quên kiểu chữ, nên đặt lại ở từng dòng
       x.fillStyle = '#0E1B17'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
-      if (anh) { x.fillStyle = '#25292B'; x.fillRect(0, 0, W, ah + yAnh * 2); x.drawImage(anh, Math.round((W - aw) / 2), yAnh, aw, ah); }
-      var y = yChu + 90;
-      x.fillStyle = '#F0D9A4'; kieu(60, 700); x.fillText(g.ma.replace(/-.*$/, ''), LE, y); y += 65;
-      x.fillStyle = '#EEE6D3'; kieu(36); mt.forEach(function (d) { x.fillText(d, LE, y); y += 50; });
-      x.fillStyle = '#D7B57B'; kieu(44, 700); y += 12; x.fillText(giaTin(g), LE, y);
-      return new Promise(function (ok, loi) { c.toBlob(function (b) { c.width = 1; b ? ok(b) : loi(new Error('PNG')); }, jpg ? 'image/jpeg' : 'image/png', 0.9); });
+      if (anh) { net(x); x.fillStyle = '#25292B'; x.fillRect(0, 0, W, ah + yAnh * 2); x.drawImage(anh, Math.round((W - aw) / 2), yAnh, aw, ah); }
+      var y = yChu + 120;
+      x.fillStyle = '#F0D9A4'; kieu(80, 700); x.fillText(g.ma.replace(/-.*$/, ''), LE, y); y += 87;
+      x.fillStyle = '#EEE6D3'; kieu(48); mt.forEach(function (d) { x.fillText(d, LE, y); y += 67; });
+      x.fillStyle = '#D7B57B'; kieu(58, 700); y += 16; x.fillText(giaTin(g), LE, y);
+      return new Promise(function (ok, loi) { c.toBlob(function (b) { c.width = 1; b ? ok(b) : loi(new Error('PNG')); }, jpg ? 'image/jpeg' : 'image/png', 0.95); });
     });
   }
   function laDT() { return /Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); }
@@ -577,7 +587,7 @@ function dung() {
   function veRieng(ma, ten, tep) {
     var bao = tienTrinh(ma.length), ra = [];
     bao(0); cuon();
-    ma.reduce(function (p, g, i) { return p.then(function () { return hinhGui(g, dongTin(g), g.anh[0], true); }).then(function (b) { ra.push({ b: b, ten: goc(g) + '.jpg' }); bao(i + 1); }); }, Promise.resolve())
+    ma.reduce(function (p, g, i) { return p.then(function () { return anhGui(g).then(function (u) { return hinhGui(g, dongTin(g), u, true); }); }).then(function (b) { ra.push({ b: b, ten: goc(g) + '.jpg' }); bao(i + 1); }); }, Promise.resolve())
       .then(function () { moiGui(ra, ten, tep, 'hình', ma.length > 1 && function () { veTam(ma, ten, tep); }, 'Ghép thành tấm'); }).catch(function () { bao(ma.length); loiVe(); });
   }
   function loiVe() { tin('Mình chưa vẽ xong hình được. Bạn thử lại, hoặc gửi theo nhóm nhỏ hơn (thêm bóng, mờ) nhé.'); cuon(); }
@@ -592,27 +602,27 @@ function dung() {
   }
   // Một tấm: lưới 3 cột, mỗi ô có ảnh gạch, mã, cỡ + bề mặt, giá niêm yết. Không ghi tồn kho, logo hay địa chỉ web.
   function hinhTam(nhom, tua, moi) {
-    var W = 1080, LE = 30, KH = 24, COT = Math.min(3, nhom.length), O = Math.floor((W - LE * 2 - KH * 2) / 3), CAO = O + 142, DAU = 104;
+    var W = 1620, LE = 45, KH = 36, COT = Math.min(3, nhom.length), O = Math.floor((W - LE * 2 - KH * 2) / 3), CAO = O + 213, DAU = 156;
     var c = document.createElement('canvas'), x = c.getContext('2d'), font = getComputedStyle(document.body).fontFamily || 'sans-serif';
-    W = LE * 2 + COT * O + (COT - 1) * KH; if (W < 720) W = 720;
+    W = LE * 2 + COT * O + (COT - 1) * KH; if (W < 1080) W = 1080;
     c.width = W; c.height = DAU + Math.ceil(nhom.length / COT) * CAO + 16;
     function chu(t, co, dam, mau, X, Y, rong) { do { x.font = dam + ' ' + co + 'px ' + font; co -= 1; } while (x.measureText(t).width > rong && co > 14); x.fillStyle = mau; x.fillText(t, X, Y); }
-    x.fillStyle = '#0E1B17'; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = '#0E1B17'; x.fillRect(0, 0, c.width, c.height); net(x);
     return (document.fonts && document.fonts.ready || Promise.resolve()).then(function () {
-      chu(tua, 44, 700, '#F0D9A4', LE, 68, W - LE * 2 - 210); x.textAlign = 'right'; chu('Giá niêm yết', 28, 400, '#EEE6D3', W - LE, 66, 200); x.textAlign = 'left';
+      chu(tua, 66, 700, '#F0D9A4', LE, 102, W - LE * 2 - 315); x.textAlign = 'right'; chu('Giá niêm yết', 42, 400, '#EEE6D3', W - LE, 99, 300); x.textAlign = 'left';
       return nhom.reduce(function (p, g, i) {
-        return p.then(function () { return taiAnh(g.anh[0]); }).then(function (a) {
+        return p.then(function () { return anhGui(g).then(taiAnh); }).then(function (a) {
           var X = LE + (i % COT) * (O + KH), Y = DAU + Math.floor(i / COT) * CAO;
           x.fillStyle = '#25292B'; x.fillRect(X, Y, O, O);
           if (a) { var k = Math.min(O / a.naturalWidth, O / a.naturalHeight), w = a.naturalWidth * k, h = a.naturalHeight * k; x.drawImage(a, X + (O - w) / 2, Y + (O - h) / 2, w, h); a.src = ''; }
-          else chu('Chưa tải được hình', 24, 400, '#EEE6D3', X + 40, Y + O / 2, O - 60);
-          chu(goc(g), 32, 700, '#F0D9A4', X, Y + O + 38, O);
-          chu([Math.round(g.rong / 10) + '×' + Math.round(g.dai / 10) + ' cm', g.men && 'Men ' + dep(g.men).toLowerCase()].filter(Boolean).join(' · '), 25, 400, '#EEE6D3', X, Y + O + 74, O);
-          chu(g.gia ? Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : 'Giá: liên hệ', 28, 700, '#D7B57B', X, Y + O + 110, O);
+          else chu('Chưa tải được hình', 36, 400, '#EEE6D3', X + 60, Y + O / 2, O - 90);
+          chu(goc(g), 48, 700, '#F0D9A4', X, Y + O + 57, O);
+          chu([Math.round(g.rong / 10) + '×' + Math.round(g.dai / 10) + ' cm', g.men && 'Men ' + dep(g.men).toLowerCase()].filter(Boolean).join(' · '), 38, 400, '#EEE6D3', X, Y + O + 111, O);
+          chu(g.gia ? Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : 'Giá: liên hệ', 42, 700, '#D7B57B', X, Y + O + 165, O);
           moi();
         });
       }, Promise.resolve());
-    }).then(function () { return new Promise(function (ok, loi) { c.toBlob(function (b) { c.width = 1; b ? ok(b) : loi(new Error('JPG')); }, 'image/jpeg', 0.9); }); });
+    }).then(function () { return new Promise(function (ok, loi) { c.toBlob(function (b) { c.width = 1; b ? ok(b) : loi(new Error('JPG')); }, 'image/jpeg', 0.95); }); });
   }
   // Hình đã vẽ sẵn hết rồi mới hiện nút, vì điện thoại chỉ cho mở bảng chia sẻ ngay lúc bấm.
   function moiGui(hinh, ten, tep, loai, khac, chuKhac) {
