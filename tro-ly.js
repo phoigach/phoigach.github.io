@@ -254,7 +254,21 @@ function goiKho(gui) {
   return fetch(url, { method: 'POST', body: JSON.stringify(Object.assign({ u: s.u, h: s.h }, gui)) }).then(function (r) { return r.json(); })
     .then(function (k) { if (!k || !k.ok) throw new Error(k && k.loi || 'LOI'); return k; });
 }
-function layTon(q) { return Promise.all([goiKho({ q: q }), window.DuLieu ? DuLieu.ngaySap() : null]).then(function (r) { r[0].sap = r[1]; return r[0]; }); }
+// Bộ đệm 3 phút theo nhóm cỡ: hỏi lại cùng cỡ thì trả ngay, không gọi máy chủ nữa.
+var TON = {};
+function layTon(q) {
+  var key = [].concat(q).join(','), c = TON[key];
+  if (c && Date.now() - c.luc < 180000) return c.cho;
+  var m = TON[key] = { luc: Date.now(), cho: Promise.all([goiKho({ q: q }), window.DuLieu ? DuLieu.ngaySap() : null]).then(function (r) { r[0].sap = r[1]; return r[0]; }) };
+  m.cho.catch(function () { if (TON[key] === m) delete TON[key]; });
+  return m.cho;
+}
+// Mở khung hỏi đáp là đánh thức máy chủ và lấy sẵn sale + cỡ hay hỏi, để lúc gõ xong câu hỏi đã có dữ liệu.
+function hamNong() {
+  var s = null; try { s = JSON.parse(localStorage.getItem('pg_tk')); } catch (e) {}
+  if (!s || !s.u || !window.CAU_HINH || !CAU_HINH.tonKho) return;
+  laySale().catch(function () {}); layTon(['6060']).catch(function () {});
+}
 // ===== Hàng sale: bảng nằm ở Google Sheet riêng tư, máy chủ chỉ trả cho người đã đăng nhập và tự bỏ khi hết hạn. Không ghi giá sale vào mã web. =====
 // Ai xem giá nào do máy chủ quyết theo tài khoản (trang Quyen của Sheet sale): xem = 'C2' giá đại lý, 'LE' giá khách lẻ, 'CA2' cả hai.
 // Dòng: [mã SAP, mã gạch, ngành, cỡ, giỏ, lẻ/m², lẻ/thùng, C2 thường: nhận/m², nhận/thùng, giao/m², giao/thùng, C2 vét kho: 4 giá như trên, TB lẻ, TB C2, từ, đến (yyyymmdd), loại]
@@ -438,6 +452,9 @@ var css = '#tl-nut{position:fixed;--cao:22px;right:24px;bottom:16px;z-index:45;w
   + '#tl-f{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--ke,rgba(215,181,123,.28))}'
   + '#tl-o{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--ke,rgba(215,181,123,.28));color:var(--chu,#EEE6D3);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px}'
   + '#tl-f button{background:var(--kim,#D7B57B);border:0;border-radius:12px;padding:0 14px;color:#10201A;font:inherit;font-weight:600;cursor:pointer}'
+  + '#tl-f #tl-mic{background:none;border:1px solid var(--ke-2,#c29a5b);color:var(--vang-sang,#F0D9A4);padding:0 11px;font-size:20px;min-width:44px;min-height:44px;line-height:1}#tl-f #tl-mic[hidden]{display:none}'
+  + '#tl-mic.nghe{background:#c0392b;border-color:#c0392b;color:#fff;animation:tl-nghe 1s ease-in-out infinite}@keyframes tl-nghe{50%{box-shadow:0 0 0 6px rgba(192,57,43,.25)}}'
+  + '#tl-loa{background:none;border:0;color:var(--chu,#EEE6D3);font-size:18px;line-height:1;cursor:pointer;padding:4px 6px;opacity:.55}#tl-loa.bat{opacity:1}#tl-loa[hidden]{display:none}'
   + '@media (max-width:520px){#tl-khung{right:0;left:0;bottom:0;width:100%;height:min(78vh,620px);border-radius:18px 18px 0 0;z-index:60}}';
 
 function dung() {
@@ -447,13 +464,13 @@ function dung() {
   nut.innerHTML = '<img src="tro-ly.webp" alt="" draggable="false"><span class="tl-bong">Hỏi mình nè,<br>mình biết nhiều lắm!</span>';
   var k = document.createElement('section');
   k.id = 'tl-khung'; k.hidden = true; k.setAttribute('aria-label', 'Hỏi đáp nhanh');
-  k.innerHTML = '<header><img src="tro-ly.webp" alt=""><b>Hỏi đáp nhanh<small>Chọn câu hỏi hoặc gõ câu của bạn</small></b><button id="tl-dong" type="button" aria-label="Đóng">×</button></header>'
+  k.innerHTML = '<header><img src="tro-ly.webp" alt=""><b>Hỏi đáp nhanh<small>Chọn câu hỏi hoặc gõ câu của bạn</small></b><button id="tl-loa" type="button" hidden aria-label="Bé đọc câu trả lời" title="Bé đọc câu trả lời">🔈</button><button id="tl-dong" type="button" aria-label="Đóng">×</button></header>'
     + '<div id="tl-ds" aria-live="polite"></div>'
-    + '<form id="tl-f"><input id="tl-o" placeholder="Ví dụ: hao hụt bao nhiêu?" autocomplete="off" enterkeyhint="send"><button type="submit">Gửi</button></form>';
+    + '<form id="tl-f"><input id="tl-o" placeholder="Ví dụ: hao hụt bao nhiêu?" autocomplete="off" enterkeyhint="send"><button id="tl-mic" type="button" hidden aria-label="Hỏi bằng giọng nói" title="Bấm rồi nói câu hỏi">🎤</button><button type="submit">Gửi</button></form>';
   document.body.appendChild(nut); document.body.appendChild(k);
-  var ds = k.querySelector('#tl-ds'), o = k.querySelector('#tl-o'), daChao = false;
+  var ds = k.querySelector('#tl-ds'), o = k.querySelector('#tl-o'), daChao = false, giong = null;
 
-  function tin(chu, ai) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = ai ? chu : chu.replace(/\{lh\}/g, lienHe()); ds.appendChild(p); return p; }
+  function tin(chu, ai) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = ai ? chu : chu.replace(/\{lh\}/g, lienHe()); ds.appendChild(p); if (!ai && giong) giong.doc(p.textContent); return p; }
   function goi(ids, zalo) {
     var w = document.createElement('div'); w.className = 'tl-goi';
     var n = zalo && nvTk();
@@ -800,7 +817,7 @@ function dung() {
   }
   function cuon() { ds.scrollTop = ds.scrollHeight; }
   function hoi(cau, h) {
-    var chon = !!h; tin(cau, true); h = h || tim(cau);
+    var chon = !!h; if (giong) giong.im(); tin(cau, true); h = h || tim(cau);
     setTimeout(function () {
       if (!chon && traMa(cau)) { cuon(); return; }
       if (h) { tin(h.dap); goi(h.lien || [], h.zalo); }
@@ -812,22 +829,74 @@ function dung() {
       }
       else { tin('Mình chưa có sẵn câu trả lời cho câu này. Bạn thử gõ ngắn hơn (ví dụ "tính tiền", "360", "zalo"), hoặc ' + lienHe() + ' để được tư vấn trực tiếp.'); goi(goiDau().slice(0, 4), 1); }
       cuon();
-    }, 250);
+    }, 30);
     cuon();
   }
   function mo() {
-    napSheet();
+    napSheet(); hamNong();
     k.hidden = false; nut.hidden = true;
     if (!daChao) { daChao = true; tin('Chào bạn! Mình là trợ lý của app Phối Gạch. Bạn cần hỏi gì?'); goi(goiDau()); }
     if (window.matchMedia('(min-width:521px)').matches) o.focus();
     cuon();
   }
-  function dong() { k.hidden = true; nut.hidden = false; }
+  function dong() { k.hidden = true; nut.hidden = false; giong.im(); }
   nut.onclick = mo;
   nhun(nut, k);
   k.querySelector('#tl-dong').onclick = dong;
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !k.hidden) dong(); });
-  k.querySelector('#tl-f').onsubmit = function (e) { e.preventDefault(); var c = o.value.trim(); if (!c) return; o.value = ''; hoi(c); };
+  k.querySelector('#tl-f').onsubmit = function (e) { e.preventDefault(); var c = o.value.trim(); if (!c) return; o.value = ''; giong.go(); hoi(c); };
+  giong = Giong(k, o, function (c) { hoi(c); });
+}
+// ===== Giọng nói: hỏi bằng micro (nhận tiếng Việt của trình duyệt) và bé đọc câu trả lời (giọng tiếng Việt có sẵn trong máy). =====
+// Hỏi bằng giọng nói thì bé tự đọc câu trả lời; gõ chữ thì chỉ đọc khi bật loa 🔊 ở đầu khung. Máy không hỗ trợ thì ẩn nút.
+function Giong(k, o, hoi) {
+  var mic = k.querySelector('#tl-mic'), loa = k.querySelector('#tl-loa'), tts = window.speechSynthesis, Nhan = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var bat = localStorage.getItem('pg_tl_doc') === '1', lanNay = false, viet = null, nghe = null;
+  // Giọng bé: ưu tiên giọng nữ tiếng Việt (Google, HoaiMy, Linh), tránh giọng nam (An, NamMinh)
+  function diem(x) { return /hoaimy|linh|google/i.test(x.name) ? 2 : /\ban\b|namminh|male/i.test(x.name) ? 0 : 1; }
+  function chonGiong() { var v = tts && tts.getVoices() || []; viet = v.filter(function (x) { return /^vi/i.test(x.lang); }).sort(function (a, b) { return diem(b) - diem(a); })[0] || null; loa.hidden = !viet; }
+  if (tts) { chonGiong(); if (tts.addEventListener) tts.addEventListener('voiceschanged', chonGiong); else tts.onvoiceschanged = chonGiong; }
+  function veLoa() { loa.classList.toggle('bat', bat); loa.textContent = bat ? '🔊' : '🔈'; loa.setAttribute('aria-pressed', bat); }
+  veLoa();
+  loa.onclick = function () { bat = !bat; localStorage.setItem('pg_tl_doc', bat ? '1' : '0'); veLoa(); im(); if (bat) moi(); };
+  function im() { if (tts) tts.cancel(); }
+  // iPhone chỉ cho đọc khi đã có một lần chạm: mồi một câu rỗng ngay lúc bấm.
+  function moi() { if (tts && viet) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.voice = viet; tts.speak(u); } }
+  // Viết lại cho dễ nghe: đơn vị đọc thành chữ, bỏ ký hiệu; câu dài chỉ đọc phần đầu.
+  function deNghe(t) {
+    t = String(t).replace(/đ\/m²/g, ' đồng một mét vuông').replace(/đ\/thùng/g, ' đồng một thùng').replace(/m²/g, ' mét vuông').replace(/(\d)\s*[×x]\s*(\d)/g, '$1 nhân $2')
+      .replace(/(\d+)\s*%/g, '$1 phần trăm').replace(/[•·→|*#]/g, ', ').replace(/\(\s*/g, ', ').replace(/\s*\)/g, ', ').replace(/https?:\/\/\S+/g, '');
+    var dong = t.split(/\n+/).map(function (d) { return d.replace(/\s*,\s*(,\s*)+/g, ', ').replace(/^[\s,.:]+|[\s,:]+$/g, ''); }).filter(Boolean), ra = '';
+    for (var i = 0; i < dong.length; i++) { if (ra.length + dong[i].length > 320 && ra) { ra += '. Chi tiết mình để trên màn hình nha.'; break; } ra += (ra ? '. ' : '') + dong[i]; }
+    return ra.replace(/\s*,\s*(,\s*)+/g, ', ').replace(/\s+/g, ' ');
+  }
+  function doc(t) {
+    if (!tts || !viet || !(bat || lanNay)) return;
+    var c = deNghe(t); if (!c) return;
+    var u = new SpeechSynthesisUtterance(c); u.voice = viet; u.lang = viet.lang; u.rate = 1.08; u.pitch = 1.7; tts.speak(u);
+  }
+  if (Nhan) {
+    mic.hidden = false;
+    mic.onclick = function () {
+      if (nghe) { nghe.stop(); return; }
+      im(); moi();
+      var r = nghe = new Nhan(), cuoi = '';
+      r.lang = 'vi-VN'; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
+      mic.classList.add('nghe'); o.placeholder = 'Mình đang nghe, bạn nói đi...';
+      r.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; o.value = t; cuoi = t; };
+      r.onerror = function (e) {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') alert('Bạn cho phép app dùng micro (trong cài đặt trình duyệt hoặc điện thoại) để hỏi bằng giọng nói nhé.');
+        else if (e.error === 'network') alert('Hỏi bằng giọng nói cần có mạng. Bạn kiểm tra mạng rồi thử lại nhé.');
+      };
+      r.onend = function () {
+        nghe = null; mic.classList.remove('nghe'); o.placeholder = 'Ví dụ: hao hụt bao nhiêu?';
+        var c = cuoi.trim(); if (!c) return;
+        o.value = ''; lanNay = true; hoi(c);
+      };
+      try { r.start(); } catch (e) { nghe = null; mic.classList.remove('nghe'); }
+    };
+  }
+  return { doc: doc, im: im, go: function () { lanNay = false; im(); } };
 }
 // Lúc đang phối (chạm, kéo, cuộn, gõ) bé đứng yên, 20 giây không thao tác mới múa lại. Bé múa và nhảy lên xuống tại chỗ (không nhảy ngang để khỏi che màn hình), thỉnh thoảng vẫy và mời hỏi.
 function nhun(nut, k) {
