@@ -472,6 +472,10 @@ var css = '#tl-nut{position:fixed;--cao:22px;right:24px;bottom:16px;z-index:45;w
   + '#tl-nut[hidden]{display:none}'
   + '#tl-nut img{display:block;width:100%;height:100%;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 18px rgba(240,217,164,.35);animation:tl-mua 1.8s ease-in-out infinite;transform-origin:50% 100%}'
   + '#tl-nut.nhay img{animation:tl-nhay 1.4s ease-in-out}'
+  + '#tl-chuc{--cao:22px;position:fixed;right:18px;bottom:18px;z-index:2147483000;display:flex;align-items:flex-end;gap:8px;cursor:pointer;animation:tl-chuc-vao .5s cubic-bezier(.3,1.6,.5,1)}#tl-chuc.di{opacity:0;transform:translateY(30px);transition:.35s}'
+  + '#tl-chuc img{width:84px;height:84px;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 18px rgba(240,217,164,.45);animation:tl-nhay 1.4s ease-in-out 2;transform-origin:50% 100%}'
+  + '#tl-chuc .tl-loi{max-width:230px;margin-bottom:46px;background:#fff;color:#3A2A10;font:600 15px/1.4 "Be Vietnam Pro",system-ui,sans-serif;padding:11px 15px;border-radius:16px 16px 4px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}'
+  + '@keyframes tl-chuc-vao{from{opacity:0;transform:translateY(60px) scale(.6)}to{opacity:1;transform:none}}'
   + '#tl-nut.vay img{animation:tl-vay 1s ease-in-out}'
   + '#tl-nut::after{content:"";position:absolute;left:12%;right:12%;bottom:-8px;height:8px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(3px);animation:tl-bong-mua 1.8s ease-in-out infinite}'
   + '#tl-nut.nhay::after,#tl-nut.vay::after,#tl-nut.yen::after,#tl-nut.yen img{animation:none}'
@@ -1166,6 +1170,17 @@ function Giong(k, o, hoi) {
   return { doc: doc, im: im, go: function () { lanNay = false; im(); } };
 }
 // Lúc đang phối (chạm, kéo, cuộn, gõ) bé đứng yên, 20 giây không thao tác mới múa lại. Bé múa và nhảy lên xuống tại chỗ (không nhảy ngang để khỏi che màn hình), thỉnh thoảng vẫy và mời hỏi.
+// Tạo báo giá xong (bao-gia.js phát 'pg-bao-gia-xong'): bé hiện lên trên cả màn báo giá, chúc chốt đơn. Mỗi báo giá chúc 1 lần.
+var DA_CHUC = {};
+addEventListener('pg-bao-gia-xong', function (e) {
+  var so = e.detail && e.detail.so || ''; if (so && DA_CHUC[so]) return; DA_CHUC[so] = 1;
+  var cu = document.getElementById('tl-chuc'); if (cu) cu.remove();
+  var c = document.createElement('div'); c.id = 'tl-chuc'; c.setAttribute('role', 'status');
+  c.innerHTML = '<div class="tl-loi">Chúc bạn chốt đơn thành công, cố lên! 💪</div><img src="tro-ly.webp" alt="">';
+  document.body.appendChild(c);
+  var tat = function () { c.classList.add('di'); setTimeout(function () { c.remove(); }, 400); };
+  c.onclick = tat; setTimeout(tat, 6000);
+});
 function nhun(nut, k) {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var lan = 0;

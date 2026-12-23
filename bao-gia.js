@@ -397,7 +397,7 @@ function luuVa2(xuat, tam) {
   if (!luu(bg)) tb('Máy không cho lưu lịch sử (chế độ ẩn danh?).');
   if (!xuat) return tb('Đã lưu báo giá ' + bg.so + (tam ? '. Chưa gọi được máy chủ nên dùng số tạm' : ''));
   tb(xuat === 'jpg' ? 'Đang tạo ảnh báo giá…' : 'Đang tạo tệp ' + (xuat === 'pdf' ? 'PDF' : 'Excel') + '…');
-  (xuat === 'pdf' ? xuatPDF(bg) : xuat === 'jpg' ? xuatAnh(bg) : xuatExcel(bg)).then(function (f) { tb('Đã tạo ' + f.name); daGui(bg); return giao(f); }, function (e) { boDan(); console.error(e); tb(e && e.message ? e.message : 'Chưa tạo được tệp, thử lại giúp mình.'); });
+  (xuat === 'pdf' ? xuatPDF(bg) : xuat === 'jpg' ? xuatAnh(bg) : xuatExcel(bg)).then(function (f) { tb('Đã tạo ' + f.name); daGui(bg); try { dispatchEvent(new CustomEvent('pg-bao-gia-xong', { detail: { so: bg.so } })); } catch (e) {} return giao(f); }, function (e) { boDan(); console.error(e); tb(e && e.message ? e.message : 'Chưa tạo được tệp, thử lại giúp mình.'); });
 }
 // Chuyển khách, mã gạch, số m² và giá sau giảm sang phiếu giao hàng (phieu-giao.js), không phải nhập lại
 function phieuGiao(bg) { O.phieuGiao({ khach: bg.khach, dong: tinhBG(bg).dong.filter(function (x) { return !x.thieu; }).map(function (x) { return { ma: x.ma, m2: x.m2, gia: x.giaSau }; }) }); }
