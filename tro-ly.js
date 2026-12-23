@@ -926,6 +926,52 @@ function dung() {
   k.querySelector('#tl-f').onsubmit = function (e) { e.preventDefault(); var c = o.value.trim(); if (!c) return; o.value = ''; giong.go(); hoi(c); };
   giong = Giong(k, o, function (c) { hoi(c); });
 }
+// Tên mã nói thành nhiều chữ hoặc nghe sai ("3060 vàm cỏ tây 002", "4080 phêm 005", "an pha 001"): bỏ dấu, ghép chữ,
+// so với tên các mã trong app (và dòng ngói ALPHA, TITAN), gần đúng thì đổi thành mã thật: 3060VAMCOTAY002.
+function khoangCach(a, b) {
+  var d = [], i, j;
+  for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+  for (j = 1; j <= b.length; j++) d[0][j] = j;
+  for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+// Bộ xương phụ âm để so cách đọc: "PHEM" và "FAME" cùng là "FM"
+function xuong(s) { return s.replace(/PH/g, 'F').replace(/[QC]/g, 'K').replace(/Y/g, 'I').replace(/[AEIOU]/g, '').replace(/(.)\1+/g, '$1'); }
+function tenMaApp() {
+  var ra = [{ co: '', ten: 'ALPHA', so: '' }, { co: '', ten: 'TITAN', so: '' }];
+  dsGach().forEach(function (g) { var m = g.ma.replace(/-.*$/, '').match(/^(\d{3,6})([A-Z]+)(\d*)$/); if (m) ra.push({ co: m[1], ten: m[2], so: m[3] }); });
+  return ra;
+}
+function khopTen(t) {
+  var w = t.split(' '), ds = null, ra = [], i = 0;
+  while (i < w.length) {
+    var co = /^\d{3,6}$/.test(w[i]) ? w[i] : '', j = i + (co ? 1 : 0), chu = [];
+    while (j < w.length && chu.length < 5 && /^[a-zA-ZÀ-ỹđĐ]+$/.test(w[j])) { chu.push(bo(w[j]).toUpperCase()); j++; }
+    var so = j < w.length && /^\d{1,3}$/.test(w[j]) ? w[j] : '', ten = chu.join('');
+    // chỉ thử khi có cỡ đứng trước hoặc số đuôi đứng sau, để không đổi nhầm câu nói thường
+    if (ten.length >= 3 && (co || so.length === 3)) {
+      ds = ds || tenMaApp();
+      var tot = null, kc = 99;
+      // thử bớt dần chữ cuối: "3060 vàm cỏ tây còn không" chỉ lấy phần tên
+      for (var n = chu.length; n >= 1 && !tot; n--) {
+        var tn = chu.slice(0, n).join(''); if (tn.length < 3) break;
+        ds.forEach(function (x) {
+          if (co && x.co && x.co !== co) return;
+          var k = Math.min(khoangCach(tn, x.ten), xuong(tn).length >= 2 && xuong(tn) === xuong(x.ten) ? 1 : 99) + (so && x.so && ('00' + so).slice(-3) !== x.so ? 0.5 : 0);
+          if (k < kc && k <= Math.max(1, Math.floor(x.ten.length * 0.34))) { kc = k; tot = { x: x, n: n }; }
+        });
+      }
+      if (tot) {
+        var conSo = tot.n === chu.length && so;
+        ra.push((co || tot.x.co) + tot.x.ten + (conSo ? ('00' + so).slice(-3) : ''));
+        i = (co ? i + 1 : i) + tot.n + (conSo ? 1 : 0);
+        continue;
+      }
+    }
+    ra.push(w[i]); i++;
+  }
+  return ra.join(' ');
+}
 // ===== Giọng nói: hỏi bằng micro (nhận tiếng Việt của trình duyệt) và bé đọc câu trả lời (giọng tiếng Việt có sẵn trong máy). =====
 // Hỏi bằng giọng nói thì bé tự đọc câu trả lời; gõ chữ thì chỉ đọc khi bật loa 🔊 ở đầu khung. Máy không hỗ trợ thì ẩn nút.
 function Giong(k, o, hoi) {
@@ -1000,7 +1046,7 @@ function Giong(k, o, hoi) {
       ra.push(s); i = j;
     }
     // "4080 fame 005" -> 4080FAME005
-    return ra.join(' ').replace(/\s+/g, ' ').trim().replace(/\b(\d{3,6}) ?([a-zA-Z]{2,12}) ?(\d{3})\b/g, function (m, a, b, c) { return (a + b + c).toUpperCase(); });
+    return khopTen(ra.join(' ').replace(/\s+/g, ' ').trim()).replace(/\b(\d{3,6}) ?([a-zA-Z]{2,12}) ?(\d{3})\b/g, function (m, a, b, c) { return (a + b + c).toUpperCase(); });
   }
   function diemCau(c) { var b = bo(c), d = 0; if (/\b\d{4,6}\b|\b\d{3,6}[a-z]{2,}/.test(b)) d += 2; if (tim(c)) d += 1; try { if (doanCo(c).length) d += 1; } catch (e) {} return d; }
   if (Nhan) {
@@ -1094,6 +1140,6 @@ function nhun(nut, k) {
   (function chao() { setTimeout(function () { if (!document.documentElement.classList.contains('da-vao')) return chao(); if (yen) return; moi_(3600); lop('vay', 1000); }, 1500); })();
   setTimeout(buoc, 6000);
 }
-window.TroLy = { tim: tim, HOI_DAP: HOI_DAP };
+window.TroLy = { tim: tim, HOI_DAP: HOI_DAP, khopTen: khopTen };
 if (document.body) dung(); else document.addEventListener('DOMContentLoaded', dung);
 })();
