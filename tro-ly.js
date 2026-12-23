@@ -610,10 +610,39 @@ function dung() {
       return new Promise(function (ok, loi) { c.toBlob(function (b) { c.width = 1; b ? ok(b) : loi(new Error('PNG')); }, jpg ? 'image/jpeg' : 'image/png', 0.95); });
     });
   }
+  // Hình thông số kỹ thuật: ảnh viên gạch (nếu app có) + mã + từng dòng "Nhãn: giá trị", cùng kiểu hình gửi mã gạch
+  function hinhTS(ma, dongs, src) {
+    var phong = document.fonts && document.fonts.ready || Promise.resolve();
+    return Promise.all([src ? taiAnh(src) : null, phong]).then(function (r) {
+      var anh = r[0], W = 1440, LE = 80, font = getComputedStyle(document.body).fontFamily || 'sans-serif';
+      var c = document.createElement('canvas'), x = c.getContext('2d');
+      function kieu(co, dam) { x.font = (dam || 400) + ' ' + co + 'px ' + font; }
+      function ngat(chu, rong, dau) { var ra = [], d = '', r0 = rong - (dau || 0); chu.split(' ').forEach(function (t) { var thu = d ? d + ' ' + t : t; if (d && x.measureText(thu).width > (ra.length ? rong : r0)) { ra.push(d); d = t; } else d = thu; }); if (d) ra.push(d); return ra; }
+      var k = anh ? Math.min((W - LE * 2) / anh.naturalWidth, 760 / anh.naturalHeight) : 0, aw = anh ? Math.round(anh.naturalWidth * k) : 0, ah = anh ? Math.round(anh.naturalHeight * k) : 0;
+      // đo trước để biết chiều cao
+      var khoi = dongs.map(function (d) { kieu(44, 700); var nw = d[0] ? x.measureText(d[0] + ': ').width : 0; kieu(44); return { n: d[0], nw: nw, l: ngat(d[1], W - LE * 2, nw) }; });
+      var yAnh = 54, y0 = anh ? yAnh * 2 + ah : 0, H = y0 + 110 + 80 + khoi.reduce(function (s, b) { return s + b.l.length * 60 + 12; }, 0) + 50;
+      c.width = W; c.height = H;
+      x.fillStyle = '#0E1B17'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
+      if (anh) { net(x); x.fillStyle = '#25292B'; x.fillRect(0, 0, W, y0); x.drawImage(anh, Math.round((W - aw) / 2), yAnh, aw, ah); }
+      var y = y0 + 110;
+      x.fillStyle = '#F0D9A4'; kieu(76, 700); x.fillText(ma, LE, y); y += 80;
+      x.fillStyle = '#D7B57B'; kieu(40, 600); x.fillText('THÔNG SỐ KỸ THUẬT', LE, y - 20); y += 40;
+      khoi.forEach(function (b) {
+        b.l.forEach(function (t, i) {
+          var xx = LE;
+          if (!i && b.n) { x.fillStyle = '#D7B57B'; kieu(44, 700); x.fillText(b.n + ': ', LE, y); xx = LE + b.nw; }
+          x.fillStyle = '#EEE6D3'; kieu(44); x.fillText(t, xx, y); y += 60;
+        });
+        y += 12;
+      });
+      return new Promise(function (ok, loi) { c.toBlob(function (b) { c.width = 1; b ? ok(b) : loi(new Error('PNG')); }, 'image/png'); });
+    });
+  }
   function laDT() { return /Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); }
   function taiTep(b, ten) { var l = document.createElement('a'), u = URL.createObjectURL(b); l.href = u; l.download = ten; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }
   function guiZalo(g, san) {
-    var ma = g.ma.replace(/-.*$/, ''), ten = ma + '.png', dt = laDT();
+    var ma = g.ma.replace(/-.*$/, ''), ten = (g.tep || ma) + '.png', dt = laDT();
     var bao = function (s) { tin(s); cuon(); };
     function taiVe(b) { taiTep(b, ten); bao('Đã tải hình ' + ten + ' về máy. Bạn mở Zalo chọn khách rồi gửi hình này nhé.'); }
     if (!san.b) { san.cho.then(function () { bao('Hình vừa vẽ xong, bạn bấm "Gửi qua Zalo" lần nữa nhé.'); }, function () { bao('Chưa vẽ được hình của mã này, bạn thử hỏi lại mã nhé.'); }); return; }
@@ -933,7 +962,12 @@ function dung() {
         if (x.hop) t += '\n• Phù hợp cho: ' + x.hop;
         if (x.phoi) t += '\n• Gợi ý phối với: ' + x.phoi.join(', ');
         tin(t);
-        var w = hangNut(), l = document.createElement('a'); l.href = 'https://dongtamshop.com/san-pham/' + x.u; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Xem trang ' + m + ' trên dongtamshop'; w.appendChild(l);
+        var w = hangNut();
+        // Hình thông số để gửi Zalo cho khách (vẽ sẵn ngay, điện thoại chỉ mở bảng chia sẻ lúc bấm)
+        var g = dsGach().filter(function (y) { return y.ma.replace(/-.*$/, '') === m; })[0], dongs = a.map(function (p) { return [p[0], p[1]]; }).concat(x.kt ? x.kt.slice(0, 2).map(function (c) { return ['', c]; }) : []);
+        var san = { b: null, cho: null }; san.cho = (g ? anhGui(g) : Promise.resolve(null)).then(function (u) { return hinhTS(m, dongs, u); }).then(function (b) { san.b = b; return b; }); san.cho.catch(function () {});
+        nutBam(w, 'Gửi thông số qua Zalo', function () { guiZalo({ ma: m, tep: m + '-thong-so' }, san); });
+        var l = document.createElement('a'); l.href = 'https://dongtamshop.com/san-pham/' + x.u; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Xem trang ' + m + ' trên dongtamshop'; w.appendChild(l);
       });
       tin('Bảng thông số chép từ dongtamshop.com ngày ' + k.ngay.split('-').reverse().join('/') + '.');
       cuon();
