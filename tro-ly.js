@@ -674,9 +674,12 @@ function dung() {
     // "gửi hình tất cả mã 6060 có hàng" (không nói Zalo) cũng là gửi nhiều hình
     var guiHinh = /\b(gui|goi|chia se|xuat)\b/.test(c) && /\b(hinh|anh)\b/.test(c) && /\b(tat ca|het|toan bo|nhung ma|cac ma|nhung|cac|co hang|con hang|nao)\b/.test(c);
     if (!guiHinh && (!/\bzalo\b/.test(c) || !/\b(gui|goi|chia se|qua|hinh|anh)\b/.test(c))) return false;
+    // "gửi 10 ảnh 6060 có hàng": khách nói số ảnh thì chỉ gửi đúng số đó (Yến dặn 23/12/2026)
+    var soAnh = (c.match(/\b(\d{1,3}) ?(anh|hinh|ma|tam|mau)\b/) || [])[1]; soAnh = soAnh ? +soAnh : 0;
+    if (soAnh) cau = cau.replace(/\b\d{1,3} ?(ảnh|anh|hình|hinh|mã|ma|tấm|tam|mẫu|mau)/i, ' $1');
     var r = timMa(cau), bm = beMat(cau), be = bm.be, chuBe = be ? ' ' + be : '';
     if (r.ma.length === 1 && !r.co) return false; // một mã: thẻ mã đã có nút Gửi qua Zalo
-    if (r.ma.length > 1 && !r.co) { chuanBi(r.ma, r.ma.length + ' mã', 'gach'); return true; }
+    if (r.ma.length > 1 && !r.co) { chuanBi(soAnh ? r.ma.slice(0, soAnh) : r.ma, r.ma.length + ' mã', 'gach'); return true; }
     if (!r.co) {
       if (!be && !hoiTon(cau) && !/\b(het|tat ca|toan bo)\b/.test(c)) return false;
       tin('Bạn muốn gửi hình cỡ nào? Gửi theo từng cỡ để khách dễ xem.');
@@ -694,8 +697,9 @@ function dung() {
       tom.forEach(function (x) { var t = gachTon(x.r); if (t && (t.anh || [])[0]) { if (co.indexOf(t) < 0) co.push(t); } else if (thieu.indexOf(tenMa(x.r)) < 0) thieu.push(tenMa(x.r)); });
       if (!tom.length) { tin('Không có mã ' + ten + ' nào ' + (can ? 'đủ số lượng này' : 'còn hàng (lô từ ' + CON_HANG + ' thùng)') + ' để gửi.'); cuon(); return; }
       tin('Có ' + tom.length + ' mã ' + ten + (can ? ' đủ số lượng bạn cần.' : ' còn hàng (có lô từ ' + CON_HANG + ' thùng trở lên).')
-        + (thieu.length ? '\n' + thieu.length + ' mã app chưa có hình nên không gửi được: ' + thieu.slice(0, 8).join(', ') + (thieu.length > 8 ? '…' : '') : '')
+        + (thieu.length && !(soAnh && co.length >= soAnh) ? '\n' + thieu.length + ' mã app chưa có hình nên không gửi được: ' + thieu.slice(0, 8).join(', ') + (thieu.length > 8 ? '…' : '') : '')
         + (g.chuaRo ? '\n' + g.chuaRo + ' mã còn hàng chưa rõ bóng hay mờ nên không đưa vào.' : ''));
+      if (soAnh && co.length > soAnh) { tin('Bạn cần ' + soAnh + ' hình nên mình chọn ' + soAnh + ' mã ở kho gần nhất, nhiều hàng nhất.'); co = co.slice(0, soAnh); }
       if (co.length) chuanBi(co, ten, tep);
       cuon();
     }).catch(function (e) { cho.remove(); loiKho(e); });
