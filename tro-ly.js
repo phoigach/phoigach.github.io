@@ -941,7 +941,7 @@ function dung() {
   }
   function cuon() { ds.scrollTop = ds.scrollHeight; }
   // ===== Keo dán gạch, bột chà ron, gạch kính: tên, giá niêm yết, hình (phu-kien.json, lấy từ app Linh 23/12/2026) =====
-  // Giá C2 KHÔNG để ở đây (mã nguồn công khai): sẽ lấy từ máy chủ theo quyền tài khoản.
+  // Giá C2 KHÔNG để ở đây (mã nguồn công khai). Yến thôi phần giá C2 nhận kho (23/12/2026).
   var PK = null;
   function layPK() { return PK || (PK = fetch('phu-kien.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function (e) { PK = null; throw e; })); }
   function hoiPK(cau) { var c = bo(cau); return /\bkeo\b|cha ron|\bron\b|groutex|gach kinh|\b950\d\d\b/.test(c) && !/\b\d{4,6}[a-z]{3,}\d{3}\b/.test(c); }
@@ -959,7 +959,7 @@ function dung() {
       var r = locPK(cau, k.sp);
       tin(r.length === 1 ? 'Đây nè:' : 'Có ' + r.length + ' mã:');
       r.slice(0, 9).forEach(thePK);
-      tin('Giá trên là giá niêm yết. Giá C2 nhận kho mình đang được dạy thêm, tạm thời bạn {lh} để hỏi giá C2 nha.');
+      tin('Giá trên là giá niêm yết.');
       cuon();
     }).catch(function () { tin('Mình chưa mở được bảng keo, ron, gạch kính. Bạn thử lại sau nha.'); cuon(); });
   }
