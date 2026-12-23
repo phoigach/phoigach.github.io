@@ -37,7 +37,7 @@ var HOI_DAP = [
   { id: 8, hoi: 'Tìm một mã gạch cụ thể thế nào?', tu: ['tim ma', 'tim gach', 'ma gach', 'tra ma', 'kiem ma', 'san pham', 'tim nhanh'],
     dap: 'Vào mục Sản phẩm hoặc dùng ô "Tìm nhanh mã gạch", gõ mã (ví dụ vài số đầu của mã) là ra. Bấm "Xem thêm mẫu" để mở thêm danh sách gạch.', lien: [2, 5] },
   { id: 9, hoi: 'Giá gạch trong app là giá gì?', tu: ['gia', 'bao nhieu tien', 'gia ban', 'niem yet', 'chiet khau', 'giam gia', 're', 'mac'],
-    dap: 'Giá trong app là giá bán lẻ niêm yết trên mỗi m², để tham khảo. Giá thực tế khi mua (chiết khấu, khuyến mãi, phí vận chuyển) bạn {lh} để được báo chính xác.\nMã ghi "Liên hệ" là mã chưa có giá niêm yết.', lien: [10, 16] },
+    dap: 'Giá trong app là giá bán lẻ niêm yết trên mỗi m², để tham khảo. Giá thực tế khi mua (chiết khấu, khuyến mãi, phí vận chuyển) bạn {lh} để được báo chính xác.\nMã ghi "Liên hệ" hoặc "Chưa có giá" là mã chưa có giá niêm yết.', lien: [10, 16] },
   { id: 10, hoi: 'Tính tiền, tính số m² thế nào?', tu: ['tinh tien', 'chi phi', 'tam tinh', 'du toan', 'dien tich', 'm2', 'met vuong', 'tong tien', 'tinh chi phi'],
     dap: 'Mục "Tạm tính" và "Tính chi phí chi tiết" tự tính theo diện tích phòng mẫu. Bạn sửa lại số m² theo nhà mình ở ô số của từng vùng, tổng tiền đổi theo.\nTiền = m² cần mua (đã cộng hao hụt) × giá niêm yết/m². Bảng chi tiết có thêm số viên và số thùng để tham khảo khi đặt hàng.', lien: [11, 9, 12] },
   { id: 11, hoi: 'Hao hụt tính bao nhiêu %?', tu: ['hao hut', 'du', 'mua du', 'cong them', 'phan tram', 'du phong'],
@@ -564,7 +564,7 @@ function dung() {
     ds.appendChild(w);
   }
   function dongTin(g) { return [Math.round(g.rong / 10) + '×' + Math.round(g.dai / 10) + ' cm', g.mau && dep(g.mau), g.van && dep(g.van), g.men && 'Men ' + dep(g.men).toLowerCase()].filter(Boolean).join(' · '); }
-  function giaTin(g) { return g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : 'Giá: liên hệ'; }
+  function giaTin(g) { return g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : g.shop ? 'Chưa có giá' : 'Giá: liên hệ'; }
   function the(g) {
     var d = document.createElement('div'); d.className = 'tl-the';
     var a = (g.anh || [])[0];
@@ -776,7 +776,7 @@ function dung() {
           else chu('Chưa tải được hình', 36, 400, '#EEE6D3', X + 60, Y + O / 2, O - 90);
           chu(goc(g), 48, 700, '#F0D9A4', X, Y + O + 57, O);
           chu([Math.round(g.rong / 10) + '×' + Math.round(g.dai / 10) + ' cm', g.men && 'Men ' + dep(g.men).toLowerCase()].filter(Boolean).join(' · '), 38, 400, '#EEE6D3', X, Y + O + 111, O);
-          chu(g.gia ? Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : 'Giá: liên hệ', 42, 700, '#D7B57B', X, Y + O + 165, O);
+          chu(g.gia ? Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : g.shop ? 'Chưa có giá' : 'Giá: liên hệ', 42, 700, '#D7B57B', X, Y + O + 165, O);
           moi();
         });
       }, Promise.resolve());

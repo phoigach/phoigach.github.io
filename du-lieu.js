@@ -68,18 +68,24 @@ function ap(goc, t) {
   var h = t || [], theo = {}, ds = [], an = {}, thieu = {}, co = {}, n = 0, gon = function (x) { return (x || '').trim().replace(/\s+/g, '_'); };
   var dau = (h[0] || []).map(function (x) { return x.trim().toLowerCase(); }), cV = dau.findIndex(function (x) { return /^(số )?viên ?\/ ?thùng/.test(x); });
   goc.forEach(function (g) { theo[g.ma] = g; });
-  h.slice(1).forEach(function (r) { if (theo[(r[0] || '').trim()]) n++; });
-  if (n < goc.length / 2) return null; // Sheet bị lọc, bị xoá nhầm hoặc trả thiếu dòng: không dùng, tránh mất mã hàng loạt
+  // Mẫu mới tự lấy từ web Đồng Tâm (g.shop, xem kiem-tra/cap-nhat-mau-moi.py): chưa có trên Sheet vẫn hiện, ghi "Chưa có giá".
+  // Khi Yến thêm mã đó vào Sheet (đuôi -FP, -H+ có thể khác) thì theo Sheet.
+  var cat = function (m) { m = m.toUpperCase(); return (m.match(/^\d+[A-Z]{2,}\d{3}/) || [m.replace(/-.*$/, '')])[0]; }, shop = {}, coSheet = {}, nGoc = 0;
+  goc.forEach(function (g) { if (g.shop) shop[cat(g.ma)] = g; else nGoc++; });
+  h.slice(1).forEach(function (r) { var g = theo[(r[0] || '').trim()]; if (g && !g.shop) n++; });
+  if (n < nGoc / 2) return null; // Sheet bị lọc, bị xoá nhầm hoặc trả thiếu dòng: không dùng, tránh mất mã hàng loạt
   h.slice(1).forEach(function (r) {
-    var ma = (r[0] || '').trim(); if (!ma || co[ma]) return; co[ma] = 1;
+    var ma = (r[0] || '').trim(); if (!ma || co[ma]) return; co[ma] = 1; coSheet[cat(ma)] = 1;
     if (/x/i.test(r[8] || '')) { an[ma.toUpperCase()] = 1; return; }
     var c = { rong: +r[2], dai: +r[3], men: gon(r[4]), mau: gon(r[5]), van: gon(r[6]), xuong: (r[7] || '').trim() };
+    var s = shop[cat(ma)]; if (!theo[ma] && s && !co[s.ma]) { delete theo[s.ma]; s.ma = ma; theo[ma] = s; }
     var g = theo[ma] || THEM[ma] || (THEM[ma] = gachMoi(ma, c)); if (!g) { delete THEM[ma]; thieu[ma.toUpperCase()] = 1; return; }
     g.gia = +String(r[1] || '').replace(/[^\d]/g, '') || 0; if (c.rong > 0) g.rong = c.rong; if (c.dai > 0) g.dai = c.dai;
     if (r[4] !== undefined) g.men = c.men; if (r[5] !== undefined) g.mau = c.mau; if (r[6] !== undefined) g.van = c.van; if (c.xuong) g.xuong = c.xuong;
     if (cV >= 0 && +r[cV] > 0) g.vien = +r[cV];
     ds.push(g);
   });
+  goc.forEach(function (g) { if (g.shop && !coSheet[cat(g.ma)]) { g.gia = 0; ds.push(g); } });
   return { ds: ds, an: an, thieu: thieu };
 }
 function gio(l) { var d = new Date(l), n = new Date(), h = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); return h + (d.toDateString() === n.toDateString() ? ' hôm nay' : ' ngày ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2)); }

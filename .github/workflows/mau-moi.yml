@@ -1,0 +1,47 @@
+# Cứ 3 ngày tự xem dongtamshop.com, có mẫu gạch mới thì thêm vào app và đưa lên web. Không cần laptop.
+# Mỗi ngày hỏi một lần xem đã đủ 3 ngày chưa (lần nào lỗi thì hôm sau tự thử lại). Lỗi thì GitHub gửi email.
+# Chạy ngay: trang Actions -> "Mẫu gạch mới" -> Run workflow. Tắt: cũng ở đó -> Disable workflow.
+name: Mẫu gạch mới
+on:
+  schedule:
+    - cron: '17 20 * * *'   # 3 giờ 17 sáng giờ Việt Nam
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: mau-moi
+jobs:
+  mau-moi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 -m pip install --quiet --break-system-packages pillow==12.0.0 numpy==2.3.4
+      - name: Tìm mẫu mới, kiểm tra, đưa lên web
+        env:
+          NGAY: ${{ github.event_name == 'workflow_dispatch' && '--ngay' || '' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for lan in 1 2 3; do
+            : > "$RUNNER_TEMP/ra"
+            GITHUB_OUTPUT="$RUNNER_TEMP/ra" python3 kiem-tra/cap-nhat-mau-moi.py $NGAY
+            grep -q '^chay=1' "$RUNNER_TEMP/ra" || exit 0
+            doi=$(sed -n 's/^doi=//p' "$RUNNER_TEMP/ra"); tin=$(sed -n 's/^tin=//p' "$RUNNER_TEMP/ra")
+            if [ "$doi" = 1 ]; then python3 kiem-tra/truoc-khi-day.py; node kiem-tra/du-lieu.js; fi
+            git add gach.json anh-gui.json thong-so.json sw.js kiem-tra/mau-moi.json anh-gach anh-gach-hd
+            git commit -q -m "$tin"
+            if git push -q origin "HEAD:$GITHUB_REF_NAME"; then xong=1; break; fi
+            # có người vừa đẩy bản khác: lấy bản mới nhất rồi làm lại từ đầu
+            git fetch -q --depth 1 origin "$GITHUB_REF_NAME" && git reset -q --hard FETCH_HEAD
+          done
+          [ "${xong:-}" = 1 ] || { echo 'Không đẩy được sau 3 lần'; exit 1; }
+          # Đẩy bằng quyền của Actions thì web không tự dựng lại, phải gọi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          if [ "$doi" = 1 ] && [ "$GITHUB_REF_NAME" = main ]; then
+            ban=$(grep -o "phoi-gach-[0-9]*'" sw.js | head -1)
+            for i in $(seq 30); do sleep 20; curl -fsS "https://phoigach.github.io/sw.js?x=$i$RANDOM" | grep -q "$ban" && { echo "Web đã đổi sang $ban"; exit 0; }; done
+            echo 'Web chưa đổi bản sau 10 phút'; exit 1
+          fi
