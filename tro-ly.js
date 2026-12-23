@@ -936,7 +936,7 @@ function dung() {
     }).catch(function () { cho.remove(); tin('Mình chưa mở được bảng thông số, bạn thử lại sau nha.'); });
   }
   function hoi(cau, h) {
-    var chon = !!h; if (giong) giong.im(); tin(cau, true); h = h || tim(cau);
+    var chon = !!h; if (giong) giong.im(); tin(cau, true); if (!chon) cau = suaGo(cau); h = h || tim(cau);
     setTimeout(function () {
       if (!chon && traMa(cau)) { cuon(); return; }
       if (h) { tin(h.dap); goi(h.lien || [], h.zalo); }
@@ -997,7 +997,7 @@ function khopTen(t) {
         var tn = chu.slice(0, n).join(''); if (tn.length < 3) break;
         ds.forEach(function (x) {
           if (co && x.co && x.co !== co) return;
-          var k = Math.min(khoangCach(tn, x.ten), xuong(tn).length >= 2 && xuong(tn) === xuong(x.ten) ? 1 : 99) + (so && x.so && ('00' + so).slice(-3) !== x.so ? 0.5 : 0);
+          var k = Math.min(kc2(tn, x.ten), xuong(tn).length >= 2 && xuong(tn) === xuong(x.ten) ? 1 : 99) + (so && x.so && ('00' + so).slice(-3) !== x.so ? 0.5 : 0);
           if (k < kc && k <= Math.max(1, Math.floor(x.ten.length * 0.34))) { kc = k; tot = { x: x, n: n }; }
         });
       }
@@ -1011,6 +1011,50 @@ function khopTen(t) {
     ra.push(w[i]); i++;
   }
   return ra.join(' ');
+}
+// ===== Gõ nhanh sai chính tả, viết tắt: sửa trước khi bé đọc câu (khách vẫn thấy câu mình gõ) =====
+// Chữ tắt hay gặp khi nhắn tin
+var TAT = { ko: 'khong', k: 'khong', kh: 'khong', hk: 'khong', hok: 'khong', khg: 'khong', dc: 'duoc', dk: 'duoc', j: 'gi', bn: 'bao nhieu', bnh: 'bao nhieu', bnhiu: 'bao nhieu', bnhieu: 'bao nhieu', nhiu: 'nhieu', ntn: 'nhu the nao', mk: 'minh', mik: 'minh', mn: 'moi nguoi', cx: 'cung', r: 'roi', nx: 'nua', trc: 'truoc', vs: 'voi', ng: 'nguoi', sp: 'san pham', ms: 'moi', ts: 'thong so', tskt: 'thong so ky thuat', ck: 'chiet khau', sl: 'so luong', tk: 'tai khoan', hnay: 'hom nay', bh: 'bay gio' };
+// Từ khoá bé cần hiểu (gõ sai 1-2 chữ thì sửa về đây)
+var TU_KHOA = 'con hang ton kho thong so ky thuat chat lieu xuong gia bao nhieu hinh anh ngoi lop noc trai phai ria chac men trang xi mang gach khong duoc thung vien sale khuyen mai phoi phong bep tam khach ngu san vuon mat tien zalo tinh tien tuong nen bong nham chong truot porcelain ceramic kich thuoc mau nhung loai alpha titan giao hang dieu chuyen bao gia dang nhap tai khoan mat khau xoay hoac giup minh xem dung huong dan quy cach tieu chuan chuan'.split(' ');
+var TU_BIET = null;
+function tuBiet() {
+  if (TU_BIET) return TU_BIET;
+  TU_BIET = {};
+  TU_KHOA.forEach(function (w) { TU_BIET[w] = 2; });
+  HOI_DAP.forEach(function (h) { [h.hoi, h.dap].concat(h.tu || []).forEach(function (t) { bo(t).split(' ').forEach(function (w) { if (w && !/\d/.test(w)) TU_BIET[w] = TU_BIET[w] || 1; }); }); (h.tu || []).forEach(function (t) { bo(t).split(' ').forEach(function (w) { if (w.length >= 3) TU_BIET[w] = 2; }); }); });
+  return TU_BIET;
+}
+function kc2(a, b) { // khoảng cách gõ: thêm, bớt, sai, đảo 2 chữ cạnh nhau
+  var d = [], i, j;
+  for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+  for (j = 1; j <= b.length; j++) d[0][j] = j;
+  for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+// Chữ không dấu nhưng đúng là một tiếng Việt (hong, thanh...) thì giữ, chỉ sửa chữ gõ lộn (hnag, tein, thogn)
+var VAN = /^(a|e|i|o|u|y|ai|ao|au|ay|eo|eu|ia|ie|iu|oa|oe|oi|oo|ua|ue|ui|uo|uu|uy|ye|ieu|yeu|oai|oay|oeo|uay|uoi|uya|uye|uou|uyu|uyen|ươu)$/;
+function laTieng(w) { var m = w.match(/^(ngh|ng|nh|ch|gh|gi|kh|ph|th|tr|qu|[bcdghklmnpqrstvx])?([aeiouy]+)(ng|nh|ch|[cmnpt])?$/); return !!m && VAN.test(m[2]) && !(m[3] && /^(ai|ao|au|ay|eo|eu|iu|oi|ui|uu|ia|ieu|yeu|oai|oay|oeo|uay|uoi|uou|uyu)$/.test(m[2])); }
+function suaGo(cau) {
+  var biet = tuBiet();
+  var w = String(cau).trim().split(/\s+/).map(function (t) {
+    var b = bo(t);
+    if (!b) return t;
+    if (TAT.hasOwnProperty(b) && !/[\u00C0-\u1EF9]/i.test(t.replace(/đ/gi, ''))) return TAT[b];
+    // mã gõ liền mà sai: 4080snwo001 → tách ra để khopTen sửa
+    var m = b.match(/^(\d{3,6})([a-z]{3,})(\d{1,3})?$/);
+    if (m && !dsGach().some(function (g) { return g.ma.replace(/-.*$/, '').toLowerCase() === b; })) { return m[1] + ' ' + m[2] + (m[3] ? ' ' + m[3] : ''); }
+    var m2 = b.match(/^([a-z]{4,})(\d{3})$/); if (m2) return m2[1] + ' ' + m2[2]; // alpah001 → alpah 001
+    if (/\d/.test(b) || b.length < 4 || biet[b] || b.indexOf(' ') >= 0 || (laTieng(b) && !/[a-z]{9,}/.test(b))) return t;
+    var tot = null, kc = b.length >= 7 ? 2 : 1;
+    Object.keys(biet).forEach(function (x) { if (biet[x] < 2 || Math.abs(x.length - b.length) > kc) return; var k = kc2(b, x); if (k <= kc && (!tot || k < tot.k)) tot = { x: x, k: k }; });
+    if (tot) return tot.x;
+    return t;
+  });
+  return khopTen(w.join(' '));
 }
 // ===== Giọng nói: hỏi bằng micro (nhận tiếng Việt của trình duyệt) và bé đọc câu trả lời (giọng tiếng Việt có sẵn trong máy). =====
 // Hỏi bằng giọng nói thì bé tự đọc câu trả lời; gõ chữ thì chỉ đọc khi bật loa 🔊 ở đầu khung. Máy không hỗ trợ thì ẩn nút.
@@ -1180,6 +1224,6 @@ function nhun(nut, k) {
   (function chao() { setTimeout(function () { if (!document.documentElement.classList.contains('da-vao')) return chao(); if (yen) return; moi_(3600); lop('vay', 1000); }, 1500); })();
   setTimeout(buoc, 6000);
 }
-window.TroLy = { tim: tim, HOI_DAP: HOI_DAP, khopTen: khopTen };
+window.TroLy = { tim: tim, HOI_DAP: HOI_DAP, khopTen: khopTen, suaGo: suaGo };
 if (document.body) dung(); else document.addEventListener('DOMContentLoaded', dung);
 })();
