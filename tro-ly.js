@@ -63,7 +63,9 @@ var HOI_DAP = [
   { id: 21, hoi: 'Quên mật khẩu, xin tài khoản thế nào?', tu: ['mat khau', 'quen', 'tai khoan', 'dang nhap', 'dang ky', 'pass', 'doi mat khau', 'dang xuat', 'thoat'],
     dap: 'Tài khoản do quản lý cấp. Quên mật khẩu hoặc muốn xin thêm tài khoản, bạn liên hệ người đã cấp tài khoản cho bạn để được hỗ trợ.', zalo: 1, lien: [16] },
   { id: 22, hoi: 'Lập báo giá cho khách ở đâu?', tu: ['bao gia', 'phieu', 'in', 'pdf', 'lap bao gia'],
-    dap: 'Nút "Báo giá" chỉ hiện với tài khoản nhân viên đã được cấp quyền. Nếu bạn là nhân viên mà chưa thấy nút này, nhắn quản lý để được mở quyền.', lien: [10, 21] }
+    dap: 'Nút "Báo giá" chỉ hiện với tài khoản nhân viên đã được cấp quyền. Nếu bạn là nhân viên mà chưa thấy nút này, nhắn quản lý để được mở quyền.', lien: [10, 21] },
+  { id: 23, hoi: 'Gạch porcelain và ceramic khác gì? Tiêu chuẩn nào?', tu: ['porcelain', 'ceramic', 'tieu chuan', 'quy chuan', 'tcvn', 'qcvn', 'iso', 'hut nuoc', 'tham nuoc', 'xuong gach', 'granite', 'dong chat', 'thong so ky thuat'],
+    dap: 'Khác nhau chủ yếu ở độ hút nước của xương gạch (theo tiêu chuẩn gạch ốp lát ISO 13006, Việt Nam áp dụng thành TCVN 13113):\n• Porcelain (granite): hút nước dưới 0,5%, cứng, chịu lực tốt, lát được nền, sân, ngoài trời.\n• Ceramic: hút nước cao hơn (gạch ốp tường thường trên 10%), nhẹ, dễ cắt, hợp ốp tường trong nhà.\nSản phẩm Đồng Tâm theo QCVN 16:2023/BXD. Muốn xem thông số một mã, bạn gõ ví dụ "thông số 3060VAMCOTAY003".', lien: [8] },
 ];
 var GOI_Y_DAU = [1, 4, 10, 15, 16, 19];
 function goiDau() { return THEM.map(function (h) { return h.id; }).concat(GOI_Y_DAU).slice(0, 8); }
@@ -505,6 +507,7 @@ var css = '#tl-nut{position:fixed;--cao:22px;right:24px;bottom:16px;z-index:45;w
   + '.tl-goi{display:flex;flex-wrap:wrap;gap:6px}'
   + '.tl-goi button{background:none;border:1px solid var(--ke-2,#c29a5b);color:var(--vang-sang,#F0D9A4);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;text-align:left}'
   + '.tl-goi button.tl-zalo{margin:0;background:var(--zalo,#0068FF);color:#fff;border-color:transparent;font-weight:600}.tl-goi button:disabled{opacity:.5}'
+  + '.tl-the .tl-ts{background:transparent;color:var(--vang-sang,#F0D9A4);border:1px solid var(--ke,rgba(215,181,123,.45))}'
   + '.tl-goi a{background:var(--zalo,#0068FF);color:#fff;border-radius:999px;padding:6px 13px;font-size:13px;text-decoration:none}'
   + '#tl-f{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--ke,rgba(215,181,123,.28))}'
   + '#tl-o{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--ke,rgba(215,181,123,.28));color:var(--chu,#EEE6D3);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px}'
@@ -561,6 +564,7 @@ function dung() {
     var san = { b: null, cho: null }; san.cho = anhGui(g).then(function (u) { return hinhGui(g, dong, u); }).then(function (b) { san.b = b; return b; }); san.cho.catch(function () {});
     nz.onclick = function () { guiZalo(g, san); };
     t.appendChild(nz);
+    var nt = document.createElement('button'); nt.type = 'button'; nt.className = 'tl-zalo tl-ts'; nt.textContent = 'Thông số kỹ thuật'; nt.onclick = function () { hoi('Thông số ' + g.ma.replace(/-.*$/, '')); }; t.appendChild(nt);
     d.appendChild(t); ds.appendChild(d);
   }
   // Gửi mã cho khách qua Zalo: ghép ảnh viên gạch + thông tin thành 1 hình PNG (Zalo hay bỏ chữ khi gửi kèm ảnh).
@@ -825,6 +829,7 @@ function dung() {
   }
   function traMa(cau) {
     if (guiNhieu(cau)) return true;
+    if (hoiTS(cau) && !hoiTon(cau)) { traTS(cau); return true; }
     if (hoiNgoi(cau)) { traNgoi(cau); return true; }
     if (hoiSale(cau)) { traSale(cau); return true; }
     var r = timMa(cau);
@@ -895,6 +900,41 @@ function dung() {
     });
   }
   function cuon() { ds.scrollTop = ds.scrollHeight; }
+  // ===== Thông số kỹ thuật: chép sẵn từ dongtamshop.com vào thong-so.json (chạy kiem-tra/lay-thong-so.py khi web có mã mới) =====
+  var TS = null;
+  function layTS() { return TS || (TS = fetch('thong-so.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function (e) { TS = null; throw e; })); }
+  function hoiTS(cau) { return /thong so|ky thuat|chat lieu|\bxuong\b|men gi|men (bong|mo) (hay|khong)|be mat|do day|day bao nhieu|hut nuoc|tham nuoc|quy cach|bao nhieu vien|may vien|cong nang|lat (nen|san) duoc|op tuong duoc|dung (o|cho) (dau|phong)|khong gian|tinh nang|chong truot|khang khuan|bo suu tap|thuoc bst|tieu chuan|quy chuan|phoi voi ma|khoi luong|nang bao nhieu/.test(bo(cau)); }
+  function maTS(cau, d) {
+    var ra = [], c = bo(cau).toUpperCase().replace(/(\d{3,6}) ([A-Z]{3,}) ?(\d{3})\b/g, '$1$2$3');
+    (c.match(/\b(\d{3,6}[A-Z]+\d+|(ALPHA|TITAN)\d{3}(LA)?)\b/g) || []).forEach(function (m) { if (d[m] && ra.indexOf(m) < 0) ra.push(m); });
+    if (!ra.length) timMa(cau).ma.forEach(function (g) { var m = g.ma.replace(/-.*$/, ''); if (d[m] && ra.indexOf(m) < 0) ra.push(m); });
+    return ra;
+  }
+  var THU_TU = ['Loại gạch', 'Loại ngói', 'Kích thước', 'Độ dày', 'Bề mặt', 'Men', 'Màu sắc', 'Màu ngói', 'Hoa văn', 'Tính năng', 'Công năng', 'Quy cách', 'Khối lượng', 'Độ hút nước', 'Số face', 'Bộ sưu tập', 'Không gian'];
+  function traTS(cau) {
+    var cho = tin('Đợi mình tra thông số chút nha…');
+    layTS().then(function (k) {
+      cho.remove();
+      var ma = maTS(cau, k.ma);
+      if (!ma.length) {
+        var r = timMa(cau), kh = (r.khong || []).concat(r.ma.map(function (g) { return g.ma.replace(/-.*$/, ''); }));
+        if (kh.length) tin('Mình chưa thấy thông số mã ' + kh.join(', ') + ' trên dongtamshop.com. Bạn {lh} để hỏi giúp nha.');
+        else { var h = lay(23); tin(h.dap); }
+        cuon(); return;
+      }
+      ma.slice(0, 3).forEach(function (m) {
+        var x = k.ma[m], a = (x.a || []).slice().sort(function (p, q) { return THU_TU.indexOf(p[0]) - THU_TU.indexOf(q[0]); });
+        var t = 'Thông số ' + m + ' (theo dongtamshop.com):\n' + a.map(function (p) { return '• ' + p[0] + ': ' + p[1]; }).join('\n');
+        if (x.kt) t += '\n' + x.kt.slice(0, 3).map(function (c) { return '• ' + c; }).join('\n');
+        if (x.hop) t += '\n• Phù hợp cho: ' + x.hop;
+        if (x.phoi) t += '\n• Gợi ý phối với: ' + x.phoi.join(', ');
+        tin(t);
+        var w = hangNut(), l = document.createElement('a'); l.href = 'https://dongtamshop.com/san-pham/' + x.u; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Xem trang ' + m + ' trên dongtamshop'; w.appendChild(l);
+      });
+      tin('Bảng thông số chép từ dongtamshop.com ngày ' + k.ngay.split('-').reverse().join('/') + '.');
+      cuon();
+    }).catch(function () { cho.remove(); tin('Mình chưa mở được bảng thông số, bạn thử lại sau nha.'); });
+  }
   function hoi(cau, h) {
     var chon = !!h; if (giong) giong.im(); tin(cau, true); h = h || tim(cau);
     setTimeout(function () {
