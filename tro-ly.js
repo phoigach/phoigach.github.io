@@ -1280,7 +1280,7 @@ addEventListener('pg-bao-gia-xong', function (e) {
   beNoi('Chúc bạn chốt đơn thành công, cố lên! 💪');
 });
 // Câu chào cuối Yến dặn 23/12/2026: nói khi khách cảm ơn/chào, hoặc khi đóng khung chat sau khi đã hỏi
-var CHAO_CUOI = 'Bé rất vui khi được trợ giúp bạn, chúc bạn một ngày thật may mắn <3';
+var CHAO_CUOI = 'Mình rất vui khi được trợ giúp bạn, chúc bạn một ngày thật may mắn <3';
 function laChaoCuoi(cau) { var c = bo(cau); return c.split(' ').length <= 8 && /\b(cam on|camon|thank|thanks|thanku|tks|tam biet|bye|bai bai|pp|ok roi|okela|xong roi|het roi|vay thoi|duoc roi)\b/.test(c); }
 function nhun(nut, k) {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
