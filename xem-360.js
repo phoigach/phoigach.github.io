@@ -249,13 +249,17 @@ Xem.prototype.latVe = function (loai, f, gb) {
 };
 // Bảng men đi kèm mặt lát: mỗi viên một độ nghiêng riêng (đỏ, lục) và độ bóng (lam), đường ron không bóng
 Xem.prototype.napMen = function (san, ds, w, h) {
-  var s = Math.min(0.5, (NHE ? 1024 : 2048) / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); var x = c.getContext('2d');
+  var s = tyLe16(w, h, Math.min(0.5, (NHE ? 1024 : 2048) / Math.max(w, h))), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); var x = c.getContext('2d');
   ds.forEach(function (p) { V.lat(x, s, { x: 0, y: p.y || 0, w: w, h: p.h || h }, p.z.g, { length: 0, men: Math.round(bong(p.z) * 255) }, p.z, !san); });
   this.nap(san ? 6 : 7, c, true); c.width = c.height = 1; this.gl.uniform1f(this.U.coM, 1);
 };
+// Chọn tỉ lệ (nhỏ hơn s một chút) để tấm gạch rộng, cao đều chia hết cho 16 điểm: ảnh thu nhỏ của card màn hình không bỏ sót hàng điểm nào, ron không chỗ đậm chỗ mất
+function tyLe16(w, h, s) {
+  var a = Math.floor(w * s / 16), tot = s, sai = 9; for (var i = 0; i < 40 && a - i > a * 0.86; i++) { var k = (a - i) * 16 / w, b = h * k / 16, e = Math.abs(b - Math.round(b)) * 16 + i * 0.02; if (e < sai) { sai = e; tot = k; } } return tot;
+}
 Xem.prototype.veMat = function (san, ds, anh, w, h, s) {
-  var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
-  ds.forEach(function (p, i) { V.lat(x, s, { x: 0, y: p.y || 0, w: w, h: p.h || h }, p.z.g, anh[i], p.z, !san); }); return c;
+  s = tyLe16(w, h, s); var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+  ds.forEach(function (p, i) { V.lat(x, s, { x: 0, y: p.y || 0, w: w, h: p.h || h }, p.z.g, anh[i], p.z, !san, 2); }); return c;
 };
 // Lát lại bằng ảnh nét khi khách dừng tay: máy tính tự làm sau khi phòng đã mở, điện thoại chỉ làm khi khách phóng to
 Xem.prototype.henNet = function () {

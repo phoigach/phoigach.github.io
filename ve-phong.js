@@ -50,8 +50,10 @@ function bangMat(n) {
 }
 function matThu(i, j, n) { if (n < 2) return 0; if (n === 2) return (i + j) & 1; var C = CO_MAT; return bangMat(n)[((i + 32) % C + C) % C * C + ((j + 32) % C + C) % C]; }
 
-function veVien(c, anh, g, x, y, w, h, i, j, r) {
-  x += r / 2; y += r / 2; w -= r; h -= r;
+// buoc: viên nằm thẳng theo mặt lát thì mép viên rơi đúng bội số của bước này, đường ron nào cũng rộng và đậm như nhau, thu nhỏ vẫn đều
+function veVien(c, anh, g, x, y, w, h, i, j, r, buoc) {
+  if (buoc) { var x1 = Math.round((x + w) / buoc) * buoc, y1 = Math.round((y + h) / buoc) * buoc; x = Math.round(x / buoc) * buoc; y = Math.round(y / buoc) * buoc; w = x1 - x - r; h = y1 - y - r; }
+  else { x += r / 2; y += r / 2; w -= r; h -= r; }
   if (w <= 0 || h <= 0) return;
   // Bảng men cho 360°: thay vì ảnh gạch thì tô độ nghiêng riêng của từng viên và độ bóng
   if (anh.men != null) { var hv = Math.imul((i + 97) * 73856093 ^ (j + 131) * 19349663, 1664525) >>> 8; c.fillStyle = 'rgb(' + (hv & 255) + ',' + (hv >> 8 & 255) + ',' + anh.men + ')'; c.fillRect(x, y, w, h); return; }
@@ -65,11 +67,12 @@ function veVien(c, anh, g, x, y, w, h, i, j, r) {
 }
 
 // o = {x,y,w,h} tính bằng mm trên mặt; s = px/mm; opt = {kieu, ngang, ron}
-function lat(c, s, o, g, anh, opt, tuDay) {
+function lat(c, s, o, g, anh, opt, tuDay, ronMin) {
   var L = g.dai * s, S = g.rong * s, w = opt.ngang ? L : S, h = opt.ngang ? S : L;
-  var X = o.x * s, Y = o.y * s, W = o.w * s, H = o.h * s, r = Math.max(RON_MM * s, 1), i, j;  // ron 2 mm như thợ lát, không mỏng dưới 1 điểm ảnh
+  var X = o.x * s, Y = o.y * s, W = o.w * s, H = o.h * s, r = ronMin || Math.max(RON_MM * s, 1), i, j;  // ron 2 mm như thợ lát, không mỏng dưới 1 điểm ảnh; 360° luôn vẽ đúng ronMin điểm, đậm nhạt bù theo bề rộng thật
+  if (opt.kieu !== 'cheo' && opt.kieu !== 'xuongca') r = Math.round(r);
   c.save(); c.beginPath(); c.rect(X, Y, W, H); c.clip();
-  c.fillStyle = anh.men != null ? 'rgb(128,128,' + Math.round(anh.men * 0.55) + ')' : mauRon(g, opt.ron, Math.max(0.9, Math.min(1, RON_MM * s / r))); c.fillRect(X, Y, W, H);
+  c.fillStyle = anh.men != null ? 'rgb(128,128,' + Math.round(anh.men * 0.55) + ')' : mauRon(g, opt.ron, ronMin ? Math.max(0.45, Math.min(1.5, RON_MM * s / r)) : Math.max(0.9, Math.min(1, RON_MM * s / r))); c.fillRect(X, Y, W, H);
   if (opt.kieu === 'cheo' || opt.kieu === 'xuongca') {
     c.translate(X + W / 2, Y + H / 2); c.rotate(Math.PI / 4);
     var R = Math.hypot(W, H) / 2 + L;
@@ -90,7 +93,7 @@ function lat(c, s, o, g, anh, opt, tuDay) {
     var soH = Math.ceil(H / h) + 2, soC = Math.ceil(W / w) + 2;
     for (i = -1; i < soH; i++) for (j = -1; j < soC; j++) {
       var dx = doc ? 0 : ((i + phan) % phan) * w / phan, dy = doc ? ((j + phan) % phan) * h / phan : 0;
-      veVien(c, anh, g, X + j * w + dx, tuDay ? Y + H - (i + 1) * h + dy : Y + i * h + dy, w, h, g.ghep && tuDay ? i + 1 : i, j, r);
+      veVien(c, anh, g, X + j * w + dx, tuDay ? Y + H - (i + 1) * h + dy : Y + i * h + dy, w, h, g.ghep && tuDay ? i + 1 : i, j, r, ronMin || 1);
     }
   }
   c.restore();
