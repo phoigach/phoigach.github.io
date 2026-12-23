@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <base href="../">
+<!--nap--><link rel="preload" as="image" href="phong-360/tam-tancodien360-sang.webp"><link rel="preload" as="image" href="phong-360/tam-tancodien360-phan2-nho.webp"><link rel="preload" as="image" href="phong-360/tam-tancodien360-do-nho.webp"><link rel="preload" as="fetch" href="gach.json" crossorigin><link rel="preload" as="fetch" href="anh-phoi.json" crossorigin><!--/nap-->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Phòng tắm 360° · Tân cổ điển · Phối Gạch Đồng Tâm</title>
 <meta name="description" content="Xem phòng 360°, kéo để xoay khắp phòng với bộ gạch Đồng Tâm đã phối.">
@@ -44,7 +45,9 @@ var CACH = { sangam: 'Sang trọng ấm', heritage: 'Indochine Heritage', tancod
 try {
   var T = location.hash.slice(1);
   // Link ngắn: phòng.phongcách.nền.tường[.viền.trên], mỗi gạch là mã_kiểu_ngang_ron, chữ c thường trong mã thay cho dấu +. Link dài kiểu cũ vẫn mở được
-  if (/^[a-z]+\.[a-z]+\./.test(T)) { var M = T.split('.'), gm = function (t) { var a = t.split('_'); return [a[0].replace(/c/g, '+'), a[1], +a[2], a[3]]; }; L = { p: M[0], c: M[1], b: { nen: gm(M[2]), tuong: gm(M[3]) } }; if (M[5]) L.v = { vien: gm(M[4]), tren: gm(M[5]), dv: M[6] }; }
+  // Có mẫu phối thứ hai thì nối thêm ~nền.tường[.viền.trên] ở cuối
+  if (/^[a-z]+\.[a-z]+\./.test(T)) { var hai = T.split('~'), M = hai[0].split('.'), gm = function (t) { var a = t.split('_'); return [a[0].replace(/c/g, '+'), a[1], +a[2], a[3]]; }, bo = function (m) { var k = { b: { nen: gm(m[0]), tuong: gm(m[1]) } }; if (m[3]) k.v = { vien: gm(m[2]), tren: gm(m[3]), dv: m[4] }; return k; };
+    L = bo(M.slice(2)); L.p = M[0]; L.c = M[1]; if (hai[1] && hai[1].indexOf('.') > 0) L.m2 = bo(hai[1].split('.')); }
   else L = JSON.parse(decodeURIComponent(T));
 } catch (e) { L = null; }
 if (!L || !L.b || !window.Xem360 || !Xem360.co(L.p)) return hong('Link xem 360° không đúng hoặc đã cũ.');
@@ -54,9 +57,10 @@ Promise.all([lay('gach.json'), lay('anh-phoi.json').catch(function () { return {
   var ds = r[0].gach.concat(r[1].them || []), theo = {}; ds.forEach(function (g) { theo[g.ma] = g; });
   var z = function (a) { var g = a && (theo[a[0]] || ds.find(function (x) { return x.ma.indexOf(a[0]) === 0; })); return g && { g: g, kieu: CHU.test(a[1]) ? a[1] : 'thang', ngang: !!a[2], ron: CHU.test(a[3]) ? a[3] : 'cung' }; };
   var B = { nen: z(L.b.nen), tuong: z(L.b.tuong) }; if (!B.nen || !B.tuong) return hong('Mã gạch trong link không còn trong danh mục.');
-  var c3 = L.v && z(L.v.vien) && z(L.v.tren) ? { bat: true, vien: z(L.v.vien), tren: z(L.v.tren), cfg: L.v.dv && window.DaiVien ? DaiVien.doc(L.v.dv) : null } : null;
+  var ba = function (k) { return k.v && z(k.v.vien) && z(k.v.tren) ? { bat: true, vien: z(k.v.vien), tren: z(k.v.tren), cfg: k.v.dv && window.DaiVien ? DaiVien.doc(k.v.dv) : null } : null; }, c3 = ba(L), mau = null;
+  if (L.m2) { var B2 = { nen: z(L.m2.b.nen), tuong: z(L.m2.b.tuong) }; if (B2.nen && B2.tuong) mau = { i: 0, ds: [{ B: { nen: B.nen, tuong: B.tuong }, chia3: c3 }, { B: B2, chia3: ba(L.m2) }] }; }
   loi.hidden = true;
-  Xem360.mo({ phong: L.p, cach: L.c, tenCach: Object.prototype.hasOwnProperty.call(CACH, L.c) ? CACH[L.c] : '', B: B, chia3: c3, chiXem: true, tuXoay: !L.z, logo: 'icon-192.png',
+  Xem360.mo({ phong: L.p, cach: L.c, tenCach: Object.prototype.hasOwnProperty.call(CACH, L.c) ? CACH[L.c] : '', B: B, chia3: c3, mau: mau, chiXem: true, tuXoay: !L.z, logo: 'icon-192.png',
     ds: function (v) { return [B[v] && B[v].g].filter(Boolean); }, chon: function () { return null; } });
   var duoi = document.querySelector('#x360 .x-tab');
   if (duoi) { var a = document.createElement('a'); a.className = 'x-mo-app'; a.href = './'; a.innerHTML = '<img src="icon-192.png" alt="" style="width:22px;height:22px;border-radius:5px;vertical-align:-6px;margin-right:6px">Phối Gạch · Đồng Tâm'; duoi.appendChild(a); }

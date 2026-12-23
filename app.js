@@ -152,7 +152,10 @@ function mo360(chuyen) {
       ds: function (v) { var l = DS.filter(function (g) { return v === 'vien' ? GoiY.hopVung(g, 'tam', 'vien') : GoiY.hopVung(g, p, v === 'tren' ? t : vg(v)); }); return v === 'vien' ? l.sort(function (a, b) { return (b.congNang === 'TRANG_TRÍ') - (a.congNang === 'TRANG_TRÍ'); }) : l; },
       kieuLat: function (v, z) { return KieuLat.cach(z.g, kieuDuoc(z.g, v), v === 'nen'); }, doiLat: function (v, z) { if (v === 'nen' || v === 'tuong') { BO[p][vg(v)] = z; if (p === 'tam' && v === 'tuong' && BO[p].tren && BO[p].tren.g === z.g) BO[p].tren = Object.assign({}, z); doiRoi = true; } }, gan: function () { return GAN; },
       chon: function (v, g, tu) { if (!tu) demPhoi(g, p); if (v === 'vien' || v === 'tren') return dat(g, v, null); var k = vg(v); BO[p][k] = dat(g, k, BO[p][k]); ghim(p, k, g); if (v === 'nen') vong = 0; else if (p === 'tam') { delete BO[p].tren; delete BO[p].nhan; } doiRoi = true; return BO[p][k]; },
-      guiLink: function (B, c, chup) { var m = nen1(B), x = [p, CACH[p] || 'sangam', m.nen, m.tuong]; if (c) { m = nen1({ vien: c.vien, tren: c.tren }); x.push(m.vien, m.tren); if (c.cfg && window.DaiVien) x.push(DaiVien.ma(c.cfg)); } return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + x[0] + '-' + x[1] + '.html#' + x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'), p, B, chup, x[1]); },
+      guiLink: function (B, c, chup, hai) {
+        var doan = function (B, c) { var m = nen1(B), x = [m.nen, m.tuong]; if (c) { m = nen1({ vien: c.vien, tren: c.tren }); x.push(m.vien, m.tren); if (c.cfg && window.DaiVien) x.push(DaiVien.ma(c.cfg)); } return x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'); };
+        var k = CACH[p] || 'sangam', u = location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + p + '-' + k + '.html#' + p + '.' + k + '.';
+        return guiLink360(u + (hai ? doan(hai[0].B, hai[0].chia3) + '~' + doan(hai[1].B, hai[1].chia3) : doan(B, c)), p, B, chup, k, null, hai); },
       chuyen: doiRoi, xong: chuyen && chuyen.xong, tour: chuyen && chuyen.tour, raNgoai: chuyen && chuyen.raNgoai, chia3: chuyen && chuyen.chia3 || (BO[p].dai && BO[p].dai.cfg ? { bat: true, vien: BO[p].dai, tren: lay(t), cfg: BO[p].dai.cfg, kt: KT[p] } : undefined), tin: chuyen && chuyen.tin, hao: HAO.thang, tien: tinhTien,
       daiVien: function (c) { if (c && c.bat && c.cfg && c.cfg.kieu !== 'chia3') { BO[p].dai = Object.assign({}, c.vien, { cfg: c.cfg }); if (c.kt) { KT[p] = c.kt; nho('kt', KT); } } else delete BO[p].dai; doiRoi = true; },
       // Chuyển phòng trong 360°: phòng mới dùng đúng gạch và phong cách đang xem (mẫu không hợp phòng mới thì giữ mẫu của phòng đó)
@@ -179,10 +182,10 @@ function vungGui(p, B, phoi) {
   if (!phoi || phoi.coTuong()) V.push([n ? 'Mặt tiền' : 'Tường', B.tuong.g]);
   return V;
 }
-function guiLink360(u, p, B, chup, cach, phoi) {
+function guiLink360(u, p, B, chup, cach, phoi, hai) {
   var V = vungGui(p, B, phoi);
-  var ca = [B.nen, B.tuong].filter(function (z) { return z && z.g.chuaAnh; })[0]; if (ca) return bao('Mã ' + ca.g.ma + ' chưa có ảnh trong app nên chưa gửi link 360° được.');
-  var s = laNgoai(p) ? tenPhong(p) + ' 360°, gạch ' + V.map(function (r) { return r[0].toLowerCase() + ' ' + r[1].ma; }).join(', ') + '. Bấm link để xoay nhìn quanh:' : tenPhong(p) + ' 360°, gạch nền ' + B.nen.g.ma + ', gạch tường ' + B.tuong.g.ma + '. Bấm link để xoay xem khắp phòng:', da = 'Đã chép link, dán vào Zalo gửi khách', dt = /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share;
+  var ca = [B.nen, B.tuong].concat(hai ? [hai[0].B.nen, hai[0].B.tuong, hai[1].B.nen, hai[1].B.tuong] : []).filter(function (z) { return z && z.g.chuaAnh; })[0]; if (ca) return bao('Mã ' + ca.g.ma + ' chưa có ảnh trong app nên chưa gửi link 360° được.');
+  var s = laNgoai(p) ? tenPhong(p) + ' 360°, gạch ' + V.map(function (r) { return r[0].toLowerCase() + ' ' + r[1].ma; }).join(', ') + '. Bấm link để xoay nhìn quanh:' : hai ? tenPhong(p) + ' 360°, 2 mẫu phối. ' + hai.map(function (m, i) { return 'Mẫu ' + (i + 1) + ': gạch nền ' + m.B.nen.g.ma + ', gạch tường ' + m.B.tuong.g.ma; }).join('. ') + '. Bấm link để xoay xem và đổi qua lại hai mẫu:' : tenPhong(p) + ' 360°, gạch nền ' + B.nen.g.ma + ', gạch tường ' + B.tuong.g.ma + '. Bấm link để xoay xem khắp phòng:', da = 'Đã chép link, dán vào Zalo gửi khách', dt = /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share;
   // Điện thoại: gửi chữ + link (Zalo bỏ chữ khi kèm tệp ảnh, nên ảnh đi theo khung xem trước của link: máy chủ link360 lưu ảnh góc đang xem).
   // Máy tính: lưu ảnh về máy và chép chữ + link
   var gui = function (l, f) {

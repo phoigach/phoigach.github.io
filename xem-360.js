@@ -374,6 +374,7 @@ function canhCua(ten) {
   return { mo: function () { if (c.classList.contains('mo')) return; c.classList.add('mo'); setTimeout(function () { c.style.opacity = 0; }, 800); setTimeout(function () { c.remove(); }, 1250); } };
 }
 var TEN_CACH = { sangam: 'Sang trọng ấm', heritage: 'Indochine Heritage', tancodien: 'Tân cổ điển', modern: 'Modern', scandinavian: 'Scandinavian', indochine: 'Indochine', luxury: 'Luxury', marblekim: 'Marble ánh kim' };
+var MAU2 = {};
 function mo(o) {
   var SAN = !!SAN_360[o.phong], rieng = CACH_360.indexOf(o.cach) >= 0, P = PHONG_360[o.phong] || SAN_360[o.phong]; if (!P || dang) return; P = Object.assign({ ma: maPhong(o.phong, o.cach), laNgoai: SAN }, P);
   var trong = TRONG && !!CO_TRONG[o.phong]; if (o.nhin) P.nhin = o.nhin; else if (o.chiXem && !trong && o.phong === 'khach') { var doc = innerWidth < innerHeight * 0.8; if (o.cach === 'sangam') P.nhin = [doc ? 0.85 : 0.6, -0.13]; else if (doc && o.cach === 'marblekim') P.nhin = [-0.8, -0.1]; } // link khách: mở ra thấy ngay hoàng hôn soi xuống nền gạch
@@ -455,7 +456,7 @@ function mo(o) {
     nutChia.setAttribute('aria-pressed', ba() && !hai()); nutHai.setAttribute('aria-pressed', hai());
     var zl = bk(v), coLat = !SAN && !o.chiXem && o.kieuLat && window.KieuLat && v !== 'vien' && o.kieuLat(v, zl).length > 1; nutLat.hidden = !coLat; if (!coLat) moLat = false;
     else { nutLat.innerHTML = KieuLat.hinh(zl.g, zl.kieu, zl.ngang) + '<span>Kiểu lát</span>'; nutLat.setAttribute('aria-pressed', moLat); }
-    veNhan(); d.querySelector('.x-vung').innerHTML = vungs().map(function (k) { var z = bk(k); return '<button role="tab" data-v="' + k + '" aria-selected="' + (k === v) + '"><i style="background-image:url(' + z.g.anh[0] + ')"></i><span><small>' + tenV(k) + '</small>' + z.g.ma + '</span></button>'; }).join('');
+    veMau(); veNhan(); d.querySelector('.x-vung').innerHTML = vungs().map(function (k) { var z = bk(k); return '<button role="tab" data-v="' + k + '" aria-selected="' + (k === v) + '"><i style="background-image:url(' + z.g.anh[0] + ')"></i><span><small>' + tenV(k) + '</small>' + z.g.ma + '</span></button>'; }).join('');
   };
   var latTuong = function () {
     if (!ba()) return x.lat(false, [{ z: B.tuong }]);
@@ -515,6 +516,26 @@ function mo(o) {
       mo(Object.assign({}, o, { phong: p, B: { nen: B.nen, tuong: B.tuong }, chia3: c, chuyen: 1, tin: '', xong: xong })); if (app && dang) document.querySelector('#x360 .x-tab').appendChild(app);
     }
   };
+  // Hai mẫu phối trong một link (Yến 24/12/2026): khách bấm Mẫu 1, Mẫu 2 đổi bộ gạch tại chỗ, giữ nguyên hướng nhìn; trong app bấm "+ Mẫu 2" để soạn mẫu thứ hai trước khi gửi link
+  var mau = SAN || P.rieng ? null : o.chiXem ? o.mau : o.guiLink ? MAU2[o.phong] : null, hangG = null, chupMau = function () { return { B: { nen: B.nen, tuong: B.tuong }, chia3: ba() ? { bat: true, vien: B.vien, tren: B.tren, cfg: chia.cfg, kt: chia.kt } : null }; };
+  var taiMau = function () { if (mau) mau.ds.forEach(function (m, i) { if (i !== mau.i) [m.B.nen, m.B.tuong].concat(m.chia3 ? [m.chia3.vien] : []).forEach(function (z) { z.g.anh.forEach(function (u) { new Image().src = u; }); }); }); };
+  var veMau = function () {
+    if (!hangG) return; if (mau) mau.ds[mau.i] = chupMau(); hangG.classList.toggle('mot', !mau);
+    hangG.innerHTML = mau ? mau.ds.map(function (m, i) { return '<button type="button" data-m="' + i + '" aria-pressed="' + (i === mau.i) + '"><i style="background-image:url(' + m.B.tuong.g.anh[0] + ')"></i><i style="background-image:url(' + m.B.nen.g.anh[0] + ')"></i><span>Mẫu ' + (i + 1) + '</span></button>'; }).join('') + (o.chiXem ? '' : '<button type="button" data-m="bo" aria-label="Bỏ mẫu phối còn lại">Bỏ</button>') : '<button type="button" data-m="them">+ Mẫu phối 2</button>';
+  };
+  if (mau || !o.chiXem && o.guiLink && !SAN && !P.rieng) {
+    hangG = document.createElement('div'); hangG.className = 'x-hai-mau'; hangG.setAttribute('role', 'group'); hangG.setAttribute('aria-label', 'Chọn mẫu phối gạch'); d.querySelector('.x-hinh').appendChild(hangG); veMau();
+    hangG.onclick = function (e) {
+      var b = e.target.closest('[data-m]'), k = b && b.dataset.m; if (!k) return; if (!x || !x.san) { clearTimeout(hangG.hen); hangG.hen = setTimeout(function () { var n = dang && d.isConnected && hangG.querySelector('[data-m="' + k + '"]'); if (n) n.click(); }, 300); return bao('Đợi một chút, phòng đang mở…', 2000); }
+      if (k === 'them') { mau = MAU2[o.phong] = { i: 1, ds: [chupMau(), chupMau()] }; veMau(); return bao('Đã giữ Mẫu 1. Giờ chọn gạch khác cho Mẫu 2, rồi bấm Gửi link 360° để khách xem được cả hai.', 7000); }
+      if (k === 'bo') { mau = null; delete MAU2[o.phong]; veMau(); return bao('Chỉ còn mẫu đang xem.', 2500); }
+      if (+k === mau.i || hangG.ban) return; mau.ds[mau.i] = chupMau(); mau.i = +k; var m = mau.ds[mau.i], c = m.chia3; hangG.ban = 1;
+      var r = cv.getBoundingClientRect(), phu = document.createElement('canvas'); phu.className = 'x-phu'; phu.width = cv.width; phu.height = cv.height; phu.style.cssText = 'left:0;top:0;width:' + r.width + 'px;height:' + r.height + 'px;position:absolute;z-index:0'; x.ve(); phu.getContext('2d').drawImage(cv, 0, 0); cv.after(phu); xoay = 0;
+      B.nen = m.B.nen; B.tuong = m.B.tuong; if (c) { chia = chia || {}; chia.bat = true; chia.cfg = c.cfg; chia.kt = c.kt; chia.vien = B.vien = c.vien; chia.tren = B.tren = c.tren; } else if (chia) chia.bat = false;
+      if (o.doiLat) { o.doiLat('nen', B.nen); o.doiLat('tuong', B.tuong); } if (o.daiVien) o.daiVien(ba() ? chia : null);
+      if (v !== 'nen') v = 'tuong'; moLat = false; veTab(); if (!o.chiXem) veDs(); var viec = Promise.all([latVung('nen'), latTuong()]), het = function () { hangG.ban = 0; phu.style.opacity = 0; setTimeout(function () { phu.remove(); }, 500); }; viec.then(het, het); lam('mẫu ' + (mau.i + 1), viec);
+    };
+  }
   // Link khách mở: đổi hẳn mẫu nội thất ngay trong 360°, giữ bộ gạch và hướng đang nhìn (Yến 23/12/2026)
   if (o.chiXem && !SAN && !P.rieng && !trong && /^(khach|ngu|bep)$/.test(o.phong)) {
     var nutM = document.createElement('button'), hangM = document.createElement('div'); nutM.type = 'button'; nutM.className = 'x-trong x-doi-mau'; nutM.textContent = 'Đổi mẫu phòng'; nutM.setAttribute('aria-expanded', 'false');
@@ -564,7 +585,7 @@ function mo(o) {
     if (SAN) bao('Chạm vào cửa nhà hoặc bấm "Đi vào nhà" để vào trong', 5000);
     else if (CUA_PHONG[P.ma]) bao('Chạm vào cánh cửa để sang ' + PHONG_360[sau].ten.replace(/^Phòng tắm$/, 'nhà vệ sinh').toLowerCase(), 4000);
   }
-  if (o.guiLink) d.querySelector('.x-link').onclick = function () { var c = ba() ? { bat: true, vien: B.vien, tren: B.tren, cfg: chia.cfg } : null; bao('Đang tạo link…'); Promise.resolve(o.guiLink({ nen: B.nen, tuong: B.tuong }, c, function () { return new Promise(function (ok) { if (!x || !x.san) return ok(null); x.hk = 0; x.khung(1200, 630).toBlob(ok, 'image/jpeg', 0.9); }); })).then(function (t) { bao(t, 6000); }, function () { bao('Chưa gửi được, bạn thử lại giúp mình.', 3000); }); }; veTab(); veDs(); cv.focus({ preventScroll: true });
+  if (o.guiLink) d.querySelector('.x-link').onclick = function () { var c = ba() ? { bat: true, vien: B.vien, tren: B.tren, cfg: chia.cfg } : null; bao('Đang tạo link…'); Promise.resolve(o.guiLink({ nen: B.nen, tuong: B.tuong }, c, function () { return new Promise(function (ok) { if (!x || !x.san) return ok(null); x.hk = 0; x.khung(1200, 630).toBlob(ok, 'image/jpeg', 0.9); }); }, mau && (mau.ds[mau.i] = chupMau()) && mau.ds)).then(function (t) { bao(t, 6000); }, function () { bao('Chưa gửi được, bạn thử lại giúp mình.', 3000); }); }; veTab(); veDs(); cv.focus({ preventScroll: true });
   d.querySelector('.x-tab').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b || o.chiXem) return; v = b.dataset.v; hien = 24; moLat = false; veTab(); veDs(); ds.scrollLeft = 0; };
   tim.oninput = function () { hien = 24; if (moLat) { moLat = false; veTab(); } veDs(); ds.scrollLeft = 0; };
   ds.onclick = function (e) {
@@ -634,7 +655,7 @@ function mo(o) {
   cv.addEventListener('webglcontextlost', function () { if (dang) { bao('Máy vừa ngắt hình 3D. Bạn đóng rồi mở lại 360° giúp mình.'); } });
   // Trong lúc tải: hiện ảnh nhỏ của phòng thay cho màn đen (mạng yếu vẫn thấy phòng ngay)
   if (o.chiXem && !o.chuyen && /^(khach|ngu|bep|tam)$/.test(o.phong)) { var hC = d.querySelector('.x-hinh'), cC = hC.querySelector('canvas'); hC.style.background = '#1b1a18 url(phong-cach/' + (rieng ? o.cach : 'sangam') + '-' + o.phong + '.webp) center/cover'; cC.style.opacity = 0; }
-  Promise.all([x.tai(), latVung('nen'), P.nha && o.ve360 ? x.latVe('tuong', o.ve360, B.tuong) : latTuong()]).then(function () { if (x.dong) return; x.san = 1; x.ve(); if (cC) { cC.style.transition = 'opacity .35s'; cC.style.opacity = 1; setTimeout(function () { hC.style.background = ''; cC.style.transition = ''; }, 600); } x.batGio(); if (o.xong) requestAnimationFrame(function () { requestAnimationFrame(o.xong); }); if (o.tuXoay && !matchMedia('(prefers-reduced-motion: reduce)').matches) { if (o.chuyen || ANH360(P)) { xoay = 1; requestAnimationFrame(chayXoay); } else moDau(); } if (o.chuyen) bao(o.tin || '', 6000); else if (!o.chiXem) bao('Kéo để nhìn quanh phòng. Chạm vào nền hoặc tường để đổi gạch.', 5000); else bao(''); }, function (e) { o.xong && o.xong(); if (!x.dong) bao(e.message); });
+  Promise.all([x.tai(), latVung('nen'), P.nha && o.ve360 ? x.latVe('tuong', o.ve360, B.tuong) : latTuong()]).then(function () { if (x.dong) return; x.san = 1; x.ve(); if (cC) { cC.style.transition = 'opacity .35s'; cC.style.opacity = 1; setTimeout(function () { hC.style.background = ''; cC.style.transition = ''; }, 600); } x.batGio(); setTimeout(taiMau, 1500); if (o.xong) requestAnimationFrame(function () { requestAnimationFrame(o.xong); }); if (o.tuXoay && !matchMedia('(prefers-reduced-motion: reduce)').matches) { if (o.chuyen || ANH360(P)) { xoay = 1; requestAnimationFrame(chayXoay); } else moDau(); } if (o.chuyen) bao(o.tin || '', 6000); else if (!o.chiXem) bao('Kéo để nhìn quanh phòng. Chạm vào nền hoặc tường để đổi gạch.', 5000); else bao(''); }, function (e) { o.xong && o.xong(); if (!x.dong) bao(e.message); });
 }
 window.SAN_360 = SAN_360; // app.js đọc tên cảnh ngoài trời và nhà mẫu (tenPhong, laNgoai) khi gửi link
 window.Xem360 = { chia3: function (b) { CHIA3 = b; }, co: function (p) { return !!(PHONG_360[p] || SAN_360[p]); }, mo: mo, taiTruoc: taiTruoc, dang: function () { return dang; } };
