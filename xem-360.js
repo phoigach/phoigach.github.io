@@ -140,7 +140,7 @@ var MAU = '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;' +
   // M.rg: mỗi viên nghiêng khác nhau một chút như thợ lát thật, nên hình soi bị lệch nhẹ ở đường ron.
   ' float nh=1.-smoothstep(.2,.95,b),x=1.-co,x2=x*x;vec2 ep=e+(M.rg-.5)*.0052*b*min(co,.8);float lo=mix(.15,4.6,nh),dv=.012*nh;' +
   ' vec3 P=(textureLod(tP,ep,lo).rgb*2.+textureLod(tP,ep+vec2(0.,dv),lo).rgb+textureLod(tP,ep-vec2(0.,dv),lo).rgb+textureLod(tP,ep-vec2(0.,2.2*dv),lo).rgb)/5.;' +
-  ' float F=mix(.05,.23,b)+mix(.20,.72,b)*mix(x2*x2,x2*x,b);F*=smoothstep(0.,.10,b+.02);float lp=max(P.r,max(P.g,P.b));vec3 Q=P*P*(1.+2.2*smoothstep(.72,1.,lp));' +
+  ' float F=mix(.05,.37,b)+mix(.20,.60,b)*mix(x2*x2,x2*x,b);F*=smoothstep(0.,.10,b+.02);float lp=max(P.r,max(P.g,P.b));vec3 Q=P*P*(1.+2.2*smoothstep(.72,1.,lp));' +
   ' g=max(g,0.);g=sqrt(g*g*(1.-F)+Q*F*1.15);' +
   // đường cong sáng kiểu máy ảnh: chỗ sáng dịu dần, vân gạch trắng không bị cháy; ngoài trời nắng gắt thì ép sớm hơn
   ' g*=ngoai>.5?vec3(1.):vec3(.958,.950,.938);float mx=max(g.r,max(g.g,g.b)),kn=ngoai>.5?.72:.80,kd=ngoai>.5?.25:.185;if(mx>kn){float z=kn+kd*(1.-exp(-(mx-kn)/(kd*1.25)));g*=z/mx;}' +
