@@ -768,21 +768,29 @@ function dung() {
       })(i, files.slice(i, i + MOI_LAN));
     } else {
       var chep = window.ClipboardItem && navigator.clipboard && navigator.clipboard.write && !laDT();
-      tin('Xong ' + hinh.length + ' ' + loai + '. ' + (chep && hinh.length <= 12 ? 'Bấm chép từng ' + loai + ' rồi sang Zalo chọn khách, bấm Ctrl+V. ' : '') + 'Hoặc tải hết về máy, giải nén rồi kéo thả hình vào khung chat Zalo.');
+      tin('Xong ' + hinh.length + ' ' + loai + '. ' + (chep && hinh.length <= 12 ? 'Bấm chép từng ' + loai + ' rồi sang Zalo chọn khách, bấm Ctrl+V. ' : '') + 'Hoặc bấm tải từng đợt 10 hình, rồi kéo thả cả 10 hình vào khung chat Zalo.');
       w = hangNut();
       if (chep && hinh.length <= 12) hinh.forEach(function (h, n) {
         var b = nutBam(w, 'Chép ' + (loai === 'tấm' ? 'tấm ' + (n + 1) : h.ten.replace('.jpg', '')), function () {
           navigator.clipboard.write([new ClipboardItem({ 'image/png': raPng(h.b) })]).then(function () { b.textContent = '✓ Đã chép, sang Zalo Ctrl+V'; setTimeout(function () { b.textContent = 'Chép lại ' + (loai === 'tấm' ? 'tấm ' + (n + 1) : h.ten.replace('.jpg', '')); }, 6000); }, function () { taiTep(h.b, h.ten); });
         });
       });
-      if (hinh.length > MOI_LAN) for (i = 0; i < hinh.length; i += MOI_LAN) (function (lo, tu) { nutBam(w, 'Tải ' + loai + ' ' + (tu + 1) + '-' + (tu + lo.length), function () { taiHet(lo, tep + '-' + (tu + 1)); }, 1); })(hinh.slice(i, i + MOI_LAN), i);
-      nutBam(w, hinh.length > 1 ? 'Tải hết ' + hinh.length + ' ' + loai : 'Tải hình về máy', function () { taiHet(hinh, tep); }, 1);
+      // Máy tính: tải từng đợt 10 hình thành 10 tệp JPG rời (không nén), vì hình trong file zip thì Zalo không dán/kéo được (Yến báo 23/12/2026)
+      if (hinh.length > 1) for (i = 0; i < hinh.length; i += MOI_LAN) (function (lo, tu) { var b = nutBam(w, 'Tải ' + loai + ' ' + (tu + 1) + '-' + (tu + lo.length), function () { taiRoi(lo, b); }, 1); })(hinh.slice(i, i + MOI_LAN), i);
+      nutBam(w, hinh.length > 1 ? 'Tải hết ' + hinh.length + ' ' + loai + ' (file nén)' : 'Tải hình về máy', function () { taiHet(hinh, tep); }, 1);
       var l = document.createElement('a'); l.href = 'https://chat.zalo.me/'; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Mở Zalo'; w.appendChild(l);
     }
     if (khac) { var kb = nutBam(w, chuKhac, function () { kb.disabled = true; khac(); }, 1); }
     cuon();
   }
   function raPng(b) { return createImageBitmap(b).then(function (m) { var c = document.createElement('canvas'); c.width = m.width; c.height = m.height; c.getContext('2d').drawImage(m, 0, 0); return new Promise(function (ok, loi) { c.toBlob(function (p) { p ? ok(p) : loi(new Error('PNG')); }, 'image/png'); }); }); }
+  function taiRoi(lo, b) {
+    lo.forEach(function (h, i) { setTimeout(function () { taiTep(h.b, h.ten); }, i * 350); });
+    setTimeout(function () {
+      if (b) b.textContent = '✓ Đã tải ' + lo.length + ' hình';
+      tin('Đã tải ' + lo.length + ' hình về thư mục Tải về (Downloads). Mở thư mục đó, chọn ' + lo.length + ' hình mới nhất, kéo thả vào khung chat Zalo (hoặc Ctrl+C rồi sang Zalo bấm Ctrl+V). Nếu trình duyệt hỏi "tải nhiều tệp", bạn bấm Cho phép.'); cuon();
+    }, lo.length * 350 + 200);
+  }
   function taiHet(hinh, tep) {
     if (hinh.length === 1) { taiTep(hinh[0].b, hinh[0].ten); return; }
     goiZip(hinh).then(function (z) { taiTep(z, tep + '.zip'); tin('Đã tải ' + tep + '.zip về máy.'); cuon(); }, loiVe);
