@@ -144,7 +144,7 @@ var MAU = '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;' +
   ' g*=ngoai>.5?vec3(1.):vec3(.958,.950,.938);float mx=max(g.r,max(g.g,g.b)),kn=ngoai>.5?.72:.80,kd=ngoai>.5?.25:.185;if(mx>kn){float z=kn+kd*(1.-exp(-(mx-kn)/(kd*1.25)));g*=z/mx;}' +
   ' vec3 C=D.rgb+g*(1.-D.a);' +
   // quầng sáng quanh đèn, cửa sổ; tương phản và màu rất nhẹ như ảnh chụp; rắc hạt mịn để mảng màu phẳng không bị sọc
-  ' C=1.-(1.-C)*(1.-fx.r*vec3(.30,.275,.24));C=mix(C,C*C*(3.-2.*C),.16);float L=dot(C,vec3(.2126,.7152,.0722));C=mix(vec3(L),C,1.06);' +
+  ' C=1.-(1.-C)*(1.-fx.r*vec3(.30,.275,.24));C=mix(C,C*C*(3.-2.*C),.16-.12*ngoai);float L=dot(C,vec3(.2126,.7152,.0722));C=mix(vec3(L),C,1.06);' +
   ' C+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;o=vec4(C,1.);}';
 
 function El(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; }
@@ -201,7 +201,7 @@ Xem.prototype.hieuUng = function (d, W, H) {
     k = j * W + i; var o = k * 4, r = d[o], g = d[o + 1], b = d[o + 2], a = d[o + 3] / 255, l = Math.max(r, g, b) / 255 * a, la = 0.5 - (j + 0.5) / H;
     sg[k] = Math.pow(Math.max(0, (l - 0.86) / 0.14), 1.5);
     if (a > 0.3 && la > -0.3 && g > r * 1.06 && g > b * 1.12 && g > 14) { cay[k] = a; tong++; }
-    if (ngoaiCua && a > 0.98 && la < -0.004 && la > -0.075 && Math.abs((i + 0.5) / W - 0.75) < 0.17 && b > r * 0.92 && l > 0.16 && l < 0.92) nuoc[k] = 1;
+    if (ngoaiCua && a > 0.98 && la < -0.004 && la > -0.075 && Math.abs((i + 0.5) / W - 0.75) < 0.17 && b > r * 0.92 && l > 0.16 && (l < 0.66 || (b > r * 1.08 && l < 0.92))) nuoc[k] = 1;
   }
   // mặt nước chỉ gợn ở chỗ thoáng: lùi vào 2 điểm quanh khung cửa, rèm, bàn ghế, không thì cạnh khung bị răng cưa
   if (ngoaiCua) { var n0 = nuoc.slice(); for (k = 0; k < n; k++) if (n0[k]) for (j = -2; j <= 2 && nuoc[k]; j++) for (i = -2; i <= 2; i++) if (!n0[k + i + j * W]) { nuoc[k] = 0; break; } }
