@@ -37,8 +37,8 @@ var BO = { khach: {}, ngu: {}, bep: {}, tam: {}, vuon: {} }, M2 = { khach: {}, n
 
 /* ---------- tiện ích ---------- */
 function tien(n) { return Math.round(n).toLocaleString('vi-VN') + ' đ'; }
-function giaNgan(g) { return g.gia ? Math.round(g.gia / 1000).toLocaleString('vi-VN') + 'k/m²' : 'Liên hệ'; }
-function giaM2(g) { return g.gia ? tien(g.gia) + '/m²' : 'Giá: liên hệ'; }
+function giaNgan(g) { return g.gia ? Math.round(g.gia / 1000).toLocaleString('vi-VN') + 'k/m²' : g.shop ? 'Chưa có giá' : 'Liên hệ'; }
+function giaM2(g) { return g.gia ? tien(g.gia) + '/m²' : g.shop ? 'Chưa có giá' : 'Giá: liên hệ'; }
 function tenPhong(p) { return window.SAN_360 && SAN_360[p] ? SAN_360[p].ten : p === 'vuon' ? 'Sân vườn' : p === 'san' ? 'Sân trước nhà' : p === 'pho' ? 'Mặt tiền nhà phố' : VePhong.PHONG[p].ten; }
 function laNgoai(p) { return p === 'san' || p === 'pho' || !!(window.SAN_360 && SAN_360[p]); }
 function anhCua(g) { return ANH[g.ma] || []; }
@@ -515,13 +515,13 @@ function veBang() {
   var t = tinh(phong), link = BO_HANG.filter(function (x) { var c = t.hang.map(function (h) { return h.b.g.ma; }); return x.ma.filter(function (m) { return c.indexOf(m) >= 0; }).length > 1; });
   var o = function (g) { return '<span class="o" style="background-color:rgb(' + g.rgb + ');background-image:url(' + g.anh[0] + ')"></span>'; };
   $('bang').innerHTML = '<table><tr><th>Vùng</th><th>m²</th><th>Thành tiền</th></tr>' + t.hang.map(function (h) {
-    return '<tr><td><b>' + h.ten + '</b><small>' + esc(h.b.g.ma) + ' · ' + giaM2(h.b.g) + '</small><small>' + 'Cần ' + so(h.mua) + ' m² (gồm hao hụt ' + HAO[h.b.kieu] + '%)</small><small>' + h.vien.toLocaleString('vi-VN') + ' viên' + (h.thung ? ', khoảng ' + h.thung + ' thùng' : '') + '</small></td><td><input class="m2" type="number" min="0" step="0.1" inputmode="decimal" data-v="' + h.v + '" value="' + h.m2 + '" aria-label="Diện tích ' + h.ten + '"></td><td>' + (h.lienHe ? 'Liên hệ' : tien(h.tien)) + '</td></tr>';
-  }).join('') + '<tr class="tong"><td colspan="2"><b>Tạm tính</b></td><td><b id="tong2">' + tien(t.tong) + '</b></td></tr></table>' + (t.hang.some(function (h) { return h.lienHe; }) ? '<p class="ghi">Mẫu ghi "Liên hệ" chưa có giá niêm yết, chưa cộng vào tạm tính.</p>' : '') + link.map(function (x) { return '<p class="ghi"><a href="' + esc(x.anh) + '" target="_blank" rel="noopener">Xem ảnh hãng phối ' + esc(x.ma.join(' và ')) + '</a></p>'; }).join('');
+    return '<tr><td><b>' + h.ten + '</b><small>' + esc(h.b.g.ma) + ' · ' + giaM2(h.b.g) + '</small><small>' + 'Cần ' + so(h.mua) + ' m² (gồm hao hụt ' + HAO[h.b.kieu] + '%)</small><small>' + h.vien.toLocaleString('vi-VN') + ' viên' + (h.thung ? ', khoảng ' + h.thung + ' thùng' : '') + '</small></td><td><input class="m2" type="number" min="0" step="0.1" inputmode="decimal" data-v="' + h.v + '" value="' + h.m2 + '" aria-label="Diện tích ' + h.ten + '"></td><td>' + (h.lienHe ? giaNgan(h.b.g) : tien(h.tien)) + '</td></tr>';
+  }).join('') + '<tr class="tong"><td colspan="2"><b>Tạm tính</b></td><td><b id="tong2">' + tien(t.tong) + '</b></td></tr></table>' + (t.hang.some(function (h) { return h.lienHe; }) ? '<p class="ghi">Mẫu ghi "Liên hệ" hoặc "Chưa có giá" là chưa có giá niêm yết, chưa cộng vào tạm tính.</p>' : '') + link.map(function (x) { return '<p class="ghi"><a href="' + esc(x.anh) + '" target="_blank" rel="noopener">Xem ảnh hãng phối ' + esc(x.ma.join(' và ')) + '</a></p>'; }).join('');
   // Ô chi phí ngắn: tắt tính tiền thì chỉ hiện tên gạch và giá niêm yết/m²
   $('bat-tien').checked = tinhTien; $('tien-ten').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1M12 11h1M16 11h0M8 15h1M12 15h1M8 18h1M12 18h1M16 15v3"/></svg>' + (tinhTien ? 'Ước tính chi phí' : 'Giá niêm yết');
   $('tien-ct').innerHTML = tinhTien
-    ? '<ul class="gia-ds bat">' + t.hang.map(function (h) { return '<li>' + o(h.b.g) + '<div><small>' + h.ten + ' · hao hụt ' + HAO[h.b.kieu] + '%</small><b>' + esc(h.b.g.ma) + '</b></div><input class="m2" type="number" min="0" step="0.1" inputmode="decimal" data-v="' + h.v + '" value="' + h.m2 + '" aria-label="Diện tích ' + h.ten + ' (m²)"><em>' + (h.lienHe ? 'Liên hệ' : tien(h.tien)) + '</em></li>'; }).join('') + '</ul><div class="tong-dong"><span>Tổng tạm tính</span><b>' + tien(t.tong) + '</b></div><p class="ghi">Ô số là diện tích (m²), sửa theo nhà mình. Bấm "Tính chi phí chi tiết" để xem số viên, số thùng.</p>'
-    : '<ul class="gia-ds">' + t.hang.map(function (h) { return '<li>' + o(h.b.g) + '<div><small>' + h.ten + '</small><b>' + esc(h.b.g.ma) + '</b><small>' + cm(h.b.g) + ' cm · ' + (chuMen(h.b.g) || '') + '</small></div><em>' + (h.b.g.gia ? tien(h.b.g.gia) + '<small>/m²</small>' : 'Liên hệ') + '</em></li>'; }).join('') + '</ul><p class="ghi">Giá bán lẻ niêm yết theo m². Bật "Tính tiền" để nhập diện tích và xem tổng.</p>';
+    ? '<ul class="gia-ds bat">' + t.hang.map(function (h) { return '<li>' + o(h.b.g) + '<div><small>' + h.ten + ' · hao hụt ' + HAO[h.b.kieu] + '%</small><b>' + esc(h.b.g.ma) + '</b></div><input class="m2" type="number" min="0" step="0.1" inputmode="decimal" data-v="' + h.v + '" value="' + h.m2 + '" aria-label="Diện tích ' + h.ten + ' (m²)"><em>' + (h.lienHe ? giaNgan(h.b.g) : tien(h.tien)) + '</em></li>'; }).join('') + '</ul><div class="tong-dong"><span>Tổng tạm tính</span><b>' + tien(t.tong) + '</b></div><p class="ghi">Ô số là diện tích (m²), sửa theo nhà mình. Bấm "Tính chi phí chi tiết" để xem số viên, số thùng.</p>'
+    : '<ul class="gia-ds">' + t.hang.map(function (h) { return '<li>' + o(h.b.g) + '<div><small>' + h.ten + '</small><b>' + esc(h.b.g.ma) + '</b><small>' + cm(h.b.g) + ' cm · ' + (chuMen(h.b.g) || '') + '</small></div><em>' + (h.b.g.gia ? tien(h.b.g.gia) + '<small>/m²</small>' : giaNgan(h.b.g)) + '</em></li>'; }).join('') + '</ul><p class="ghi">Giá bán lẻ niêm yết theo m². Bật "Tính tiền" để nhập diện tích và xem tổng.</p>';
   $('tong').textContent = tien(t.tong); $('day-p').hidden = !tinhTien;
 }
 function veThich() {
@@ -688,7 +688,7 @@ function taoAnh() {
       if (im) x.drawImage(im, 40 + (88 - im.width * s) / 2, y + 12 + (88 - im.height * s) / 2, im.width * s, im.height * s);
       chu('600 19px', '#A07C40', h.ten.toUpperCase(), 152, y + 34); chu('700 28px', '#23201B', g.ma, 152, y + 66);
       chu('400 21px', '#6F675B', cm(g) + ' cm' + (chuMen(g) ? ' · ' + chuMen(g) : '') + (tinhTien ? ' · ' + so(h.m2) + ' m², ' + h.vien + ' viên' : '') + ' · lát ' + KIEU[h.b.kieu].toLowerCase(), 152, y + 97);
-      chu('600 25px', '#23201B', tinhTien ? (h.lienHe ? 'Liên hệ' : tien(h.tien)) : giaM2(g), W - 40, y + 62, true);
+      chu('600 25px', '#23201B', tinhTien ? (h.lienHe ? giaNgan(h.b.g) : tien(h.tien)) : giaM2(g), W - 40, y + 62, true);
     });
     var y = H - 84; x.fillStyle = '#2A241B'; x.fillRect(0, y, W, 84);
     chu('600 28px', '#EBD7AE', tinhTien ? 'Tạm tính ' + tien(t.tong) : 'Phối Gạch · gạch Đồng Tâm', 40, y + 53);

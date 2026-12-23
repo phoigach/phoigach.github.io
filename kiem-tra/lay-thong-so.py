@@ -1,11 +1,25 @@
 # Lấy thông số kỹ thuật các mã trên dongtamshop.com thành thong-so.json cho bé trợ lý.
 # Chạy lại khi web Đồng Tâm thêm mã mới:  python kiem-tra/lay-thong-so.py   (rồi tăng BAN trong sw.js, đẩy lên)
 # dongtamshop không cho trang khác gọi thẳng (CORS) nên phải chép sẵn về đây.
-import json, re, html, urllib.request, datetime, os
+import json, re, html, urllib.request, datetime, os, ssl
 
-def tai(p):
+_NC = []
+def nguCanh():
+    # dongtamshop.com gửi thiếu chứng chỉ trung gian: Windows tự bù, máy GitHub (Linux) thì không. Tải chứng chỉ đó theo địa chỉ ghi trong chứng chỉ của web.
+    # Vẫn kiểm tra đủ tới chứng chỉ gốc của máy (tắt PARTIAL_CHAIN), nên chứng chỉ giả không lọt qua được.
+    if not _NC:
+        c = ssl.create_default_context(); c.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
+        try:
+            la = ssl.PEM_cert_to_DER_cert(ssl.get_server_certificate(('dongtamshop.com', 443), timeout=30))
+            u = re.search(rb'http://[\w./-]+?\.(?:crt|cer|der)', la)
+            if u: c.load_verify_locations(cadata=urllib.request.urlopen(u[0].decode(), timeout=30).read())
+        except Exception as e: print('Không lấy được chứng chỉ trung gian:', e)
+        _NC.append(c)
+    return _NC[0]
+
+def tai(p):  # một trang sản phẩm
     u = 'https://dongtamshop.com/wp-json/wc/store/v1/products?per_page=100&page=%d' % p
-    return json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'phoigach'}), timeout=90))
+    return json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (compatible; catalog-check)'}), timeout=90, context=nguCanh()))
 
 def chu(h): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', h or ''))).strip()
 
@@ -14,11 +28,16 @@ GIU = ['Loại gạch', 'Kích thước', 'Độ dày', 'Bề mặt', 'Men', 'M�
 # Câu trong bài viết có thông số (độ dày, hút nước, tiêu chuẩn, chịu lực...)
 KT = re.compile(r'độ dày|dày \d|hút nước|thấm nước|TCVN|QCVN|ISO|uốn gãy|chống trượt|R1[0-3]\b|kháng khuẩn|xương|PEI|mài mòn', re.I)
 
-ra, p = {}, 1
-while True:
-    d = tai(p)
-    if not d: break
-    for x in d:
+def taiHet():
+    ds, p = [], 1
+    while True:
+        d = tai(p)
+        if not d: return ds
+        ds += d; p += 1
+
+def tach(ds):  # danh sách sản phẩm -> { mã: thông số }
+    ra = {}
+    for x in ds:
         ten = chu(x['name'])
         m = re.findall(r'\b(\d{3,6}[A-Z][A-Z0-9\-]*\d)\b', ten.upper().replace(' ', ' '))
         ma = (m[-1] if m else ten.split()[-1].upper())
@@ -36,8 +55,11 @@ while True:
             't': ten, 'u': x['permalink'].replace('https://dongtamshop.com/san-pham/', ''), 'a': a,
             'kt': cau[:4], 'phoi': phoi and re.findall(r'\d{3,6}[A-Z]+\d+', phoi.group(1)), 'hop': hop and hop.group(1).strip()
         }.items() if v}
-    p += 1
+    return ra
 
-f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'thong-so.json')
-json.dump({'ngay': datetime.date.today().isoformat(), 'nguon': 'dongtamshop.com', 'ma': ra}, open(f, 'w', encoding='utf-8', newline=''), ensure_ascii=False, separators=(',', ':'))
-print(len(ra), 'mã ->', f, os.path.getsize(f) // 1024, 'KB')
+def ghi(ra, ngay=None):
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'thong-so.json')
+    json.dump({'ngay': ngay or datetime.date.today().isoformat(), 'nguon': 'dongtamshop.com', 'ma': ra}, open(f, 'w', encoding='utf-8', newline=''), ensure_ascii=False, separators=(',', ':'))
+    print(len(ra), 'mã ->', f, os.path.getsize(f) // 1024, 'KB')
+
+if __name__ == '__main__': ghi(tach(taiHet()))

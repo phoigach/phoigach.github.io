@@ -47,7 +47,7 @@ for f in ['_ton_thu.json']:
 
 # 4. Cú pháp JS: mở một trang ẩn trong Chrome/Edge, dịch thử từng tệp
 js = sorted(glob.glob('*.js'))
-trinh = next((p for p in [r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', r'C:\Program Files\Microsoft\Edge\Application\msedge.exe'] if os.path.exists(p)), None)
+trinh = next((p for p in [r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', r'C:\Program Files\Microsoft\Edge\Application\msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'] if os.path.exists(p)), None)
 if not trinh: loi.append('không tìm thấy Chrome hay Edge để kiểm tra cú pháp')
 else:
     trang = '<!doctype html><meta charset=utf-8><pre id=o></pre><script>var o=[];var ds=' + json.dumps(js) + ';Promise.all(ds.map(function(f){return fetch(f).then(function(r){return r.text()}).then(function(t){try{new Function(t)}catch(e){o.push(f+": "+e.message)}})})).then(function(){document.getElementById("o").textContent="KQ:"+JSON.stringify(o)})</script>'

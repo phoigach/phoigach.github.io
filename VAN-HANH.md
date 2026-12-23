@@ -35,6 +35,16 @@ Gom nhiều thay đổi vào một lần đẩy (1 đến 2 lần mỗi ngày) �
 
 Chạy xong thì làm tiếp bước 2 đến 4 ở trên.
 
+## Mẫu gạch mới tự lên app
+
+Cứ 3 ngày, GitHub tự xem dongtamshop.com (khoảng 3 giờ sáng, không cần laptop). Có mẫu mới thì tự thêm ảnh, thông số, tăng số bản và đưa lên web.
+
+- Mẫu chưa có trên Sheet `MaGach`: app ghi "Chưa có giá". Thêm dòng vào Sheet là app theo Sheet. Không muốn hiện: thêm dòng đó và ghi X ở cột "Ẩn khỏi app".
+- Mẫu chưa chắc ảnh đúng mặt gạch: nằm ở mục `cho` trong `kiem-tra/mau-moi.json`, lần sau tự xét lại.
+- Chỉ thêm, không xoá mã đang có. Web Đồng Tâm lỗi thì dừng, hôm sau thử lại, GitHub gửi email báo lỗi.
+- Chạy ngay, tắt, bật: trang GitHub của repo → Actions → "Mẫu gạch mới".
+- Người làm code: máy tự đẩy lên `main`, nên luôn kéo `main` mới nhất trước khi đẩy. Trùng ở `gach.json` thì giữ cả hai phần gạch.
+
 ## Máy chủ Apps Script của bé bot
 
 Tệp `be-bot-ton-kho.gs` (giữ trên laptop, không để trong repo vì có mã Sheet riêng). Sửa xong: dán đè vào dự án Apps Script → Triển khai → Quản lý bản triển khai → Phiên bản mới (giữ nguyên địa chỉ /exec).
