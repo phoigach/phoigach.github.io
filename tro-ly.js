@@ -67,7 +67,9 @@ var HOI_DAP = [
   { id: 23, hoi: 'Gạch porcelain và ceramic khác gì? Tiêu chuẩn nào?', tu: ['porcelain', 'ceramic', 'tieu chuan', 'quy chuan', 'tcvn', 'qcvn', 'iso', 'hut nuoc', 'tham nuoc', 'xuong gach', 'granite', 'dong chat', 'thong so ky thuat'],
     dap: 'Khác nhau chủ yếu ở độ hút nước của xương gạch (theo tiêu chuẩn gạch ốp lát ISO 13006, Việt Nam áp dụng thành TCVN 13113):\n• Porcelain (granite): hút nước dưới 0,5%, cứng, chịu lực tốt, lát được nền, sân, ngoài trời.\n• Ceramic: hút nước cao hơn (gạch ốp tường thường trên 10%), nhẹ, dễ cắt, hợp ốp tường trong nhà.\nSản phẩm Đồng Tâm theo QCVN 16:2023/BXD. Muốn xem thông số một mã, bạn gõ ví dụ "thông số 3060VAMCOTAY003".', lien: [8] },
   { id: 24, hoi: 'Xem thông số kỹ thuật của gạch?', tu: ['thong so', 'ky thuat', 'thong so ky thuat', 'chat lieu', 'xuong', 'do day', 'quy cach'],
-    dap: 'Bạn gõ "thông số" kèm mã gạch, ví dụ "thông số 3060VAMCOTAY003". Mình trả lời loại gạch (porcelain hay ceramic), kích thước, bề mặt, men, màu, hoa văn, chống trượt, quy cách thùng, nơi nên dùng, mã gợi ý phối (lấy từ dongtamshop.com), kèm nút gửi hình thông số qua Zalo cho khách. Trên thẻ mã gạch cũng có nút "Thông số kỹ thuật".', lien: [23] }
+    dap: 'Bạn gõ "thông số" kèm mã gạch, ví dụ "thông số 3060VAMCOTAY003". Mình trả lời loại gạch (porcelain hay ceramic), kích thước, bề mặt, men, màu, hoa văn, chống trượt, quy cách thùng, nơi nên dùng, mã gợi ý phối (lấy từ dongtamshop.com), kèm nút gửi hình thông số qua Zalo cho khách. Trên thẻ mã gạch cũng có nút "Thông số kỹ thuật".', lien: [23] },
+  { id: 25, hoi: 'Ai tạo ra app này?', tu: ['ai tao', 'ai lam', 'ai viet', 'ai thiet ke', 'ai lap trinh', 'tac gia', 'nguoi tao', 'tao ra ban', 'tao ra em', 'tao app', 'lam app', 'cha de', 'me de'],
+    dap: 'Chị Hoàng Yến tạo ra em á.' }
 ];
 var GOI_Y_DAU = [1, 4, 10, 15, 24, 19]; // Yến bỏ câu 16 (mua gạch, liên hệ) khỏi gợi ý đầu, thay bằng thông số kỹ thuật (23/12/2026)
 function goiDau() { return THEM.map(function (h) { return h.id; }).concat(GOI_Y_DAU).slice(0, 8); }
