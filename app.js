@@ -152,7 +152,7 @@ function mo360(chuyen) {
       ds: function (v) { var l = DS.filter(function (g) { return v === 'vien' ? GoiY.hopVung(g, 'tam', 'vien') : GoiY.hopVung(g, p, v === 'tren' ? t : vg(v)); }); return v === 'vien' ? l.sort(function (a, b) { return (b.congNang === 'TRANG_TRÍ') - (a.congNang === 'TRANG_TRÍ'); }) : l; },
       chon: function (v, g) { demPhoi(g, p); if (v === 'vien' || v === 'tren') return dat(g, v, null); var k = vg(v); BO[p][k] = dat(g, k, BO[p][k]); ghim(p, k, g); if (v === 'nen') vong = 0; else if (p === 'tam') { delete BO[p].tren; delete BO[p].nhan; } doiRoi = true; return BO[p][k]; },
       guiLink: function (B, c, chup) { var m = nen1(B), x = [p, CACH[p] || 'sangam', m.nen, m.tuong]; if (c) { m = nen1({ vien: c.vien, tren: c.tren }); x.push(m.vien, m.tren); if (c.cfg && window.DaiVien) x.push(DaiVien.ma(c.cfg)); } return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + x[0] + '-' + x[1] + '.html#' + x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'), p, B, chup, x[1]); },
-      chuyen: doiRoi, xong: chuyen && chuyen.xong, tour: chuyen && chuyen.tour, chia3: chuyen && chuyen.chia3 || (BO[p].dai && BO[p].dai.cfg ? { bat: true, vien: BO[p].dai, tren: lay(t), cfg: BO[p].dai.cfg, kt: KT[p] } : undefined), tin: chuyen && chuyen.tin, hao: HAO.thang, tien: tinhTien,
+      chuyen: doiRoi, xong: chuyen && chuyen.xong, tour: chuyen && chuyen.tour, raNgoai: chuyen && chuyen.raNgoai, chia3: chuyen && chuyen.chia3 || (BO[p].dai && BO[p].dai.cfg ? { bat: true, vien: BO[p].dai, tren: lay(t), cfg: BO[p].dai.cfg, kt: KT[p] } : undefined), tin: chuyen && chuyen.tin, hao: HAO.thang, tien: tinhTien,
       daiVien: function (c) { if (c && c.bat && c.cfg && c.cfg.kieu !== 'chia3') { BO[p].dai = Object.assign({}, c.vien, { cfg: c.cfg }); if (c.kt) { KT[p] = c.kt; nho('kt', KT); } } else delete BO[p].dai; doiRoi = true; },
       // Chuyển phòng trong 360°: phòng mới dùng đúng gạch và phong cách đang xem (mẫu không hợp phòng mới thì giữ mẫu của phòng đó)
       doiPhong: function (p2, B, c, xong) {
@@ -163,7 +163,7 @@ function mo360(chuyen) {
           var k = kho[a[2]], z = k && k.tam === a[1].g.ma ? k.z : a[1]; muon[a[2]] = { z: z };
           if (GoiY.hopVung(z.g, p2, a[0])) BO[p2][a[0]] = Object.assign({}, z); else if (BO[p2][a[0]]) { muon[a[2]].tam = BO[p2][a[0]].g.ma; tin.push(a[3] + ' ' + z.g.ma); }
         }); if (p2 === 'tam') { delete BO[p2].tren; delete BO[p2].nhan; }
-        phong = p2; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; mo360({ chia3: c, xong: xong, muon: muon, tour: chuyen && chuyen.tour, tin: tin.length ? tin.join(', ') + ' không hợp ' + tenPhong(p2).toLowerCase() + ', đang dùng mẫu khác.' : '' });
+        phong = p2; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; mo360({ chia3: c, xong: xong, muon: muon, tour: chuyen && chuyen.tour, raNgoai: chuyen && chuyen.raNgoai, tin: tin.length ? tin.join(', ') + ' không hợp ' + tenPhong(p2).toLowerCase() + ', đang dùng mẫu khác.' : '' });
       },
       dong: function () { if (doiRoi) { cheDo = 'phong'; doi(true); } } });
   }).catch(function (e) { if (e) console.error(e); bao('Chưa mở được xem 360°. Kiểm tra mạng rồi thử lại.'); });
@@ -874,6 +874,7 @@ function moBaoGia(ghiDe) {
 
 // Mặt tiền & sân vườn: phối trên ảnh nhà mẫu (tải phần riêng khi bấm lần đầu)
 function napJS(ds) { return ds.reduce(function (p, u) { return p.then(function () { if (document.querySelector('script[src="' + u + '"]')) return; return new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = function () { s.remove(); loi(); }; document.head.appendChild(s); }); }); }, Promise.resolve()); }
+var xongRa = null; // "Ra mặt tiền" từ phòng khách 360°: lớp chuyển cảnh chờ mặt tiền hiện xong mới tắt
 function moMatTien(lai) {
   napJS(['mat-tien.js', 'mat-tien-canh.js', 'mat-tien-man.js']).then(function () {
     MatTienMan.mo({ demPhoi: function (g) { demPhoi(g, 'mat-tien'); }, ds: DS, theo: THEO, tenSP: tenSP, hao: CAU_HINH.haoHut, bao: bao, mo: lai || null, baoGia: coBaoGia() ? moBaoGia : null,
@@ -886,12 +887,13 @@ function moMatTien(lai) {
         var tai = window.Xem360 ? Promise.resolve() : napJS(['xem-360.js']);
         tai.then(function () {
           var rieng = id && Xem360.co(id); if (rieng) canh360 = id;
-          Xem360.mo({ phong: canh360 || 'san', cach: 'sangam',
+          var xr = xongRa; xongRa = null;
+          Xem360.mo({ phong: canh360 || 'san', cach: 'sangam', xong: xr || undefined,
             guiLink: function (B2, c, chup) { var p2 = document.querySelector('#x360 .x-phong [aria-pressed="true"]'), q = p2 && p2.dataset.p || canh360 || 'san', m = nen1(B2), x = [q, 'sangam', m.nen, m.tuong]; if (rieng && phoi && q === id) x.push(phoi.link()); return guiLink360(location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + q + '-sangam.html#' + x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'), q, B2, chup, 'sangam', rieng && phoi && q === id ? phoi : null); }, B: { nen: dat(nen, 'nen', null), tuong: dat(tuong, 'tuong', null) },
             ds: function (v) { return DS.filter(function (g) { return g.anh && g.anh.length && (v === 'nen' || v === 'tam' || v === 'bac' ? /LÁT/.test(g.congNang || 'LÁT') : true); }); },
             chon: function (v, g) { chon(v, g); return dat(g, v === 'nen' ? 'nen' : 'tuong', null); }, dong: function () {},
             // "Đi vào nhà": từ sân mở cửa vào phòng khách 360° (gạch đang phối của phòng khách), rồi đi tiếp các phòng
-            vaoNha: function (xong) { phong = 'khach'; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; mo360({ xong: xong, tour: 1 }); }, ve360: rieng && phoi ? phoi.ve : null, gachV: rieng && phoi ? phoi.gach : null });
+            vaoNha: function (xong) { phong = 'khach'; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; mo360({ xong: xong, tour: 1, raNgoai: function (xong) { var b = document.getElementById('mt-360'); if (!b) { xong(); throw 0; } xongRa = xong; b.click(); } }); }, ve360: rieng && phoi ? phoi.ve : null, gachV: rieng && phoi ? phoi.gach : null });
         }).catch(function () { bao('Chưa mở được xem 360°. Kiểm tra mạng rồi thử lại.'); });
       } });
   }).catch(function () { bao('Chưa mở được phần mặt tiền. Kiểm tra mạng rồi thử lại.'); });
@@ -1116,7 +1118,8 @@ if ('serviceWorker' in navigator && /^http/.test(location.protocol)) {
   var nutBanMoi = function () {
     if (document.getElementById('ban-moi')) return;
     var b = document.createElement('button'); b.id = 'ban-moi'; b.type = 'button'; b.textContent = '✨ Có bản mới, bấm để cập nhật';
-    b.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:999px;border:1px solid #C8A46A;background:#C8A46A;color:#14161a;font:600 14px/1.2 inherit;box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer';
+    // Đặt dưới hàng nút trên cùng, không che nút "Gửi link 360°", "Đi vào nhà" ở mép trên (Yến 23/12/2026)
+    b.style.cssText = 'position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:999px;border:1px solid #C8A46A;background:#C8A46A;color:#14161a;font:600 14px/1.2 inherit;box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer';
     b.onclick = function () { b.textContent = 'Đang cập nhật…'; location.reload(); }; document.body.appendChild(b);
   };
   // App để mở cả ngày (nhất là app cài trên điện thoại) thì cứ 30 phút và mỗi lần quay lại app hỏi xem có bản mới không
