@@ -703,6 +703,48 @@ function veLuu() {
   }).join('') || '<p style="grid-column:1/-1">Chưa có bộ nào. Bấm Lưu để giữ bộ đang xem, lưu hai bộ trở lên để so sánh cạnh nhau.</p>';
 }
 
+/* ---------- Dự án của tôi (Yến 23/12/2026): mỗi dự án là phòng khách + bếp ăn rộng còn trống, chọn gạch nền, tường, xoay 360°, lưu, gửi link ---------- */
+var DA_TOI_DA = 40;
+function duAn() { return nho('duan') || []; }
+function veDuAn() {
+  var d = duAn(), ngay = function (t) { var x = new Date(t); return x.getDate() + '/' + (x.getMonth() + 1) + '/' + x.getFullYear(); };
+  $('ds-da').innerHTML = d.map(function (x, i) {
+    var g1 = tim(x.b.nen[0]), g2 = tim(x.b.tuong[0]), anh = function (g) { return g ? '<img src="' + esc(anhGoc(g)) + '" alt="">' : ''; };
+    return '<div class="da-mot"><div class="da-anh">' + anh(g1) + anh(g2) + '</div><p><b>' + esc(x.ten) + '</b><br>Nền ' + esc(x.b.nen[0]) + '<br>Tường ' + esc(x.b.tuong[0]) + '<br><small>Sửa ' + ngay(x.ngay) + '</small></p><div class="hang"><button class="chip" data-mo="' + i + '">Mở 360°</button><button class="bo" data-ten="' + i + '">Đổi tên</button><button class="bo" data-xoa="' + i + '">Xoá</button></div></div>';
+  }).join('') || '<p style="grid-column:1/-1">Chưa có dự án nào. Gõ tên khách rồi bấm Tạo dự án: mở ra phòng khách + bếp ăn rộng còn trống để chọn gạch nền, gạch tường và xoay 360°.</p>';
+}
+function anhGoc(g) { return g.anh || ('anh-gach/' + g.ma + '-1.webp'); }
+function taoDuAn(ten) {
+  ten = String(ten || '').trim().slice(0, 60); if (!ten) { bao('Gõ tên dự án (ví dụ tên khách) trước nha'); $('da-ten').focus(); return; }
+  var t = TUONG_CHINH.khach, gn = (BO.khach && BO.khach.nen && BO.khach.nen.g) || tim(BO_CACH.sangam.khach.nen), gt = (BO.khach && BO.khach[t] && BO.khach[t].g) || tim(BO_CACH.sangam.khach[t]);
+  var d = duAn(); d.unshift({ id: Date.now().toString(36), ten: ten, ngay: Date.now(), b: nen1({ nen: dat(gn, 'nen', null), tuong: dat(gt, t, null) }) });
+  if (d.length > DA_TOI_DA) { bao('Giữ ' + DA_TOI_DA + ' dự án mới nhất, dự án cũ nhất vừa được bỏ ra.'); d = d.slice(0, DA_TOI_DA); }
+  if (!nho('duan', d)) return bao('Máy không cho lưu. Hãy tắt chế độ ẩn danh rồi thử lại.');
+  $('da-ten').value = ''; veDuAn(); moDuAn(0);
+}
+function moDuAn(i) {
+  var d = duAn(), s = d[i]; if (!s) return; var id = s.id, t = TUONG_CHINH.khach;
+  var z = function (a, v) { var g = tim(a[0]); if (!g) return null; var o = dat(g, v, null); if (kieuDuoc(g, v).indexOf(a[1]) >= 0) o.kieu = a[1]; o.ngang = !!a[2] || g.rong === g.dai; if (TEN_RON[a[3]]) o.ron = a[3]; return o; };
+  var B = { nen: z(s.b.nen, 'nen') || dat(tim(BO_CACH.sangam.khach.nen), 'nen', null), tuong: z(s.b.tuong, t) || dat(tim(BO_CACH.sangam.khach[t]), t, null) };
+  var luu = function () { var d2 = duAn(), j = d2.findIndex(function (x) { return x.id === id; }); if (j < 0) return; d2[j].b = nen1({ nen: B.nen, tuong: B.tuong }); d2[j].ngay = Date.now(); d2.unshift(d2.splice(j, 1)[0]); nho('duan', d2); };
+  var tai = window.Xem360 ? Promise.resolve() : new Promise(function (ok, loi) { var sc = document.createElement('script'); sc.src = 'xem-360.js'; sc.onload = ok; sc.onerror = function () { sc.remove(); loi(); }; document.head.appendChild(sc); });
+  if ($('d-da').open) $('d-da').close();
+  tai.then(function () {
+    Xem360.mo({ phong: 'rong', cach: 'sangam', tenCach: 'Dự án ' + s.ten, B: B, hao: HAO.thang,
+      ds: function (v) { return DS.filter(function (g) { return GoiY.hopVung(g, 'khach', v === 'nen' ? 'nen' : t); }); },
+      chon: function (v, g) { demPhoi(g, 'khach'); var k = v === 'nen' ? 'nen' : 'tuong'; B[k] = dat(g, k === 'nen' ? 'nen' : t, B[k]); luu(); return B[k]; },
+      // Link gửi khách: trang xem/rong-sangam.html, không cần đăng nhập, tên dự án đi sau dấu ~
+      guiLink: function (B2) {
+        var m = nen1({ nen: B2.nen, tuong: B2.tuong }), ma = function (a) { return a.join('_').replace(/\+/g, 'c'); };
+        var l = location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/rong-sangam.html#rong.sangam.' + ma(m.nen) + '.' + ma(m.tuong) + '~' + encodeURIComponent(s.ten);
+        var chu = 'Dự án ' + s.ten + ' 360°, gạch nền ' + B2.nen.g.ma + ', gạch tường ' + B2.tuong.g.ma + '. Bấm link để xoay xem khắp phòng:\n' + l;
+        if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share) return navigator.share({ title: 'Dự án ' + s.ten + ' · Phối Gạch Đồng Tâm', text: chu }).then(function () { return ''; }, function () { return chep(chu).then(function () { return 'Đã chép link, dán vào Zalo gửi khách'; }); });
+        hopLink(chu, false, 'Link dự án ' + s.ten); return chep(chu).then(function () { return ''; }, function () { return ''; });
+      },
+      dong: function () { veDuAn(); } });
+  }).catch(function (e) { if (e) console.error(e); bao('Chưa mở được xem 360°. Kiểm tra mạng rồi thử lại.'); });
+}
+
 /* ---------- bộ gạch đã chọn, bộ phối của bạn, bộ sưu tập ---------- */
 // Chỉ đọc dữ liệu thật của mã gạch (gach.json, Sheet): không tự đặt tên hay thông số
 var ICON_NEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 18 7 9h10l5 9z"/><path d="M9.5 9 8 18M14.5 9l1.5 9M4.8 13.5h14.4"/></svg>';
@@ -965,6 +1007,15 @@ function gan() {
     if (nho('luu', d.slice(0, 24))) { veLuu(); bao(d.length > 24 ? 'Đã lưu vào bộ sưu tập. Bộ sưu tập giữ 24 bộ mới nhất, bộ cũ nhất vừa được bỏ ra.' : 'Đã lưu vào bộ sưu tập của bạn'); } else bao('Máy không cho lưu. Hãy tắt chế độ ẩn danh rồi thử lại.');
   };
   $('nut-luu').onclick = function () { veLuu(); $('d-luu').showModal(); };
+  $('nut-da').onclick = function () { veDuAn(); $('d-da').showModal(); };
+  $('da-tao').onclick = function () { taoDuAn($('da-ten').value); };
+  $('da-ten').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); taoDuAn($('da-ten').value); } };
+  $('ds-da').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return; var d = duAn();
+    if (b.dataset.mo != null) moDuAn(+b.dataset.mo);
+    if (b.dataset.xoa != null) { var x = d[+b.dataset.xoa]; if (x && confirm('Xoá dự án "' + x.ten + '"?')) { d.splice(+b.dataset.xoa, 1); nho('duan', d); veDuAn(); } }
+    if (b.dataset.ten != null) { var y = d[+b.dataset.ten], m = y && prompt('Tên mới cho dự án', y.ten); if (m && m.trim()) { y.ten = m.trim().slice(0, 60); nho('duan', d); veDuAn(); } }
+  };
   $('ds-luu').onclick = function (e) {
     var d = nho('luu') || [], m = e.target.dataset.mo, x = e.target.dataset.xoa;
     if (x != null) { d.splice(+x, 1); nho('luu', d); veLuu(); }
