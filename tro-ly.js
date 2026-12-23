@@ -228,7 +228,7 @@ function tenKho(r) { var i = hang(r); return i < 99 ? (KHO[i].k || '') + ' ' + K
 function tgKho(r) { var i = hang(r); return i < 99 && KHO[i].tg ? ' · ' + KHO[i].tg : ''; }
 function so(n) { return (Math.round(n * 100) / 100).toLocaleString('vi-VN'); }
 function tenMa(r) {
-  if (laNgoiR(r)) { var p = String(r[3]).split(',').map(function (x) { return x.trim(); }); return (p[0].indexOf('NTM') === 0 ? 'Ngói men ' + p[0].slice(4) + ' ' + p[1] : 'Ngói xi măng ' + p[1]) + (p[2] && p[2] !== 'AA' ? ' (loại ' + p[2] + ')' : ''); }
+  if (laNgoiR(r)) return tenNgoi(r);
  var m = String(r[3]).toUpperCase().match(/\d{3,6}[A-Z]{2,}\d*/); return m ? m[0] : (String(r[3]).split(',')[1] || '').trim() || r[3] || r[2]; }
 function hoiTon(cau) { return /con hang|ton kho|het hang|con khong|con ko|con bao nhieu|\bton\b|\blo\b|\bkho\b|xem hang|giu hang|co hang|nao con\b|con nao\b|\d ?(?:thung|hop)\b/.test(bo(cau)); }
 // Số lượng khách nói rõ: m², thùng hoặc viên. Không nói thì null.
@@ -414,6 +414,26 @@ function vietTon(k, cau, maHoi, moiCo, ep) {
 var NGOI_NGUONG = 100; // hỏi chung "còn hàng": ngói tính lô từ 100 viên (Yến chốt 23/12/2026)
 var NGOI_SAP = {};
 var LOAI_NGOI = ['NLL', 'NNG', 'NRK', 'CCN', 'CCR', 'CBK', 'CBY', 'CTK', 'NCT', 'OCR', 'NPG', 'NTG', 'NDK', 'NLP', 'NLT', 'NLN', 'CTA', 'LLA', 'NAG'];
+// Tên loại ngói Yến dặn 23/12/2026 (xi măng và tráng men dùng chung): NLL lợp (ngói chính), NNG nóc, NRK rìa, NTG nóc trái, NPG nóc phải, CBK chạc ba.
+var TEN_NGOI = { NLL: 'lợp', NNG: 'nóc', NRK: 'rìa', NTG: 'nóc trái', NPG: 'nóc phải', CBK: 'chạc ba', CBY: 'chạc ba' };
+function loaiR(r) { var p = String(r[3]).toUpperCase().split(',').map(function (x) { return x.trim(); }); return p[0].indexOf('NTM') === 0 ? p[0].slice(4, 7) : (p[1] || '').slice(0, 3); }
+function tenNgoi(r) {
+  var p = String(r[3]).split(',').map(function (x) { return x.trim(); }), men = p[0].toUpperCase().indexOf('NTM') === 0, l = loaiR(r), t = TEN_NGOI[l];
+  var ma = men ? p[1] : (p[1] || '').slice(3);
+  return 'Ngói ' + (t ? t + ' ' : '') + (men ? 'men ' : 'xi măng ') + ma + ' (' + (men ? l + ' ' + p[1] : p[1]) + ')' + (p[2] && p[2] !== 'AA' ? ' loại ' + p[2] : '');
+}
+// Loại ngói khách nói bằng chữ: lợp/chính, nóc (trái, phải), rìa, chạc ba; "phụ kiện" = mọi loại trừ ngói lợp
+function loaiNoi(cau) {
+  var c = bo(cau), l = [];
+  if (/\b(lop|chinh)\b/.test(c)) l.push('NLL');
+  if (/\bnoc trai\b/.test(c)) l.push('NTG');
+  if (/\bnoc phai\b/.test(c)) l.push('NPG');
+  if (/\bnoc\b(?! (trai|phai))/.test(c)) l.push('NNG');
+  if (/\bria\b/.test(c)) l.push('NRK');
+  if (/\bchac ba\b/.test(c)) l.push('CBK', 'CBY');
+  LOAI_NGOI.forEach(function (x) { if (new RegExp('\\b' + x + '\\b').test(c.toUpperCase()) && l.indexOf(x) < 0) l.push(x); });
+  return { l: l, phu: /\bphu kien\b/.test(c) };
+}
 function laNgoiR(r) { return /^\s*(NGM|NTM)\b/.test(String(r[3]).toUpperCase()); }
 function hoiNgoi(cau) { var c = bo(cau); return /\bngoi\b/.test(c) || /\b(ntm|ngm)\b/.test(c) || /\b(alpha|titan) ?\d/.test(c); }
 function loaiNgoi(cau) {
@@ -428,12 +448,14 @@ function lamNgoi(cau) {
   var bo3 = c.replace(/\b\d[\d.,]* ?(VIEN|THUNG|HOP|M2|MET|M)\b/g, ' ');
   re = /\b([A-Z]{3})? ?S? ?(\d{3})\b/g;
   while ((m = re.exec(bo3))) if (!/ALPHA|TITAN/.test(bo3.slice(Math.max(0, m.index - 6), m.index + 1))) tk.push('S' + m[2]);
-  LOAI_NGOI.forEach(function (l) { if (new RegExp('\\b' + l + '\\b').test(c)) tk.push(l); });
   return tk;
 }
-function locNgoi(dong, loai, tk) {
+function locNgoi(dong, loai, tk, ln) {
   return (dong || []).filter(function (r) {
     if (!laNgoiR(r)) return false;
+    var lr = loaiR(r);
+    if (ln && ln.l.length && ln.l.indexOf(lr) < 0) return false;
+    if (ln && ln.phu && !ln.l.length && lr === 'NLL') return false;
     var mt = String(r[3]).toUpperCase().replace(/\s+/g, '');
     if (loai && mt.indexOf(loai) !== 0) return false;
     return tk.every(function (t) { return mt.indexOf(t) >= 0; });
@@ -826,22 +848,22 @@ function dung() {
     return false;
   }
   function traNgoi(cau) {
-    var loai = loaiNgoi(cau), tk = lamNgoi(cau), tenLoai = loai === 'NTM' ? 'ngói tráng men' : loai === 'NGM' ? 'ngói xi măng' : 'ngói';
-    if (!tk.length && !loai && !hoiTon(cau)) {
+    var loai = loaiNgoi(cau), tk = lamNgoi(cau), ln = loaiNoi(cau), tenLoai = 'ngói' + (ln.l.length ? ' ' + ln.l.map(function (x) { return TEN_NGOI[x] || x; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ') : ln.phu ? ' phụ kiện' : '') + (loai === 'NTM' ? ' tráng men' : loai === 'NGM' ? ' xi măng' : '');
+    if (!tk.length && !loai && !ln.l.length && !ln.phu && !hoiTon(cau)) {
       tin('Mình xem được tồn kho ngói xi măng và ngói tráng men. Bạn hỏi ví dụ:\n• "Ngói ALPHA001 còn hàng không"\n• "Ngói tráng men nào còn hàng"\n• "Ngói xi măng màu 206 còn không"\n• "Cần 2000 viên ngói TITAN003"\nHình và giá ngói thì app chưa có.');
       return;
     }
     var cho = tin('Đợi mình xem kho ngói chút nha…');
     layTon(qNgoi(loai)).then(function (k) {
       cho.remove();
-      var dong = locNgoi(k.dong, loai, tk);
+      var dong = locNgoi(k.dong, loai, tk, ln);
       dong.forEach(function (r) { NGOI_SAP[r[2]] = 1; });
       var maHoi = [tenLoai + (tk.length ? ' ' + tk.join(' ') : '')];
       if (!dong.filter(function (r) { return hang(r) < 99; }).length) { tin('Hiện không thấy ' + maHoi[0] + ' khả dụng ở các kho mình xem. ' + (tk.length ? 'Bạn xem lại mã, ví dụ ALPHA001, TITAN003LA, S206.' : '')); cuon(); return; }
       // "2000 viên": bé gạch bỏ qua số 4 chữ số trước "viên" (dễ nhầm cỡ 4080), với ngói thì là số lượng
       var cau2 = cau.replace(/(\d{4,7}) ?(viên|vien)/gi, function (x, n, v) { return (+n).toLocaleString('vi-VN') + ' ' + v; });
       vietTon({ at: k.at, sap: k.sap, dong: dong }, cau2, maHoi, false, '').forEach(function (t) {
-        tin(t.replace('(có lô từ ' + CON_HANG + ' thùng trở lên)', '(có lô từ ' + so(NGOI_NGUONG) + ' viên trở lên)').replace(/ví dụ "4080FAME005 còn hàng không"/, 'ví dụ "ngói men NLL ALPHA001 còn hàng không"'));
+        tin(t.replace('(có lô từ ' + CON_HANG + ' thùng trở lên)', '(có lô từ ' + so(NGOI_NGUONG) + ' viên trở lên)').replace(/ví dụ "4080FAME005 còn hàng không"/, 'ví dụ "ngói lợp ALPHA001 còn hàng không"'));
       });
       cuon();
     }).catch(function (e) { cho.remove(); loiKho(e); });
