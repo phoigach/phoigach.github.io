@@ -23,7 +23,9 @@ var CACH_360 = ['sangam', 'marblekim', 'heritage', 'luxury', 'modern', 'scandina
   ngu: { ten: 'Phòng ngủ', R: [4.6, 2.8, 5.6], may: [2.7, 1.45, 3.5], nhin: [-0.12, -0.12] },
   bep: { ten: 'Phòng bếp', R: [4.2, 2.7, 3.9], may: [2.75, 1.45, 2.45], nhin: [-0.35, -0.1] },
   tam: { ten: 'Phòng tắm', R: [2.8, 2.6, 3.2], may: [1.5, 1.45, 2.0], nhin: [-0.1, -0.1] },
-  wc: { ten: 'WC nhỏ', R: [1.4, 2.6, 2.2], may: [0.7, 1.45, 1.15], nhin: [0, -0.15], cua: 'tam' } };
+  wc: { ten: 'WC nhỏ', R: [1.4, 2.6, 2.2], may: [0.7, 1.45, 1.15], nhin: [0, -0.15], cua: 'tam' },
+  // rong: phòng khách + bếp ăn liền nhau còn trống (ảnh 360° thiết kế JEGA của Yến, 23/12/2026), chỉ mở từ "Dự án của tôi", không nằm trong hàng chuyển phòng
+  rong: { ten: 'Phòng khách + bếp ăn', R: [4.117, 2.817, 9.967], may: [1.733, 1.04, 8.667], nhin: [0, -0.12], ma: 'rong-jega360', rieng: 1 } };
 // Sân trước nhà (mở từ màn Mặt tiền & sân vườn): nền sân + tường mặt tiền, không nằm trong hàng chuyển phòng
 var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0, 1.5, 5.2], nhin: [0, -0.12], ma: 'san-capbon368' },
   pho: { ten: 'Mặt tiền nhà phố', R: [6.0, 12.0, 14.0], may: [3.0, 1.6, 5.0], nhin: [0, 0.2], ma: 'pho-3tang360' },
@@ -90,7 +92,7 @@ function tep360(ma) {
   var dg = 'phong-360/' + ma + '-', td = DO_MOI_360[ma] ? 'do' + (DO_MOI_360[ma] + 1) : 'do', net = NET_360[ma] || 0;
   return { dg: dg, td: td, net: net, dau: [dg + 'sang.webp', dg + (net & 1 ? 'phan2-nho.webp' : 'phan.webp'), dg + td + '-nho.webp'] };
 }
-function maPhong(phong, cach) { var rieng = CACH_360.indexOf(cach) >= 0, ma = phong + '-' + (rieng ? cach : 'sangam') + '360'; ma = DOI_TEP_360[ma] || ma; if (phong === 'wc') ma = 'wc-jega360'; if (TRONG && CO_TRONG[phong]) ma = phong + '-trong360'; return ma; }
+function maPhong(phong, cach) { if (PHONG_360[phong] && PHONG_360[phong].ma) return PHONG_360[phong].ma; var rieng = CACH_360.indexOf(cach) >= 0, ma = phong + '-' + (rieng ? cach : 'sangam') + '360'; ma = DOI_TEP_360[ma] || ma; if (phong === 'wc') ma = 'wc-jega360'; if (TRONG && CO_TRONG[phong]) ma = phong + '-trong360'; return ma; }
 // Tải trước ảnh nhẹ của phòng (link 360° gọi ngay khi mở trang, song song với danh mục gạch); trình duyệt giữ lại, lúc mở phòng lấy ra ngay
 var DA_TAI = {};
 function taiTruoc(phong, cach) { var P = PHONG_360[phong] || SAN_360[phong]; if (!P) return; var ma = P.ma && SAN_360[phong] ? P.ma : maPhong(phong, cach); tep360(ma).dau.forEach(function (u) { if (DA_TAI[u]) return; DA_TAI[u] = 1; var i = new Image(); i.decoding = 'async'; i.src = u; }); }
@@ -274,7 +276,7 @@ Xem.prototype.ve = function () {
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } gl.viewport(0, 0, W, H);
     var tl = W / H; if (self.dauGoc) { self.dauGoc = 0; self.mo = Math.max(0.3, Math.min(Math.tan(Math.PI * 54 / 180) / tl, Math.tan(Math.PI * 43 / 180)) / Math.tan(Math.min((self.P.goc || GOC_RONG) / tl, 1.2))); }
     var rong = Math.tan(Math.PI * 54 / 180) / self.mo, cao = Math.min(rong / tl, Math.tan(Math.PI * 43 / 180) / self.mo), e = self.hk || 0; if (ANH360(self.P) && self.P.phang !== 0) cao = Math.min(cao, Math.tan(Math.min((self.P.goc || GOC_RONG) / tl, 1.3))); self.k = cao; self.tl = tl; if (ANH360(self.P) && self.P.phang !== 0) self.giuKhung(cao); cao = cao + (Math.max(3, 3 / tl) - cao) * e; gl.uniform1f(self.U.hk, e);
-    self.w = e ? 0 : self.phang(); gl.uniform4f(self.U.nhin, self.yaw, self.pit, cao, self.w); gl.uniform1f(self.U.sanPh, self.P.sanPh != null ? self.P.sanPh : window.__sanPh != null ? window.__sanPh : 1); gl.uniform1f(self.U.ngoai, ANH360(self.P) ? 1 : 0); gl.uniform1f(self.U.gio, self.gioT || 0); gl.uniform1f(self.U.tl, tl); gl.drawArrays(gl.TRIANGLES, 0, 3); if (self.sauVe && !self.chiGio) self.sauVe(); self.chiGio = 0;
+    self.w = e ? 0 : self.phang(); gl.uniform4f(self.U.nhin, self.yaw, self.pit, cao, self.w); gl.uniform1f(self.U.sanPh, self.P.sanPh != null ? self.P.sanPh : window.__sanPh != null ? window.__sanPh : 0); gl.uniform1f(self.U.ngoai, ANH360(self.P) ? 1 : 0); gl.uniform1f(self.U.gio, self.gioT || 0); gl.uniform1f(self.U.tl, tl); gl.drawArrays(gl.TRIANGLES, 0, 3); if (self.sauVe && !self.chiGio) self.sauVe(); self.chiGio = 0;
   });
 };
 // Đo nhịp vẽ khi đang xoay: chậm hơn khoảng 40 hình/giây thì giảm dần điểm ảnh (không dưới 55%), nhanh lại thì tăng dần
@@ -292,7 +294,12 @@ Xem.prototype.batGio = function () {
   }; requestAnimationFrame(vong);
 };
 // Ảnh 360° nhà mẫu: mép dưới, mép trên khung hình không vượt quá đỉnh cầu (vượt là nền gạch bị kéo thành sọc)
-Xem.prototype.giuKhung = function (cao) { var K = Math.atan(cao), d = K - 1.3, t = 1.5 - K; this.pit = d > t ? (d + t) / 2 : Math.max(d, Math.min(t, this.pit)); };
+Xem.prototype.giuKhung = function (cao) { var K = Math.atan(cao), d = K - 1.3, t = 1.5 - K; this.pit = d > t ? (d + t) / 2 : Math.max(d, Math.min(t, this.pit));
+  // Ảnh nhà mẫu: phía sau lưng máy là phần ảnh lấp bằng soi gương (đường gập chữ V, nhà bên kia đường bị nhân đôi; Yến báo 23/12/2026).
+  // Không cho quay tới đường nối sau lưng: mép màn hình dừng trước đường nối, tự xoay thì quay ngược lại
+  var hv = Math.max(this.tl * K, Math.atan(cao * this.tl)), lim = Math.max(0.3, Math.PI - hv - 0.08), y = Math.atan2(Math.sin(this.yaw), Math.cos(this.yaw));
+  if (this.hk) return; if (y > lim) { y = lim; this.huong = -1; } else if (y < -lim) { y = -lim; this.huong = 1; } this.yaw = y;
+};
 // Ảnh khổ ngang đúng hướng đang nhìn (cho khung Zalo): điện thoại xem khổ đứng vẫn ra ảnh rộng, thấy cả nền lẫn tường
 Xem.prototype.khung = function (W, H) {
   var gl = this.gl, cv = this.cv, w0 = cv.width, h0 = cv.height, tl = W / H, k = document.createElement('canvas'); k.width = cv.width = W; k.height = cv.height = H;
@@ -362,10 +369,10 @@ function canhCua(ten) {
 function mo(o) {
   var SAN = !!SAN_360[o.phong], rieng = CACH_360.indexOf(o.cach) >= 0, P = PHONG_360[o.phong] || SAN_360[o.phong]; if (!P || dang) return; P = Object.assign({ ma: maPhong(o.phong, o.cach), laNgoai: SAN }, P);
   var trong = TRONG && !!CO_TRONG[o.phong]; if (o.nhin) P.nhin = o.nhin;
-  var d = El('<div id="x360" role="dialog" aria-modal="true" aria-label="Xem ' + P.ten + ' 360 độ"><div class="x-hinh"><canvas tabindex="0" aria-label="Kéo để nhìn quanh phòng"></canvas><div class="x-nhans"></div><div class="x-ranh" hidden><svg preserveAspectRatio="none"><path/></svg><button role="slider" aria-label="Kéo đường ranh lên xuống để chia tường 2 mã"><i aria-hidden="true"></i><span></span></button></div><div class="x-phong" role="group" aria-label="' + (SAN ? 'Chuyển cảnh' : 'Chuyển phòng') + '">' + Object.keys(SAN ? SAN_360 : PHONG_360).filter(function (p) { return !SAN || !P.nha && !SAN_360[p].nha; }).map(function (p) { return '<button data-p="' + p + '" aria-pressed="' + (p === o.phong) + '" style="background-image:url(' + (SAN ? 'phong-cach/ngoai-' + p + '.webp' : p === 'wc' ? 'phong-360/wc-nho.webp' : 'phong-cach/' + (rieng ? o.cach : 'sangam') + '-' + p + '.webp') + ')"><span>' + (SAN ? SAN_360 : PHONG_360)[p].ten + '</span></button>'; }).join('') + '</div>' +
+  var d = El('<div id="x360" role="dialog" aria-modal="true" aria-label="Xem ' + P.ten + ' 360 độ"><div class="x-hinh"><canvas tabindex="0" aria-label="Kéo để nhìn quanh phòng"></canvas><div class="x-nhans"></div><div class="x-ranh" hidden><svg preserveAspectRatio="none"><path/></svg><button role="slider" aria-label="Kéo đường ranh lên xuống để chia tường 2 mã"><i aria-hidden="true"></i><span></span></button></div><div class="x-phong" role="group" aria-label="' + (SAN ? 'Chuyển cảnh' : 'Chuyển phòng') + '">' + Object.keys(SAN ? SAN_360 : PHONG_360).filter(function (p) { if (!SAN && (P.rieng || PHONG_360[p].rieng)) return false; return !SAN || !P.nha && !SAN_360[p].nha; }).map(function (p) { return '<button data-p="' + p + '" aria-pressed="' + (p === o.phong) + '" style="background-image:url(' + (SAN ? 'phong-cach/ngoai-' + p + '.webp' : p === 'wc' ? 'phong-360/wc-nho.webp' : 'phong-cach/' + (rieng ? o.cach : 'sangam') + '-' + p + '.webp') + ')"><span>' + (SAN ? SAN_360 : PHONG_360)[p].ten + '</span></button>'; }).join('') + '</div>' +
     '<div class="x-tren">' + (o.chiXem ? '' : '<button class="x-dong" aria-label="Đóng xem 360 độ">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>') + (o.logo ? '<img class="x-logo" src="' + o.logo + '" alt="Phối Gạch">' : '') + '<b>' + P.ten + ' 360°<small>' + (SAN ? (P.phu || (o.phong === 'pho' ? 'Vỉa hè và tường mặt tiền' : 'Nền sân và tường mặt tiền')) : trong ? 'Phòng trống, chỉ xem gạch' : 'Nội thất ' + (rieng && o.tenCach || 'Sang trọng ấm')) + '</small></b>' + (CO_TRONG[o.phong] ? '<button class="x-trong" aria-pressed="' + trong + '">' + (trong ? 'Hiện nội thất' : 'Bỏ nội thất') + '</button>' : '') + (o.guiLink ? '<button class="x-link" aria-label="Gửi link xem 360 độ cho khách"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/></svg>Gửi link 360°</button>' : '') + (window.DeviceOrientationEvent && matchMedia('(pointer: coarse)').matches ? '<button class="x-nghieng" aria-pressed="false" aria-label="Nghiêng điện thoại để nhìn quanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6"/></svg>Nghiêng máy</button>' : '') + '</div><p class="x-tin" role="status">Đang mở phòng…</p></div>' +
     '<div class="x-duoi"><div class="x-tab"><div role="tablist" class="x-vung"></div><button class="x-chia" aria-pressed="false" hidden>Dải viền</button><button class="x-chia x-hai" aria-pressed="false" hidden>Ốp 2 mã</button><button class="x-chia x-lat" aria-pressed="false" hidden></button><label class="x-tim"><span class="an-chu">Tìm mã gạch</span><input type="search" placeholder="Tìm mã gạch" autocomplete="off"></label></div><div class="x-ds"></div></div></div>');
-  var cv = d.querySelector('canvas'), tin = d.querySelector('.x-tin'), ds = d.querySelector('.x-ds'), tim = d.querySelector('input'), v = 'nen', hien = 24, x, B = { nen: o.B.nen, tuong: o.B.tuong }, chia = SAN ? null : o.chia3 ? (nhoChia[o.phong] = o.chia3) : CHIA3 && !o.chiXem && (nhoChia[o.phong] = nhoChia[o.phong] || { bat: false }), nutChia = d.querySelector('.x-chia'), cu = document.activeElement;
+  var cv = d.querySelector('canvas'), tin = d.querySelector('.x-tin'), ds = d.querySelector('.x-ds'), tim = d.querySelector('input'), v = 'nen', hien = 24, x, B = { nen: o.B.nen, tuong: o.B.tuong }, chia = SAN || P.rieng ? null : o.chia3 ? (nhoChia[o.phong] = o.chia3) : CHIA3 && !o.chiXem && (nhoChia[o.phong] = nhoChia[o.phong] || { bat: false }), nutChia = d.querySelector('.x-chia'), cu = document.activeElement;
   if (SAN && P.them && o.gachV) Object.keys(P.them).forEach(function (k) { var g = o.gachV(k); if (g) B[k] = { g: g }; });
   var bao = function (t, lau) { tin.textContent = t || ''; tin.hidden = !t; clearTimeout(tin.hen); if (t && lau) tin.hen = setTimeout(function () { tin.hidden = true; }, lau); };
   var ba = function () { return !!(chia && chia.bat); }, dv = function () { return ba() && !!window.DaiVien && !!chia.cfg && chia.cfg.kieu !== 'chia3'; }, vungs = function () { return SAN ? ['nen', 'tuong'].concat(o.gachV && P.them ? Object.keys(P.them).filter(function (k) { return B[k]; }) : []) : ba() ? (dv() ? ['nen', 'tuong', 'vien'] : ['nen', 'tuong', 'vien', 'tren']) : window.DaiVien && chia && !o.chiXem ? ['nen', 'tuong', 'vien'] : ['nen', 'tuong']; }, KHONG = { g: { ma: 'Không dải viền', anh: [''] } }, bk = function (k) { return k === 'vien' && !ba() ? KHONG : B[k]; };
@@ -502,22 +509,29 @@ function mo(o) {
   };
   var nutN = d.querySelector('.x-nghieng'); if (nutN) nutN.onclick = function () { batNghieng(nutN); };
   // Tham quan nhà (Yến 23/12/2026): ở 360° mặt tiền bấm "Đi vào nhà" thì tiến tới cửa, cửa mở ra phòng khách; trong phòng bấm "Mở cửa sang …" đi tiếp phòng ngủ, bếp, nhà vệ sinh
-  var DI = TOUR.indexOf(o.phong), sau = !SAN && o.tour && DI >= 0 ? TOUR[DI + 1] : null;
+  var diVao = null, DI = TOUR.indexOf(o.phong), sau = !SAN && o.tour && DI >= 0 ? TOUR[DI + 1] : null;
   if ((SAN && o.vaoNha) || sau) {
     cuaCss(); var nV = document.createElement('button'); nV.type = 'button'; nV.className = 'x-vao';
     nV.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4a1 1 0 0 1 1-1h9v18"/><path d="M14 3l6 2v16h-6"/><circle cx="11" cy="12" r=".9" fill="currentColor"/></svg>' + (SAN ? 'Đi vào nhà' : 'Mở cửa sang ' + PHONG_360[sau].ten.replace(/^Phòng tắm$/, 'nhà vệ sinh').toLowerCase());
     d.querySelector('.x-tren').appendChild(nV);
-    nV.onclick = function () {
-      if (!x || !x.san || nV.disabled) return; nV.disabled = true; xoay = 0;
-      var ten = SAN ? PHONG_360.khach.ten : PHONG_360[sau].ten.replace(/^Phòng tắm$/, 'Nhà vệ sinh'), cu = x;
-      tienToi(x, SAN ? (P.nhin || [0])[0] : null).then(function () {
-        var c = canhCua(ten);
+    // Đi vào: không chờ ảnh nét, lỗi ở bước hiệu ứng thì vẫn chuyển phòng; 20 giây chưa xong thì mở lại nút để bấm lần nữa
+    diVao = function () {
+      if (nV.disabled || !dang) return; nV.disabled = true; xoay = 0; setTimeout(function () { nV.disabled = false; }, 20000);
+      var ten = SAN ? PHONG_360.khach.ten : PHONG_360[sau].ten.replace(/^Phòng tắm$/, 'Nhà vệ sinh'), cu = x, c = null;
+      var di = function () {
+        try { c = canhCua(ten); } catch (e) { c = { mo: function () {} }; }
         setTimeout(function () {
-          if (SAN) o.vaoNha(phuMo()); else { var b = d.querySelector('.x-phong [data-p="' + sau + '"]'); if (b) b.click(); else { c.mo(); return; } }
+          try { if (SAN) o.vaoNha(phuMo()); else { var b = d.querySelector('.x-phong [data-p="' + sau + '"]'); if (b) b.click(); else { c.mo(); nV.disabled = false; return; } } }
+          catch (e) { c.mo(); nV.disabled = false; bao('Chưa vào được, bạn bấm lại giúp mình.', 3000); if (window.console) console.error(e); return; }
           var t0 = Date.now(); (function cho() { var dg = dang && dang.x; if (dg && dg !== cu && dg.san) return setTimeout(c.mo, 250); if (Date.now() - t0 > 15000) return c.mo(); setTimeout(cho, 120); })();
         }, 380);
-      });
+      };
+      var xong = false, mot = function () { if (!xong) { xong = true; di(); } };
+      try { if (x && x.san) tienToi(x, SAN ? (P.nhin || [0])[0] : null).then(mot, mot); else mot(); } catch (e) { mot(); }
+      setTimeout(mot, 1200);
     };
+    nV.onclick = function () { diVao(); };
+    if (SAN) bao('Chạm vào cửa nhà hoặc bấm "Đi vào nhà" để vào trong', 5000);
   }
   if (o.guiLink) d.querySelector('.x-link').onclick = function () { var c = ba() ? { bat: true, vien: B.vien, tren: B.tren, cfg: chia.cfg } : null; bao('Đang tạo link…'); Promise.resolve(o.guiLink({ nen: B.nen, tuong: B.tuong }, c, function () { return new Promise(function (ok) { if (!x || !x.san) return ok(null); x.hk = 0; x.khung(1200, 630).toBlob(ok, 'image/jpeg', 0.9); }); })).then(function (t) { bao(t, 6000); }, function () { bao('Chưa gửi được, bạn thử lại giúp mình.', 3000); }); }; veTab(); veDs(); cv.focus({ preventScroll: true });
   d.querySelector('.x-tab').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b || o.chiXem) return; v = b.dataset.v; hien = 24; moLat = false; veTab(); veDs(); ds.scrollLeft = 0; };
@@ -538,7 +552,7 @@ function mo(o) {
   // kéo để xoay, thả tay còn trôi nhẹ; hai ngón hoặc lăn chuột để phóng to
   var ng = {}, vx = 0, vy = 0, tr = 0, di = 0, cach = 0;
   // Tự xoay chậm khi mới mở (link gửi khách); chạm, kéo, bấm phím là dừng. Điện thoại: bật nghiêng máy để nhìn quanh
-  var xoay = 0, henXoay = 0, dungXoay = function () { xoay = 0; vXoay = 0; clearTimeout(henXoay); if (o.tuXoay && !ngh) henXoay = setTimeout(function () { if (!xoay && !ngh && x && !x.dong && !Object.keys(ng).length) { xoay = 1; requestAnimationFrame(chayXoay); } }, 4000); }, tXoay = 0, chayXoay = function (t) { if (!xoay || !x || x.dong) { tXoay = 0; return; } var dt = tXoay ? Math.min(60, t - tXoay) : 16; tXoay = t; vXoay += (1 - vXoay) * 0.03; x.yaw += 0.000096 * dt * vXoay; x.di(); x.ve(); requestAnimationFrame(chayXoay); }, vXoay = 0;
+  var xoay = 0, henXoay = 0, dungXoay = function () { xoay = 0; vXoay = 0; clearTimeout(henXoay); if (o.tuXoay && !ngh) henXoay = setTimeout(function () { if (!xoay && !ngh && x && !x.dong && !Object.keys(ng).length) { xoay = 1; requestAnimationFrame(chayXoay); } }, 4000); }, tXoay = 0, chayXoay = function (t) { if (!xoay || !x || x.dong) { tXoay = 0; return; } var dt = tXoay ? Math.min(60, t - tXoay) : 16; tXoay = t; vXoay += (1 - vXoay) * 0.03; x.yaw += 0.000096 * dt * vXoay * (x.huong || 1); x.di(); x.ve(); requestAnimationFrame(chayXoay); }, vXoay = 0;
   var ngh = null, theoMay = function (e) {
     if (!x || x.dong || e.alpha == null) return; var gt = (screen.orientation && screen.orientation.angle) || window.orientation || 0, a = e.alpha * Math.PI / 180, b = e.beta * Math.PI / 180, g = e.gamma * Math.PI / 180;
     var nh = gt === 90 ? -g : gt === -90 || gt === 270 ? g : b, yw = -a; nh = nh - Math.PI / 2;
@@ -578,6 +592,9 @@ function mo(o) {
   };
   cv.onpointerup = cv.onpointercancel = function (e) {
     if (!ng[e.pointerId]) return; delete ng[e.pointerId]; if (x && !Object.keys(ng).length) x.ban = 0; cach = 0; if (e.timeStamp - tr > 60) vx = vy = 0;
+    // Chạm vào cửa nhà (giữa mặt tiền, ngang tầm mắt) là đi vào; kéo xoay thì không tính. cuaNha: [kinh độ, vĩ độ, nửa rộng, nửa cao] (rad)
+    if (e.type === 'pointerup' && di < 8 && SAN && diVao && x && x.san) { var rc = cv.getBoundingClientRect(), K = Math.atan(x.k), lo = x.yaw + (((e.clientX - rc.left) / rc.width) * 2 - 1) * x.tl * K, la = x.pit + (1 - ((e.clientY - rc.top) / rc.height) * 2) * K, cn = P.cuaNha || [0, -0.2, 0.32, 0.4];
+      lo = Math.atan2(Math.sin(lo - cn[0]), Math.cos(lo - cn[0])); if (Math.abs(lo) < cn[2] && Math.abs(la - cn[1]) < cn[3]) return diVao(); }
     if (e.type === 'pointerup' && di < 8 && x && x.san && !o.chiXem) { var r = cv.getBoundingClientRect(), w = x.cham((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); if (w && w !== 'nen') w = dv() ? (DaiVien.hang(chia.cfg, P.R[1] * 1000, DaiVien.caoHang(B.tuong), B.vien.g).some(function (s) { return w[0] * 1000 >= s.b && w[0] * 1000 <= s.b + s.h; }) ? 'vien' : 'tuong') : !ba() || w[0] < CAO_DUOI / 1000 ? 'tuong' : w[0] < (CAO_DUOI + (B.vien.ngang ? B.vien.g.rong : B.vien.g.dai)) / 1000 ? 'vien' : 'tren'; if (w && w !== v) { v = w; hien = 24; veTab(); veDs(); ds.scrollLeft = 0; } } else if (EM && Math.hypot(vx, vy) > 0.05) dat(Math.max(-1.6, Math.min(1.6, vx * 0.32)), Math.max(-0.6, Math.min(0.6, vy * 0.32)), 0, 0.32);
   };
   cv.addEventListener('wheel', function (e) { e.preventDefault(); dungXoay(); dat(0, 0, -e.deltaY * (e.deltaMode === 1 ? 0.03 : 0.001), 0.09); }, { passive: false });

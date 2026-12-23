@@ -5,7 +5,7 @@
  .cao-cap.co-dt body>header{gap:6px;padding:7px 10px;position:relative}
  .cao-cap.co-dt body>header .logo span{display:none}
  .cao-cap.co-dt body>header .logo{margin-right:auto}
- .cao-cap.co-dt body>header #nut-luu,.cao-cap.co-dt body>header #nut-sang,.cao-cap.co-dt body>header #nut-cai,.cao-cap.co-dt body>header #chu-tk{display:none}
+ .cao-cap.co-dt body>header #nut-da,.cao-cap.co-dt body>header #nut-luu,.cao-cap.co-dt body>header #nut-sang,.cao-cap.co-dt body>header #nut-cai,.cao-cap.co-dt body>header #chu-tk{display:none}
  .cao-cap.co-dt #nut-tim,.cao-cap.co-dt #nut-them-dt{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none}
  .cao-cap.co-dt #nut-bg:not([hidden]),.cao-cap.co-dt #nut-pgh:not([hidden]){display:flex;align-items:center;justify-content:center;width:auto;height:44px;padding:0 13px;font-size:13.5px;font-weight:600;gap:0;white-space:nowrap}
  .cao-cap.co-dt #nut-bg span,.cao-cap.co-dt #nut-pgh span{display:inline}
