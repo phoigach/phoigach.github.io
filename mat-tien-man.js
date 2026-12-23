@@ -71,7 +71,7 @@ function ve() {
 
 function veAnhMau() {
   $('#mt-ds').innerHTML = dsCanh().map(function (c) {
-    return '<button data-c="' + c.id + '" aria-pressed="' + (c === canh) + '" title="' + esc(c.ten) + '"><img src="mat-tien/nho/' + c.id + '.jpg" alt="" loading="lazy"><span>' + esc(c.ten) + '</span></button>';
+    return '<button data-c="' + c.id + '" aria-pressed="' + (c === canh) + '" title="' + esc(c.ten) + '"><img src="mat-tien/nho/' + (c.nho || c.id) + '.jpg" alt="" loading="lazy"><span>' + esc(c.ten) + '</span></button>';
   }).join('');
 }
 function veKieu() {
