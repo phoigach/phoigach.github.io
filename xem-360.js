@@ -339,6 +339,8 @@ var dang = null;
 // o = { phong, B: { nen, tuong }, ds(vùng) -> [gạch], chon(vùng, gạch) -> {g, kieu, ngang, ron}, dong() }. Vùng: nen, tuong, và vien, tren khi chia 3
 // Thứ tự tham quan sau khi vào nhà
 var TOUR = ['khach', 'ngu', 'bep', 'tam'], NGOAI = null;
+// Cánh cửa trong ảnh 360° từng phòng (theo tệp ảnh): [kinh độ, vĩ độ tâm cửa, nửa rộng, nửa cao] (rad). Chạm vào cửa là sang phòng kế (Yến 23/12/2026)
+var CUA_PHONG = { 'khach-sangam360b': [2.67, -0.11, 0.2, 0.4], 'ngu-sangam360': [2.61, -0.13, 0.21, 0.46], 'bep-sangam360b': [2.69, -0.16, 0.28, 0.62] };
 // Tiến về phía trước (phóng to dần, quay về hướng cửa) trước khi mở cửa
 function tienToi(x, yaw) {
   return new Promise(function (ok) {
@@ -509,7 +511,7 @@ function mo(o) {
   };
   var nutN = d.querySelector('.x-nghieng'); if (nutN) nutN.onclick = function () { batNghieng(nutN); };
   // Tham quan nhà (Yến 23/12/2026): ở 360° mặt tiền bấm "Đi vào nhà" thì tiến tới cửa, cửa mở ra phòng khách; trong phòng bấm "Mở cửa sang …" đi tiếp phòng ngủ, bếp, nhà vệ sinh
-  var diVao = null, DI = TOUR.indexOf(o.phong), sau = !SAN && o.tour && DI >= 0 ? TOUR[DI + 1] : null;
+  var diVao = null, DI = TOUR.indexOf(o.phong), sau = !SAN && DI >= 0 ? TOUR[DI + 1] || null : null;
   // Đã đi vào từ mặt tiền: thêm ô "Mặt tiền" ở hàng chọn phòng, bấm là quay ra đúng nhà mẫu vừa vào, giữ gạch mặt tiền đã phối (Yến 23/12/2026)
   if (SAN && P.nha) NGOAI = o.phong;
   if (!SAN && o.raNgoai) {
@@ -521,7 +523,7 @@ function mo(o) {
   if ((SAN && o.vaoNha) || sau) {
     cuaCss(); var nV = document.createElement('button'); nV.type = 'button'; nV.className = 'x-vao';
     nV.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4a1 1 0 0 1 1-1h9v18"/><path d="M14 3l6 2v16h-6"/><circle cx="11" cy="12" r=".9" fill="currentColor"/></svg>' + (SAN ? 'Đi vào nhà' : 'Mở cửa sang ' + PHONG_360[sau].ten.replace(/^Phòng tắm$/, 'nhà vệ sinh').toLowerCase());
-    d.querySelector('.x-tren').appendChild(nV);
+    if (SAN || o.tour) d.querySelector('.x-tren').appendChild(nV);
     // Đi vào: không chờ ảnh nét, lỗi ở bước hiệu ứng thì vẫn chuyển phòng; 20 giây chưa xong thì mở lại nút để bấm lần nữa
     diVao = function () {
       if (nV.disabled || !dang) return; nV.disabled = true; xoay = 0; setTimeout(function () { nV.disabled = false; }, 20000);
@@ -539,6 +541,7 @@ function mo(o) {
     };
     nV.onclick = function () { diVao(); };
     if (SAN) bao('Chạm vào cửa nhà hoặc bấm "Đi vào nhà" để vào trong', 5000);
+    else if (CUA_PHONG[P.ma]) bao('Chạm vào cánh cửa để sang ' + PHONG_360[sau].ten.replace(/^Phòng tắm$/, 'nhà vệ sinh').toLowerCase(), 4000);
   }
   if (o.guiLink) d.querySelector('.x-link').onclick = function () { var c = ba() ? { bat: true, vien: B.vien, tren: B.tren, cfg: chia.cfg } : null; bao('Đang tạo link…'); Promise.resolve(o.guiLink({ nen: B.nen, tuong: B.tuong }, c, function () { return new Promise(function (ok) { if (!x || !x.san) return ok(null); x.hk = 0; x.khung(1200, 630).toBlob(ok, 'image/jpeg', 0.9); }); })).then(function (t) { bao(t, 6000); }, function () { bao('Chưa gửi được, bạn thử lại giúp mình.', 3000); }); }; veTab(); veDs(); cv.focus({ preventScroll: true });
   d.querySelector('.x-tab').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b || o.chiXem) return; v = b.dataset.v; hien = 24; moLat = false; veTab(); veDs(); ds.scrollLeft = 0; };
@@ -600,7 +603,7 @@ function mo(o) {
   cv.onpointerup = cv.onpointercancel = function (e) {
     if (!ng[e.pointerId]) return; delete ng[e.pointerId]; if (x && !Object.keys(ng).length) x.ban = 0; cach = 0; if (e.timeStamp - tr > 60) vx = vy = 0;
     // Chạm vào cửa nhà (giữa mặt tiền, ngang tầm mắt) là đi vào; kéo xoay thì không tính. cuaNha: [kinh độ, vĩ độ, nửa rộng, nửa cao] (rad)
-    if (e.type === 'pointerup' && di < 8 && SAN && diVao && x && x.san) { var rc = cv.getBoundingClientRect(), K = Math.atan(x.k), lo = x.yaw + (((e.clientX - rc.left) / rc.width) * 2 - 1) * x.tl * K, la = x.pit + (1 - ((e.clientY - rc.top) / rc.height) * 2) * K, cn = P.cuaNha || [0, -0.2, 0.32, 0.4];
+    if (e.type === 'pointerup' && di < 8 && diVao && x && x.san && (SAN || CUA_PHONG[P.ma])) { var rc = cv.getBoundingClientRect(), K = Math.atan(x.k), lo = x.yaw + (((e.clientX - rc.left) / rc.width) * 2 - 1) * x.tl * K, la = x.pit + (1 - ((e.clientY - rc.top) / rc.height) * 2) * K, cn = SAN ? P.cuaNha || [0, -0.2, 0.32, 0.4] : CUA_PHONG[P.ma];
       lo = Math.atan2(Math.sin(lo - cn[0]), Math.cos(lo - cn[0])); if (Math.abs(lo) < cn[2] && Math.abs(la - cn[1]) < cn[3]) return diVao(); }
     if (e.type === 'pointerup' && di < 8 && x && x.san && !o.chiXem) { var r = cv.getBoundingClientRect(), w = x.cham((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); if (w && w !== 'nen') w = dv() ? (DaiVien.hang(chia.cfg, P.R[1] * 1000, DaiVien.caoHang(B.tuong), B.vien.g).some(function (s) { return w[0] * 1000 >= s.b && w[0] * 1000 <= s.b + s.h; }) ? 'vien' : 'tuong') : !ba() || w[0] < CAO_DUOI / 1000 ? 'tuong' : w[0] < (CAO_DUOI + (B.vien.ngang ? B.vien.g.rong : B.vien.g.dai)) / 1000 ? 'vien' : 'tren'; if (w && w !== v) { v = w; hien = 24; veTab(); veDs(); ds.scrollLeft = 0; } } else if (EM && Math.hypot(vx, vy) > 0.05) dat(Math.max(-1.6, Math.min(1.6, vx * 0.32)), Math.max(-0.6, Math.min(0.6, vy * 0.32)), 0, 0.32);
   };
