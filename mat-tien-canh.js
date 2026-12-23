@@ -151,7 +151,7 @@ window.CANH_MT = [
   { vung: 'cot', na: 144, q: [[1177.5, 531], [1333.5, 531], [1333.5, 979], [1177.5, 979]], kt: [600, 1745], poly: [[[1177.5, 531], [1333.5, 531], [1333.5, 979], [1177.5, 979]]] },
   { vung: 'cot', na: 156, q: [[433, 531], [463, 521], [463, 979], [433, 1013]], kt: [600, 1878], poly: [[[433, 531], [463, 521], [463, 979], [433, 1013]]] },
   { vung: 'cot', na: 168, q: [[1148, 521], [1177.5, 531], [1177.5, 1013], [1148, 979]], kt: [600, 1878], poly: [[[1148, 521], [1177.5, 531], [1177.5, 1013], [1148, 979]]] }
- ]), { anh: 'mat-tien/m16b.jpg', na: 'mat-tien/m16b-na.png', nho: 'm16b', sang: 'mat-tien/m16b-sang.jpg' })
+ ]), { anh: 'mat-tien/m16b.jpg', na: 'mat-tien/m16b-na.png', nho: 'm16b', sang: 'mat-tien/m16b-sang.jpg', ngoi: 'mat-tien/m16b-ngoi.png' })
 ];
 window.CANH_MT.TEN = TEN;
 // Gạch mặc định khi đổi nền sân sang kiểu phối 2 màu (viên chữ nhật cho rõ kiểu nằm ngang, so le)

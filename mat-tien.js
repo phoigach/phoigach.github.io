@@ -319,8 +319,18 @@ function chuanBi(canh, goc) {
   return (canh._cb = { anh: anh });
 }
 
+// Phối ngói: canh.ngoi = ảnh mặt nạ mái (trắng = ngói). Giữ nguyên bóng nắng và sóng ngói của ảnh gốc, chỉ thay màu men theo mã màu hex
+function toNgoi(canh, goc, O, hex) {
+  var W = canh.w, H = canh.h, n = canh._ngoi, i, q, l = canh._ngL, li = new Float32Array(256); for (i = 0; i < 256; i++) li[i] = Math.pow(i / 255, 2.2);
+  if (!l) { l = canh._ngL = new Float32Array(W * H); var d = []; for (i = 0; i < W * H; i++) { q = i * 4; if (!n[q]) continue; l[i] = li[goc[q]] * 0.2126 + li[goc[q + 1]] * 0.7152 + li[goc[q + 2]] * 0.0722; if (n[q] > 230) d.push(l[i]); } d.sort(function (a, b) { return a - b; }); canh._ngM = d[d.length >> 1] || 0.2; }
+  var c = [1, 3, 5].map(function (k) { return li[parseInt(hex.substr(k, 2), 16)]; }), y = (c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722) * 1.1, tb = (c[0] + c[1] + c[2]) / 3, g = 1.1 - 0.35 * Math.max(0, Math.min(1, (tb - 0.3) / 0.4));
+  for (i = 0; i < W * H; i++) { q = i * 4; if (!n[q]) continue; var a = n[q] / 255, s = Math.pow(Math.min(4, l[i] / canh._ngM), 0.9); s = s / (1 + y * 0.55 * s) * (1 + y * 0.35);
+    for (var k = 0; k < 3; k++) O[q + k] = 255 * Math.pow(Math.min(1, li[goc[q + k]] * (1 - a) + (c[k] * s * g + 0.012 * s) * a), 1 / 2.2); }
+}
+
 // canh: { anh, w, h, mat: [...] }, chon: { vung: gach }, kieu: kiểu lát nền sân (KIEU), bỏ trống = như ảnh gốc
-function ve(cv, canh, chon, kieu) {
+function ve(cv, canh, chon, kieu, ngoi) {
+  if (ngoi && canh.ngoi && !canh._ngoi) return taiAnh(canh.ngoi).then(function (i) { if (!i) throw new Error('ngoi'); var c = document.createElement('canvas'); c.width = canh.w; c.height = canh.h; var x = c.getContext('2d'); x.drawImage(i, 0, 0, canh.w, canh.h); canh._ngoi = x.getImageData(0, 0, canh.w, canh.h).data; return ve(cv, canh, chon, kieu, ngoi); });
   chuan(canh); var W = canh.w, H = canh.h, vungDung = {};
   vungCua(canh, kieu).forEach(function (v) { vungDung[v] = 1; });
   var vs = Object.keys(vungDung);
@@ -352,6 +362,7 @@ function ve(cv, canh, chon, kieu) {
     var gi = [], x, y; for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) { var p = y * W + x, a = co[p]; if (a && ((co[p + 1] && co[p + 1] !== a) || (co[p - 1] && co[p - 1] !== a) || (co[p + W] && co[p + W] !== a) || (co[p - W] && co[p - W] !== a))) gi.push(p); }
     var tb = new Uint8ClampedArray(gi.length * 3); gi.forEach(function (p, i) { for (var c = 0; c < 3; c++) { var q = p * 4 + c, w = W * 4; tb[i * 3 + c] = (O[q] * 4 + 2 * (O[q - 4] + O[q + 4] + O[q - w] + O[q + w]) + O[q - w - 4] + O[q - w + 4] + O[q + w - 4] + O[q + w + 4]) / 16; } });
     gi.forEach(function (p, i) { O[p * 4] = tb[i * 3]; O[p * 4 + 1] = tb[i * 3 + 1]; O[p * 4 + 2] = tb[i * 3 + 2]; });
+    if (ngoi && canh._ngoi) toNgoi(canh, cb.anh.data, O, ngoi);
     cv.width = W; cv.height = H; cv.getContext('2d').putImageData(out, 0, 0);
     return cv;
   });
