@@ -11,7 +11,8 @@ for f in subprocess.run(['git', 'ls-files', 'xem'], capture_output=True, text=Tr
     t = open(f, encoding='utf-8', newline='').read() if os.path.exists(f) else subprocess.run(['git', 'show', 'HEAD:' + f], capture_output=True).stdout.decode('utf-8')
     ma = m[1] + '-' + m[2] + '360'; ma = DOI.get(ma, ma); g = 'phong-360/' + ma + '-'
     anh = [g + 'sang.webp', g + ('phan2-nho.webp' if NET.get(ma, 0) & 1 else 'phan.webp'), g + ('do%d' % (DO[ma] + 1) if ma in DO else 'do') + '-nho.webp']
-    the = ''.join('<link rel="preload" as="image" href="%s">' % a for a in anh) + '<link rel="preload" as="fetch" href="gach.json" crossorigin><link rel="preload" as="fetch" href="anh-phoi.json" crossorigin>'
+    # mã trước, ảnh sau: có mã sớm thì ảnh mặt gạch được gọi sớm, tải song song với ảnh phòng
+    the = ''.join('<link rel="preload" as="script" href="%s" fetchpriority="high">' % a for a in ('ve-phong.js', 'dai-vien.js', 'xem-360.js')) + '<link rel="preload" as="style" href="bo-chon.css" fetchpriority="high">' + ''.join('<link rel="preload" as="image" href="%s">' % a for a in anh) + '<link rel="preload" as="fetch" href="gach.json" crossorigin><link rel="preload" as="fetch" href="anh-phoi.json" crossorigin>'
     moi = re.sub(r'<!--nap-->.*?<!--/nap-->\n', '', t, flags=re.S); assert moi.count('<link rel="stylesheet" href="bo-chon.css">') == 1, f
     moi = moi.replace('<base href="../">\n', '<base href="../">\n<!--nap-->' + the + '<!--/nap-->\n', 1); assert '<!--nap-->' in moi, f
     dem += 1
