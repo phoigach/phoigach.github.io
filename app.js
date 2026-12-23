@@ -1,6 +1,37 @@
 (function () {
 'use strict';
 var $ = function (id) { return document.getElementById(id); };
+// Bé bot chỉ mục mới: bé ngồi trên góc phải nút, bong bóng lời bên dưới. Mỗi tài khoản thấy một lần cho mỗi khoá.
+// ids: id nút, hoặc danh sách id để thử lần lượt (nút nào đang hiện thì chỉ nút đó, ví dụ menu điện thoại).
+// Bấm vào bé, vào nút hoặc nút "Đã hiểu" là xong; tự ẩn sau 20 giây (lần sau mở app bé chỉ lại tới khi bấm).
+function beChi(ids, khoa, loi) {
+  var el = [].concat(ids).map($).find(function (e) { return e && e.offsetParent && e.getBoundingClientRect().width; });
+  if (!el || document.querySelector('.be-chi')) return;
+  var u = ''; try { u = JSON.parse(localStorage.getItem('pg_tk')).u || ''; } catch (e) {}
+  var k = 'pg_chi_' + khoa + '_' + u; if (localStorage.getItem(k)) return;
+  if (!$('be-chi-css')) { var st = document.createElement('style'); st.id = 'be-chi-css'; st.textContent =
+    '.be-chi{position:fixed;left:0;top:0;width:0;height:0;z-index:9000;pointer-events:none}.be-chi img{position:absolute;width:36px;height:auto;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));animation:be-chi-nhun 1.6s ease-in-out infinite}'
+    + '.be-chi p{position:absolute;margin:0;width:max-content;max-width:min(260px,80vw);padding:10px 14px 10px;border-radius:14px;background:var(--vang,#D7B57B);color:#14161a;font:600 13.5px/1.4 inherit;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:auto}'
+    + '.be-chi p:before{content:"";position:absolute;top:-6px;left:var(--mui,24px);width:12px;height:12px;background:inherit;transform:rotate(45deg)}'
+    + '.be-chi p button{display:block;margin:8px 0 0 auto;padding:4px 12px;border:0;border-radius:999px;background:#14161a;color:#F0D9A4;font:600 12px/1.4 inherit;cursor:pointer}'
+    + '@keyframes be-chi-nhun{50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.be-chi img{animation:none}}';
+    document.head.appendChild(st); }
+  var d = document.createElement('div'); d.className = 'be-chi'; d.setAttribute('role', 'status');
+  d.innerHTML = '<img src="tro-ly.webp" alt="" draggable="false"><p></p>';
+  var p = d.querySelector('p'); p.textContent = loi; var ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'Đã hiểu'; p.appendChild(ok);
+  document.body.appendChild(d);
+  var dat = function () {
+    var r = el.getBoundingClientRect(), img = d.firstChild; if (!r.width) return xong();
+    img.style.left = Math.min(innerWidth - 40, r.right - 16) + 'px'; img.style.top = Math.max(0, r.top - 22) + 'px';
+    var w = p.offsetWidth, x = Math.min(Math.max(8, r.left + r.width / 2 - 30), innerWidth - w - 8);
+    p.style.left = x + 'px'; p.style.top = (r.bottom + 10) + 'px'; p.style.setProperty('--mui', Math.max(10, Math.min(w - 22, r.left + r.width / 2 - x - 6)) + 'px');
+  };
+  var hen = setTimeout(function () { xong(true); }, 20000);
+  function xong(tam) { clearTimeout(hen); if (!tam) localStorage.setItem(k, '1'); d.remove(); removeEventListener('resize', dat); removeEventListener('scroll', dat, true); el.removeEventListener('click', bam); }
+  function bam() { xong(); }
+  d.firstChild.onclick = function () { xong(); el.click(); }; ok.onclick = bam; el.addEventListener('click', bam);
+  addEventListener('resize', dat); addEventListener('scroll', dat, true); dat();
+}
 var VUNG = {
   khach: [['nen', 'Nền'], ['nhan', 'Gạch ốp tường']],
   ngu: [['nen', 'Nền'], ['nhan', 'Gạch ốp tường']],
@@ -1042,6 +1073,9 @@ function gan() {
   };
   $('nut-luu').onclick = function () { veLuu(); $('d-luu').showModal(); };
   $('nut-da').onclick = function () { veDuAn(); $('d-da').showModal(); };
+  $('m-da').onclick = $('nut-da').onclick;
+  // Mục mới có bé bot chỉ cho từng tài khoản (Yến 24/12/2026): thêm mục mới thì gọi beChi(id nút, khoá, lời)
+  setTimeout(function () { beChi(['m-da', 'nut-them-dt', 'nut-da'], 'du-an', 'Tạo dự án phối riêng khác biệt mới ở đây nha!'); }, 2500);
   $('da-tao').onclick = function () { taoDuAn($('da-ten').value); };
   $('da-ten').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); taoDuAn($('da-ten').value); } };
   $('ds-da').onclick = function (e) {
@@ -1150,8 +1184,8 @@ if ('serviceWorker' in navigator && /^http/.test(location.protocol)) {
   var nutBanMoi = function () {
     if (document.getElementById('ban-moi')) return;
     var b = document.createElement('button'); b.id = 'ban-moi'; b.type = 'button'; b.textContent = '✨ Có bản mới, bấm để cập nhật';
-    // Đặt dưới hàng nút trên cùng, không che nút "Gửi link 360°", "Đi vào nhà" ở mép trên (Yến 23/12/2026)
-    b.style.cssText = 'position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:999px;border:1px solid #C8A46A;background:#C8A46A;color:#14161a;font:600 14px/1.2 inherit;box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer';
+    // Đặt ở mép dưới giữa màn: trên cùng thì che hàng chọn phòng và nút "Đi vào nhà" (Yến 23 và 24/12/2026)
+    b.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:999px;border:1px solid #C8A46A;background:#C8A46A;color:#14161a;font:600 14px/1.2 inherit;box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer';
     b.onclick = function () { b.textContent = 'Đang cập nhật…'; location.reload(); }; document.body.appendChild(b);
   };
   // App để mở cả ngày (nhất là app cài trên điện thoại) thì cứ 30 phút và mỗi lần quay lại app hỏi xem có bản mới không
