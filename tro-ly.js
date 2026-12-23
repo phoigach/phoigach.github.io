@@ -201,6 +201,7 @@ var KHO = [
   { k: '2400', ten: 'BMP' },
   { k: '1100-TG04', ten: 'Dota (TG04)' },
   { k: '1100-TG03', ten: 'BMP (TG03)' },
+  { k: '1100-TG05', ten: 'Kho ngói (TG05)' }, // ngói xi măng chủ yếu nằm ở đây (Yến chốt 23/12/2026: nhóm kho gần, sau TG03)
   { k: '1121', ten: 'Cần Thơ' },
   { k: '1101', ten: 'Long An' },
   { k: '1120', ten: 'Đồng Tháp' },
@@ -226,7 +227,9 @@ function hang(r) {
 function tenKho(r) { var i = hang(r); return i < 99 ? (KHO[i].k || '') + ' ' + KHO[i].ten : r[0] + ' ' + (r[1] || '') + (r[4] ? ' (' + r[4] + ')' : ''); }
 function tgKho(r) { var i = hang(r); return i < 99 && KHO[i].tg ? ' · ' + KHO[i].tg : ''; }
 function so(n) { return (Math.round(n * 100) / 100).toLocaleString('vi-VN'); }
-function tenMa(r) { var m = String(r[3]).toUpperCase().match(/\d{3,6}[A-Z]{2,}\d*/); return m ? m[0] : (String(r[3]).split(',')[1] || '').trim() || r[3] || r[2]; }
+function tenMa(r) {
+  if (laNgoiR(r)) { var p = String(r[3]).split(',').map(function (x) { return x.trim(); }); return (p[0].indexOf('NTM') === 0 ? 'Ngói men ' + p[0].slice(4) + ' ' + p[1] : 'Ngói xi măng ' + p[1]) + (p[2] && p[2] !== 'AA' ? ' (loại ' + p[2] + ')' : ''); }
+ var m = String(r[3]).toUpperCase().match(/\d{3,6}[A-Z]{2,}\d*/); return m ? m[0] : (String(r[3]).split(',')[1] || '').trim() || r[3] || r[2]; }
 function hoiTon(cau) { return /con hang|ton kho|het hang|con khong|con ko|con bao nhieu|\bton\b|\blo\b|\bkho\b|xem hang|giu hang|co hang|nao con\b|con nao\b|\d ?(?:thung|hop)\b/.test(bo(cau)); }
 // Số lượng khách nói rõ: m², thùng hoặc viên. Không nói thì null.
 function boGiu(s) { return String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
@@ -327,7 +330,7 @@ function m2Thung(sap, dv) {
 // Hỏi chung "còn hàng không": chỉ tính lô từ 50 thùng trở lên. Khách nói rõ số lượng thì căn cứ đúng số lượng đó.
 var CON_HANG = 50;
 function gachSap(sap) { return dsGach().filter(function (x) { return String(x.sap || '') === String(sap); })[0]; }
-function nguong(sap, dv) { var g = dv === 'VIE' && gachSap(sap); return g && g.vien ? CON_HANG * g.vien : CON_HANG; }
+function nguong(sap, dv) { if (NGOI_SAP[sap]) return NGOI_NGUONG; var g = dv === 'VIE' && gachSap(sap); return g && g.vien ? CON_HANG * g.vien : CON_HANG; }
 // Đổi số lượng khách cần ra đơn vị của kho; không đủ dữ liệu để đổi thì trả 0.
 function canKho(can, sap, dv) {
   var g, mt;
@@ -406,6 +409,37 @@ function vietTon(k, cau, maHoi, moiCo, ep) {
   ra.push(chuNgaySap(k));
   return ra;
 }
+// ===== Ngói xi măng (NGM) và ngói tráng men (NTM): cùng file tồn kho, đơn vị viên. Không có trong gach.json nên không có hình, giá. =====
+// Mã SAP mô tả: "NGM, NLLS206, AA" (loại NLL, màu S206) hoặc "NTM NLL, ALPHA001, AA" (loại NLL, dòng ALPHA001).
+var NGOI_NGUONG = 100; // hỏi chung "còn hàng": ngói tính lô từ 100 viên (Yến chốt 23/12/2026)
+var NGOI_SAP = {};
+var LOAI_NGOI = ['NLL', 'NNG', 'NRK', 'CCN', 'CCR', 'CBK', 'CBY', 'CTK', 'NCT', 'OCR', 'NPG', 'NTG', 'NDK', 'NLP', 'NLT', 'NLN', 'CTA', 'LLA', 'NAG'];
+function laNgoiR(r) { return /^\s*(NGM|NTM)\b/.test(String(r[3]).toUpperCase()); }
+function hoiNgoi(cau) { var c = bo(cau); return /\bngoi\b/.test(c) || /\b(ntm|ngm)\b/.test(c) || /\b(alpha|titan) ?\d/.test(c); }
+function loaiNgoi(cau) {
+  var c = bo(cau), men = /trang men|\bmen\b|alpha|titan|\bntm\b/.test(c), xm = /xi mang|ngoi mau|\bngm\b/.test(c);
+  return men && !xm ? 'NTM' : xm && !men ? 'NGM' : '';
+}
+// Chữ trong câu để lọc: dòng ALPHA/TITAN, mã màu xi măng (S206 hoặc 206), loại ngói (NLL, CBK...)
+function lamNgoi(cau) {
+  var c = bo(cau).toUpperCase(), tk = [], m, re = /\b(ALPHA|TITAN) ?(\d{1,3})( ?LA)?\b/g;
+  while ((m = re.exec(c))) tk.push(m[1] + ('00' + m[2]).slice(-3) + (m[3] ? 'LA' : ''));
+  if (!tk.length) { var d = c.match(/\b(ALPHA|TITAN)\b/); if (d) tk.push(d[1]); }
+  var bo3 = c.replace(/\b\d[\d.,]* ?(VIEN|THUNG|HOP|M2|MET|M)\b/g, ' ');
+  re = /\b([A-Z]{3})? ?S? ?(\d{3})\b/g;
+  while ((m = re.exec(bo3))) if (!/ALPHA|TITAN/.test(bo3.slice(Math.max(0, m.index - 6), m.index + 1))) tk.push('S' + m[2]);
+  LOAI_NGOI.forEach(function (l) { if (new RegExp('\\b' + l + '\\b').test(c)) tk.push(l); });
+  return tk;
+}
+function locNgoi(dong, loai, tk) {
+  return (dong || []).filter(function (r) {
+    if (!laNgoiR(r)) return false;
+    var mt = String(r[3]).toUpperCase().replace(/\s+/g, '');
+    if (loai && mt.indexOf(loai) !== 0) return false;
+    return tk.every(function (t) { return mt.indexOf(t) >= 0; });
+  });
+}
+function qNgoi(loai) { var q = []; if (loai !== 'NTM') q.push('NGM,'); if (loai !== 'NGM') ['NLL', 'NNG', 'NRK', 'CCN', 'CCR', 'CBK', 'CBY', 'CTK', 'NCT', 'OCR', 'NPG', 'NTG'].forEach(function (l) { q.push('NTM' + l); }); return q; }
 function lay(id) { for (var i = 0; i < HOI_DAP.length; i++) if (HOI_DAP[i].id === id) return HOI_DAP[i]; }
 
 var css = '#tl-nut{position:fixed;--cao:22px;right:24px;bottom:16px;z-index:45;width:76px;height:76px;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}'
@@ -768,6 +802,7 @@ function dung() {
   }
   function traMa(cau) {
     if (guiNhieu(cau)) return true;
+    if (hoiNgoi(cau)) { traNgoi(cau); return true; }
     if (hoiSale(cau)) { traSale(cau); return true; }
     var r = timMa(cau);
     if (!r.ma.length && !r.co && !r.khong && beMat(cau).be && hoiTon(cau)) { traTon(cau, r, true); return true; }
@@ -789,6 +824,27 @@ function dung() {
       ds.appendChild(w); return true;
     }
     return false;
+  }
+  function traNgoi(cau) {
+    var loai = loaiNgoi(cau), tk = lamNgoi(cau), tenLoai = loai === 'NTM' ? 'ngói tráng men' : loai === 'NGM' ? 'ngói xi măng' : 'ngói';
+    if (!tk.length && !loai && !hoiTon(cau)) {
+      tin('Mình xem được tồn kho ngói xi măng và ngói tráng men. Bạn hỏi ví dụ:\n• "Ngói ALPHA001 còn hàng không"\n• "Ngói tráng men nào còn hàng"\n• "Ngói xi măng màu 206 còn không"\n• "Cần 2000 viên ngói TITAN003"\nHình và giá ngói thì app chưa có.');
+      return;
+    }
+    var cho = tin('Đợi mình xem kho ngói chút nha…');
+    layTon(qNgoi(loai)).then(function (k) {
+      cho.remove();
+      var dong = locNgoi(k.dong, loai, tk);
+      dong.forEach(function (r) { NGOI_SAP[r[2]] = 1; });
+      var maHoi = [tenLoai + (tk.length ? ' ' + tk.join(' ') : '')];
+      if (!dong.filter(function (r) { return hang(r) < 99; }).length) { tin('Hiện không thấy ' + maHoi[0] + ' khả dụng ở các kho mình xem. ' + (tk.length ? 'Bạn xem lại mã, ví dụ ALPHA001, TITAN003LA, S206.' : '')); cuon(); return; }
+      // "2000 viên": bé gạch bỏ qua số 4 chữ số trước "viên" (dễ nhầm cỡ 4080), với ngói thì là số lượng
+      var cau2 = cau.replace(/(\d{4,7}) ?(viên|vien)/gi, function (x, n, v) { return (+n).toLocaleString('vi-VN') + ' ' + v; });
+      vietTon({ at: k.at, sap: k.sap, dong: dong }, cau2, maHoi, false, '').forEach(function (t) {
+        tin(t.replace('(có lô từ ' + CON_HANG + ' thùng trở lên)', '(có lô từ ' + so(NGOI_NGUONG) + ' viên trở lên)').replace(/ví dụ "4080FAME005 còn hàng không"/, 'ví dụ "ngói men NLL ALPHA001 còn hàng không"'));
+      });
+      cuon();
+    }).catch(function (e) { cho.remove(); loiKho(e); });
   }
   function traTon(cau, r, moiCo) {
     var q = r.ma.map(function (g) { return g.sap || g.ma.replace(/-.*$/, ''); }).concat(r.khong || []);
