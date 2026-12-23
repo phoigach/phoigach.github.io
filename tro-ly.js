@@ -66,8 +66,10 @@ var HOI_DAP = [
     dap: 'Nút "Báo giá" chỉ hiện với tài khoản nhân viên đã được cấp quyền. Nếu bạn là nhân viên mà chưa thấy nút này, nhắn quản lý để được mở quyền.', lien: [10, 21] },
   { id: 23, hoi: 'Gạch porcelain và ceramic khác gì? Tiêu chuẩn nào?', tu: ['porcelain', 'ceramic', 'tieu chuan', 'quy chuan', 'tcvn', 'qcvn', 'iso', 'hut nuoc', 'tham nuoc', 'xuong gach', 'granite', 'dong chat', 'thong so ky thuat'],
     dap: 'Khác nhau chủ yếu ở độ hút nước của xương gạch (theo tiêu chuẩn gạch ốp lát ISO 13006, Việt Nam áp dụng thành TCVN 13113):\n• Porcelain (granite): hút nước dưới 0,5%, cứng, chịu lực tốt, lát được nền, sân, ngoài trời.\n• Ceramic: hút nước cao hơn (gạch ốp tường thường trên 10%), nhẹ, dễ cắt, hợp ốp tường trong nhà.\nSản phẩm Đồng Tâm theo QCVN 16:2023/BXD. Muốn xem thông số một mã, bạn gõ ví dụ "thông số 3060VAMCOTAY003".', lien: [8] },
+  { id: 24, hoi: 'Xem thông số kỹ thuật của gạch?', tu: ['thong so', 'ky thuat', 'thong so ky thuat', 'chat lieu', 'xuong', 'do day', 'quy cach'],
+    dap: 'Bạn gõ "thông số" kèm mã gạch, ví dụ "thông số 3060VAMCOTAY003". Mình trả lời loại gạch (porcelain hay ceramic), kích thước, bề mặt, men, màu, hoa văn, chống trượt, quy cách thùng, nơi nên dùng, mã gợi ý phối (lấy từ dongtamshop.com), kèm nút gửi hình thông số qua Zalo cho khách. Trên thẻ mã gạch cũng có nút "Thông số kỹ thuật".', lien: [23] }
 ];
-var GOI_Y_DAU = [1, 4, 10, 15, 16, 19];
+var GOI_Y_DAU = [1, 4, 10, 15, 24, 19]; // Yến bỏ câu 16 (mua gạch, liên hệ) khỏi gợi ý đầu, thay bằng thông số kỹ thuật (23/12/2026)
 function goiDau() { return THEM.map(function (h) { return h.id; }).concat(GOI_Y_DAU).slice(0, 8); }
 
 function bo(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -1006,7 +1008,7 @@ function dung() {
       if (!ma.length) {
         var r = timMa(cau), kh = (r.khong || []).concat(r.ma.map(function (g) { return g.ma.replace(/-.*$/, ''); }));
         if (kh.length) tin('Mình chưa thấy thông số mã ' + kh.join(', ') + ' trên dongtamshop.com. Bạn {lh} để hỏi giúp nha.');
-        else { var h = lay(23); tin(h.dap); }
+        else { var h = lay(/porcelain|ceramic|tieu chuan|quy chuan|hut nuoc|tham nuoc|granite/.test(bo(cau)) ? 23 : 24); tin(h.dap); }
         cuon(); return;
       }
       ma.slice(0, 3).forEach(function (m) {
