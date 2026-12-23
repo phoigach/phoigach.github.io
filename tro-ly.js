@@ -1032,8 +1032,9 @@ function dung() {
     }).catch(function () { cho.remove(); tin('Mình chưa mở được bảng thông số, bạn thử lại sau nha.'); });
   }
   function hoi(cau, h) {
-    var chon = !!h; if (giong) giong.im(); tin(cau, true); if (!chon) cau = suaGo(cau); h = h || tim(cau);
+    var chon = !!h; daHoi = true; daNoiCuoi = false; if (giong) giong.im(); tin(cau, true); if (!chon) cau = suaGo(cau); h = h || tim(cau);
     setTimeout(function () {
+      if (!chon && laChaoCuoi(cau)) { daNoiCuoi = true; tin(CHAO_CUOI); cuon(); return; }
       if (!chon && traMa(cau)) { cuon(); return; }
       if (h) { tin(h.dap); goi(h.lien || [], h.zalo); }
       else if (doanCo(cau).length) {
@@ -1054,7 +1055,8 @@ function dung() {
     if (window.matchMedia('(min-width:521px)').matches) o.focus();
     cuon();
   }
-  function dong() { k.hidden = true; nut.hidden = false; giong.im(); }
+  var daHoi = false, daNoiCuoi = false;
+  function dong() { k.hidden = true; nut.hidden = false; giong.im(); if (daHoi && !daNoiCuoi) { daNoiCuoi = true; daHoi = false; beNoi(CHAO_CUOI, 5000); } }
   nut.onclick = mo;
   nhun(nut, k);
   k.querySelector('#tl-dong').onclick = dong;
@@ -1264,15 +1266,22 @@ function Giong(k, o, hoi) {
 // Lúc đang phối (chạm, kéo, cuộn, gõ) bé đứng yên, 20 giây không thao tác mới múa lại. Bé múa và nhảy lên xuống tại chỗ (không nhảy ngang để khỏi che màn hình), thỉnh thoảng vẫy và mời hỏi.
 // Tạo báo giá xong (bao-gia.js phát 'pg-bao-gia-xong'): bé hiện lên trên cả màn báo giá, chúc chốt đơn. Mỗi báo giá chúc 1 lần.
 var DA_CHUC = {};
-addEventListener('pg-bao-gia-xong', function (e) {
-  var so = e.detail && e.detail.so || ''; if (so && DA_CHUC[so]) return; DA_CHUC[so] = 1;
+function beNoi(chu, ms) {
   var cu = document.getElementById('tl-chuc'); if (cu) cu.remove();
   var c = document.createElement('div'); c.id = 'tl-chuc'; c.setAttribute('role', 'status');
-  c.innerHTML = '<div class="tl-loi">Chúc bạn chốt đơn thành công, cố lên! 💪</div><img src="tro-ly.webp" alt="">';
+  c.innerHTML = '<div class="tl-loi"></div><img src="tro-ly.webp" alt="">'; c.firstChild.textContent = chu;
   document.body.appendChild(c);
-  var tat = function () { c.classList.add('di'); setTimeout(function () { c.remove(); }, 400); };
-  c.onclick = tat; setTimeout(tat, 6000);
+  var nut = document.getElementById('tl-nut'); if (nut) nut.style.visibility = 'hidden'; // không để 2 bé chồng lên nhau
+  var tat = function () { if (c.classList.contains('di')) return; c.classList.add('di'); setTimeout(function () { c.remove(); if (nut && !document.getElementById('tl-chuc')) nut.style.visibility = ''; }, 400); };
+  c.onclick = tat; setTimeout(tat, ms || 6000);
+}
+addEventListener('pg-bao-gia-xong', function (e) {
+  var so = e.detail && e.detail.so || ''; if (so && DA_CHUC[so]) return; DA_CHUC[so] = 1;
+  beNoi('Chúc bạn chốt đơn thành công, cố lên! 💪');
 });
+// Câu chào cuối Yến dặn 23/12/2026: nói khi khách cảm ơn/chào, hoặc khi đóng khung chat sau khi đã hỏi
+var CHAO_CUOI = 'Bé rất vui khi được trợ giúp bạn, chúc bạn một ngày thật may mắn <3';
+function laChaoCuoi(cau) { var c = bo(cau); return c.split(' ').length <= 8 && /\b(cam on|camon|thank|thanks|thanku|tks|tam biet|bye|bai bai|pp|ok roi|okela|xong roi|het roi|vay thoi|duoc roi)\b/.test(c); }
 function nhun(nut, k) {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var lan = 0;
