@@ -912,8 +912,31 @@ function dung() {
     }
     them();
   }
+  // Khách xin mẫu phối đẹp của một mã: ảnh phối thực tế trong app (anh-phoi.json) và mẫu đã lưu trong bộ sưu tập có mã đó (Yến 23/12/2026)
+  var AP = null;
+  function hoiPhoi(cau) { return /mau phoi|hinh phoi|anh phoi|phoi dep|phoi san|anh thuc te|hinh thuc te|anh cong trinh|hinh cong trinh|anh thi cong|da luu|bo suu tap|goi y phoi|de xuat/.test(bo(cau)); }
+  function traPhoi(g) {
+    var goc = g.ma.replace(/-.*$/, '');
+    (AP || (AP = fetch('anh-phoi.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function (e) { AP = null; throw e; }))).then(function (k) {
+      var e = (k.bo || []).filter(function (x) { return x.ma === g.ma || x.ma === goc; })[0], anh = e ? e.anh.filter(function (a) { return !a.mat; }).slice(0, 4) : [];
+      var luu = []; try { luu = (JSON.parse(localStorage.getItem('pg_luu')) || []).filter(function (d) { return d.anh && JSON.stringify(d.b || {}).indexOf('"' + g.ma + '"') >= 0; }).slice(0, 3); } catch (er) {}
+      if (!anh.length && !luu.length) { tin('Mã ' + g.ma + ' chưa có ảnh phối thực tế trong app. Bạn chọn mã này trong phòng 3D rồi bấm "Lưu mẫu", lần sau mình gửi được mẫu đó nha.'); cuon(); return; }
+      if (anh.length) { tin('Ảnh phối thực tế của mã ' + g.ma + ':'); anh.forEach(function (a, i) { thePhoi('anh-phoi/' + a.f, g.ma + ' · ảnh phối ' + (i + 1), g.ma + '-phoi-' + (i + 1), g); }); }
+      if (luu.length) { tin('Mẫu bạn đã lưu có mã ' + g.ma + ':'); luu.forEach(function (d, i) { thePhoi(d.anh, g.ma + ' · mẫu đã lưu ' + (i + 1), g.ma + '-mau-luu-' + (i + 1), g); }); }
+      cuon();
+    }).catch(function () { tin('Mình chưa mở được thư viện ảnh phối. Bạn thử lại sau nha.'); cuon(); });
+  }
+  function thePhoi(src, chu, tep, g) {
+    var d = document.createElement('div'); d.className = 'tl-the';
+    var fg = document.createElement('figure'), i = document.createElement('img'); i.src = src; i.alt = chu; i.onload = cuon; fg.appendChild(i); d.appendChild(fg);
+    var t = document.createElement('div'); t.innerHTML = '<b></b>'; t.querySelector('b').textContent = chu;
+    var san = { b: null, cho: null }; san.cho = new Promise(function (ok, loi) { var im = new Image(); im.onload = function () { var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.toBlob(function (b) { b ? ok(b) : loi(new Error('PNG')); }, 'image/png'); }; im.onerror = loi; im.src = src; }).then(function (b) { san.b = b; return b; }); san.cho.catch(function () {});
+    nutBam(t, 'Gửi qua Zalo', function () { guiZalo({ ma: g.ma, tep: tep }, san); });
+    d.appendChild(t); ds.appendChild(d);
+  }
   function traMa(cau) {
     if (guiNhieu(cau)) return true;
+    if (hoiPhoi(cau) && !hoiTon(cau)) { var rp = timMa(cau); if (rp.ma.length) { traPhoi(rp.ma[0]); return true; } }
     if (hoiPK(cau) && !hoiTon(cau)) { traPK(cau); return true; }
     if (hoiTS(cau) && !hoiTon(cau)) { traTS(cau); return true; }
     if (hoiNgoi(cau)) { traNgoi(cau); return true; }
@@ -942,7 +965,7 @@ function dung() {
   function traNgoi(cau) {
     var loai = loaiNgoi(cau), tk = lamNgoi(cau), ln = loaiNoi(cau), tenLoai = 'ngói' + (ln.l.length ? ' ' + ln.l.map(function (x) { return TEN_NGOI[x] || x; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ') : ln.phu ? ' phụ kiện' : '') + (loai === 'NTM' ? ' tráng men' : loai === 'NGM' ? ' xi măng' : '');
     if (!tk.length && !loai && !ln.l.length && !ln.phu && !hoiTon(cau)) {
-      tin('Mình xem được tồn kho ngói xi măng và ngói tráng men. Bạn hỏi ví dụ:\n• "Ngói ALPHA001 còn hàng không"\n• "Ngói tráng men nào còn hàng"\n• "Ngói xi măng màu 206 còn không"\n• "Cần 2000 viên ngói TITAN003"\nHình và giá ngói thì app chưa có.');
+      tin('Mình xem được tồn kho ngói xi măng và ngói tráng men. Bạn hỏi ví dụ:\n• "Ngói ALPHA001 còn hàng không"\n• "Ngói tráng men nào còn hàng"\n• "Ngói xi măng màu 206 còn không"\n• "Cần 2000 viên ngói TITAN003"\n• "Giá ngói TITAN005" (giá niêm yết ngói tráng men)');
       return;
     }
     var cho = tin('Đợi mình xem kho ngói chút nha…');
@@ -990,7 +1013,7 @@ function dung() {
   // Giá C2 KHÔNG để ở đây (mã nguồn công khai). Yến thôi phần giá C2 nhận kho (23/12/2026).
   var PK = null;
   function layPK() { return PK || (PK = fetch('phu-kien.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function (e) { PK = null; throw e; })); }
-  function hoiPK(cau) { var c = bo(cau); return /\bkeo\b|cha ron|\bron\b|groutex|gach kinh|\b950\d\d\b|\bngoi\b|\btitan ?\d|\balpha ?\d|\btitan\b|\balpha\b/.test(c) && !/\b\d{4,6}[a-z]{3,}\d{3}\b/.test(c); }
+  function hoiPK(cau) { var c = bo(cau); return (/\bkeo\b|cha ron|\bron\b|groutex|gach kinh|\b950\d\d\b/.test(c) || /\bngoi\b|\btitan\b|\balpha\b|\b(titan|alpha) ?\d/.test(c) && /\bgia\b|tien|bang gia|niem yet|hinh|\banh\b|quy cach|kich thuoc|mau gi|mau nao|may mau|bao nhieu mau/.test(c) && !soCan(cau)) && !/\b\d{4,6}[a-z]{3,}\d{3}\b/.test(c); }
   // Ngói (giá niêm yết từ app Linh 23/12/2026): lọc theo dòng TITAN/ALPHA, mã màu, tên màu, loại viên (lợp, rìa, nóc, chạc...)
   var LOAI_NGOI = [[/chan cuoi ria/, 'chặn cuối rìa'], [/chan cuoi noc/, 'chặn cuối nóc'], [/chac ba|cbk|cby/, 'chạc ba'], [/chu t\b|chac t\b/, 'chữ T'], [/chac tu/, 'chạc tư'], [/\bnoc\b/, 'nóc có gờ'], [/\bria\b/, 'Ngói rìa'], [/\blop\b/, 'lợp']];
   function locNgoi(c, ds) {
@@ -1031,7 +1054,7 @@ function dung() {
     var nhom = {}, thu = [];
     r.forEach(function (x) { var k = x.ten.replace(/\s*(TITAN|ALPHA)\s?\d+.*$/, '') + ' ' + (/TITAN/.test(x.ten) ? 'TITAN' : 'ALPHA'); if (!nhom[k]) { nhom[k] = { le: x.le, qc: x.qc, mau: [] }; thu.push(k); } nhom[k].mau.push((x.ten.match(/(TITAN|ALPHA)\s?\d+/) || [''])[0].replace(/\s/g, '') + (x.mau ? ' ' + x.mau.toLowerCase() : '')); });
     tin('Giá niêm yết ngói Đồng Tâm (tính theo viên):\n' + thu.map(function (k) { var n = nhom[k]; return '• ' + k + ': ' + Math.round(n.le).toLocaleString('vi-VN') + ' đ/viên (' + n.qc + ')\n   Màu: ' + n.mau.join(', '); }).join('\n'));
-    tin('Bạn ghi mã màu (ví dụ TITAN005) hoặc tên màu, mình gửi hình và thẻ giá để chuyển Zalo cho khách nha.');
+    tin('Bạn ghi mã màu (ví dụ ' + ((r[0].ten.match(/(TITAN|ALPHA)\s?\d+/) || ['TITAN005'])[0].replace(/\s/g, '')) + ') hoặc tên màu, mình gửi hình và thẻ giá để chuyển Zalo cho khách nha.');
   }
   function dvPK(x) { return /thung/i.test(bo(x.dv)) ? 'thùng' : x.dv || 'bao'; }
   function thePK(x) {
