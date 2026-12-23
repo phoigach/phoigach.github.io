@@ -990,11 +990,25 @@ function dung() {
   // Giá C2 KHÔNG để ở đây (mã nguồn công khai). Yến thôi phần giá C2 nhận kho (23/12/2026).
   var PK = null;
   function layPK() { return PK || (PK = fetch('phu-kien.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function (e) { PK = null; throw e; })); }
-  function hoiPK(cau) { var c = bo(cau); return /\bkeo\b|cha ron|\bron\b|groutex|gach kinh|\b950\d\d\b/.test(c) && !/\b\d{4,6}[a-z]{3,}\d{3}\b/.test(c); }
+  function hoiPK(cau) { var c = bo(cau); return /\bkeo\b|cha ron|\bron\b|groutex|gach kinh|\b950\d\d\b|\bngoi\b|\btitan ?\d|\balpha ?\d|\btitan\b|\balpha\b/.test(c) && !/\b\d{4,6}[a-z]{3,}\d{3}\b/.test(c); }
+  // Ngói (giá niêm yết từ app Linh 23/12/2026): lọc theo dòng TITAN/ALPHA, mã màu, tên màu, loại viên (lợp, rìa, nóc, chạc...)
+  var LOAI_NGOI = [[/chan cuoi ria/, 'chặn cuối rìa'], [/chan cuoi noc/, 'chặn cuối nóc'], [/chac ba|cbk|cby/, 'chạc ba'], [/chu t\b|chac t\b/, 'chữ T'], [/chac tu/, 'chạc tư'], [/\bnoc\b/, 'nóc có gờ'], [/\bria\b/, 'Ngói rìa'], [/\blop\b/, 'lợp']];
+  function locNgoi(c, ds) {
+    if (/xi mang/.test(c)) return [];
+    var r = ds.filter(function (x) { return x.loai === 'ngoi'; }), m = c.match(/\b(titan|alpha) ?0*(\d{1,3})\b/);
+    if (m) { var ma = m[1].toUpperCase() + ('00' + m[2]).slice(-3); r = r.filter(function (x) { return x.ten.indexOf(ma) >= 0; }); }
+    else { if (/titan/.test(c)) r = r.filter(function (x) { return /TITAN/.test(x.ten); }); if (/alpha/.test(c)) r = r.filter(function (x) { return /ALPHA/.test(x.ten); });
+      var mau = r.filter(function (x) { return x.mau && (' ' + c + ' ').indexOf(' ' + bo(x.mau) + ' ') >= 0; }); if (mau.length) { var dai = Math.max.apply(null, mau.map(function (x) { return x.mau.length; })); r = mau.filter(function (x) { return x.mau.length === dai; }); } }
+    var lo = LOAI_NGOI.filter(function (t) { return t[0].test(c); })[0];
+    r = r.filter(function (x) { return !lo || x.ten.indexOf(lo[1]) >= 0 && (lo[1] !== 'nóc có gờ' || !/chặn/.test(x.ten)) && (lo[1] !== 'Ngói rìa' || !/chặn/.test(x.ten)); });
+    if (!lo && !m) { var lop = r.filter(function (x) { return /lợp/.test(x.ten); }); if (lop.length && !/phu kien|tat ca|cac loai/.test(c)) r = lop; }
+    return r;
+  }
   function locPK(cau, ds) {
     var c = bo(cau), l = [];
+    if (/\bngoi\b|\btitan\b|\balpha\b|\b(titan|alpha) ?\d/.test(c) && !/\bkeo\b|cha ron|gach kinh/.test(c)) return locNgoi(c, ds);
     if (/\bkeo\b/.test(c)) l.push('keo'); if (/cha ron|\bron\b|groutex/.test(c)) l.push('ron'); if (/gach kinh|\b950\d\d\b/.test(c)) l.push('kinh');
-    var r = ds.filter(function (x) { return !l.length || l.indexOf(x.loai) >= 0; });
+    var r = ds.filter(function (x) { return x.loai !== 'ngoi' && (!l.length || l.indexOf(x.loai) >= 0); });
     var ten = [[/\b(tuong|wall|op)\b/, 'WALL'], [/\b(san|nen|floor|lat)\b/, 'FLOOR'], [/\bpro\b|cao cap|moi be mat/, 'PRO'], [/super|sieu ben|ho boi/, 'SUPER'], [/\b1 ?kg\b/, '1kg'], [/\b5 ?kg\b/, '5kg']];
     var m = (c.match(/\b950\d\d\b/) || [])[0];
     var hep = r.filter(function (x) { return (m ? x.ten.indexOf(m) >= 0 : true) && ten.every(function (t) { return !t[0].test(c) || x.ten.indexOf(t[1]) >= 0 || x.loai === 'kinh'; }); });
@@ -1003,17 +1017,27 @@ function dung() {
   function traPK(cau) {
     layPK().then(function (k) {
       var r = locPK(cau, k.sp);
+      if (!r.length && /xi mang/.test(bo(cau))) { tin('Bảng giá niêm yết mình có hiện chỉ có ngói tráng men TITAN và ALPHA. Ngói xi măng thì bạn hỏi "ngói xi măng còn hàng không" để mình xem tồn kho, giá thì liên hệ {lh} nha.'); cuon(); return; }
+      if (!r.length) { tin('Mình chưa thấy mã ngói đó. Bạn ghi giúp mình dòng (TITAN hay ALPHA) và màu, ví dụ: ngói TITAN005, ngói ALPHA xanh lá.'); cuon(); return; }
+      if (r[0].loai === 'ngoi' && r.length > 9) { tomNgoi(r); cuon(); return; }
       tin(r.length === 1 ? 'Đây nè:' : 'Có ' + r.length + ' mã:');
       r.slice(0, 9).forEach(thePK);
-      tin('Giá trên là giá niêm yết.');
+      tin('Giá trên là giá niêm yết' + (r[0].loai === 'ngoi' ? ', tính theo viên.' : '.'));
       cuon();
     }).catch(function () { tin('Mình chưa mở được bảng keo, ron, gạch kính. Bạn thử lại sau nha.'); cuon(); });
+  }
+  // Nhiều mã ngói: gom theo loại viên + dòng, báo giá và các màu, khách chọn màu thì bé gửi thẻ từng mã
+  function tomNgoi(r) {
+    var nhom = {}, thu = [];
+    r.forEach(function (x) { var k = x.ten.replace(/\s*(TITAN|ALPHA)\s?\d+.*$/, '') + ' ' + (/TITAN/.test(x.ten) ? 'TITAN' : 'ALPHA'); if (!nhom[k]) { nhom[k] = { le: x.le, qc: x.qc, mau: [] }; thu.push(k); } nhom[k].mau.push((x.ten.match(/(TITAN|ALPHA)\s?\d+/) || [''])[0].replace(/\s/g, '') + (x.mau ? ' ' + x.mau.toLowerCase() : '')); });
+    tin('Giá niêm yết ngói Đồng Tâm (tính theo viên):\n' + thu.map(function (k) { var n = nhom[k]; return '• ' + k + ': ' + Math.round(n.le).toLocaleString('vi-VN') + ' đ/viên (' + n.qc + ')\n   Màu: ' + n.mau.join(', '); }).join('\n'));
+    tin('Bạn ghi mã màu (ví dụ TITAN005) hoặc tên màu, mình gửi hình và thẻ giá để chuyển Zalo cho khách nha.');
   }
   function dvPK(x) { return /thung/i.test(bo(x.dv)) ? 'thùng' : x.dv || 'bao'; }
   function thePK(x) {
     var d = document.createElement('div'); d.className = 'tl-the';
     if (x.anh) { var fg = document.createElement('figure'), i = document.createElement('img'); i.src = x.anh; i.alt = x.ten; i.onload = cuon; fg.appendChild(i); d.appendChild(fg); }
-    var t = document.createElement('div'), dong = [x.qc, x.dv && x.dv !== 'bao' ? x.dv : '', 'SAP ' + x.ma].filter(Boolean).join(' · ');
+    var t = document.createElement('div'), dong = [x.qc, x.mau ? 'Màu ' + x.mau.toLowerCase() : '', x.dv && x.dv !== 'bao' && x.loai !== 'ngoi' ? x.dv : '', 'SAP ' + x.ma].filter(Boolean).join(' · ');
     t.innerHTML = '<b></b><br><span></span><em></em>';
     t.querySelector('b').textContent = x.ten; t.querySelector('span').textContent = dong;
     t.querySelector('em').textContent = 'Giá niêm yết: ' + Math.round(x.le).toLocaleString('vi-VN') + ' đ/' + dvPK(x);
