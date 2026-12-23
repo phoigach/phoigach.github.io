@@ -667,7 +667,9 @@ function dung() {
   function hangNut() { var w = document.createElement('div'); w.className = 'tl-goi'; ds.appendChild(w); return w; }
   function guiNhieu(cau) {
     var c = bo(cau);
-    if (!/\bzalo\b/.test(c) || !/\b(gui|goi|chia se|qua|hinh|anh)\b/.test(c)) return false;
+    // "gửi hình tất cả mã 6060 có hàng" (không nói Zalo) cũng là gửi nhiều hình
+    var guiHinh = /\b(gui|goi|chia se|xuat)\b/.test(c) && /\b(hinh|anh)\b/.test(c) && /\b(tat ca|het|toan bo|nhung ma|cac ma|nhung|cac|co hang|con hang|nao)\b/.test(c);
+    if (!guiHinh && (!/\bzalo\b/.test(c) || !/\b(gui|goi|chia se|qua|hinh|anh)\b/.test(c))) return false;
     var r = timMa(cau), bm = beMat(cau), be = bm.be, chuBe = be ? ' ' + be : '';
     if (r.ma.length === 1 && !r.co) return false; // một mã: thẻ mã đã có nút Gửi qua Zalo
     if (r.ma.length > 1 && !r.co) { chuanBi(r.ma, r.ma.length + ' mã', 'gach'); return true; }
@@ -700,13 +702,14 @@ function dung() {
     ma = ma.filter(function (g) { return (g.anh || [])[0]; }).sort(function (a, b) { return a.ma < b.ma ? -1 : 1; });
     if (!ma.length) { tin('Các mã này chưa có hình trong app.'); return; }
     tin(ma.length + ' mã sẽ gửi: ' + ma.slice(0, 12).map(goc).join(', ') + (ma.length > 12 ? '… và ' + (ma.length - 12) + ' mã nữa' : '') + '.');
-    if (ma.length > MOI_LAN) veTam(ma, ten, tep); else veRieng(ma, ten, tep);
+    veRieng(ma, ten, tep); // mỗi mã một hình rõ nét (Yến chốt 23/12/2026), gửi từng đợt 10 hình; muốn gọn thì bấm Ghép thành tấm
   }
   function tienTrinh(tong) { var p = tin(''); return function (n) { p.textContent = 'Đang chuẩn bị ' + n + '/' + tong + ' hình…'; if (n === tong) p.remove(); }; }
   function veRieng(ma, ten, tep) {
     var bao = tienTrinh(ma.length), ra = [];
     bao(0); cuon();
-    ma.reduce(function (p, g, i) { return p.then(function () { return anhGui(g).then(function (u) { return hinhGui(g, dongTin(g), u, true); }); }).then(function (b) { ra.push({ b: b, ten: goc(g) + '.jpg' }); bao(i + 1); }); }, Promise.resolve())
+    var ts = layTS().then(function (k) { return k.ma; }, function () { return {}; });
+    ma.reduce(function (p, g, i) { return p.then(function () { return Promise.all([anhGui(g), ts]); }).then(function (r) { var x = r[1][goc(g)], loai = x && (x.a || []).filter(function (a) { return a[0] === 'Loại gạch'; })[0]; return hinhGui(g, (loai ? loai[1] + ' · ' : '') + dongTin(g), r[0], true); }).then(function (b) { ra.push({ b: b, ten: goc(g) + '.jpg' }); bao(i + 1); }); }, Promise.resolve())
       .then(function () { moiGui(ra, ten, tep, 'hình', ma.length > 1 && function () { veTam(ma, ten, tep); }, 'Ghép thành tấm'); }).catch(function () { bao(ma.length); loiVe(); });
   }
   function loiVe() { tin('Mình chưa vẽ xong hình được. Bạn thử lại, hoặc gửi theo nhóm nhỏ hơn (thêm bóng, mờ) nhé.'); cuon(); }
@@ -764,6 +767,7 @@ function dung() {
           navigator.clipboard.write([new ClipboardItem({ 'image/png': raPng(h.b) })]).then(function () { b.textContent = '✓ Đã chép, sang Zalo Ctrl+V'; setTimeout(function () { b.textContent = 'Chép lại ' + (loai === 'tấm' ? 'tấm ' + (n + 1) : h.ten.replace('.jpg', '')); }, 6000); }, function () { taiTep(h.b, h.ten); });
         });
       });
+      if (hinh.length > MOI_LAN) for (i = 0; i < hinh.length; i += MOI_LAN) (function (lo, tu) { nutBam(w, 'Tải ' + loai + ' ' + (tu + 1) + '-' + (tu + lo.length), function () { taiHet(lo, tep + '-' + (tu + 1)); }, 1); })(hinh.slice(i, i + MOI_LAN), i);
       nutBam(w, hinh.length > 1 ? 'Tải hết ' + hinh.length + ' ' + loai : 'Tải hình về máy', function () { taiHet(hinh, tep); }, 1);
       var l = document.createElement('a'); l.href = 'https://chat.zalo.me/'; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Mở Zalo'; w.appendChild(l);
     }
