@@ -1,0 +1,50 @@
+# Hướng dẫn vận hành app Phối Gạch
+
+Trang này để người khác (hoặc Yến sau này) giữ app chạy được khi không có người làm code bên cạnh. Web: https://phoigach.github.io/ · Mã nguồn: repo GitHub `phoigach/phoigach.github.io`, nhánh `main`.
+
+## Những việc làm trên Google Sheet (không cần sửa code)
+
+| Việc | Làm ở đâu | Ghi chú |
+| --- | --- | --- |
+| Thêm, khoá tài khoản; quyền báo giá; số Zalo nhân viên | Sheet tài khoản riêng của Yến | Gõ dòng mới là xong, khách đăng nhập lại là có |
+| Đổi giá niêm yết, thêm mã gạch, ẩn mã | Sheet mã gạch, trang `MaGach` | Ghi X ở cột "Ẩn khỏi app" để ẩn. Mã mới chưa có ảnh sẽ hiện ô màu trơn |
+| Thêm câu hỏi cho bé bot | Sheet mã gạch, trang `HoiDap` | Cột: Câu hỏi, Từ khoá, Trả lời, Hiện đầu (X) |
+| Xem câu bé bot chưa hiểu | Sheet sale, trang `CauChuaHieu` | Mỗi tuần xem một lần, thêm câu trả lời vào `HoiDap`, ghi X ở cột cuối |
+| Bảng sale tháng mới | Sheet sale, dán đè trang đầu | Trang `Quyen`: ai xem giá C2, khách lẻ hay cả hai |
+| Tồn kho | File "Thông tin tồn kho" (chị Linh cập nhật) | Bé đọc lại sau tối đa 10 phút |
+
+## Khi khách báo "app chưa có bản mới"
+
+App tự hỏi bản mới mỗi 30 phút và mỗi lần mở lại. Có bản mới thì hiện nút vàng **"Có bản mới, bấm để cập nhật"** ở đầu màn hình. Nếu vẫn không thấy: trên máy tính bấm Ctrl+Shift+R; trên điện thoại đóng hẳn app rồi mở lại.
+
+## Sửa code và đẩy lên web (trên laptop)
+
+1. Sửa tệp trong thư mục mã nguồn.
+2. Tăng số bản trong `sw.js` (dòng `var BAN = 'phoi-gach-…'`), không tăng thì khách giữ tệp cũ.
+3. Chạy kiểm tra: `python kiem-tra/truoc-khi-day.py`. Chỉ đẩy khi báo **ĐẠT**.
+4. Đẩy lên nhánh `main`. Sau 1 đến 3 phút web đổi.
+
+Gom nhiều thay đổi vào một lần đẩy (1 đến 2 lần mỗi ngày) để khách ít phải cập nhật.
+
+## Cập nhật dữ liệu lấy từ web Đồng Tâm
+
+| Dữ liệu | Lệnh | Khi nào |
+| --- | --- | --- |
+| Thông số kỹ thuật (bé bot trả lời, hình thông số) | `python kiem-tra/lay-thong-so.py` | Mỗi tháng; bước kiểm tra sẽ nhắc khi quá 35 ngày |
+| Ảnh mặt gạch cho mã mới trên bảng giá | `python kiem-tra/them-anh-dongtamshop.py` | Khi thêm mã mới vào trang `MaGach` |
+
+Chạy xong thì làm tiếp bước 2 đến 4 ở trên.
+
+## Máy chủ Apps Script của bé bot
+
+Tệp `be-bot-ton-kho.gs` (giữ trên laptop, không để trong repo vì có mã Sheet riêng). Sửa xong: dán đè vào dự án Apps Script → Triển khai → Quản lý bản triển khai → Phiên bản mới (giữ nguyên địa chỉ /exec).
+
+## Sao lưu
+
+- Mỗi tháng: trong Google Drive, chuột phải từng Sheet (tài khoản, mã gạch, sale) → Tạo bản sao, đặt tên kèm tháng.
+- Mã nguồn đã nằm trên GitHub; tệp `be-bot-ton-kho.gs` nên chép thêm một bản lên Drive riêng của Yến.
+
+## Nguyên tắc an toàn
+
+- Repo công khai: không ghi giá C2, giá sale, số điện thoại riêng hay mật khẩu vào code. Dữ liệu riêng chỉ để ở Sheet riêng và máy chủ Apps Script (máy chủ kiểm tra tài khoản trước khi trả).
+- Bước kiểm tra tự chặn nếu lỡ có số điện thoại riêng của Yến trong code.
