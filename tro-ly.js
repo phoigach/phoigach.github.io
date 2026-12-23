@@ -866,6 +866,7 @@ function dung() {
   }
   function traMa(cau) {
     if (guiNhieu(cau)) return true;
+    if (hoiPK(cau) && !hoiTon(cau)) { traPK(cau); return true; }
     if (hoiTS(cau) && !hoiTon(cau)) { traTS(cau); return true; }
     if (hoiNgoi(cau)) { traNgoi(cau); return true; }
     if (hoiSale(cau)) { traSale(cau); return true; }
@@ -937,6 +938,55 @@ function dung() {
     });
   }
   function cuon() { ds.scrollTop = ds.scrollHeight; }
+  // ===== Keo dán gạch, bột chà ron, gạch kính: tên, giá niêm yết, hình (phu-kien.json, lấy từ app Linh 23/12/2026) =====
+  // Giá C2 KHÔNG để ở đây (mã nguồn công khai): sẽ lấy từ máy chủ theo quyền tài khoản.
+  var PK = null;
+  function layPK() { return PK || (PK = fetch('phu-kien.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function (e) { PK = null; throw e; })); }
+  function hoiPK(cau) { var c = bo(cau); return /\bkeo\b|cha ron|\bron\b|groutex|gach kinh|\b950\d\d\b/.test(c) && !/\b\d{4,6}[a-z]{3,}\d{3}\b/.test(c); }
+  function locPK(cau, ds) {
+    var c = bo(cau), l = [];
+    if (/\bkeo\b/.test(c)) l.push('keo'); if (/cha ron|\bron\b|groutex/.test(c)) l.push('ron'); if (/gach kinh|\b950\d\d\b/.test(c)) l.push('kinh');
+    var r = ds.filter(function (x) { return !l.length || l.indexOf(x.loai) >= 0; });
+    var ten = [[/\b(tuong|wall|op)\b/, 'WALL'], [/\b(san|nen|floor|lat)\b/, 'FLOOR'], [/\bpro\b|cao cap|moi be mat/, 'PRO'], [/super|sieu ben|ho boi/, 'SUPER'], [/\b1 ?kg\b/, '1kg'], [/\b5 ?kg\b/, '5kg']];
+    var m = (c.match(/\b950\d\d\b/) || [])[0];
+    var hep = r.filter(function (x) { return (m ? x.ten.indexOf(m) >= 0 : true) && ten.every(function (t) { return !t[0].test(c) || x.ten.indexOf(t[1]) >= 0 || x.loai === 'kinh'; }); });
+    return hep.length ? hep : r;
+  }
+  function traPK(cau) {
+    layPK().then(function (k) {
+      var r = locPK(cau, k.sp);
+      tin(r.length === 1 ? 'Đây nè:' : 'Có ' + r.length + ' mã:');
+      r.slice(0, 9).forEach(thePK);
+      tin('Giá trên là giá niêm yết. Giá C2 nhận kho mình đang được dạy thêm, tạm thời bạn {lh} để hỏi giá C2 nha.');
+      cuon();
+    }).catch(function () { tin('Mình chưa mở được bảng keo, ron, gạch kính. Bạn thử lại sau nha.'); cuon(); });
+  }
+  function dvPK(x) { return /thung/i.test(bo(x.dv)) ? 'thùng' : x.dv || 'bao'; }
+  function thePK(x) {
+    var d = document.createElement('div'); d.className = 'tl-the';
+    if (x.anh) { var fg = document.createElement('figure'), i = document.createElement('img'); i.src = x.anh; i.alt = x.ten; i.onload = cuon; fg.appendChild(i); d.appendChild(fg); }
+    var t = document.createElement('div'), dong = [x.qc, x.dv && x.dv !== 'bao' ? x.dv : '', 'SAP ' + x.ma].filter(Boolean).join(' · ');
+    t.innerHTML = '<b></b><br><span></span><em></em>';
+    t.querySelector('b').textContent = x.ten; t.querySelector('span').textContent = dong;
+    t.querySelector('em').textContent = 'Giá niêm yết: ' + Math.round(x.le).toLocaleString('vi-VN') + ' đ/' + dvPK(x);
+    var san = { b: null, cho: null }; san.cho = hinhPK(x, dong).then(function (b) { san.b = b; return b; }); san.cho.catch(function () {});
+    nutBam(t, 'Gửi qua Zalo', function () { guiZalo({ ma: x.ma, tep: bo(x.ten).replace(/ /g, '-') }, san); });
+    d.appendChild(t); ds.appendChild(d);
+  }
+  function hinhPK(x, dong) {
+    return Promise.all([x.anh ? taiAnh(x.anh) : null, document.fonts && document.fonts.ready]).then(function (r) {
+      var anh = r[0], W = 1200, LE = 70, font = getComputedStyle(document.body).fontFamily || 'sans-serif', c = document.createElement('canvas'), g = c.getContext('2d');
+      function kieu(co, dam) { g.font = (dam || 400) + ' ' + co + 'px ' + font; }
+      var k = anh ? Math.min((W - 2 * LE) / anh.naturalWidth, 900 / anh.naturalHeight) : 0, aw = anh ? anh.naturalWidth * k : 0, ah = anh ? anh.naturalHeight * k : 0, y0 = anh ? ah + 100 : 0;
+      c.width = W; c.height = y0 + 300;
+      g.fillStyle = '#0E1B17'; g.fillRect(0, 0, W, c.height);
+      if (anh) { net(g); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, y0); g.drawImage(anh, (W - aw) / 2, 50, aw, ah); }
+      var y = y0 + 100; g.fillStyle = '#F0D9A4'; kieu(64, 700); g.fillText(x.ten, LE, y, W - 2 * LE);
+      y += 70; g.fillStyle = '#EEE6D3'; kieu(42); g.fillText(dong, LE, y, W - 2 * LE);
+      y += 80; g.fillStyle = '#D7B57B'; kieu(54, 700); g.fillText('Giá niêm yết: ' + Math.round(x.le).toLocaleString('vi-VN') + ' đ/' + dvPK(x), LE, y, W - 2 * LE);
+      return new Promise(function (ok, loi) { c.toBlob(function (b) { c.width = 1; b ? ok(b) : loi(new Error('PNG')); }, 'image/png'); });
+    });
+  }
   // ===== Thông số kỹ thuật: chép sẵn từ dongtamshop.com vào thong-so.json (chạy kiem-tra/lay-thong-so.py khi web có mã mới) =====
   var TS = null;
   function layTS() { return TS || (TS = fetch('thong-so.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function (e) { TS = null; throw e; })); }
@@ -1058,7 +1108,7 @@ function khopTen(t) {
 // Chữ tắt hay gặp khi nhắn tin
 var TAT = { ko: 'khong', k: 'khong', kh: 'khong', hk: 'khong', hok: 'khong', khg: 'khong', dc: 'duoc', dk: 'duoc', j: 'gi', bn: 'bao nhieu', bnh: 'bao nhieu', bnhiu: 'bao nhieu', bnhieu: 'bao nhieu', nhiu: 'nhieu', ntn: 'nhu the nao', mk: 'minh', mik: 'minh', mn: 'moi nguoi', cx: 'cung', r: 'roi', nx: 'nua', trc: 'truoc', vs: 'voi', ng: 'nguoi', sp: 'san pham', ms: 'moi', ts: 'thong so', tskt: 'thong so ky thuat', ck: 'chiet khau', sl: 'so luong', tk: 'tai khoan', hnay: 'hom nay', bh: 'bay gio' };
 // Từ khoá bé cần hiểu (gõ sai 1-2 chữ thì sửa về đây)
-var TU_KHOA = 'con hang ton kho thong so ky thuat chat lieu xuong gia bao nhieu hinh anh ngoi lop noc trai phai ria chac men trang xi mang gach khong duoc thung vien sale khuyen mai phoi phong bep tam khach ngu san vuon mat tien zalo tinh tien tuong nen bong nham chong truot porcelain ceramic kich thuoc mau nhung loai alpha titan giao hang dieu chuyen bao gia dang nhap tai khoan mat khau xoay hoac giup minh xem dung huong dan quy cach tieu chuan chuan'.split(' ');
+var TU_KHOA = 'con hang ton kho thong so ky thuat chat lieu xuong gia bao nhieu hinh anh ngoi lop noc trai phai ria chac men trang xi mang gach khong duoc thung vien sale khuyen mai phoi phong bep tam khach ngu san vuon mat tien zalo tinh tien tuong nen bong nham chong truot porcelain ceramic kich thuoc mau nhung loai alpha titan giao hang dieu chuyen bao gia dang nhap tai khoan mat khau xoay hoac giup minh xem dung huong dan quy cach tieu chuan chuan keo dan ron groutex gecko kinh'.split(' ');
 var TU_BIET = null;
 function tuBiet() {
   if (TU_BIET) return TU_BIET;
