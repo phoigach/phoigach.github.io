@@ -54,7 +54,7 @@ const GOC = path.resolve(__dirname, '..');
       for (let n = await p.locator('#bg .bg-dong').count(); n > 1; n--) await p.evaluate(() => document.querySelector('#bg .bg-bo').click());
       for (let i = 0; i < 3; i++) { const r = p.locator('#bg .bg-dong').nth(i); await r.locator('[data-f=ma]').fill(BA[i].ma); await r.locator('[data-f=ma]').blur(); await r.locator('[data-f=m2]').fill('60'); await p.evaluate(() => document.querySelector('#bg [data-them]').click()); }
       await p.waitForFunction(() => { const k = [...document.querySelectorAll('#bg .bg-kho')].map(x => x.innerText); return /^Đủ hàng/.test(k[0]) && /^Thiếu/.test(k[1]) && /^Hết hàng/.test(k[2]); });
-      can(await p.evaluate(() => /300\.000 đ\/m²/.test(document.querySelector('#bg .tt').innerText)), 'giá từ máy chủ không vào báo giá');
+      can(await p.evaluate(() => (DuLieu.mucThue() === 10 ? /305\.600 đ\/m²/ : /300\.000 đ\/m²/).test(document.querySelector('#bg .tt').innerText)), 'giá từ máy chủ không vào báo giá');
       can(!(await p.evaluate(() => /Đủ hàng|Hết hàng/.test(document.querySelector('#bg .bg-xem').innerText))), 'chữ tồn kho lọt vào tờ báo giá của khách');
     });
     await viec(ten + ': lưu báo giá, hẹn gọi lại', async () => {
@@ -82,6 +82,19 @@ const GOC = path.resolve(__dirname, '..');
   for (const [ten, link] of [['Link 360° phòng khách', 'khach-sangam.html#khach.sangam.'], ['Link 360° nhà mẫu', 'm12-sangam.html#m12.sangam.'], ['Link 360° nhà vườn', 'm16-sangam.html#m16.sangam.']]) await viec(ten, async () => {
     const p = await mo(ten, { viewport: { width: 800, height: 420 } }, false); await p.goto(may.url + 'xem/' + link + '3060DATANLA002_thang_0_cung.6060VICTORIA005_thang_0_cung'); await coHinh(p, '#x360 canvas');
     if (process.env.CHUP) { await p.waitForTimeout(9000); await p.screenshot({ path: path.join(process.env.CHUP, link.split('-')[0] + '.png') }); }
+    await p.context().close();
+  });
+  // Giá trên bảng gồm thuế 8%: tới hết 31/12/2026 giữ nguyên, từ 0 giờ 1/1/2027 (giờ Việt Nam) tự thành giá gồm 10%, kể cả khi app đang mở
+  await viec('Đổi thuế 8% sang 10% đúng 0 giờ 1/1/2027', async () => {
+    const p = await mo('Đổi thuế', mt, true); await p.clock.install({ time: new Date('2026-12-31T23:59:00+07:00') });
+    await p.addInitScript(() => localStorage.setItem('pg_tk', JSON.stringify({ u: 'kiemtra', h: 'x', ten: 'Kiểm tra', quyen: 'quan-ly', sheet: 1, han: Date.UTC(2030, 0, 1) })));
+    await p.goto(may.url); await xong(p); await p.waitForFunction(() => DS_GACH.some(g => g.gia));
+    const gia = () => p.evaluate(() => [...new Set(DS_GACH.map(g => g.gia).filter(Boolean))].join()), hoi = async (cau, mau) => { await p.fill('#tl-o', cau); await p.press('#tl-o', 'Enter'); await p.waitForFunction(m => document.getElementById('tl-ds').innerText.includes(m), mau); };
+    can(await gia() === '300000', 'trước 1/1/2027 giá đã đổi: ' + await gia());
+    await p.evaluate(() => document.getElementById('tl-nut').click()); await hoi('giá gạch trong app là giá gì', 'GTGT 8%'); await hoi('giá keo wall', '278.640 đ/bao'); await hoi('giá ngói lợp TITAN001', '35.500 đ/viên');
+    await p.clock.fastForward(62000); await p.waitForFunction(() => DS_GACH.some(g => g.gia === 305600)); can(await gia() === '305600', 'sau 0 giờ 1/1/2027 giá chưa đổi hết: ' + await gia());
+    await hoi('giá gạch trong app là giá gì', 'GTGT 10%'); await hoi('giá keo wall', '283.800 đ/bao'); await hoi('giá ngói lợp TITAN001', '36.200 đ/viên');
+    can(await p.evaluate(() => { const h = [['Mã gạch', 'Giá niêm yết VAT 10% (đ/m²)']].concat(DS_GACH.map(g => [g.ma, '305.000', String(g.rong), String(g.dai)])); return DuLieu.ap(DS_GACH.map(g => Object.assign({}, g)), h).ds.every(g => g.gia === 305000); }), 'bảng giá đã ghi VAT 10% mà app còn cộng thêm');
     await p.context().close();
   });
   await viec('Gửi link 360° từ trong app', async () => {

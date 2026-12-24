@@ -5,6 +5,10 @@ var CAU_HINH = {
   // appMoiHien: 'hong' = ẩn, tự hiện khi link cũ không mở được mà link dự phòng mở được; 'luon' = mọi người luôn thấy; '' = tắt.
   appMoi: 'https://phoigach.pages.dev/',
   appMoiHien: 'hong',
+  // Thuế GTGT (công văn 20931/BTC-CST ngày 22/12/2026): giá trên Sheet MaGach và phu-kien.json đang gồm thuế 8%.
+  // Từ 0 giờ ngày `tu` (giờ Việt Nam) app tự tính lại = giá ÷ 1,08 × 1,10, làm tròn 100 đ. Không cần sửa Sheet.
+  // Khi dán bảng giá mới đã gồm 10%: đổi tên cột giá trên Sheet thành "Giá niêm yết VAT 10% (đ/m²)" thì app thôi tự cộng.
+  thue: { tu: '2027-01-01', cu: 8, moi: 10 },
   haoHut: 5,                 // % hao hụt cộng thêm khi lát thẳng
   // Google Sheet chứa mã gạch + giá niêm yết. Sheet là nguồn duy nhất: thêm dòng là app có thêm mã, xoá dòng hoặc ghi X ở cột Ẩn là mã không hiện.
   // Muốn mã mới tính được số thùng thì thêm cột "Viên/thùng" ở cuối bảng (không bắt buộc).

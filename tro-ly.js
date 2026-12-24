@@ -37,7 +37,7 @@ var HOI_DAP = [
   { id: 8, hoi: 'Tìm một mã gạch cụ thể thế nào?', tu: ['tim ma', 'tim gach', 'ma gach', 'tra ma', 'kiem ma', 'san pham', 'tim nhanh'],
     dap: 'Vào mục Sản phẩm hoặc dùng ô "Tìm nhanh mã gạch", gõ mã (ví dụ vài số đầu của mã) là ra. Bấm "Xem thêm mẫu" để mở thêm danh sách gạch.', lien: [2, 5] },
   { id: 9, hoi: 'Giá gạch trong app là giá gì?', tu: ['gia', 'gia bao nhieu', 'bao nhieu tien', 'gia ban', 'niem yet', 'chiet khau', 'giam gia', 're', 'mac'],
-    dap: 'Giá trong app là giá bán lẻ niêm yết trên mỗi m², để tham khảo. Giá thực tế khi mua (chiết khấu, khuyến mãi, phí vận chuyển) bạn {lh} để được báo chính xác.\nMã ghi "Liên hệ" hoặc "Chưa có giá" là mã chưa có giá niêm yết.', lien: [10, 16] },
+    dap: 'Giá trong app là giá bán lẻ niêm yết trên mỗi m², đã gồm thuế GTGT {thue}%, để tham khảo. Giá thực tế khi mua (chiết khấu, khuyến mãi, phí vận chuyển) bạn {lh} để được báo chính xác.\nMã ghi "Liên hệ" hoặc "Chưa có giá" là mã chưa có giá niêm yết.', lien: [10, 16] },
   { id: 10, hoi: 'Tính tiền, tính số m² thế nào?', tu: ['tinh tien', 'chi phi', 'tam tinh', 'du toan', 'dien tich', 'm2', 'met vuong', 'tong tien', 'tinh chi phi'],
     dap: 'Mục "Tạm tính" và "Tính chi phí chi tiết" tự tính theo diện tích phòng mẫu. Bạn sửa lại số m² theo nhà mình ở ô số của từng vùng, tổng tiền đổi theo.\nTiền = m² cần mua (đã cộng hao hụt) × giá niêm yết/m². Bảng chi tiết có thêm số viên và số thùng để tham khảo khi đặt hàng.', lien: [11, 9, 12] },
   { id: 11, hoi: 'Hao hụt tính bao nhiêu %?', tu: ['hao hut', 'du', 'mua du', 'cong them', 'phan tram', 'du phong'],
@@ -615,7 +615,7 @@ function dung() {
   document.body.appendChild(nut); document.body.appendChild(k);
   var ds = k.querySelector('#tl-ds'), o = k.querySelector('#tl-o'), daChao = false, giong = null;
 
-  function tin(chu, ai) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = ai ? chu : chu.replace(/\{lh\}/g, lienHe()); ds.appendChild(p); if (!ai && giong) giong.doc(p.textContent); return p; }
+  function tin(chu, ai) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = ai ? chu : chu.replace(/\{lh\}/g, lienHe()).replace(/\{thue\}/g, DuLieu.mucThue()); ds.appendChild(p); if (!ai && giong) giong.doc(p.textContent); return p; }
   function goi(ids, zalo) {
     var w = document.createElement('div'); w.className = 'tl-goi';
     var n = zalo && nvTk();
@@ -1112,13 +1112,13 @@ function dung() {
   }
   function traPK(cau) {
     layPK().then(function (k) {
-      var r = locPK(cau, k.sp);
+      var r = locPK(cau, k.sp.map(function (x) { return Object.assign({}, x, { le: DuLieu.theoThue(x.le, k.thue) }); })); // k.thue: mức thuế đã nằm trong giá của tệp
       if (!r.length && /xi mang/.test(bo(cau))) { tin('Bảng giá niêm yết mình có hiện chỉ có ngói tráng men TITAN và ALPHA. Ngói xi măng thì bạn hỏi "ngói xi măng còn hàng không" để mình xem tồn kho, giá thì liên hệ {lh} nha.'); cuon(); return; }
       if (!r.length) { tin('Mình chưa thấy mã ngói đó. Bạn ghi giúp mình dòng (TITAN hay ALPHA) và màu, ví dụ: ngói TITAN005, ngói ALPHA xanh lá.'); cuon(); return; }
       if (r[0].loai === 'ngoi' && r.length > 9) { tomNgoi(r); cuon(); return; }
       tin(r.length === 1 ? 'Đây nè:' : 'Có ' + r.length + ' mã:');
       r.slice(0, 9).forEach(thePK);
-      tin('Giá trên là giá niêm yết' + (r[0].loai === 'ngoi' ? ', tính theo viên.' : '.'));
+      tin('Giá trên là giá niêm yết, đã gồm thuế GTGT {thue}%' + (r[0].loai === 'ngoi' ? ', tính theo viên.' : '.'));
       cuon();
     }).catch(function () { tin('Mình chưa mở được bảng keo, ron, gạch kính. Bạn thử lại sau nha.'); cuon(); });
   }
