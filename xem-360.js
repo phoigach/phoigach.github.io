@@ -100,6 +100,35 @@ function tep360(ma) {
   return { dg: dg, td: td, net: net, dau: [dg + (/^m\d+-anh\d+$/.test(ma) ? 'sang-san.webp' : 'sang.webp'), dg + (net & 1 ? 'phan2-nho.webp' : 'phan.webp'), dg + td + '-nho.webp'] };
 }
 function maPhong(phong, cach) { if (PHONG_360[phong] && PHONG_360[phong].ma) return PHONG_360[phong].ma; var rieng = CACH_360.indexOf(cach) >= 0, ma = phong + '-' + (rieng ? cach : 'sangam') + '360'; ma = DOI_TEP_360[ma] || ma; if (phong === 'wc') ma = 'wc-jega360'; if (TRONG && CO_TRONG[phong]) ma = phong + '-trong360'; return ma; }
+// Nhạc nhẹ trong link gửi khách, như link Jega (Yến 24/12/2026). Trình duyệt chỉ cho phát tiếng sau khi khách chạm màn hình,
+// nên nhạc tự vào ở lần chạm đầu tiên. Khách tắt thì máy nhớ, lần sau không tự phát. Đổi phòng nhạc vẫn chạy tiếp.
+// Tệp nhạc do ma-lam-anh/nhac-nen.py tạo: lặp từ giây 1 tới giây 61 để không hở tiếng ở chỗ nối.
+var NHAC = { tep: 'nhac/nen-360.mp3', dau: 1, cuoi: 61, to: 0.55, bat: true, chay: false, nut: null, du: null, ctx: null, am: null };
+try { NHAC.bat = localStorage.getItem('pg_nhac') !== '0'; } catch (e) {}
+function taiNhac() { return NHAC.du || (NHAC.du = fetch(NHAC.tep).then(function (r) { if (!r.ok) throw new Error('nhạc ' + r.status); return r.arrayBuffer(); }).catch(function (e) { NHAC.du = null; throw e; })); }
+function veNutNhac() { var n = NHAC.nut; if (!n) return; n.setAttribute('aria-pressed', NHAC.chay); n.setAttribute('aria-label', NHAC.chay ? 'Tắt nhạc' : 'Bật nhạc'); n.title = NHAC.chay ? 'Tắt nhạc' : 'Bật nhạc'; }
+function phatNhac() {
+  var A = window.AudioContext || window.webkitAudioContext; if (!A || NHAC.chay) return; NHAC.chay = true; veNutNhac();
+  if (!NHAC.ctx) { // tạo ngay trong lúc khách chạm, iPhone mới cho phát
+    var c = NHAC.ctx = new A(); NHAC.am = c.createGain(); NHAC.am.gain.value = 0; NHAC.am.connect(c.destination);
+    taiNhac().then(function (d) { return new Promise(function (ok, loi) { c.decodeAudioData(d, ok, loi); }); }).then(function (b) {
+      var s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = NHAC.dau; s.loopEnd = NHAC.cuoi; s.connect(NHAC.am); s.start(0, NHAC.dau); NHAC.nguon = s; toNhac();
+    }).catch(function () { NHAC.chay = false; NHAC.ctx = null; NHAC.du = null; c.close(); veNutNhac(); }); // mạng yếu: bấm nút để thử lại
+  }
+  if (NHAC.ctx.state !== 'running') NHAC.ctx.resume(); toNhac();
+}
+function toNhac() { if (!NHAC.nguon) return; var g = NHAC.am.gain, t = NHAC.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(NHAC.chay ? NHAC.to : 0, t + (NHAC.chay ? 2.5 : 0.4)); }
+function tatNhac() { NHAC.chay = false; veNutNhac(); toNhac(); setTimeout(function () { if (!NHAC.chay && NHAC.ctx) NHAC.ctx.suspend(); }, 500); }
+function gheNhac(d) {
+  var n = document.createElement('button'); n.type = 'button'; n.className = 'x-nhac'; NHAC.nut = n;
+  n.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="gach" d="M4 4l16 16"/></svg>';
+  n.onclick = function () { NHAC.bat = !NHAC.chay; try { localStorage.setItem('pg_nhac', NHAC.bat ? '1' : '0'); } catch (e) {} if (NHAC.bat) phatNhac(); else tatNhac(); };
+  d.querySelector('.x-tren').appendChild(n); veNutNhac(); if (NHAC.san) return; NHAC.san = true;
+  var cham = function (e) { if (e.target.closest && e.target.closest('.x-nhac')) return; ['pointerup', 'touchend', 'keydown'].forEach(function (k) { removeEventListener(k, cham, true); }); if (NHAC.bat) phatNhac(); };
+  ['pointerup', 'touchend', 'keydown'].forEach(function (k) { addEventListener(k, cham, true); });
+  // khách chuyển sang Zalo, tắt màn hình: nhạc ngừng, quay lại thì chạy tiếp
+  document.addEventListener('visibilitychange', function () { if (NHAC.ctx) { if (document.hidden) NHAC.ctx.suspend(); else if (NHAC.chay) NHAC.ctx.resume(); } });
+}
 // Tải trước ảnh nhẹ của phòng (link 360° gọi ngay khi mở trang, song song với danh mục gạch); trình duyệt giữ lại, lúc mở phòng lấy ra ngay
 var DA_TAI = {};
 function taiTruoc(phong, cach) { var P = PHONG_360[phong] || SAN_360[phong]; if (!P) return; var ma = P.ma && SAN_360[phong] ? P.ma : maPhong(phong, cach); tep360(ma).dau.forEach(function (u) { if (DA_TAI[u]) return; DA_TAI[u] = 1; var i = new Image(); i.decoding = 'async'; i.src = u; }); }
@@ -591,7 +620,7 @@ function mo(o) {
     if (m) dat(m[0], m[1], 0, 0.1); else if (e.key === '+' || e.key === '=') dat(0, 0, 0.12, 0.1); else if (e.key === '-') dat(0, 0, -0.12, 0.1); else return; e.preventDefault();
   };
   document.body.appendChild(d); document.documentElement.classList.add('dang-360'); dang = { dong: dongLai }; addEventListener('keydown', phim, true); addEventListener('resize', co);
-  if (!o.chiXem) d.querySelector('.x-dong').onclick = dongLai;
+  if (o.chiXem) gheNhac(d); else d.querySelector('.x-dong').onclick = dongLai;
   // Hình đang xem giữ trên màn hình, mờ dần khi hình mới đã mở xong
   var phuMo = function () {
     var phu = document.createElement('canvas'), r = cv.getBoundingClientRect(); phu.className = 'x-phu'; phu.width = cv.width; phu.height = cv.height;
@@ -769,7 +798,7 @@ function mo(o) {
   cv.addEventListener('webglcontextlost', function () { if (dang) { bao('Máy vừa ngắt hình 3D. Bạn đóng rồi mở lại 360° giúp mình.'); } });
   // Trong lúc tải: hiện ảnh nhỏ của phòng thay cho màn đen (mạng yếu vẫn thấy phòng ngay)
   if (o.chiXem && !o.chuyen && /^(khach|ngu|bep|tam)$/.test(o.phong)) { var hC = d.querySelector('.x-hinh'), cC = hC.querySelector('canvas'); hC.style.background = '#1b1a18 url(phong-cach/' + (rieng ? o.cach : 'sangam') + '-' + o.phong + '.webp) center/cover'; cC.style.opacity = 0; }
-  Promise.all([x.tai(), latVung('nen'), P.nha && o.ve360 ? x.latVe('tuong', o.ve360, B.tuong) : latTuong()]).then(function () { if (x.dong) return; x.san = 1; x.ve(); if (cC) { cC.style.transition = 'opacity .35s'; cC.style.opacity = 1; setTimeout(function () { hC.style.background = ''; cC.style.transition = ''; }, 600); } x.batGio(); setTimeout(taiMau, 1500); if (o.xong) requestAnimationFrame(function () { requestAnimationFrame(o.xong); }); if (o.tuXoay && !matchMedia('(prefers-reduced-motion: reduce)').matches) { if (o.chuyen || ANH360(P)) { xoay = 1; requestAnimationFrame(chayXoay); } else moDau(); } if (o.chuyen) bao(o.tin || '', 6000); else if (!o.chiXem) bao('Kéo để nhìn quanh phòng. Chạm vào nền hoặc tường để đổi gạch.', 5000); else bao(''); }, function (e) { o.xong && o.xong(); if (!x.dong) bao(e.message); });
+  Promise.all([x.tai(), latVung('nen'), P.nha && o.ve360 ? x.latVe('tuong', o.ve360, B.tuong) : latTuong()]).then(function () { if (x.dong) return; x.san = 1; x.ve(); if (cC) { cC.style.transition = 'opacity .35s'; cC.style.opacity = 1; setTimeout(function () { hC.style.background = ''; cC.style.transition = ''; }, 600); } x.batGio(); setTimeout(taiMau, 1500); if (o.chiXem && NHAC.bat && !MANG_IT) setTimeout(function () { taiNhac().catch(function () {}); }, 2500); if (o.xong) requestAnimationFrame(function () { requestAnimationFrame(o.xong); }); if (o.tuXoay && !matchMedia('(prefers-reduced-motion: reduce)').matches) { if (o.chuyen || ANH360(P)) { xoay = 1; requestAnimationFrame(chayXoay); } else moDau(); } if (o.chuyen) bao(o.tin || '', 6000); else if (!o.chiXem) bao('Kéo để nhìn quanh phòng. Chạm vào nền hoặc tường để đổi gạch.', 5000); else bao(''); }, function (e) { o.xong && o.xong(); if (!x.dong) bao(e.message); });
 }
 window.SAN_360 = SAN_360; // app.js đọc tên cảnh ngoài trời và nhà mẫu (tenPhong, laNgoai) khi gửi link
 window.Xem360 = { chia3: function (b) { CHIA3 = b; }, co: function (p) { return !!(PHONG_360[p] || SAN_360[p]); }, mo: mo, taiTruoc: taiTruoc, dang: function () { return dang; } };

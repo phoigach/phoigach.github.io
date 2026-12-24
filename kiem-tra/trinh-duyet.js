@@ -103,6 +103,18 @@ const GOC = path.resolve(__dirname, '..');
     let co = false; for (let i = 0; i < 8 && !co; i++) { await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('.x-link').click()); await p.waitForTimeout(1500); co = await p.evaluate(() => /workers\.dev\/x\/THU/.test((document.querySelector('#hop-link textarea') || {}).value || '')); }
     can(co, 'không tạo được link kèm ảnh'); await p.context().close();
   });
+  // Nhạc trong link gửi khách (24/12/2026): im tới khi khách chạm, chạm thì phát thật, tắt được và máy nhớ; trong app không có nhạc
+  await viec('Link 360°: nhạc nhẹ', async () => {
+    const p = await mo('Nhạc link', dt, false), kt = () => p.evaluate(() => ({ phat: document.querySelector('.x-nhac').getAttribute('aria-pressed'), nho: localStorage.getItem('pg_nhac'), n: document.querySelectorAll('.x-nhac').length }));
+    await p.addInitScript(() => { const A = AudioContext, g = A.prototype.createGain; A.prototype.createGain = function () { const n = g.call(this), a = this.createAnalyser(); n.connect(a); window.doTo = () => { const m = new Float32Array(a.fftSize); a.getFloatTimeDomainData(m); return Math.max(...m.map(Math.abs)); }; return n; }; });
+    await p.goto(may.url + 'xem/canho-sangam.html#canho.sangam.8080BARI004-Hc_thang_0_cung.60120NILE001-Hc_thang_0_cung~Thu'); await p.waitForSelector('.x-nhac'); await p.waitForTimeout(1500);
+    can((await kt()).phat === 'false' && !(await p.evaluate(() => window.doTo)), 'nhạc phát trước khi khách chạm');
+    await p.touchscreen.tap(200, 500); await p.waitForFunction(() => window.doTo && doTo() > 0.02); can((await kt()).phat === 'true', 'nút nhạc không sáng');
+    if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'nhac.png') });
+    await p.tap('.x-nhac'); await p.waitForFunction(() => doTo() < 0.001); const k = await kt(); can(k.phat === 'false' && k.nho === '0' && k.n === 1, 'không tắt được nhạc: ' + JSON.stringify(k));
+    await p.reload(); await p.waitForSelector('.x-nhac'); await p.touchscreen.tap(200, 500); await p.waitForTimeout(800); can((await kt()).phat === 'false', 'đã tắt mà lần sau lại phát');
+    await p.tap('.x-nhac'); await p.waitForFunction(() => window.doTo && doTo() > 0.02); await p.context().close();
+  });
   // Tạo Dự Án Riêng (24/12/2026): tạo dự án từ từng mẫu phòng, mở được 360°, dự án lưu đúng mẫu, trang link của mẫu mở được
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': Tạo Dự Án Riêng đủ mẫu phòng', async () => {
     const p = await mo('Tạo Dự Án Riêng', kho, true); await p.goto(may.url); await xong(p);

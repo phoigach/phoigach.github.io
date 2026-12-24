@@ -383,3 +383,7 @@ dialog.anh-lon img{aspect-ratio:4/3}dialog.anh-lon img.nho{max-width:560px;margi
 #x360.mo-mau .x-hai-mau{display:none}
 @media(max-width:620px){#x360 .x-hai-mau{bottom:72px}#x360 .x-hai-mau button{min-height:40px;font-size:13.5px}}
 @media(max-height:480px){#x360 .x-hai-mau{bottom:56px}}
+/* Nút nhạc trong link 360° gửi khách (24/12/2026) */
+.x-nhac{pointer-events:auto;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(15,16,18,.72);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.x-nhac svg{width:20px;height:20px}.x-nhac[aria-pressed=true]{color:#d9b678;border-color:#d9b678}.x-nhac[aria-pressed=true] .gach{display:none}
+@media(max-width:620px){.x-nhac{width:40px;height:40px}}
