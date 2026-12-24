@@ -236,7 +236,8 @@ function so(n) { return (Math.round(n * 100) / 100).toLocaleString('vi-VN'); }
 function tenMa(r) {
   if (laNgoiR(r)) return tenNgoi(r);
  var m = String(r[3]).toUpperCase().match(/\d{3,6}[A-Z]{2,}\d*/); return m ? m[0] : (String(r[3]).split(',')[1] || '').trim() || r[3] || r[2]; }
-function hoiTon(cau) { return /con hang|ton kho|het hang|con khong|con ko|con bao nhieu|\bton\b|\blo\b|\bkho\b|xem hang|giu hang|co hang|nao con\b|con nao\b|\d ?(?:thung|hop)\b/.test(bo(cau)); }
+function hoiKH(cau) { return /ke hoach|san xuat|lich nhap|lich ve|khi nao (co|ve)|bao gio (co|ve)|chung nao (co|ve)|may gio (co|ve)|dot hang moi|hang moi ve/.test(bo(cau)); }
+function hoiTon(cau) { return hoiKH(cau) || /con hang|ton kho|het hang|con khong|con ko|con bao nhieu|\bton\b|\blo\b|\bkho\b|xem hang|giu hang|co hang|nao con\b|con nao\b|\d ?(?:thung|hop)\b/.test(bo(cau)); }
 // Số lượng khách nói rõ: m², thùng hoặc viên. Không nói thì null.
 function boGiu(s) { return String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
 var SO_LUONG = /(?:^|[^\d.,])(\d[\d.,]*) ?(m2|m(?:et)? vuong|met\b|m |thung\b|hop\b)|(?:^|[^\d.,])(\d{1,3}(?:[.,]\d{3})*) ?(vien\b)/; // "4080 viền" là cỡ gạch, không phải 4080 viên
@@ -262,6 +263,31 @@ function goiKho(gui) {
   if (!s || !s.u || !s.h) return Promise.reject(new Error('TAI_KHOAN'));
   return fetch(url, { method: 'POST', body: JSON.stringify(Object.assign({ u: s.u, h: s.h }, gui)) }).then(function (r) { return r.json(); })
     .then(function (k) { if (!k || !k.ok) throw new Error(k && k.loi || 'LOI'); return k; });
+}
+// ===== Kế hoạch sản xuất và nhập kho (Yến 24/12/2026): trang KeHoachSX trong Sheet sale riêng tư, máy chủ chỉ trả cho người đã đăng nhập.
+// Mã ERP "418080CATANIA003-FP" = 2 số đầu (nhóm hàng) + mã gạch; "41DTD8080NAPOLEON004" có thêm DTD. So với mã app bỏ đuôi -H+.
+var KH = null, KH_MA = {}, KH_TEN = {};
+function layKH() {
+  if (KH && Date.now() - KH.luc < 600000) return KH.cho;
+  var m = KH = { luc: Date.now(), cho: goiKho({ keHoach: 1 }).then(function (k) {
+    // Mã chỉ có trong kế hoạch (chưa có trong app, vd 3060BINHAN001): ghi nhớ để phần sửa lỗi gõ không đổi thành mã khác
+    (k.kh || []).forEach(function (r) { var e = maERP(r[1]).toLowerCase(), t = e.match(/^\d{4,6}([a-z]+)/); KH_MA[e.replace(/-.*$/, '')] = 1; if (t) KH_TEN[t[1]] = 1; });
+    return k.kh || []; }) };
+  m.cho.catch(function () { if (KH === m) KH = null; }); return m.cho;
+}
+function maGon(ma) { return String(ma || '').toUpperCase().replace(/\s+/g, '').replace(/-H\+?$|\+$/, ''); }
+function maERP(ma) { return maGon(ma).replace(/^\d{2}(DTD)?(?=\d{4})/, ''); }
+function ngayKH(t) { var m = String(t || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/g) || []; return m.map(function (x) { var p = x.split('/'); return new Date((p[2].length === 2 ? 2000 + +p[2] : +p[2]), p[1] - 1, +p[0]); }); }
+function soKH(t) { return +String(t || '').replace(/\D/g, '') || 0; }
+// Các dòng kế hoạch còn hiệu lực của những mã khách hỏi: nhập xong trước hôm nay 2 ngày thì bỏ.
+function dongKH(kh, mas) {
+  var can = mas.map(maGon), hom = new Date(); hom.setHours(0, 0, 0, 0); hom.setDate(hom.getDate() - 2);
+  return kh.filter(function (r) { var d = ngayKH(r[4]), het = d[1] || d[0]; return can.indexOf(maERP(r[1])) >= 0 && (!het || het >= hom); });
+}
+function vietKH(r) {
+  var d = ngayKH(r[4]), f = function (x) { return ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2); }, sl = soKH(r[3]), da = soKH(r[5]);
+  var lich = d.length > 1 ? 'từ ' + f(d[0]) + ' đến ' + f(d[1]) + '/' + d[1].getFullYear() : d.length ? 'ngày ' + f(d[0]) + '/' + d[0].getFullYear() : r[4];
+  return '• ' + maERP(r[1]) + (r[0] ? ' (nhà máy ' + r[0] + ')' : '') + ': kế hoạch ' + sl.toLocaleString('vi-VN') + ' thùng, dự kiến nhập kho ' + lich + (da ? ', đã nhập ' + da.toLocaleString('vi-VN') + ' thùng' : '') + '.';
 }
 // Câu bé chưa hiểu: gửi về trang CauChuaHieu trong Sheet sale riêng tư của Yến (máy chủ be-bot-ton-kho.gs ghi), mỗi tuần Yến xem rồi thêm câu trả lời vào trang HoiDap.
 // Chỉ tài khoản đã đăng nhập, mỗi câu gửi 1 lần, lỗi mạng thì bỏ qua.
@@ -294,7 +320,7 @@ function luuTon(key, k) {
 function hamNong() {
   var s = null; try { s = JSON.parse(localStorage.getItem('pg_tk')); } catch (e) {}
   if (!s || !s.u || !window.CAU_HINH || !CAU_HINH.tonKho) return;
-  laySale().catch(function () {}); layTon(['6060']).catch(function () {});
+  laySale().catch(function () {}); layTon(['6060']).catch(function () {}); layKH().catch(function () {});
 }
 // ===== Hàng sale: bảng nằm ở Google Sheet riêng tư, máy chủ chỉ trả cho người đã đăng nhập và tự bỏ khi hết hạn. Không ghi giá sale vào mã web. =====
 // Ai xem giá nào do máy chủ quyết theo tài khoản (trang Quyen của Sheet sale): xem = 'C2' giá đại lý, 'LE' giá khách lẻ, 'CA2' cả hai.
@@ -983,6 +1009,16 @@ function dung() {
       cuon();
     }).catch(function (e) { cho.remove(); loiKho(e); });
   }
+  // Gắn sau câu trả lời tồn kho: mã nào có kế hoạch thì báo lịch nhập. Hỏi thẳng kế hoạch mà không có thì nói chưa có.
+  function baoKH(mas, hoiThang) {
+    if (!mas.length) return;
+    layKH().then(function (kh) {
+      var r = dongKH(kh, mas);
+      if (r.length) tin('📅 Kế hoạch sản xuất và nhập kho:\n' + r.map(vietKH).join('\n') + '\nLịch có thể đổi theo nhà máy, bạn báo khách là "dự kiến" nha.');
+      else if (hoiThang) tin('Mình chưa thấy ' + (mas.length > 1 ? 'các mã này' : 'mã ' + maGon(mas[0])) + ' trong kế hoạch sản xuất mới nhất. Bạn {lh} để biết thêm nha.');
+      cuon();
+    }).catch(function () { if (hoiThang) tin('Mình chưa mở được kế hoạch sản xuất, bạn thử lại sau nha.'); });
+  }
   function traTon(cau, r, moiCo) {
     var q = r.ma.map(function (g) { return g.sap || g.ma.replace(/-.*$/, ''); }).concat(r.khong || []);
     if (r.co) q.push(r.co === '100' ? '1000X1000' : r.co); // máy chủ chỉ nhận từ 4 ký tự, mô tả SAP ghi cỡ 1000x1000
@@ -1004,6 +1040,7 @@ function dung() {
       }
       if (r.ma.length === 1) the(r.ma[0]);
       cuon();
+      baoKH(r.ma.map(function (g) { return g.ma; }).concat(r.khong || []), hoiKH(cau));
     }).catch(function (e) {
       cho.remove(); loiKho(e);
     });
@@ -1238,9 +1275,10 @@ function suaGo(cau) {
     if (TAT.hasOwnProperty(b) && !/[\u00C0-\u1EF9]/i.test(t.replace(/đ/gi, ''))) return TAT[b];
     // mã gõ liền mà sai: 4080snwo001 → tách ra để khopTen sửa
     var m = b.match(/^(\d{3,6})([a-z]{3,})(\d{1,3})?$/);
+    if (KH_MA[b]) return t;
     if (m && !dsGach().some(function (g) { return g.ma.replace(/-.*$/, '').toLowerCase() === b; })) { return m[1] + ' ' + m[2] + (m[3] ? ' ' + m[3] : ''); }
     var m2 = b.match(/^([a-z]{4,})(\d{3})$/); if (m2) return m2[1] + ' ' + m2[2]; // alpah001 → alpah 001
-    if (/\d/.test(b) || b.length < 4 || biet[b] || b.indexOf(' ') >= 0 || (laTieng(b) && !/[a-z]{9,}/.test(b))) return t;
+    if (/\d/.test(b) || b.length < 4 || biet[b] || KH_TEN[b] || b.indexOf(' ') >= 0 || (laTieng(b) && !/[a-z]{9,}/.test(b))) return t;
     var tot = null, kc = b.length >= 7 ? 2 : 1;
     Object.keys(biet).forEach(function (x) { if (biet[x] < 2 || Math.abs(x.length - b.length) > kc) return; var k = kc2(b, x); if (k <= kc && (!tot || k < tot.k)) tot = { x: x, k: k }; });
     if (tot) return tot.x;
