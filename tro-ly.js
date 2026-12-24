@@ -236,7 +236,7 @@ function so(n) { return (Math.round(n * 100) / 100).toLocaleString('vi-VN'); }
 function tenMa(r) {
   if (laNgoiR(r)) return tenNgoi(r);
  var m = String(r[3]).toUpperCase().match(/\d{3,6}[A-Z]{2,}\d*/); return m ? m[0] : (String(r[3]).split(',')[1] || '').trim() || r[3] || r[2]; }
-function hoiKH(cau) { return /ke hoach|san xuat|lich nhap|lich ve|khi nao (co|ve)|bao gio (co|ve)|chung nao (co|ve)|may gio (co|ve)|dot hang moi|hang moi ve/.test(bo(cau)); }
+function hoiKH(cau) { return /ke hoach|san xuat|lich nhap|lich ve|lich ra|(khi|chung|bao gio|may gio|luc|hom|ngay) nao|bao gio|may gio|\bra hang|\bve hang|nhap hang|nhap kho|co hang lai|co lai|dot hang moi|hang moi ve|du kien/.test(bo(cau)); }
 function hoiTon(cau) { return hoiKH(cau) || /con hang|ton kho|het hang|con khong|con ko|con bao nhieu|\bton\b|\blo\b|\bkho\b|xem hang|giu hang|co hang|nao con\b|con nao\b|\d ?(?:thung|hop)\b/.test(bo(cau)); }
 // Số lượng khách nói rõ: m², thùng hoặc viên. Không nói thì null.
 function boGiu(s) { return String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
@@ -979,6 +979,8 @@ function dung() {
       if (r.khong) tin('Mình chưa có mã ' + r.khong.join(', ') + ' trong app.');
       return true;
     }
+    // Mã chưa có trong app nhưng có trong kế hoạch sản xuất: hỏi gì cũng báo tồn kho và lịch nhập
+    if (r.khong && r.khong.some(function (t) { return KH_MA[maERP(t).toLowerCase().replace(/-.*$/, '')]; })) { traTon(cau, r); return true; }
     if (r.khong) { tin('Mình chưa có mã ' + r.khong.join(', ') + ' trong app. Bạn xem lại mã, hoặc gõ phần đầu của mã (ví dụ 4080SNOW) để mình tìm gần đúng.'); goi([8], 1); return true; }
     if (r.co) {
       var ds2 = dsGach().filter(function (g) { return g.ma.indexOf(r.co) === 0 && (!beMat(cau).be || MEN[g.men] === beMat(cau).be); });
