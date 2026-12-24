@@ -60,7 +60,7 @@ function veNgoi() {
   var h = $('#mt-ngoi-the'); h.hidden = !canh.ngoi; if (h.hidden) return;
   if (!NGOI) { var c0 = canh; layNgoi().then(function () { if (canh === c0) { veNgoi(); if (S.ngoi[canh.id]) ve(); } }, function () { $('#mt-ngoi-ghi').textContent = 'Chưa tải được danh sách ngói, kiểm tra mạng rồi mở lại.'; }); return; }
   var g = ngoiCua(canh);
-  $('#mt-ngoi').innerHTML = '<button data-n="" aria-pressed="' + !g + '"><i></i><b>Như ảnh gốc</b></button>' + NGOI.map(function (x) { return '<button data-n="' + x.ma + '" aria-pressed="' + (x === g) + '"><i style="background:' + x.hex + '"></i><b>' + esc(x.ten.replace('Ngói lợp ', '')) + '</b><small>' + esc(x.mau) + '</small></button>'; }).join('');
+  $('#mt-ngoi').innerHTML = '<button data-n="" aria-pressed="' + !g + '"><i' + (canh.ngoiGoc ? ' style="background:' + canh.ngoiGoc + '"' : '') + '></i><b>Như ảnh gốc</b></button>' + NGOI.map(function (x) { return '<button data-n="' + x.ma + '" aria-pressed="' + (x === g) + '"><i style="background:' + x.hex + '"></i><b>' + esc(x.ten.replace('Ngói lợp ', '')) + '</b><small>' + esc(x.mau) + '</small></button>'; }).join('');
   $('#mt-ngoi-ghi').textContent = (g ? g.ten + ' · ' + g.mau + ' · ' + g.qc.split(' · ')[0] + ' · ' + tien(g.le) + '/viên (giá niêm yết). ' : '') + 'Màu ngói trên hình là gần đúng, nên xem viên mẫu thật trước khi chốt.';
 }
 
@@ -136,7 +136,7 @@ function veTien() {
 function vung360() { var s = MatTien.matSan(canh), v = vungCua(canh), t = v.indexOf('tuong') >= 0 ? 'tuong' : v.indexOf('nhan') >= 0 ? 'nhan' : v.indexOf('cot') >= 0 ? 'cot' : ''; return s && O.xem360 ? { nen: s.vung, tuong: t } : null; }
 function xem360() {
   var z = vung360(), ch = chonCua(canh); if (!z) return;
-  var nen = ch[z.nen] || O.theo[macDinh(canh, z.nen)], tuong = z.tuong ? ch[z.tuong] || O.theo[macDinh(canh, z.tuong)] : O.theo[dsCanh()[0].mac.tuong]; if (!nen || !tuong) return O.bao('Chọn gạch nền sân và tường mặt tiền trước đã.');
+  var nen = ch[z.nen] || O.theo[macDinh(canh, z.nen)], tuong = z.tuong ? ch[z.tuong] || O.theo[macDinh(canh, z.tuong)] : O.theo[dsCanh().find(function (c) { return c.mac.tuong; }).mac.tuong]; if (!nen || !tuong) return O.bao('Chọn gạch nền sân và tường mặt tiền trước đã.');
   O.xem360(nen, tuong, function (v, g) { if (v !== 'nen' && v !== 'tuong') { if (vungCua(canh).indexOf(v) < 0) return; vung = v; return datGach(g.ma); } if (v !== 'nen' && !z.tuong) return; vung = v === 'nen' ? z.nen : z.tuong; datGach(g.ma); }, /nhà phố/i.test(canh.ten) && !/sân/i.test(canh.ten) ? 'pho' : 'san', canh.id, phoi360(canh));
 }
 // 360° riêng của nhà mẫu: vẽ mặt gạch theo đúng cách đang phối (kiểu lát, mọi vùng), và đoạn link ghi lại cách phối đó

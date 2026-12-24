@@ -253,6 +253,8 @@ function matNa(m, W, H, goc, na) {
       var d = mx - mn, hue = mx === R ? 60 * (((G - B) / d) % 6) : mx === G ? 60 * ((B - R) / d + 2) : 60 * ((R - G) / d + 4); if (hue < 0) hue += 360;
       if ((hue >= 55 && hue <= 170) || (m.hoa !== false && (hue >= 300 || hue <= 12) && bh > 0.45)) la[i] = 1; // lá xanh, hoa đỏ hồng; bỏ trời xanh và quầng đèn vàng cam
     }
+    // m.cayMuot: khép lỗ thủng giữa lá và bỏ đốm lẻ, mép lá đỡ vuông vức do ảnh nén
+    if (m.cayMuot) { la = nho(noRong(la, W, H, m.cayMuot), W, H, m.cayMuot); la = noRong(nho(la, W, H, 1), W, H, 1); }
     // nới 2px quanh lá cho khỏi viền
     for (var y = 0; y < H; y++) for (var xx = 0; xx < W; xx++) { var p = y * W + xx; if (!r[p]) continue; for (var dy = -2; dy <= 2 && r[p]; dy++) for (var dx = -2; dx <= 2; dx++) { var yy = y + dy, x2 = xx + dx; if (yy >= 0 && yy < H && x2 >= 0 && x2 < W && la[yy * W + x2]) { r[p] = 0; break; } } }
   }
@@ -307,7 +309,7 @@ function chuanBi(canh, goc) {
     mau.sort(function (p, q) { return p - q; }); var chuan = mau[Math.floor(mau.length * 0.6)] || 128;
     var s = new Float32Array(n), ph = new Float32Array(n);
     for (e = 0; e < n; e++) {
-      s[e] = Math.max(0.3, Math.min(1.6, Math.pow(lu[e] / chuan, m.tuongPhan || 0.9)));
+      s[e] = Math.max(0.3, Math.min(1.6, Math.pow(lu[e] / chuan, m.tuongPhan || 0.9))) * (m.dam || 1); // m.dam: cổ bậc quay mặt đứng nên tối hơn mặt sảnh
       if (m.phanChieu) ph[e] = Math.max(0, luma(gd, idx[e] * 4) - lu[e] - 12) * m.phanChieu; // chỉ vệt phản chiếu sáng hơn hẳn nền (đèn, cửa kính)
     }
     // m.bong: bóng đổ mềm của vật đã chừa (ghế, chậu) vì lớp sáng tối đã lọc mất: [tâm x, tâm y, bán kính x, bán kính y, độ đậm]
