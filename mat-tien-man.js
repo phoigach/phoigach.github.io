@@ -53,12 +53,12 @@ function bang() {
 }
 
 /* ---------- ngói lợp (chỉ cảnh có mái ngói) ---------- */
-var NGOI = null;
+var NGOI = null, xemNgoi = false; // xemNgoi: đang chọn ô "Mái ngói" trong khung Vùng gạch, phần chọn gạch nhường chỗ cho phần chọn ngói
 function layNgoi() { return NGOI ? Promise.resolve(NGOI) : fetch('phu-kien.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (p) { return (NGOI = p.sp.filter(function (x) { return x.loai === 'ngoi' && /NTM NLL/.test(x.hd) && x.hex; })); }); }
 function ngoiCua(c) { var m = c.ngoi && S.ngoi[c.id]; return m && NGOI && NGOI.find(function (x) { return x.ma === m; }) || null; }
 function veNgoi() {
-  var h = $('#mt-ngoi-the'); h.hidden = !canh.ngoi; if (h.hidden) return;
-  if (!NGOI) { var c0 = canh; layNgoi().then(function () { if (canh === c0) { veNgoi(); if (S.ngoi[canh.id]) ve(); } }, function () { $('#mt-ngoi-ghi').textContent = 'Chưa tải được danh sách ngói, kiểm tra mạng rồi mở lại.'; }); return; }
+  if (!canh.ngoi) xemNgoi = false; $('#mt-ngoi-the').hidden = !xemNgoi; $('#mt-gach-the').hidden = xemNgoi; if (!canh.ngoi) return;
+  if (!NGOI) { var c0 = canh; layNgoi().then(function () { if (canh === c0) { veNgoi(); veVung(); if (S.ngoi[canh.id]) ve(); } }, function () { $('#mt-ngoi-ghi').textContent = 'Chưa tải được danh sách ngói, kiểm tra mạng rồi mở lại.'; }); return; }
   var g = ngoiCua(canh);
   $('#mt-ngoi').innerHTML = '<button data-n="" aria-pressed="' + !g + '"><i' + (canh.ngoiGoc ? ' style="background:' + canh.ngoiGoc + '"' : '') + '></i><b>Như ảnh gốc</b></button>' + NGOI.map(function (x) { return '<button data-n="' + x.ma + '" aria-pressed="' + (x === g) + '"><i style="background:' + x.hex + '"></i><b>' + esc(x.ten.replace('Ngói lợp ', '')) + '</b><small>' + esc(x.mau) + '</small></button>'; }).join('');
   $('#mt-ngoi-ghi').textContent = (g ? g.ten + ' · ' + g.mau + ' · ' + g.qc.split(' · ')[0] + ' · ' + tien(g.le) + '/viên (giá niêm yết). ' : '') + 'Màu ngói trên hình là gần đúng, nên xem viên mẫu thật trước khi chốt.';
@@ -96,15 +96,19 @@ function veKieu() {
 }
 function doiKieu(k) {
   S.kieu[canh.id] = k; ghi(S);
-  var s = MatTien.matSan(canh); vung = s ? s.vung : vung; hien = 24;
-  veKieu(); veVung(); veGach(); veTien(); ve();
+  var s = MatTien.matSan(canh); vung = s ? s.vung : vung; hien = 24; xemNgoi = false;
+  veKieu(); veNgoi(); veVung(); veGach(); veTien(); ve();
+}
+function oNgoi() {
+  var g = ngoiCua(canh), mau = g ? g.hex : canh.ngoiGoc;
+  return '<button data-v="ngoi" aria-pressed="' + xemNgoi + '"><i class="mt-vien-ngoi"' + (mau ? ' style="background-color:' + mau + '"' : '') + '></i><span><b>Mái ngói</b><small>' + (g ? esc(g.ten.replace('Ngói lợp ', '') + ' · ' + g.mau) : 'Như ảnh gốc') + '</small></span></button>';
 }
 function veVung() {
   var ch = chonCua(canh), b = bang();
   $('#mt-vung').innerHTML = vungCua(canh).map(function (v) {
     var g = ch[v], h = b.hang.find(function (x) { return x.v === v; });
-    return '<button data-v="' + v + '" aria-pressed="' + (v === vung) + '">' + (g && g.anh && g.anh[0] ? '<img src="' + g.anh[0] + '" alt="">' : '<i></i>') + '<span><b>' + esc(tenVung(v)) + '</b><small>' + (g ? esc(g.ma) + (h ? ' · ' + h.m2.toLocaleString('vi-VN') + ' m²' : '') : 'Chưa chọn') + '</small></span></button>';
-  }).join('');
+    return '<button data-v="' + v + '" aria-pressed="' + (v === vung && !xemNgoi) + '">' + (g && g.anh && g.anh[0] ? '<img src="' + g.anh[0] + '" alt="">' : '<i></i>') + '<span><b>' + esc(tenVung(v)) + '</b><small>' + (g ? esc(g.ma) + (h ? ' · ' + h.m2.toLocaleString('vi-VN') + ' m²' : '') : 'Chưa chọn') + '</small></span></button>';
+  }).join('') + (canh.ngoi ? oNgoi() : '');
 }
 function hop(g) {
   if (!g.anh || !g.anh.length) return false;
@@ -152,7 +156,7 @@ function veHet() { $('#mt-360').hidden = !vung360(); veAnhMau(); veKieu(); veNgo
 function chonCanh(id) {
   canh = dsCanh().find(function (c) { return c.id === id; }) || dsCanh()[0]; MatTien.chuan(canh);
   if (vungCua(canh).indexOf(vung) < 0) vung = vungCua(canh)[0];
-  S.id = canh.id; ghi(S); hien = 24; veHet();
+  S.id = canh.id; ghi(S); hien = 24; xemNgoi = false; veHet();
 }
 function datGach(ma) {
   var l = S.chon[canh.id] = S.chon[canh.id] || {}; l[vung] = ma; ghi(S);
@@ -209,7 +213,7 @@ var CSS = '#bao{z-index:96}#mt{position:fixed;inset:0;z-index:90;background:var(
   '#mt .mt-goc{position:absolute;bottom:12px;left:12px;background:rgba(10,11,12,.6);color:#fff;padding:7px 12px;border-radius:999px;font-size:12.5px;user-select:none;-webkit-user-select:none;touch-action:none}' +
   '#mt-ds{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 2px;scrollbar-width:thin}#mt-ds button{flex:0 0 auto;width:108px;text-align:left;color:inherit;background:none;padding:0}#mt-ds img{width:108px;height:72px;object-fit:cover;border-radius:8px;border:2px solid transparent;display:block}#mt-ds button[aria-pressed=true] img{border-color:var(--vang,#C8A46A)}#mt-ds span{display:block;font-size:11px;line-height:1.3;margin-top:3px;color:var(--mo,#8C9097);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}' +
   '#mt .mt-ben{display:flex;flex-direction:column;gap:12px;min-width:0}#mt .mt-the{background:var(--the,#15171A);border-radius:12px;padding:14px}#mt h3{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mo,#8C9097);margin:0 0 10px;font-weight:600}' +
-  '#mt-vung{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mt-vung button{display:flex;gap:8px;align-items:center;text-align:left;padding:7px;border-radius:10px;background:var(--o,rgba(255,255,255,.04));border:1px solid transparent;color:inherit;min-width:0}#mt-vung button[aria-pressed=true]{border-color:var(--vang,#C8A46A)}#mt-vung img,#mt-vung i{width:34px;height:34px;border-radius:6px;object-fit:cover;flex:0 0 34px;background:#333}#mt-vung span{min-width:0}#mt-vung b{display:block;font-size:12.5px;font-weight:600}#mt-vung small{display:block;font-size:11px;color:var(--mo,#8C9097);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '#mt-vung{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mt-vung button{display:flex;gap:8px;align-items:center;text-align:left;padding:7px;border-radius:10px;background:var(--o,rgba(255,255,255,.04));border:1px solid transparent;color:inherit;min-width:0}#mt-vung button[aria-pressed=true]{border-color:var(--vang,#C8A46A)}#mt-vung img,#mt-vung i{width:34px;height:34px;border-radius:6px;object-fit:cover;flex:0 0 34px;background:#333}#mt-vung .mt-vien-ngoi{background:#b5452f;box-shadow:inset 0 -10px 12px rgba(0,0,0,.22),inset 0 8px 10px rgba(255,255,255,.16)}#mt-vung span{min-width:0}#mt-vung b{display:block;font-size:12.5px;font-weight:600}#mt-vung small{display:block;font-size:11px;color:var(--mo,#8C9097);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
   '#mt-kieu{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mt-kieu button{display:flex;gap:9px;align-items:center;text-align:left;padding:8px;border-radius:10px;background:var(--o,rgba(255,255,255,.04));border:1px solid transparent;color:inherit;min-width:0}#mt-kieu button[aria-pressed=true]{border-color:var(--vang,#C8A46A);background:var(--nhat,rgba(200,164,106,.12))}#mt-kieu svg{width:40px;height:27px;flex:0 0 40px;border-radius:4px;display:block}#mt-kieu span{min-width:0}#mt-kieu b{display:block;font-size:12.5px;font-weight:600}#mt-kieu small{display:block;font-size:10.5px;line-height:1.3;color:var(--mo,#8C9097)}#mt-kieu-ghi:empty{display:none}' +
   '#mt .mt-tim{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid var(--ke-2,rgba(255,255,255,.16));background:transparent;color:inherit;font:inherit;margin-bottom:10px}' +
   '#mt-gach{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:360px;overflow:auto}#mt-gach button{background:none;color:inherit;padding:4px;border-radius:8px;border:1px solid transparent;text-align:left;min-width:0}#mt-gach button[aria-pressed=true]{border-color:var(--vang,#C8A46A);background:var(--nhat,rgba(200,164,106,.12))}#mt-gach img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}#mt-gach b{display:block;font-size:10.5px;font-weight:600;margin-top:3px;word-break:break-all}#mt-gach small{font-size:10px;color:var(--mo,#8C9097)}#mt-gach .mt-bo{grid-column:1/-1;padding:8px;border:1px dashed var(--ke-2,rgba(255,255,255,.2));font-size:12.5px}' +
@@ -231,16 +235,16 @@ function dung() {
     '<div class="mt-than"><div class="mt-trai"><div class="mt-hinh"><div class="mt-khung"><canvas id="mt-cv" aria-label="Ảnh nhà đã phối gạch"></canvas><span class="mt-dang">Đang phối gạch…</span><button class="mt-goc" title="Giữ để xem ảnh gốc">Giữ để xem ảnh gốc</button><button id="mt-360" hidden aria-label="Xem sân và mặt tiền 360 độ" title="Xem 360°, xoay khắp sân và mặt tiền"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9.5" ry="4"/><path d="M12 2.5c2.3 0 4 4.2 4 9.5s-1.7 9.5-4 9.5-4-4.2-4-9.5 1.7-9.5 4-9.5z"/></svg>360°</button></div></div>' +
     '<div class="mt-the mt-nut"><button id="mt-tai">Tải ảnh</button><button id="mt-link">Gửi link cho khách</button><button id="mt-bg" class="chinh" hidden>Báo giá</button></div></div>' +
     '<div class="mt-ben"><section class="mt-the"><h3>Vùng gạch</h3><div id="mt-vung"></div></section>' +
-    '<section class="mt-the"><h3 id="mt-gach-ten">Gạch</h3><input class="mt-tim" type="search" placeholder="Tìm mã, khổ (60x120), màu, vân…" aria-label="Tìm gạch"><div id="mt-gach"></div><button id="mt-them">Xem thêm mẫu</button></section>' +
-    '<section class="mt-the" id="mt-kieu-the"><h3>Kiểu lát sân</h3><div id="mt-kieu" role="group" aria-label="Kiểu lát sân"></div><p class="mt-ghi" id="mt-kieu-ghi"></p></section><section class="mt-the" id="mt-ngoi-the" hidden><h3>Ngói lợp</h3><div id="mt-ngoi" role="group" aria-label="Chọn ngói lợp"></div><p class="mt-ghi" id="mt-ngoi-ghi"></p></section>' +
+    '<section class="mt-the" id="mt-ngoi-the" hidden><h3>Ngói lợp</h3><div id="mt-ngoi" role="group" aria-label="Chọn ngói lợp"></div><p class="mt-ghi" id="mt-ngoi-ghi"></p></section><section class="mt-the" id="mt-gach-the"><h3 id="mt-gach-ten">Gạch</h3><input class="mt-tim" type="search" placeholder="Tìm mã, khổ (60x120), màu, vân…" aria-label="Tìm gạch"><div id="mt-gach"></div><button id="mt-them">Xem thêm mẫu</button></section>' +
+    '<section class="mt-the" id="mt-kieu-the"><h3>Kiểu lát sân</h3><div id="mt-kieu" role="group" aria-label="Kiểu lát sân"></div><p class="mt-ghi" id="mt-kieu-ghi"></p></section>' +
     '<section class="mt-the"><h3>Tạm tính</h3><div id="mt-tien"></div></section></div></div>';
   document.body.appendChild(el);
   $('.mt-x').onclick = dong;
   $('#mt-ds').onclick = function (e) { var b = e.target.closest('[data-c]'); if (b) chonCanh(b.dataset.c); };
   $('#mt-kieu').onclick = function (e) { var b = e.target.closest('[data-k]'); if (b && b.dataset.k !== kieuCua(canh)) doiKieu(b.dataset.k); };
-  $('#mt-vung').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; vung = b.dataset.v; hien = 24; veVung(); veGach(); };
+  $('#mt-vung').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; xemNgoi = b.dataset.v === 'ngoi'; if (!xemNgoi) vung = b.dataset.v; hien = 24; veNgoi(); veVung(); veGach(); };
   $('#mt-gach').onclick = function (e) { var b = e.target.closest('[data-ma]'); if (!b) return; datGach(b.dataset.ma || null); if (b.dataset.ma && O.demPhoi) O.demPhoi(O.theo[b.dataset.ma]); };
-  $('#mt-ngoi').onclick = function (e) { var b = e.target.closest('[data-n]'); if (!b) return; S.ngoi[canh.id] = b.dataset.n; ghi(S); veNgoi(); ve(); };
+  $('#mt-ngoi').onclick = function (e) { var b = e.target.closest('[data-n]'); if (!b) return; S.ngoi[canh.id] = b.dataset.n; ghi(S); veNgoi(); veVung(); ve(); };
   $('#mt-them').onclick = function () { hien += 24; veGach(); };
   $('.mt-tim').oninput = function (e) { tim = e.target.value; hien = 24; veGach(); };
   $('#mt-tien').oninput = function (e) { var i = e.target.closest('[data-m2]'); if (!i) return; var l = S.m2[khoaM2(canh)] = S.m2[khoaM2(canh)] || {}, n = parseFloat(i.value); if (isNaN(n)) delete l[i.dataset.m2]; else l[i.dataset.m2] = Math.max(0, n); ghi(S); clearTimeout(veTien.h); veTien.h = setTimeout(function () { var f = document.activeElement && document.activeElement.dataset.m2; veTien(); veVung(); if (f) { var x = $('[data-m2="' + f + '"]'); if (x) { x.focus(); var v = x.value; x.value = ''; x.value = v; } } }, 700); };

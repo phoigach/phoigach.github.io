@@ -127,6 +127,20 @@ const GOC = path.resolve(__dirname, '..');
     }
     await p.context().close();
   });
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': chọn ngói trong khung Vùng gạch', async () => {
+    const p = await mo('Chọn ngói', kho, true); await p.goto(may.url); await xong(p); await p.evaluate(() => document.querySelector('#phong [data-mt]').click()); await p.waitForSelector('#mt-ds [data-c]');
+    const ve = () => p.waitForFunction(() => document.querySelector('#mt .mt-dang').hidden && document.getElementById('mt-cv').dataset.xong), hinh = () => p.evaluate(() => document.getElementById('mt-cv').toDataURL('image/jpeg', 0.5));
+    for (const id of ['m16', 'm04']) {
+      await p.click('#mt-ds [data-c=' + id + ']'); await p.waitForTimeout(300); await ve(); const truoc = await hinh();
+      await p.click('#mt-vung [data-v=ngoi]'); await p.waitForSelector('#mt-ngoi [data-n]:nth-child(4)'); can(!(await p.isVisible('#mt-gach')), 'chọn ngói mà mẫu gạch vẫn hiện');
+      const mau = await p.$eval('#mt-ngoi [data-n]:nth-child(4) b', x => x.innerText); await p.click('#mt-ngoi [data-n]:nth-child(4)'); await p.waitForTimeout(300); await ve();
+      can((await p.innerText('#mt-vung [data-v=ngoi]')).includes(mau), 'ô Mái ngói không ghi mẫu vừa chọn'); can(await hinh() !== truoc, id + ': chọn ngói mà mái không đổi');
+      if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'ngoi-' + id + '-' + kho.viewport.width + '.png') });
+      await p.click('#mt-vung [data-v]'); can(await p.isVisible('#mt-gach') && !(await p.isVisible('#mt-ngoi')), 'bấm lại vùng gạch mà không về mẫu gạch');
+    }
+    await p.click('#mt-ds [data-c=m01]'); await p.waitForTimeout(300); can(!(await p.$('#mt-vung [data-v=ngoi]')), 'nhà không có mái ngói vẫn hiện ô ngói');
+    await p.context().close();
+  });
   // App cũ và app mới đều lấy tệp từ máy kiểm tra, trình duyệt vẫn thấy đúng hai địa chỉ thật
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': link cũ hỏng thì mời chuyển sang app mới, dữ liệu đi theo', async () => {
     const CU = 'https://phoigach.github.io/', MOI = 'https://phoigach.pages.dev/', p = await mo('Chuyển app', kho, false), c = p.context();
