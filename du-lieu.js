@@ -63,10 +63,17 @@ function gachMoi(ma, r) {
     congNang: r.van === 'VÂN_GỖ' && dai / rong >= 4 ? 'GẠCH_GỖ' : r.xuong === 'ceramic' ? 'ỐP_TƯỜNG' : 'ỐP_LÁT' };
   g.anh = [oMau(g)]; return g;
 }
+// Thuế GTGT đổi mức theo ngày (CAU_HINH.thue). Tính theo giờ Việt Nam, không theo múi giờ của máy
+function mocThue() { var c = window.CAU_HINH && CAU_HINH.thue; return c ? Date.parse(c.tu + 'T00:00:00+07:00') : Infinity; }
+function mucThue() { var c = window.CAU_HINH && CAU_HINH.thue; return c ? Date.now() >= mocThue() ? c.moi : c.cu : 0; }
+// gia đang gồm thuế mức cũ → giá theo mức thuế hôm nay. mucGoc: mức thuế đã nằm trong gia, nếu khác mức cũ
+function theoThue(gia, mucGoc) { var c = window.CAU_HINH && CAU_HINH.thue, m = mucThue(), g = mucGoc || (c ? c.cu : 0); return !gia || !m || m === g ? gia : Math.round(gia * (100 + m) / (100 + g) / 100) * 100; }
+// Tên cột giá trên Sheet có ghi mức thuế ("VAT 10%") thì theo mức đó, không ghi thì là mức cũ
+function mucCot(ten) { var m = /(\d+)\s*%/.exec(ten || ''); return m ? +m[1] : 0; }
 // goc: mọi mã app đã có ảnh. Trả { ds, an: mã đang ẩn, thieu: mã trên Sheet chưa đủ kích thước }, hoặc null khi nội dung Sheet không đọc được
 function ap(goc, t) {
   var h = t || [], theo = {}, ds = [], an = {}, thieu = {}, co = {}, n = 0, gon = function (x) { return (x || '').trim().replace(/\s+/g, '_'); };
-  var dau = (h[0] || []).map(function (x) { return x.trim().toLowerCase(); }), cV = dau.findIndex(function (x) { return /^(số )?viên ?\/ ?thùng/.test(x); });
+  var mucSheet = mucCot((h[0] || [])[1]), dau = (h[0] || []).map(function (x) { return x.trim().toLowerCase(); }), cV = dau.findIndex(function (x) { return /^(số )?viên ?\/ ?thùng/.test(x); });
   goc.forEach(function (g) { theo[g.ma] = g; });
   // Mẫu mới tự lấy từ web Đồng Tâm (g.shop, xem kiem-tra/cap-nhat-mau-moi.py): chưa có trên Sheet vẫn hiện, ghi "Chưa có giá".
   // Khi Yến thêm mã đó vào Sheet (đuôi -FP, -H+ có thể khác) thì theo Sheet.
@@ -80,7 +87,7 @@ function ap(goc, t) {
     var c = { rong: +r[2], dai: +r[3], men: gon(r[4]), mau: gon(r[5]), van: gon(r[6]), xuong: (r[7] || '').trim() };
     var s = shop[cat(ma)]; if (!theo[ma] && s && !co[s.ma]) { delete theo[s.ma]; s.ma = ma; theo[ma] = s; }
     var g = theo[ma] || THEM[ma] || (THEM[ma] = gachMoi(ma, c)); if (!g) { delete THEM[ma]; thieu[ma.toUpperCase()] = 1; return; }
-    g.gia = +String(r[1] || '').replace(/[^\d]/g, '') || 0; if (c.rong > 0) g.rong = c.rong; if (c.dai > 0) g.dai = c.dai;
+    g.gia = theoThue(+String(r[1] || '').replace(/[^\d]/g, '') || 0, mucSheet); if (c.rong > 0) g.rong = c.rong; if (c.dai > 0) g.dai = c.dai;
     if (r[4] !== undefined) g.men = c.men; if (r[5] !== undefined) g.mau = c.mau; if (r[6] !== undefined) g.van = c.van; if (c.xuong) g.xuong = c.xuong;
     if (cV >= 0 && +r[cV] > 0) g.vien = +r[cV];
     ds.push(g);
@@ -97,5 +104,5 @@ function tinhTrang() {
   if (TT.luc) return { cu: true, chu: 'Chưa lấy được bảng giá mới. Đang dùng giá lưu lúc ' + gio(TT.luc) + ', có thể đã cũ.' };
   return { cu: true, chu: 'Chưa lấy được bảng giá mới. ' + (TT.may ? 'Đang dùng giá lưu trong máy, không rõ ngày, có thể đã cũ.' : 'Các mã tạm ghi giá Liên hệ.') };
 }
-window.DuLieu = { moDau: moDau, ngaySap: ngaySap, hoiDap: function () { return hoiTk('dsHD').then(function (k) { return k && k.hd || null; }); }, dangTai: function () { return dangTai; }, hoi: hoi, ap: ap, nhanMoi: function (t) { TT.may = false; ghiLuc(t); }, tinhTrang: tinhTrang, moi: moi, nv: function () { return NV; } };
+window.DuLieu = { mucThue: mucThue, mocThue: mocThue, theoThue: theoThue, moDau: moDau, ngaySap: ngaySap, hoiDap: function () { return hoiTk('dsHD').then(function (k) { return k && k.hd || null; }); }, dangTai: function () { return dangTai; }, hoi: hoi, ap: ap, nhanMoi: function (t) { TT.may = false; ghiLuc(t); }, tinhTrang: tinhTrang, moi: moi, nv: function () { return NV; } };
 })();

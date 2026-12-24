@@ -13,6 +13,15 @@ Trang này để người khác (hoặc Yến sau này) giữ app chạy đượ
 | Bảng sale tháng mới | Sheet sale, dán đè trang đầu | Trang `Quyen`: ai xem giá C2, khách lẻ hay cả hai |
 | Tồn kho | File "Thông tin tồn kho" | Bé và màn Báo giá đọc lại sau tối đa 10 phút |
 
+## Thuế GTGT 10% từ 1/1/2027
+
+Giá trên Sheet `MaGach` và giá keo, ron, ngói (`phu-kien.json`) đang gồm thuế 8%. Từ 0 giờ ngày 1/1/2027 app và bé bot **tự** đổi sang giá gồm 10% (giá ÷ 1,08 × 1,10, làm tròn 100 đ), không phải sửa Sheet.
+
+- **Khi dán bảng giá mới của công ty đã gồm 10%:** đổi tên cột giá thành `Giá niêm yết VAT 10% (đ/m²)`. Có chữ "10%" thì app lấy đúng số trên Sheet (dán sớm trước 1/1 cũng được, app tự quy về giá 8% tới hết 31/12); quên đổi thì app cộng thuế thêm lần nữa.
+- Cột giá chỉ theo một mức thuế: đổi tên cột thì mọi dòng trong bảng phải là giá 10%.
+- Bảng sale không tự đổi: dán bảng tháng mới là dùng đúng số trong bảng. Báo giá đã lưu giữ nguyên giá lúc báo.
+- Mức thuế và ngày nằm ở dòng `thue` trong `cau-hinh.js`.
+
 ## Khi khách báo "app chưa có bản mới"
 
 App tự hỏi bản mới mỗi 30 phút và mỗi lần mở lại. Có bản mới thì hiện nút vàng **"Có bản mới, bấm để cập nhật"** ở đầu màn hình. Nếu vẫn không thấy: trên máy tính bấm Ctrl+Shift+R; trên điện thoại đóng hẳn app rồi mở lại.

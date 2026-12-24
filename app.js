@@ -1144,6 +1144,8 @@ function nhanGia(t) {
 }
 function layGia() { return DuLieu.moi() ? Promise.resolve(true) : DuLieu.dangTai() || DuLieu.hoi().then(nhanGia); }
 function thuGia() { var b = $('gia-cu').querySelector('button'); b.disabled = true; b.textContent = 'Đang lấy…'; return DuLieu.hoi().then(nhanGia).then(function (ok) { b.disabled = false; b.textContent = 'Lấy lại giá'; bao(ok ? 'Đã cập nhật giá mới.' : 'Vẫn chưa lấy được bảng giá. Kiểm tra mạng rồi thử lại.'); return ok; }); }
+// App đang mở lúc đổi mức thuế: lấy lại bảng giá để tính theo mức mới, không cần tắt mở app
+(function () { var con = DuLieu.mocThue() - Date.now(); if (con > 0 && con < 2e9) setTimeout(function () { DuLieu.hoi().then(nhanGia); }, con + 1000); })();
 var SHEET_TRE = null; // bảng giá về trong lúc app còn đang dựng
 DangNhap.cho().then(function (tk) {
   TK = tk; var cc = true; /* giao diện cao cấp cho mọi tài khoản */ document.documentElement.classList.toggle('cao-cap', cc); try { localStorage.setItem('pg_cc', cc ? '1' : ''); } catch (e) {}
