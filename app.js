@@ -949,7 +949,7 @@ function moMatTien(lai) {
             ds: function (v) { return DS.filter(function (g) { return g.anh && g.anh.length && (v === 'nen' || v === 'tam' || v === 'bac' ? /LÁT/.test(g.congNang || 'LÁT') : true); }); },
             chon: function (v, g) { chon(v, g); return dat(g, v === 'nen' ? 'nen' : 'tuong', null); }, dong: function () {},
             // "Đi vào nhà": từ sân mở cửa vào phòng khách 360° (gạch đang phối của phòng khách), rồi đi tiếp các phòng
-            vaoNha: function (xong) { phong = 'khach'; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; mo360({ xong: xong, tour: 1, raNgoai: function (xong) { var b = document.getElementById('mt-360'); if (!b) { xong(); throw 0; } xongRa = xong; b.click(); } }); }, ve360: rieng && phoi ? phoi.ve : null, gachV: rieng && phoi ? phoi.gach : null });
+            vaoNha: function (xong) { phong = 'khach'; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; mo360({ xong: xong, tour: 1, raNgoai: function (xong) { var b = document.getElementById('mt-360'); if (!b) { xong(); throw 0; } xongRa = xong; b.click(); } }); }, ve360: rieng && phoi ? phoi.ve : null, ngoi: rieng && phoi ? phoi.ngoi : null, gachV: rieng && phoi ? phoi.gach : null });
         }).catch(function () { bao('Chưa mở được xem 360°. Kiểm tra mạng rồi thử lại.'); });
       } });
   }).catch(function () { bao('Chưa mở được phần mặt tiền. Kiểm tra mạng rồi thử lại.'); });

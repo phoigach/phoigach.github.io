@@ -12,6 +12,7 @@ const tep = fs.readdirSync(AN), nguon = fs.readdirSync(GOC).filter(f => /\.(js|j
 [...nguon.matchAll(/ma: '([^']+)'/g)].forEach(m => { if (tep.some(f => f.startsWith(m[1] + '-'))) X.R[m[1]] = 1; });
 const can = new Set();
 Object.keys(X.R).forEach(m => { const t = X.tep360(m); t.dau.concat(t.dg + t.td + '.webp', t.net & 1 ? t.dg + 'phan2.webp' : [], t.net & 2 ? t.dg + 'sang2.webp' : []).forEach(u => can.add(u.slice(10))); });
+Object.keys(new Function('return ' + lay(/^var MAI_360.*$/m).replace(/^var MAI_360 = |;$/g, ''))()).forEach(m => can.add(m + '-ngoi.png')); // mặt nạ mái ngói
 const thieu = [...can].filter(f => !tep.includes(f)), thua = tep.filter(f => !can.has(f) && !nguon.includes('phong-360/' + f));
 console.log(Object.keys(X.R).length + ' phòng và nhà, cần ' + can.size + ' ảnh. Thừa ' + thua.length + ' ảnh, ' + (thua.reduce((t, f) => t + fs.statSync(AN + f).size, 0) / 1048576).toFixed(1) + ' MB' + (thua.length ? ':\n' + thua.join('\n') : '.'));
 if (process.argv[2] === 'xoa') { thua.forEach(f => fs.unlinkSync(AN + f)); console.log('Đã xoá ' + thua.length + ' ảnh.'); }

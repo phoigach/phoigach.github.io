@@ -387,5 +387,5 @@ function dienTichVung(canh, kieu) {
   return r;
 }
 
-window.MatTien = { chuan: chuan, ve: ve, ve360: ve360, dienTichVung: dienTichVung, vungCua: vungCua, matSan: matSan, KIEU: KIEU, H4: H4, ap: ap };
+window.MatTien = { toNgoi: toNgoi, chuan: chuan, ve: ve, ve360: ve360, dienTichVung: dienTichVung, vungCua: vungCua, matSan: matSan, KIEU: KIEU, H4: H4, ap: ap };
 })();

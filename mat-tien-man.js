@@ -141,11 +141,11 @@ function xem360() {
 }
 // 360° riêng của nhà mẫu: vẽ mặt gạch theo đúng cách đang phối (kiểu lát, mọi vùng), và đoạn link ghi lại cách phối đó
 function phoi360(c) {
-  return { ve: function (loai, P, s) { return MatTien.ve360(c, chonCua(c), kieuCua(c), P, loai, s); }, gach: function (v) { return chonCua(c)[v]; },
+  return { ve: function (loai, P, s) { return MatTien.ve360(c, chonCua(c), kieuCua(c), P, loai, s); }, gach: function (v) { return chonCua(c)[v]; }, ngoi: ngoiCua(c) ? { hex: ngoiCua(c).hex, ten: ngoiCua(c).ten, to: MatTien.toNgoi } : null,
     // Gạch lát ngoài nền sân chính và tường (gạch đậm phối, thảm, bậc...), để câu gửi khách ghi đủ mã
     coTuong: function () { return !!(vung360() || {}).tuong; },
-    kem: function () { var z = vung360() || {}, ch = chonCua(c); return vungCua(c).filter(function (v) { return v !== z.nen && v !== z.tuong && ch[v]; }).map(function (v) { return [tenVung(v), ch[v]]; }); },
-    link: function () { var ch = chonCua(c); return kieuCua(c) + '!' + Object.keys(ch).map(function (v) { return v + '~' + ch[v].ma.replace(/\+/g, 'c'); }).join('!'); } };
+    kem: function () { var z = vung360() || {}, ch = chonCua(c); return vungCua(c).filter(function (v) { return v !== z.nen && v !== z.tuong && ch[v]; }).map(function (v) { return [tenVung(v), ch[v]]; }).concat(ngoiCua(c) ? [['Ngói lợp', { ma: ngoiCua(c).ten.replace('Ngói lợp ', '') }]] : []); },
+    link: function () { var ch = chonCua(c); return kieuCua(c) + '!' + Object.keys(ch).map(function (v) { return v + '~' + ch[v].ma.replace(/\+/g, 'c'); }).join('!') + (ngoiCua(c) ? '!ngoi~' + ngoiCua(c).hex.slice(1).toUpperCase() : ''); } };
 }
 function veHet() { $('#mt-360').hidden = !vung360(); veAnhMau(); veKieu(); veNgoi(); veVung(); veGach(); veTien(); $('#mt-ten').textContent = canh.ten; ve(); }
 
