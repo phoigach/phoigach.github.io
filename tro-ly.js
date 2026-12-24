@@ -69,10 +69,13 @@ var HOI_DAP = [
   { id: 24, hoi: 'Xem thông số kỹ thuật của gạch?', tu: ['thong so', 'ky thuat', 'thong so ky thuat', 'chat lieu', 'xuong', 'do day', 'quy cach'],
     dap: 'Bạn gõ "thông số" kèm mã gạch, ví dụ "thông số 3060VAMCOTAY003". Mình trả lời loại gạch (porcelain hay ceramic), kích thước, bề mặt, men, màu, hoa văn, chống trượt, quy cách thùng, nơi nên dùng, mã gợi ý phối (lấy từ dongtamshop.com), kèm nút gửi hình thông số qua Zalo cho khách. Trên thẻ mã gạch cũng có nút "Thông số kỹ thuật".', lien: [23] },
   { id: 25, hoi: 'Ai tạo ra app này?', tu: ['ai tao', 'ai lam', 'ai viet', 'ai thiet ke', 'ai lap trinh', 'tac gia', 'nguoi tao', 'tao ra ban', 'tao ra em', 'tao app', 'lam app', 'cha de', 'me de'],
-    dap: 'Chị Hoàng Yến tạo ra em á.' }
+    dap: 'Chị Hoàng Yến tạo ra em á.' },
+  { id: 26, hoi: 'Xem kế hoạch sản xuất, lịch nhập kho?', tu: ['ke hoach san xuat', 'ke hoach', 'san xuat', 'lich nhap', 'nhap kho', 'khi nao co hang', 'bao gio co hang', 'chung nao ra hang', 'hang moi ve'],
+    dap: 'Bạn gõ mã gạch kèm "khi nào có hàng", ví dụ "8080ROME003 khi nào có hàng" hoặc "kế hoạch sản xuất 3060BINHAN001". Mình báo tồn kho hiện có, rồi kế hoạch sản xuất của nhà máy: số thùng và ngày dự kiến nhập kho. Mã chưa có trong app mà có trong kế hoạch mình cũng tra được. Lịch là dự kiến, có thể đổi theo nhà máy.' }
 ];
-var GOI_Y_DAU = [1, 4, 10, 15, 24, 19]; // Yến bỏ câu 16 (mua gạch, liên hệ) khỏi gợi ý đầu, thay bằng thông số kỹ thuật (23/12/2026)
-function goiDau() { return THEM.map(function (h) { return h.id; }).concat(GOI_Y_DAU).slice(0, 8); }
+var GOI_Y_DAU = [1, 4, 10, 15, 24, 26, 19]; // 26: kế hoạch sản xuất (Yến 24/12/2026)
+// Yến bỏ câu 16 (mua gạch, liên hệ) khỏi gợi ý đầu, thay bằng thông số kỹ thuật (23/12/2026)
+function goiDau() { return THEM.map(function (h) { return h.id; }).concat(GOI_Y_DAU).slice(0, 9); }
 
 function bo(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
 function khoa(h) { h.k = h.tu.map(bo).filter(Boolean).concat(bo(h.hoi).split(' ').filter(function (w) { return w.length > 3; })); }
