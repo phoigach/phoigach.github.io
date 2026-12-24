@@ -266,13 +266,15 @@ function goiKho(gui) {
 }
 // ===== Kế hoạch sản xuất và nhập kho (Yến 24/12/2026): trang KeHoachSX trong Sheet sale riêng tư, máy chủ chỉ trả cho người đã đăng nhập.
 // Mã ERP "418080CATANIA003-FP" = 2 số đầu (nhóm hàng) + mã gạch; "41DTD8080NAPOLEON004" có thêm DTD. So với mã app bỏ đuôi -H+.
-var KH = null, KH_MA = {}, KH_TEN = {};
+var KH = null, KH_MA = {}, KH_TEN = {}, KH_XONG = 0;
+// Câu có mã dạng 3060BINHAN001 mà app chưa có mã đó
+function maLa(cau) { var m = bo(cau).replace(/\s+(?=\d{3}\b)|(\d{4,6})\s+(?=[a-z])/g, '$1').match(/\b\d{4,6}[a-z]{3,}\d{3}\b/g) || []; return m.some(function (t) { return !dsGach().some(function (g) { return g.ma.replace(/-.*$/, '').toLowerCase() === t; }); }); }
 function layKH() {
   if (KH && Date.now() - KH.luc < 600000) return KH.cho;
   var m = KH = { luc: Date.now(), cho: goiKho({ keHoach: 1 }).then(function (k) {
     // Mã chỉ có trong kế hoạch (chưa có trong app, vd 3060BINHAN001): ghi nhớ để phần sửa lỗi gõ không đổi thành mã khác
     (k.kh || []).forEach(function (r) { var e = maERP(r[1]).toLowerCase(), t = e.match(/^\d{4,6}([a-z]+)/); KH_MA[e.replace(/-.*$/, '')] = 1; if (t) KH_TEN[t[1]] = 1; });
-    return k.kh || []; }) };
+    KH_XONG = 1; return k.kh || []; }) };
   m.cho.catch(function () { if (KH === m) KH = null; }); return m.cho;
 }
 function maGon(ma) { return String(ma || '').toUpperCase().replace(/\s+/g, '').replace(/-H\+?$|\+$/, ''); }
@@ -1159,8 +1161,11 @@ function dung() {
       cuon();
     }).catch(function () { cho.remove(); tin('Mình chưa mở được bảng thông số, bạn thử lại sau nha.'); });
   }
-  function hoi(cau, h) {
-    var chon = !!h, cauGoc = cau; daHoi = true; daNoiCuoi = false; if (giong) giong.im(); tin(cau, true); if (!chon) cau = suaGo(cau); h = h || tim(cau);
+  function hoi(cau, h, daIn) {
+    if (!daIn) { if (giong) giong.im(); tin(cau, true); }
+    // Mã chưa có trong app (vd 3060BINHAN001): đợi đọc xong kế hoạch sản xuất (tối đa 5 giây) để phần sửa lỗi gõ không đổi thành mã khác
+    if (!h && !KH_XONG && maLa(cau)) { Promise.race([layKH().catch(function () {}), new Promise(function (r) { setTimeout(r, 5000); })]).then(function () { KH_XONG = 1; hoi(cau, h, true); }); return; }
+    var chon = !!h, cauGoc = cau; daHoi = true; daNoiCuoi = false; if (!chon) cau = suaGo(cau); h = h || tim(cau);
     setTimeout(function () {
       if (!chon && laChaoCuoi(cau)) { daNoiCuoi = true; tin(CHAO_CUOI); cuon(); return; }
       if (!chon && traMa(cau)) { cuon(); return; }
