@@ -1,6 +1,10 @@
 // Sửa thông tin của bạn ở đây, không cần đụng tới file khác.
 var CAU_HINH = {
   ten: 'Phối Gạch',
+  // Địa chỉ dự phòng (chuyen-app.js). App ở phoigach.github.io có sẵn thanh vàng mời chuyển sang đây, mang theo dữ liệu trong máy.
+  // appMoiHien: 'hong' = ẩn, tự hiện khi link cũ không mở được mà link dự phòng mở được; 'luon' = mọi người luôn thấy; '' = tắt.
+  appMoi: 'https://phoigach.pages.dev/',
+  appMoiHien: 'hong',
   haoHut: 5,                 // % hao hụt cộng thêm khi lát thẳng
   // Google Sheet chứa mã gạch + giá niêm yết. Sheet là nguồn duy nhất: thêm dòng là app có thêm mã, xoá dòng hoặc ghi X ở cột Ẩn là mã không hiện.
   // Muốn mã mới tính được số thùng thì thêm cột "Viên/thùng" ở cuối bảng (không bắt buộc).

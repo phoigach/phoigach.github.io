@@ -27,7 +27,7 @@ const GOC = path.resolve(__dirname, '..');
     p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(may.url) && !/anh-gach-hd\//.test(r.url())) loi.push(ten + ': không có tệp ' + r.url().slice(may.url.length)); });
     return p;
   };
-  const viec = async (ten, f) => { const t = Date.now(); try { await f(); dat.push(ten + ' (' + ((Date.now() - t) / 1000).toFixed(1) + 's)'); } catch (e) { loi.push(ten + ': ' + String(e.message).split('\n')[0]); } };
+  const viec = async (ten, f) => { if (process.env.CHI && !ten.includes(process.env.CHI)) return; /* CHI='chuyển sang app' chạy riêng vài việc */ const t = Date.now(); try { await f(); dat.push(ten + ' (' + ((Date.now() - t) / 1000).toFixed(1) + 's)'); } catch (e) { loi.push(ten + ': ' + String(e.message).split('\n')[0]); } };
   const xong = p => p.waitForFunction(() => window.PG && document.getElementById('dang').hidden);
   const coHinh = (p, sel) => p.waitForFunction(s => { const c = [...document.querySelectorAll(s)].find(x => x.width > 100); if (!c) return false; const k = document.createElement('canvas'); k.width = k.height = 12; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 12, 12); const d = g.getImageData(0, 0, 12, 12).data, m = new Set(); for (let i = 0; i < d.length; i += 4) m.add(d[i] >> 4); return m.size > 3; }, sel);
   const can = (dk, chu) => { if (!dk) throw new Error(chu); };
@@ -85,6 +85,32 @@ const GOC = path.resolve(__dirname, '..');
     // Bấm trước khi phòng vẽ xong thì link không kèm ảnh: thử lại tới khi có link kèm ảnh
     let co = false; for (let i = 0; i < 8 && !co; i++) { await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('.x-link').click()); await p.waitForTimeout(1500); co = await p.evaluate(() => /workers\.dev\/x\/THU/.test((document.querySelector('#hop-link textarea') || {}).value || '')); }
     can(co, 'không tạo được link kèm ảnh'); await p.context().close();
+  });
+  // App cũ và app mới đều lấy tệp từ máy kiểm tra, trình duyệt vẫn thấy đúng hai địa chỉ thật
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': link cũ hỏng thì mời chuyển sang app mới, dữ liệu đi theo', async () => {
+    const CU = 'https://phoigach.github.io/', MOI = 'https://phoigach.pages.dev/', p = await mo('Chuyển app', kho, false), c = p.context();
+    for (const goc of [CU, MOI]) await c.route(goc + '**', async r => { const k = await fetch(may.url + r.request().url().slice(goc.length).split('#')[0]); await r.fulfill({ status: k.status, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: k.headers.get('content-type') || '', body: Buffer.from(await k.arrayBuffer()) }); });
+    await p.clock.install(); await p.goto(CU + 'icon-192.png'); await p.evaluate(() => {
+      const anh = 'data:image/jpeg;base64,' + 'A'.repeat(40000), g = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      g('pg_tk', { u: 'kiemtra', h: 'x', ten: 'Kiểm tra', quyen: 'quan-ly', sheet: 1, han: Date.now() + 864e5 }); g('pg_thich', ['3060DATANLA002', '6060VICTORIA005']);
+      g('pg_luu', Array.from({ length: 24 }, (_, i) => ({ p: 'khach', cach: 'sangam', b: { nen: ['3060DATANLA002', 'thang', i, 'cung'] }, m2: {}, tong: 0, anh })));
+      g('pg_duan', [{ id: 'a1', ten: 'Nhà <img src=x onerror=alert(1)> anh Minh', ngay: 5, b: { nen: ['3060DATANLA002', 'thang', 0, 'cung'], tuong: ['6060VICTORIA005', 'thang', 0, 'cung'] } }]);
+      g('pg_bg_kiemtra', [{ so: 'BG1', tao: 1, sua: 2, len: 1 }, { so: 'BG2', tao: 2, sua: 3, khach: { ten: 'Chưa gửi' }, dong: [] }]); g('pg_ton', { u: 'cũ', k: {} }); g('pg_tkq_kiemtra', { p: [1], b: {} });
+    });
+    
+    // Link cũ tốt: không mời. Mất mạng: không mời. Chỉ link cũ hỏng: mời. Chạy lại: tự ẩn. Hỏng tiếp: mời lại rồi bấm chuyển
+    let hong = '', soHoi = 0; await c.route(/\/sw\.js\?kt=/, r => { soHoi++; const cu = r.request().url().startsWith(CU); return (cu && hong) || hong === 'mang' ? (hong === '404' ? r.fulfill({ status: 404, body: '' }) : r.abort()) : r.fallback(); });
+    const qua = async (giay, n) => { for (let i = 0; i < n; i++) { const t = soHoi; await p.clock.fastForward(giay * 1000); for (let j = 0; j < 40 && soHoi === t; j++) await new Promise(ok => setTimeout(ok, 50)); await p.waitForTimeout(150); } }, co = () => p.locator('#ch-thanh').count();
+    await p.goto(CU); await xong(p); await qua(601, 1); can(!(await co()), 'link cũ còn tốt mà đã mời chuyển');
+    hong = 'mang'; await qua(601, 4); can(!(await co()), 'mất mạng mà lại mời chuyển');
+    hong = '404'; await qua(601, 1); can(!(await co()), 'mới hỏng một lần đã mời chuyển'); await qua(21, 3); can(await co(), 'link cũ hỏng mà không mời chuyển');
+    hong = ''; await qua(601, 1); can(!(await co()), 'link cũ chạy lại mà thanh vàng còn');
+    hong = 'dut'; await qua(601, 1); await qua(21, 3); await p.waitForSelector('#ch-thanh', { state: 'visible' }); if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'cu-' + kho.viewport.width + '.png') });
+    can(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'thanh chuyển làm tràn ngang');
+    await p.click('#ch-thanh'); await p.waitForURL(MOI); await p.waitForSelector('#ch-man h2'); await xong(p); if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'moi-' + kho.viewport.width + '.png') });
+    const k = await p.evaluate(() => { const d = x => JSON.parse(localStorage.getItem(x)); return { tk: (d('pg_tk') || {}).u, luu: d('pg_luu').length, thich: d('pg_thich').length, da: d('pg_duan')[0].ten, bg: d('pg_bg_kiemtra').map(x => x.so).join(), ton: (d('pg_ton') || {}).u === 'cũ', tkq: JSON.stringify(d('pg_tkq_kiemtra')), dc: location.href, thanh: !!document.getElementById('ch-thanh'), man: document.getElementById('ch-man').innerText }; });
+    can(k.tk === 'kiemtra' && k.luu === 24 && k.thich === 2 && k.bg === 'BG2' && !k.ton && !/"p":\[1/.test(k.tkq || '') && !/</.test(k.da) && k.dc === MOI && !k.thanh && /24 bộ phối đã lưu, 2 gạch yêu thích, 1 dự án/.test(k.man), 'dữ liệu sang không đúng: ' + JSON.stringify(k));
+    await c.close();
   });
   await b.close(); may.dong();
   console.log('Đạt:\n- ' + dat.join('\n- '));

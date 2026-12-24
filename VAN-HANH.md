@@ -17,6 +17,14 @@ Trang này để người khác (hoặc Yến sau này) giữ app chạy đượ
 
 App tự hỏi bản mới mỗi 30 phút và mỗi lần mở lại. Có bản mới thì hiện nút vàng **"Có bản mới, bấm để cập nhật"** ở đầu màn hình. Nếu vẫn không thấy: trên máy tính bấm Ctrl+Shift+R; trên điện thoại đóng hẳn app rồi mở lại.
 
+## Link dự phòng (phoigach.pages.dev)
+
+Link chính vẫn là phoigach.github.io. Khi link này hỏng, app đã cài vẫn mở được từ bản lưu trong máy và khoảng 1 phút sau tự hiện thanh vàng **"Chuyển ngay"**: bấm là mở link dự phòng, mang theo đăng nhập, gạch yêu thích, bộ phối, dự án, báo giá và phiếu giao chưa lên máy chủ. Link cũ chạy lại thì thanh vàng tự ẩn. Mã ở `chuyen-app.js`.
+
+- Muốn chuyển hẳn mọi người: `appMoiHien: 'luon'` trong `cau-hinh.js`. Muốn tắt: để trống.
+- Xem thử thanh vàng: mở https://phoigach.github.io/#thu-chuyen
+- Người chưa cài app và chưa từng mở link cũ thì phải tự gửi link dự phòng cho họ.
+
 ## Sửa code và đẩy lên web (trên laptop)
 
 1. Sửa tệp trong thư mục mã nguồn.
