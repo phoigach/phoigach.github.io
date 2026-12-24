@@ -71,6 +71,10 @@ const GOC = path.resolve(__dirname, '..');
     await viec(ten + ': bé bot trả lời câu trên Sheet và tồn kho', async () => {
       await p.evaluate(() => document.getElementById('tl-nut').click()); await p.waitForTimeout(500);
       await p.fill('#tl-o', 'xưởng mấy giờ mở cửa'); await p.press('#tl-o', 'Enter'); await p.waitForFunction(() => /7 giờ 30/.test(document.getElementById('tl-ds').innerText));
+      // Câu ngoài đề phải nói chưa có câu trả lời, không đáp bừa; câu trong đề vẫn trúng
+      await p.fill('#tl-o', 'hôm nay trời có mưa ko'); await p.press('#tl-o', 'Enter'); await p.waitForFunction(() => /chưa có sẵn câu trả lời/.test(document.getElementById('tl-ds').innerText));
+      const lac = await p.evaluate(() => [['chị ơi cho hỏi', 0], ['có bán sơn không', 0], ['mua gạch ở đâu', 16], ['app chậm quá', 20], ['không có mạng có dùng được không', 20], ['giao hàng không', 16]].filter(x => ((TroLy.tim(x[0]) || {}).id || 0) !== x[1]).map(x => x[0]));
+      if (lac.length) throw new Error('bé bot trả lời sai câu: ' + lac.join('; '));
       await p.fill('#tl-o', BA[0].ma + ' còn hàng không'); await p.press('#tl-o', 'Enter'); await p.waitForFunction(() => /còn hàng: 900 thùng/.test(document.getElementById('tl-ds').innerText));
     });
     await p.context().close();

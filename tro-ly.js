@@ -52,13 +52,13 @@ var HOI_DAP = [
     dap: '• Muốn được tư vấn: bấm "Gửi Zalo tư vấn". App lưu ảnh phối và chép sẵn nội dung, Zalo mở ra thì bạn dán vào khung chat, đính kèm ảnh rồi gửi.\n• Gửi cho người nhà, bạn bè: bấm "Chia sẻ Zalo", chọn người nhận rồi làm tương tự.\n• Gửi phòng xoay 360°: mở 360° rồi bấm "Gửi link 360°".', lien: [16, 4] },
   { id: 16, hoi: 'Mua gạch, liên hệ tư vấn ở đâu?', tu: ['mua', 'lien he', 'dai ly', 'cua hang', 'dia chi', 'so dien thoai', 'sdt', 'goi', 'tu van', 'giao hang', 'van chuyen', 'xem mau'],
     dap: 'Bạn {lh} để được tư vấn, báo giá và đặt hàng. Nên gửi kèm bộ phối (nút "Gửi Zalo tư vấn") để bên mình xem đúng mã bạn chọn.', zalo: 1, lien: [15, 9] },
-  { id: 17, hoi: 'Màu trên màn hình có giống gạch thật không?', tu: ['mau', 'giong that', 'khac that', 'sai mau', 'chinh xac', 'mau thuc'],
+  { id: 17, hoi: 'Màu trên màn hình có giống gạch thật không?', tu: ['mau', 'giong that', 'khac that', 'giong hinh', 'giong anh', 'gach that co giong', 'sai mau', 'chinh xac', 'mau thuc'],
     dap: 'Màu trên màn hình có thể khác gạch thật một chút, tuỳ độ sáng và loại màn hình. Bạn xem thêm "Ảnh thật của từng mã", và tốt nhất là xem mẫu gạch thật tại đại lý trước khi mua.', lien: [5, 16] },
   { id: 18, hoi: 'Gạch nào hợp phòng tắm, sân vườn?', tu: ['chong tron', 'chong truot', 'tron', 'phong tam', 'nha tam', 'san vuon', 'ngoai troi', 'hop', 'nen chon', 'loai gach'],
     dap: 'App đã lọc sẵn cho an toàn:\n• Nền phòng tắm: chỉ gợi ý gạch men mờ hoặc chống trượt, không dùng men bóng.\n• Sân vườn, lối đi: gạch chống trượt hoặc gạch dành cho sân.\n• Tường: gạch ốp tường, không đưa gạch chỉ dùng để lát nền lên tường.\nCần tư vấn kỹ hơn, bạn {lh}.', lien: [6, 16] },
   { id: 19, hoi: 'Cài app vào điện thoại thế nào?', tu: ['cai app', 'cai dat', 'tai app', 'man hinh chinh', 'iphone', 'android', 'dien thoai', 'may tinh', 'icon'],
     dap: '• Android (Chrome): bấm dấu ba chấm, chọn "Thêm vào màn hình chính".\n• iPhone (Safari): bấm nút Chia sẻ, chọn "Thêm vào MH chính".\n• Máy tính (Chrome, Edge): bấm biểu tượng cài đặt ở cuối thanh địa chỉ.\nHoặc bấm nút "Cài app" trên thanh menu.', lien: [20] },
-  { id: 20, hoi: 'Không có mạng có dùng được không?', tu: ['mat mang', 'khong co mang', 'offline', 'wifi', '4g', 'cham', 'load', 'tai lau', 'khong hien'],
+  { id: 20, hoi: 'Không có mạng có dùng được không?', tu: ['mat mang', 'khong co mang', 'offline', 'wifi', '4g', 'app cham', 'cham qua', 'bi cham', 'chay cham', 'mo cham', 'load', 'tai lau', 'khong hien'],
     dap: 'Phần lớn app vẫn mở được khi mất mạng, gạch và ảnh đã xem rồi thì máy giữ lại. Ảnh chưa xem lần nào, màn 360° và gửi link thì cần có mạng.\nNếu app chậm hoặc hiện lỗi, bạn tắt hẳn app rồi mở lại để lấy bản mới nhất.', lien: [19] },
   { id: 21, hoi: 'Quên mật khẩu, xin tài khoản thế nào?', tu: ['mat khau', 'quen', 'tai khoan', 'dang nhap', 'dang ky', 'pass', 'doi mat khau', 'dang xuat', 'thoat'],
     dap: 'Tài khoản do quản lý cấp. Quên mật khẩu hoặc muốn xin thêm tài khoản, bạn liên hệ người đã cấp tài khoản cho bạn để được hỗ trợ.', zalo: 1, lien: [16] },
@@ -74,7 +74,7 @@ var HOI_DAP = [
     dap: 'Bạn gõ mã gạch kèm "khi nào có hàng", ví dụ "8080ROME003 khi nào có hàng" hoặc "kế hoạch sản xuất 3060BINHAN001". Mình báo tồn kho hiện có, rồi kế hoạch sản xuất của nhà máy: số thùng và ngày dự kiến nhập kho. Mã chưa có trong app mà có trong kế hoạch mình cũng tra được. Lịch là dự kiến, có thể đổi theo nhà máy.' },
   { id: 27, hoi: 'Xem còn đủ hàng ngay trong báo giá?', tu: ['du hang khong', 'con du hang', 'ton trong bao gia', 'kiem hang bao gia', 'bao gia con hang', 'mau tuong tu', 'mau thay the', 'ma thay the'],
     dap: 'Trong Báo giá, dưới mỗi mã gạch có dòng tồn kho: đủ hàng, thiếu bao nhiêu m², hay hết hàng. Mã thiếu hoặc hết thì có hàng "Mẫu gần giống đủ hàng", bấm là đổi.\nDòng này chỉ nhân viên thấy, không in ra tờ gửi khách. Số lấy theo cột Khả dụng, có ghi ngày xuất SAP.', lien: [22, 26] },
-  { id: 28, hoi: 'Hẹn ngày gọi lại cho khách?', tu: ['hen goi', 'goi lai', 'ngay goi', 'nhac goi', 'hom nay can goi', 'cham soc khach', 'theo doi khach', 'lich su khach', 'khach cu'],
+  { id: 28, hoi: 'Hẹn ngày gọi lại cho khách?', tu: ['hen goi', 'goi lai', 'ngay goi', 'nhac goi', 'hom nay can goi', 'cham soc khach', 'theo doi khach', 'lich su khach', 'khach cu', 'khach hang cu'],
     dap: 'Vào Báo giá, mở thẻ Lịch sử, tìm khách rồi bấm "Hẹn, ghi cuộc gọi": ghi khách nói gì, chọn ngày hẹn gọi lại, bấm Lưu.\nTới ngày, thẻ Lịch sử hiện số khách cần gọi, bấm "Cần gọi hôm nay" để xem danh sách. Khách có nhiều báo giá thì có nút "Khách này" để xem hết.', lien: [22, 27] },
   { id: 29, hoi: 'Nên chọn gạch bóng hay gạch mờ?', tu: ['bong hay mo', 'mo hay bong', 'bong va mo', 'bong voi mo', 'gach bong hay', 'nen chon gach bong', 'nen lay gach mo', 'bong kinh hay', 'bong co tron'],
     dap: '• Gạch bóng: phản sáng, phòng trông rộng và sang, dễ lau. Dính nước thì trơn, hợp phòng khách, phòng ngủ, tường.\n• Gạch mờ: ít trơn hơn, ít lộ vệt nước, dấu tay. Hợp nền phòng tắm, bếp, ban công, sân.\nNhà có người lớn tuổi, trẻ nhỏ thì nên ưu tiên gạch mờ cho nền.', lien: [18, 17] },
@@ -94,7 +94,14 @@ var GOI_Y_DAU = [1, 4, 10, 15, 24, 26, 19]; // 26: kế hoạch sản xuất (Y�
 function goiDau() { return THEM.map(function (h) { return h.id; }).concat(GOI_Y_DAU).slice(0, 9); }
 
 function bo(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
-function khoa(h) { h.k = h.tu.map(bo).filter(Boolean).concat(bo(h.hoi).split(' ').filter(function (w) { return w.length > 3; })); }
+// Chữ lấy từ câu hỏi mẫu (h.y) chỉ để cộng điểm. Một mình chữ chung chung như "không" thì chưa đủ để trả lời, không thì hỏi "hôm nay trời có mưa không" bé cũng đáp chuyện mất mạng.
+var CHU_CHUNG = / (khong|nhieu|nhung|duoc|trong|tren|ngay|theo|khac|cach|kieu|dung|giong|gach|khach|hang|phong|that|thuc|hinh|chua|chon|nghia|tinh|lien|dien|khoan|the|nao|cho|xem|muon|minh|ban|cung|nhat|loai|nhu|voi|hoac|lam) /;
+function khoa(h) { h.k = h.tu.map(bo).filter(Boolean); h.y = bo(h.hoi).split(' ').filter(function (w) { return w.length > 3; }); }
+// Khách gõ có dấu thì từ khoá một chữ phải đúng nghĩa: "mưa" không phải "mua", "chị" không phải "chỉ"
+var KHAC_NGHIA = { mua: 'mưa mùa múa', chi: 'chị chí chì', gia: 'già giả', mau: 'máu', goi: 'gối gội gỏi', san: 'sẵn sẳn sản', tron: 'tròn trộn trốn', hop: 'họp', re: 'rể rễ rè', du: 'đủ dù đu', mac: 'mặc', vien: 'viện', cham: 'chăm chấm chậm' };
+function dungNghia(cau) {
+  return ' ' + String(cau || '').toLowerCase().normalize('NFC').split(/[\s,.;:!?()"'\/]+/).filter(function (w) { var x = KHAC_NGHIA[bo(w)]; return !x || x.normalize('NFC').split(' ').indexOf(w) < 0; }).map(bo).join(' ') + ' ';
+}
 HOI_DAP.forEach(khoa);
 // Câu hỏi thêm trên Google Sheet (trang HoiDap). Lưu lại trong máy để mất mạng vẫn dùng được.
 var LUU = 'pg_hoidap', THEM = [];
@@ -115,7 +122,7 @@ function nhan(ds) {
     var h = { id: 1000 + i, hoi: x[0].trim(), tu: (x[1] || '').split(/[,;\n]/), dap: x[2].trim(), dau: /x/i.test(x[3] || ''), lien: [] };
     khoa(h);
     var cu = HOI_DAP.filter(function (y) { return bo(y.hoi) === bo(h.hoi); })[0];
-    if (cu) { cu.dap = h.dap; cu.k = cu.k.concat(h.k); if (h.dau) THEM.push(cu); } else { HOI_DAP.unshift(h); if (h.dau) THEM.push(h); }
+    if (cu) { cu.dap = h.dap; cu.k = cu.k.concat(h.k); cu.y = cu.y.concat(h.y); if (h.dau) THEM.push(cu); } else { HOI_DAP.unshift(h); if (h.dau) THEM.push(h); }
   });
 }
 try { nhan(JSON.parse(localStorage.getItem(LUU))); } catch (e) {}
@@ -135,10 +142,15 @@ function napSheet() {
     }).catch(function () {});
 }
 function tim(cau) {
-  var c = ' ' + bo(cau) + ' ', tot = null, max = 0;
+  var c = ' ' + bo(cau) + ' ', c1 = dungNghia(cau), tot = null, max = 0;
   HOI_DAP.forEach(function (h) {
-    var d = 0;
-    h.k.forEach(function (k) { if (c.indexOf(' ' + k + ' ') >= 0) d += k.split(' ').length * 3 + k.length / 10; else if (k.length > 4 && c.indexOf(k) >= 0) d += 1; });
+    var d = 0, chac = false, rieng = 0;
+    h.k.concat(h.y).forEach(function (k, i) {
+      if ((k.indexOf(' ') < 0 ? c1 : c).indexOf(' ' + k + ' ') >= 0) { d += k.split(' ').length * 3 + k.length / 10; if (i < h.k.length) chac = true; else if (!CHU_CHUNG.test(' ' + k + ' ')) rieng++; }
+      else if (k.length > 4 && c.indexOf(k) >= 0) d += 1;
+    });
+    // Phải trúng từ khoá, hoặc 2 chữ riêng của câu hỏi mẫu (câu trên Sheet: 1 chữ), hoặc gõ y câu mẫu
+    if (!chac && rieng < (h.id >= 1000 ? 1 : 2) && bo(h.hoi) !== c.trim()) return;
     if (d > max) { max = d; tot = h; }
   });
   return max >= 3 ? tot : null;
