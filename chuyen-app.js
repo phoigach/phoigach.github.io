@@ -168,7 +168,15 @@ function nutDan() {
   }, 'ch-dan'));
 }
 
-if (laCu) return appCu();
+if (laCu) {
+  // Chờ đăng nhập xong mới biết tài khoản có được mời chuyển không
+  var goc = document.documentElement, xet = function () {
+    if (!goc.classList.contains('da-vao')) return false; var tk = doc('pg_tk') || {}, cho = CAU_HINH.appMoiCho || [];
+    if (!cho.length || cho.indexOf(tk.quyen) >= 0 || cho.indexOf(tk.u) >= 0) appCu(); return true;
+  };
+  if (!xet()) { var soi = new MutationObserver(function () { if (xet()) soi.disconnect(); }); soi.observe(goc, { attributes: true, attributeFilter: ['class'] }); }
+  return;
+}
 if (location.hash.indexOf('#' + DAU) === 0) {
   var goiDen = location.hash.slice(1 + DAU.length); history.replaceState(null, '', location.pathname); // xoá ngay khỏi thanh địa chỉ và lịch sử
   mo(goiDen).then(function (d) { nhan(d); location.reload(); }).catch(function (e) { console.error(e); manMoi({ loi: loiNhan(e) }); });
