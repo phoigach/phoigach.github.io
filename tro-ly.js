@@ -106,9 +106,10 @@ try { nhan(JSON.parse(localStorage.getItem(LUU))); } catch (e) {}
 var daNap = false;
 function napSheet() {
   if (daNap || !window.CAU_HINH || !CAU_HINH.sheet || !window.fetch) return; daNap = true;
-  fetch('https://docs.google.com/spreadsheets/d/' + CAU_HINH.sheet + '/gviz/tq?tqx=out:csv&sheet=HoiDap&t=' + Date.now())
-    .then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
-      var r = csv(t || '');
+  // Máy chủ tài khoản trả trang HoiDap cho người đã đăng nhập. Máy chủ bản cũ chưa có lệnh này thì đọc thẳng Sheet (chỉ được khi Sheet còn để ai có link xem được)
+  (window.DuLieu ? DuLieu.hoiDap() : Promise.resolve(null)).then(function (hd) {
+    return hd || fetch('https://docs.google.com/spreadsheets/d/' + CAU_HINH.sheet + '/gviz/tq?tqx=out:csv&sheet=HoiDap&t=' + Date.now()).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { return csv(t || ''); });
+  }).then(function (r) {
       // Chưa có trang HoiDap thì Google trả về trang đầu: chỉ nhận khi cột đầu đúng tiêu đề "Câu hỏi".
       if (!r.length || bo(r[0][0]).indexOf('cau hoi') !== 0) return;
       var ds = r.slice(1).map(function (x) { return x.slice(0, 4); });

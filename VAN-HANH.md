@@ -11,7 +11,7 @@ Trang này để người khác (hoặc Yến sau này) giữ app chạy đượ
 | Thêm câu hỏi cho bé bot | Sheet mã gạch, trang `HoiDap` | Cột: Câu hỏi, Từ khoá, Trả lời, Hiện đầu (X) |
 | Xem câu bé bot chưa hiểu | Sheet sale, trang `CauChuaHieu` | Mỗi tuần xem một lần, thêm câu trả lời vào `HoiDap`, ghi X ở cột cuối |
 | Bảng sale tháng mới | Sheet sale, dán đè trang đầu | Trang `Quyen`: ai xem giá C2, khách lẻ hay cả hai |
-| Tồn kho | File "Thông tin tồn kho" (chị Linh cập nhật) | Bé đọc lại sau tối đa 10 phút |
+| Tồn kho | File "Thông tin tồn kho" | Bé và màn Báo giá đọc lại sau tối đa 10 phút |
 
 ## Khi khách báo "app chưa có bản mới"
 
@@ -21,8 +21,8 @@ App tự hỏi bản mới mỗi 30 phút và mỗi lần mở lại. Có bản 
 
 1. Sửa tệp trong thư mục mã nguồn.
 2. Tăng số bản trong `sw.js` (dòng `var BAN = 'phoi-gach-…'`), không tăng thì khách giữ tệp cũ.
-3. Chạy kiểm tra: `python kiem-tra/truoc-khi-day.py`. Chỉ đẩy khi báo **ĐẠT**.
-4. Đẩy lên nhánh `main`. Sau 1 đến 3 phút web đổi.
+3. Commit, rồi chạy `python kiem-tra/len-web.py`. Lệnh này kiểm tra trên máy, đưa lên nhánh `thu` cho GitHub dùng thử app (báo giá, tồn kho, phiếu giao, bé bot, gửi link 360°), **đạt mới đưa lên `main`**. Hỏng thì web giữ nguyên bản cũ.
+4. Sau 1 đến 3 phút web đổi. Muốn thử mà chưa đưa lên web: `python kiem-tra/len-web.py thu`.
 
 Gom nhiều thay đổi vào một lần đẩy (1 đến 2 lần mỗi ngày) để khách ít phải cập nhật.
 

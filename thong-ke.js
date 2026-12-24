@@ -86,6 +86,11 @@ function tai() {
     K = k; var s = d.querySelector('select'); s.innerHTML = '<option value="">Tất cả</option>' + k.dsNV.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === nv ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join(''); ve();
   });
 }
+// Mã đang hiện trong app mà chưa có số viên/thùng: app không tính được số thùng và không so được tồn kho. Điền vào cột "Viên/thùng" của Sheet MaGach là mã tự rời danh sách
+function maThieuVien() {
+  var l = Object.keys(THEO).filter(function (m) { return !THEO[m].vien; }).sort(); if (!l.length) return '';
+  return '<section><details><summary>' + l.length + ' mã thiếu số viên/thùng</summary><p>Những mã này chưa tính được số thùng và chưa so được tồn kho. Điền số vào cột "Viên/thùng" của Sheet mã gạch.</p><p>' + l.map(esc).join(', ') + '</p></details></section>';
+}
 function o1(nhan, gt, phu) { return '<div class="tk-o"><span>' + nhan + '</span><b>' + gt + '</b><small>' + phu + '</small></div>'; }
 var TT = { chot: ['chot', '✓ Đã chốt'], mat: ['mat', '✕ Không chốt'], '': ['cho', '• Đang chờ'] };
 function ve() {
@@ -98,6 +103,7 @@ function ve() {
     }).join('') + '</tbody></table></div>' + (K.ma.length > 10 ? '<button data-them="1">' + (hienMa > 10 ? 'Thu gọn' : 'Xem thêm ' + (K.ma.length - 10) + ' mã') + '</button>' : '') : '<p class="tk-trong">Chưa có lượt phối nào trong thời gian này.</p>') + '</section>' +
     '<section><h3>Theo nhân viên</h3>' + (K.nv.length ? '<div class="tk-cuon"><table><thead><tr><th>Nhân viên</th><th class="r">Đã gửi</th><th class="r">Đã chốt</th><th class="r">Tỷ lệ chốt</th><th class="r">Giá trị chốt (đ)</th><th class="r">Lượt phối</th></tr></thead><tbody>' + K.nv.map(function (x) { return '<tr><td>' + esc(x[1]) + '</td><td class="r">' + so(x[3]) + '</td><td class="r">' + so(x[4]) + '</td><td class="r">' + phanTram(x[4], x[3]) + '</td><td class="r">' + so(x[6]) + '</td><td class="r">' + so(x[2]) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="tk-trong">Chưa có số liệu.</p>') + '</section>' +
     '<section><h3>Báo giá đã gửi</h3>' + (K.bg.length ? '<div class="tk-cuon"><table><thead><tr><th>Ngày gửi</th><th>Khách</th><th>Trạng thái</th><th class="r">Tổng tiền (đ)</th><th>Nhân viên</th><th>Số</th></tr></thead><tbody>' + K.bg.map(function (x) { var z = TT[x[5]] || TT['']; return '<tr><td>' + ngayVN(x[3]) + '</td><td class="tk-kh">' + esc(x[2]) + '</td><td><em class="' + z[0] + '">' + z[1] + '</em></td><td class="r">' + so(x[4]) + '</td><td>' + esc(ten[x[1]] || x[1]) + '</td><td>' + esc(x[0]) + '</td></tr>'; }).join('') + '</tbody></table></div>' + (t.gui > K.bg.length ? '<p class="tk-trong">Đang hiện ' + K.bg.length + ' báo giá mới nhất.</p>' : '') : '<p class="tk-trong">Chưa có báo giá nào được gửi trong thời gian này.</p>') + '</section>' +
+    maThieuVien() +
     '<p class="tk-chu">Báo giá tính là đã gửi khi nhân viên xuất ảnh, PDF hoặc Excel. Tỷ lệ chốt tính trên báo giá gửi trong thời gian đang chọn. Nhân viên chọn trạng thái chốt ở Báo giá, mục Lịch sử. Cùng một mã chọn lại trong 30 phút chỉ tính một lượt.' + (K.dau ? ' Lượt phối bắt đầu ghi từ ' + ngayVN(K.dau) + '.' : '') + '</p>';
 }
 window.ThongKe = { bat: bat, phoi: phoi, baoGia: baoGia, xoaBG: function (bg) { baoGia(bg, true); }, mo: mo, khoang: khoang, gui: gui };

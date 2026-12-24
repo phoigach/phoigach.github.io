@@ -4,11 +4,22 @@ const path = require('path'), { chromium } = require('playwright'), moMay = requ
 const GOC = path.resolve(__dirname, '..');
 (async () => {
   const may = await moMay(GOC), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
-  const loi = [], dat = [];
+  const loi = [], dat = [], daGui = [];
+  // Máy chủ giả: bảng giá (mọi mã 300.000 đ/m²), câu hỏi của bé bot, tồn kho (mã thứ nhất đủ hàng, mã thứ hai thiếu, mã thứ ba hết), kế hoạch sản xuất
+  const doc = f => JSON.parse(require('fs').readFileSync(path.join(GOC, f), 'utf8')), G = doc('gach.json').gach.concat(doc('anh-phoi.json').them || []), BA = G.filter(g => g.sap && g.vien && /^3060/.test(g.ma)).slice(0, 3);
+  const traLoi = t => {
+    let k = {}; try { k = JSON.parse(t) || {}; } catch (e) {} daGui.push(k);
+    if (k.lenh === 'dsMa') return { ok: true, nv: [], ma: [COT].concat(G.map(g => [g.ma, '300000', String(g.rong), String(g.dai), g.men || '', g.mau || '', g.van || '', g.xuong || '', '', ''])) };
+    if (k.lenh === 'dsHD') return { ok: true, hd: [['Câu hỏi', 'Từ khoá', 'Trả lời', 'Hiện đầu (X)'], ['Xưởng mở cửa mấy giờ?', 'may gio mo cua', 'Mở từ 7 giờ 30.', 'X']] };
+    if (k.keHoach) return { ok: true, kh: [] };
+    if (k.sale) return { ok: true, sale: null };
+    if (k.q) return { ok: true, at: new Date().toISOString(), dong: BA.slice(0, 2).filter(g => k.q.includes(String(g.sap))).map((g, i) => ['2300', 'Dota', String(g.sap), 'POR 300x600, ' + g.ma + ', AA', 'TG01', 'L01', 'TH', g === BA[0] ? 900 : 5]) };
+    return { ok: true, ten: 'Kiểm tra', quyen: 'quan-ly' };
+  };
   const mo = async (ten, kho, dangNhap) => {
     const c = await b.newContext(Object.assign({ serviceWorkers: 'block' }, kho));
     // Mọi địa chỉ ngoài app: trả lời giả, không gọi ra mạng
-    await c.route(u => !u.href.startsWith(may.url), r => /script\.google/.test(r.request().url()) ? r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: '{"ok":true,"ten":"Kiểm tra","quyen":"quan-ly"}' }) : r.abort());
+    await c.route(u => !u.href.startsWith(may.url), r => /script\.google/.test(r.request().url()) ? r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify(traLoi(r.request().postData())) }) : /workers\.dev\/up/.test(r.request().url()) ? r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, contentType: 'application/json', body: '{"id":"THU"}' }) : (/docs\.google/.test(r.request().url()) && loi.push(ten + ': app còn đọc thẳng Google Sheet, khoá chia sẻ là hỏng'), r.abort()));
     if (dangNhap) await c.addInitScript(() => localStorage.setItem('pg_tk', JSON.stringify({ u: 'kiemtra', h: 'x', ten: 'Kiểm tra', quyen: 'quan-ly', sheet: 1, han: Date.now() + 864e5 })));
     const p = await c.newPage(); p.setDefaultTimeout(30000);
     p.on('pageerror', e => loi.push(ten + ': lỗi mã ' + e.message));
@@ -21,6 +32,7 @@ const GOC = path.resolve(__dirname, '..');
   const coHinh = (p, sel) => p.waitForFunction(s => { const c = [...document.querySelectorAll(s)].find(x => x.width > 100); if (!c) return false; const k = document.createElement('canvas'); k.width = k.height = 12; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 12, 12); const d = g.getImageData(0, 0, 12, 12).data, m = new Set(); for (let i = 0; i < d.length; i += 4) m.add(d[i] >> 4); return m.size > 3; }, sel);
   const can = (dk, chu) => { if (!dk) throw new Error(chu); };
 
+  const COT = ['Mã gạch', 'Giá niêm yết', 'Rộng', 'Dài', 'Bề mặt', 'Màu', 'Vân', 'Xương', 'Ẩn khỏi app', 'Viên/thùng'];
   const dt = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, mt = { viewport: { width: 1366, height: 768 } };
   await viec('Chưa đăng nhập thì hiện màn đăng nhập', async () => { const p = await mo('Đăng nhập', mt, false); await p.goto(may.url); await p.waitForSelector('#f-vao', { state: 'visible' }); can(!(await p.evaluate(() => !!window.PG)), 'app mở khi chưa đăng nhập'); await p.context().close(); });
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) {
@@ -37,12 +49,42 @@ const GOC = path.resolve(__dirname, '..');
     });
     await viec(ten + ': mở màn Báo giá', async () => { await p.evaluate(() => document.getElementById('nut-bg').click()); await p.waitForFunction(() => /báo giá/i.test(document.body.innerText) && [...document.querySelectorAll('dialog[open],[role=dialog]')].some(d => d.getBoundingClientRect().height > 200)); });
     await viec(ten + ': quản lý mở được Thống kê', async () => { await p.evaluate(() => { document.querySelector('#bg .bg-x').click(); document.getElementById('nut-tk').click(); }); await p.waitForFunction(() => { const t = document.querySelector('#tk .tk-than'); return t && /thống kê|Tỷ lệ chốt/i.test(t.innerText); }); });
+    await viec(ten + ': Báo giá hiện đủ hàng, thiếu, hết hàng', async () => {
+      await p.evaluate(() => { document.querySelector('#tk .tk-x, #tk [aria-label="Đóng"]').click(); document.getElementById('nut-bg').click(); });
+      for (let n = await p.locator('#bg .bg-dong').count(); n > 1; n--) await p.evaluate(() => document.querySelector('#bg .bg-bo').click());
+      for (let i = 0; i < 3; i++) { const r = p.locator('#bg .bg-dong').nth(i); await r.locator('[data-f=ma]').fill(BA[i].ma); await r.locator('[data-f=ma]').blur(); await r.locator('[data-f=m2]').fill('60'); await p.evaluate(() => document.querySelector('#bg [data-them]').click()); }
+      await p.waitForFunction(() => { const k = [...document.querySelectorAll('#bg .bg-kho')].map(x => x.innerText); return /^Đủ hàng/.test(k[0]) && /^Thiếu/.test(k[1]) && /^Hết hàng/.test(k[2]); });
+      can(await p.evaluate(() => /300\.000 đ\/m²/.test(document.querySelector('#bg .tt').innerText)), 'giá từ máy chủ không vào báo giá');
+      can(!(await p.evaluate(() => /Đủ hàng|Hết hàng/.test(document.querySelector('#bg .bg-xem').innerText))), 'chữ tồn kho lọt vào tờ báo giá của khách');
+    });
+    await viec(ten + ': lưu báo giá, hẹn gọi lại', async () => {
+      await p.fill('#bg [data-k="khach.ten"]', 'Khách thử'); await p.fill('#bg [data-k="khach.sdt"]', '0900000000'); await p.click('#bg [data-luu]'); await p.waitForFunction(() => /Đã lưu/.test(document.querySelector('#bg footer .tb').innerText));
+      await p.click('#bg [data-tab=ls]'); await p.click('#bg [data-goi]'); await p.fill('#bg [data-nk]', 'đang so giá'); await p.click('#bg [data-sau="1"]'); await p.click('#bg [data-luugoi]');
+      await p.waitForFunction(() => /Hẹn gọi ngày mai/.test(document.querySelector('#bg .bg-ls').innerText)); await p.waitForTimeout(300);
+      can(daGui.some(k => k.lenh === 'luuBG' && k.bg.hen && k.bg.nk && k.bg.nk[0].chu === 'đang so giá'), 'ngày hẹn chưa gửi lên máy chủ');
+    });
+    await viec(ten + ': chuyển sang phiếu giao và lưu', async () => {
+      await p.click('#bg [data-lpgh]'); await p.waitForSelector('#pgh .mh'); can(await p.evaluate(() => document.querySelectorAll('#pgh .mh').length >= 3 && document.querySelector('#pgh [data-k="khach.ten"]').value === 'Khách thử'), 'phiếu giao không lấy đủ hàng hoặc tên khách');
+      await p.fill('#pgh [data-k="khach.diaChi"]', 'Tân An'); await p.click('#pgh [data-v=luu]'); for (let i = 0; i < 40 && !daGui.some(k => k.lenh === 'luuPG'); i++) await p.waitForTimeout(100); can(daGui.some(k => k.lenh === 'luuPG'), 'phiếu giao không gửi lên máy chủ: ' + await p.evaluate(() => document.querySelector('#pgh .tb').innerText));
+      await p.evaluate(() => { document.querySelector('#pgh .x').click(); const b = document.querySelector('#bg .bg-x'); if (b) b.click(); });
+    });
+    await viec(ten + ': bé bot trả lời câu trên Sheet và tồn kho', async () => {
+      await p.evaluate(() => document.getElementById('tl-nut').click()); await p.waitForTimeout(500);
+      await p.fill('#tl-o', 'xưởng mấy giờ mở cửa'); await p.press('#tl-o', 'Enter'); await p.waitForFunction(() => /7 giờ 30/.test(document.getElementById('tl-ds').innerText));
+      await p.fill('#tl-o', BA[0].ma + ' còn hàng không'); await p.press('#tl-o', 'Enter'); await p.waitForFunction(() => /còn hàng: 900 thùng/.test(document.getElementById('tl-ds').innerText));
+    });
     await p.context().close();
   }
   for (const [ten, link] of [['Link 360° phòng khách', 'khach-sangam.html#khach.sangam.'], ['Link 360° nhà mẫu', 'm12-sangam.html#m12.sangam.'], ['Link 360° nhà vườn', 'm16-sangam.html#m16.sangam.']]) await viec(ten, async () => {
     const p = await mo(ten, { viewport: { width: 800, height: 420 } }, false); await p.goto(may.url + 'xem/' + link + '3060DATANLA002_thang_0_cung.6060VICTORIA005_thang_0_cung'); await coHinh(p, '#x360 canvas');
     if (process.env.CHUP) { await p.waitForTimeout(9000); await p.screenshot({ path: path.join(process.env.CHUP, link.split('-')[0] + '.png') }); }
     await p.context().close();
+  });
+  await viec('Gửi link 360° từ trong app', async () => {
+    const p = await mo('Gửi link 360°', { viewport: { width: 800, height: 420 } }, true); await p.goto(may.url); await xong(p); await p.evaluate(() => document.getElementById('nut-360').click()); await p.waitForSelector('.x-link', { state: 'attached' });
+    // Bấm trước khi phòng vẽ xong thì link không kèm ảnh: thử lại tới khi có link kèm ảnh
+    let co = false; for (let i = 0; i < 8 && !co; i++) { await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('.x-link').click()); await p.waitForTimeout(1500); co = await p.evaluate(() => /workers\.dev\/x\/THU/.test((document.querySelector('#hop-link textarea') || {}).value || '')); }
+    can(co, 'không tạo được link kèm ảnh'); await p.context().close();
   });
   await b.close(); may.dong();
   console.log('Đạt:\n- ' + dat.join('\n- '));

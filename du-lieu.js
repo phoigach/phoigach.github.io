@@ -97,5 +97,5 @@ function tinhTrang() {
   if (TT.luc) return { cu: true, chu: 'Chưa lấy được bảng giá mới. Đang dùng giá lưu lúc ' + gio(TT.luc) + ', có thể đã cũ.' };
   return { cu: true, chu: 'Chưa lấy được bảng giá mới. ' + (TT.may ? 'Đang dùng giá lưu trong máy, không rõ ngày, có thể đã cũ.' : 'Các mã tạm ghi giá Liên hệ.') };
 }
-window.DuLieu = { moDau: moDau, ngaySap: ngaySap, dangTai: function () { return dangTai; }, hoi: hoi, ap: ap, nhanMoi: function (t) { TT.may = false; ghiLuc(t); }, tinhTrang: tinhTrang, moi: moi, nv: function () { return NV; } };
+window.DuLieu = { moDau: moDau, ngaySap: ngaySap, hoiDap: function () { return hoiTk('dsHD').then(function (k) { return k && k.hd || null; }); }, dangTai: function () { return dangTai; }, hoi: hoi, ap: ap, nhanMoi: function (t) { TT.may = false; ghiLuc(t); }, tinhTrang: tinhTrang, moi: moi, nv: function () { return NV; } };
 })();

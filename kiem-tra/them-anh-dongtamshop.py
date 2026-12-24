@@ -13,11 +13,18 @@ except Exception: pass
 UA = {'User-Agent': 'phoigach'}
 def tai(u, t=90): return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t).read()
 
-sheet = re.search(r"sheet: '([^']+)'", open('cau-hinh.js', encoding='utf-8').read()).group(1)
-rows = list(csv.reader(io.StringIO(tai('https://docs.google.com/spreadsheets/d/%s/gviz/tq?tqx=out:csv&sheet=MaGach' % sheet).decode('utf-8'))))[1:]
+# Sheet MaGach để riêng tư thì tải về máy trước: mở trang MaGach > Tệp > Tải xuống > CSV, rồi thêm tên tệp đó vào lệnh. Đừng chép tệp này vào thư mục mã nguồn (có giá)
+tep_csv = next((a for a in sys.argv[1:] if a.lower().endswith('.csv')), None)
+if tep_csv: chu = open(tep_csv, encoding='utf-8-sig').read()
+else:
+    sheet = re.search(r"sheet: '([^']+)'", open('cau-hinh.js', encoding='utf-8').read()).group(1)
+    try: chu = tai('https://docs.google.com/spreadsheets/d/%s/gviz/tq?tqx=out:csv&sheet=MaGach' % sheet).decode('utf-8')
+    except Exception: sys.exit('Không đọc được Sheet MaGach (đang để riêng tư). Tải trang MaGach về dạng CSV rồi chạy: python kiem-tra/them-anh-dongtamshop.py "đường dẫn tệp.csv"')
+    if not chu.startswith('"M'): sys.exit('Sheet MaGach đang để riêng tư. Tải trang MaGach về dạng CSV rồi thêm đường dẫn tệp vào lệnh.')
+rows = list(csv.reader(io.StringIO(chu)))[1:]
 G = json.load(open('gach.json', encoding='utf-8'))
 co = {re.sub(r'-.*$', '', g['ma']) for g in G['gach']}
-muon = set(a.upper() for a in sys.argv[1:])
+muon = set(a.upper() for a in sys.argv[1:] if a != tep_csv)
 can = []
 for r in rows:
     ma = (r[0] or '').strip(); goc = re.sub(r'-.*$', '', ma)
