@@ -260,13 +260,13 @@ Xem.prototype.latVe = function (loai, f, gb) {
     gl.uniform1i(self.U.nE, M.length); if (M.length) { gl.uniform4fv(self.U.eP, A); gl.uniform4fv(self.U.eQ, Q); gl.uniform4fv(self.U.eT, T); } self.ve();
   });
 };
-// Gạch sáng vân nhạt: ảnh chụp mặt gạch thường bị sáng quá, vân nhạt hơn viên thật. Trả về hệ số kéo đậm vân (1 = giữ nguyên, tối đa 2,4)
+// Gạch sáng vân nhạt: ảnh chụp mặt gạch thường bị sáng quá, vân nhạt hơn viên thật. Trả về hệ số kéo đậm vân (1 = giữ nguyên, tối đa 1,85 để vẫn giống viên gốc)
 function vanNhat(anh) {
   var n = 160, a = 0, s = 0; anh.forEach(function (im) {
     var d = doc(im, n, n), u = 0, b = 0, i, v; for (i = 0; i < d.length; i += 4) { v = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; u += v; b += v * v; }
     u /= n * n; a += u / anh.length; s += Math.sqrt(Math.max(0, b / n / n - u * u)) / anh.length;
   });
-  return a < 185 || s < 0.6 ? 1 : 1 + (Math.max(1, Math.min(2.4, 5 / s)) - 1) * Math.min(1, (a - 185) / 25);
+  return a < 185 || s < 0.6 ? 1 : 1 + (Math.max(1, Math.min(1.85, 3.8 / s)) - 1) * Math.min(1, (a - 185) / 25);
 }
 // Kéo vân của từng viên ra xa màu trung bình của chính viên đó: vân đậm lên, màu nền giữ nguyên. Lấy vân trên bản hơi mờ để không kéo theo hạt nhiễu của ảnh
 function keoVan(anh, k) {
