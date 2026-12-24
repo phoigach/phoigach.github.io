@@ -1,17 +1,19 @@
 (function () {
 'use strict';
 var $ = function (id) { return document.getElementById(id); };
+function beThay(el) { var r = el.getBoundingClientRect(), t = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).filter(function (x) { return !x.closest('.be-chi'); })[0]; return !!t && el.contains(t); }
 // Bé bot chỉ mục mới: bé ngồi trên góc phải nút, bong bóng lời bên dưới. Mỗi tài khoản thấy một lần cho mỗi khoá.
 // ids: id nút, hoặc danh sách id để thử lần lượt (nút nào đang hiện thì chỉ nút đó, ví dụ menu điện thoại).
-// Bấm vào bé, vào nút hoặc nút "Đã hiểu" là xong; tự ẩn sau 20 giây (lần sau mở app bé chỉ lại tới khi bấm).
+// Bấm vào bé, vào nút hoặc nút "Đã hiểu" là xong; tự ẩn sau 8 giây (lần sau mở app bé chỉ lại tới khi bấm).
+// Màn khác mở lên (Báo giá, Phiếu giao, 360°, bé trợ lý, hộp thoại) che nút đang chỉ thì bé ẩn ngay, không đè lên màn đó.
 function beChi(ids, khoa, loi) {
   var el = [].concat(ids).map($).find(function (e) { return e && e.offsetParent && e.getBoundingClientRect().width; });
-  if (!el || document.querySelector('.be-chi')) return;
+  if (!el || document.querySelector('.be-chi') || !beThay(el)) return;
   var u = ''; try { u = JSON.parse(localStorage.getItem('pg_tk')).u || ''; } catch (e) {}
   var k = 'pg_chi_' + khoa + '_' + u; if (localStorage.getItem(k)) return;
   if (!$('be-chi-css')) { var st = document.createElement('style'); st.id = 'be-chi-css'; st.textContent =
     '.be-chi{position:fixed;left:0;top:0;width:0;height:0;z-index:9000;pointer-events:none}.be-chi img{position:absolute;width:36px;height:auto;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));animation:be-chi-nhun 1.6s ease-in-out infinite}'
-    + '.be-chi p{position:absolute;margin:0;width:max-content;max-width:min(260px,80vw);padding:10px 14px 10px;border-radius:14px;background:var(--vang,#D7B57B);color:#14161a;font:600 13.5px/1.4 inherit;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:auto}'
+    + '.be-chi p{position:absolute;margin:0;width:max-content;max-width:min(220px,70vw);padding:8px 12px;border-radius:14px;background:var(--vang,#D7B57B);color:#14161a;font:600 13.5px/1.4 inherit;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:auto}'
     + '.be-chi p:before{content:"";position:absolute;top:-6px;left:var(--mui,24px);width:12px;height:12px;background:inherit;transform:rotate(45deg)}'
     + '.be-chi p button{display:block;margin:8px 0 0 auto;padding:4px 12px;border:0;border-radius:999px;background:#14161a;color:#F0D9A4;font:600 12px/1.4 inherit;cursor:pointer}'
     + '@keyframes be-chi-nhun{50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.be-chi img{animation:none}}';
@@ -26,8 +28,8 @@ function beChi(ids, khoa, loi) {
     var w = p.offsetWidth, x = Math.min(Math.max(8, r.left + r.width / 2 - 30), innerWidth - w - 8);
     p.style.left = x + 'px'; p.style.top = (r.bottom + 10) + 'px'; p.style.setProperty('--mui', Math.max(10, Math.min(w - 22, r.left + r.width / 2 - x - 6)) + 'px');
   };
-  var hen = setTimeout(function () { xong(true); }, 20000);
-  function xong(tam) { clearTimeout(hen); if (!tam) localStorage.setItem(k, '1'); d.remove(); removeEventListener('resize', dat); removeEventListener('scroll', dat, true); el.removeEventListener('click', bam); }
+  var hen = setTimeout(function () { xong(true); }, 8000), soi = setInterval(function () { if (!beThay(el)) xong(true); }, 250);
+  function xong(tam) { clearTimeout(hen); clearInterval(soi); if (!tam) localStorage.setItem(k, '1'); d.remove(); removeEventListener('resize', dat); removeEventListener('scroll', dat, true); el.removeEventListener('click', bam); }
   function bam() { xong(); }
   d.firstChild.onclick = function () { xong(); el.click(); }; ok.onclick = bam; el.addEventListener('click', bam);
   addEventListener('resize', dat); addEventListener('scroll', dat, true); dat();
@@ -919,7 +921,7 @@ function moBaoGia(ghiDe) {
   var tai = window.BaoGia ? Promise.resolve() : new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'bao-gia.js'; s.onload = ok; s.onerror = function () { s.remove(); loi(); }; document.head.appendChild(s); });
   layGia(); // giá đã lấy quá lâu thì hỏi lại Sheet, có giá mới là báo giá tự đổi
   tai.then(function () {
-    BaoGia.mo(Object.assign({ tk: TK, nv: nvBG(TK), ds: DS.filter(function (g) { return g.gia; }), tim: function (m) { return THEO[m] || null; }, timGan: tim, timDuoi: timDuoi, maAn: function (m) { return !!MA_AN[m] && !THEO[m]; }, maThieu: function (m) { return !!MA_THIEU[m]; }, thuGia: thuGia, tenSP: tenSP, anhPhoi: anhPhoi, anhTheoMa: anhTheoMa, phieuGiao: moPhieuGiao, thongKe: TK.quyen === 'quan-ly' ? moThongKe : null,
+    BaoGia.mo(Object.assign({ tk: TK, nv: nvBG(TK), ds: DS.filter(function (g) { return g.gia; }), tim: function (m) { return THEO[m] || null; }, timGan: tim, timDuoi: timDuoi, maAn: function (m) { return !!MA_AN[m] && !THEO[m]; }, maThieu: function (m) { return !!MA_THIEU[m]; }, thuGia: thuGia, tenSP: tenSP, tuongTu: function (g) { return tuongTu(g, function (x) { return x.gia && x.men === g.men && x.rong === g.rong && x.dai === g.dai; }, 12); }, anhPhoi: anhPhoi, anhTheoMa: anhTheoMa, phieuGiao: moPhieuGiao, thongKe: TK.quyen === 'quan-ly' ? moThongKe : null,
       dongPhoi: dongPhoiBG,
       phoi: function () { return { p: phong, b: nen1(BO[phong]), c: CACH[phong] || '', m2: M2[phong] || {} }; },
       moPhoi: function (s) { if (s && s.mt) return moMatTien(s.mt); if (!s || !VUNG[s.p]) return; phong = s.p; BO[phong] = mo1(s.b, phong, true); M2[phong] = s.m2 || {}; if (PHONG_CACH[s.c]) CACH[phong] = s.c; ghimBo(phong); cheDo = 'phong'; vung = 'nen'; doi(true); } }, ghiDe || {}));

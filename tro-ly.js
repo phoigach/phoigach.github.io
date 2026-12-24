@@ -1482,6 +1482,43 @@ function nhun(nut, k) {
   (function chao() { setTimeout(function () { if (!document.documentElement.classList.contains('da-vao')) return chao(); if (yen) return; moi_(3600); lop('vay', 1000); }, 1500); })();
   setTimeout(buoc, 6000);
 }
-window.TroLy = { soZalo: function () { var n = nvTk(); return n && n.so; }, tim: tim, HOI_DAP: HOI_DAP, khopTen: khopTen, suaGo: suaGo };
+// ===== Tồn kho cho màn Báo giá (bao-gia.js): cùng nguồn, cùng thứ tự kho với bé trợ lý =====
+// Lấy các dòng kho của nhiều mẫu trong một lượt gọi. Trả { theo: { mã app: [dòng] }, ngay: chữ ngày số liệu }
+function khoCua(ds) {
+  ds = ds.filter(Boolean); if (!ds.length) return Promise.resolve({ theo: {}, ngay: '' });
+  var nhom = []; for (var i = 0; i < ds.length; i += 20) nhom.push(ds.slice(i, i + 20)); // máy chủ nhận tối đa 20 mã mỗi lượt
+  return Promise.all(nhom.map(function (n) { return layTon(n.map(function (g) { return String(g.sap || g.ma.replace(/-.*$/, '')); }).sort()); })).then(function (ks) {
+    var theo = {}; ds.forEach(function (g) { theo[g.ma] = g.sap || /[A-Z]{2}/i.test(g.ma) ? [] : null; }); // mã chỉ có số (484, 25400): máy chủ không tìm theo tên được
+    ks.forEach(function (k) { (k.dong || []).forEach(function (r) {
+      if (hang(r) >= 99) return;
+      var ten = loai1(r) && tenGon(String(r[3]).split(',')[1]);
+      ds.forEach(function (g) { if (theo[g.ma] && (g.sap ? String(g.sap) === String(r[2]) : tenGon(g.ma) === ten)) theo[g.ma].push(r); }); // hai mã trong app có thể cùng là một mã SAP
+    }); });
+    return { theo: theo, ngay: chuNgaySap(ks[0]) };
+  });
+}
+// So tên khi mã trong app chưa có mã SAP: SAP viết 60120LANGBIANG002FP-H+, app viết 60120LANGBIANG002-FP-H+; gạch bông SAP thêm S ở cuối
+function tenGon(m) { return String(m || '').toUpperCase().replace(/\s+/g, '').replace(/-H\+$/, '').replace(/^(G[BK]\d+Q\d+)S$/, '$1').replace(/[^A-Z0-9]/g, ''); }
+function loai1(r) { var l = String(r[3]).split(',')[2]; return !l || l.replace(/[\s.]/g, '') === 'AA'; } // giá báo là giá loại 1, không tính hàng loại D
+// So một mẫu với số m² khách cần. tt: du (1 lô đủ), ghep (phải ghép lô), rai (đủ nhưng nằm nhiều kho), thieu, het, le (chưa nhập m², chỉ còn lô lẻ), con (chưa nhập m²), ro (không quy đổi được), la (không tra được)
+function xetKho(g, dong, m2) {
+  if (!dong) return { tt: 'la' };
+  if (!dong.length) return { tt: 'het' };
+  var dv = dong[0][6], ds = dong.filter(function (r) { return r[6] === dv; }).sort(sxLo), v1 = g.rong * g.dai / 1e6, mt = /^m2$/i.test(dv) ? 1 : dv === 'VIE' ? v1 : dv === 'TH' && g.vien ? g.vien * v1 : 0;
+  var k = { m2: mt ? tongLo(ds) * mt : 0, sl: tongLo(ds), dv: donVi(dv) }, viet = function (r) { return { kho: tenKho(r).replace(/^\S+ /, ''), tg: tgKho(r).replace(/^ · /, ''), lo: r[5] || '(trống)', m2: mt ? r[7] * mt : 0, sl: r[7] }; };
+  if (!mt) { k.tt = 'ro'; return k; }
+  if (!(m2 > 0)) { var ng = dv === 'VIE' ? CON_HANG * (g.vien || 1) : CON_HANG; k.tt = ds.some(function (r) { return r[7] >= ng; }) ? 'con' : 'le'; return k; }
+  var can = mt === 1 ? m2 : Math.ceil(m2 / mt - 1e-6), lo = chonLo(ds, can);
+  if (lo) { k.tt = lo.length === 1 ? 'du' : 'ghep'; k.lo = lo.map(viet); } else { k.tt = k.sl >= can ? 'rai' : 'thieu'; k.thieu = Math.max(0, (can - k.sl) * mt); }
+  return k;
+}
+// Đợt nhập kho dự kiến của một mẫu, câu ngắn cho dòng báo giá
+function lichNhap(g) {
+  return layKH().then(function (kh) { return dongKH(kh, [g.ma]).map(function (r) {
+    var n = ngayKH(r[4]), f = function (x) { return ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2); }, sl = soKH(r[3]);
+    return (n.length > 1 ? f(n[0]) + ' đến ' + f(n[1]) : n.length ? f(n[0]) : r[4]) + (sl ? ' (' + so(sl) + ' thùng)' : '');
+  }); });
+}
+window.TroLy = { kho: { cua: khoCua, xet: xetKho, nhap: lichNhap }, soZalo: function () { var n = nvTk(); return n && n.so; }, tim: tim, HOI_DAP: HOI_DAP, khopTen: khopTen, suaGo: suaGo };
 if (document.body) dung(); else document.addEventListener('DOMContentLoaded', dung);
 })();
