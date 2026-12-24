@@ -2,7 +2,7 @@
 // Nội thất, ánh sáng, phản chiếu dựng sẵn thành ảnh toàn cảnh (thư mục phong-360/); mặt gạch lát thật theo mm rồi chiếu bằng WebGL2.
 (function () {
 'use strict';
-var V = window.VePhong, NHE = V.NHE, DEU = 0.85, GIU_MAU = 0.2;
+var V = window.VePhong, NHE = V.NHE, DEU = 0.85;
 // MANH: máy tính, hoặc điện thoại đời mới (card hình nhận ảnh 8192, RAM từ 4 GB): cũng tải ảnh phòng và ảnh gạch nét sau khi phòng đã mở.
 // Chỉ giữ ảnh nhẹ khi khách tự bật tiết kiệm dữ liệu. Không tin số đo tốc độ mạng của trình duyệt: wifi tốt nhiều lúc vẫn bị báo "2g", phòng mờ hẳn.
 var MANG_IT = !!(navigator.connection && navigator.connection.saveData);
@@ -112,8 +112,8 @@ var MAU = '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;' +
   // gach: lấy mẫu mặt gạch t tại u. tZ là mảnh nét đúng cỡ ảnh gốc phủ lên chỗ khách đang phóng to (ô oZ của mặt l).
   'vec3 gach(sampler2D t,vec2 u,int l){vec3 a=texture(t,u).rgb,b=texture(t,u,1.6).rgb;vec2 z=(u-oZ.xy)*oZ.zw,e=min(z,1.-z);vec3 za=texture(tZ,z).rgb,zb=texture(tZ,z,1.6).rgb;float w=mZ==l?smoothstep(0.,.06,min(e.x,e.y)):0.;a=mix(a,za,w);b=mix(b,zb,w);' +
   ' return a+netNgoai*max(a-b,vec3(-.06));}' +
-  // s0, s1: trung bình ánh sáng trên sàn và tường, để màu gạch trong phòng sát màu gạch thật
-  'vec3 sang(vec3 s,vec3 m){float l=dot(m,vec3(.2126,.7152,.0722));return (1.+' + GIU_MAU + '*(m/l-1.))*pow(max(s,vec3(.004))/m,vec3(' + DEU + '));}' +
+  // s0, s1: trung bình ánh sáng trên sàn và tường. Ánh sáng chỉ làm gạch sáng tối, gần như không nhuộm màu, để màu gạch giống viên gốc (Yến báo lệch màu 24/12/2026)
+  'vec3 sang(vec3 s,vec3 m){vec3 k=pow(max(s,vec3(.004))/m,vec3(' + DEU + '));return mix(vec3(dot(k,vec3(.2126,.7152,.0722))),k,ngoai>.5?.5:.15);}' +
   'void main(){' +
   ' float cy=cos(nhin.x),sy=sin(nhin.x),cp=cos(nhin.y),sp=sin(nhin.y);vec3 f=vec3(sy*cp,sp,-cy*cp),r=vec3(cy,0.,sy),u=cross(r,f);' +
   // hk: 0 = nhìn thường, 1 = hành tinh nhỏ (chiếu nổi từ đỉnh cầu), dùng cho đoạn mở đầu
@@ -149,10 +149,10 @@ var MAU = '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;' +
   ' float nh=1.-smoothstep(.2,.95,b),x=1.-co,x2=x*x;vec2 ep=e+(M.rg-.5)*.0052*b*min(co,.8);float lo=mix(.15,4.6,nh),dv=.012*nh;' +
   ' vec3 P=(textureLod(tP,ep,lo).rgb*2.+textureLod(tP,ep+vec2(0.,dv),lo).rgb+textureLod(tP,ep-vec2(0.,dv),lo).rgb+textureLod(tP,ep-vec2(0.,2.2*dv),lo).rgb)/5.;' +
   // nhìn gần như thẳng xuống nền thì men bóng soi ít hơn nhìn xiên, vân gạch không bị mảng bóng mờ che
-  ' float F=mix(.05,laSan?.44:.23,b)+mix(.20,.60,b)*mix(x2*x2,x2*x,b);F*=smoothstep(0.,.10,b+.02);if(laSan)F*=mix(.4,1.,smoothstep(.12,.5,x));float lp=max(P.r,max(P.g,P.b));vec3 Q=P*P*(1.+2.2*smoothstep(.72,1.,lp));' +
+  ' float F=mix(.05,laSan?.44:.23,b)+mix(.20,.60,b)*mix(x2*x2,x2*x,b);F*=smoothstep(0.,.10,b+.02);if(laSan)F*=mix(.4,1.,smoothstep(.12,.5,x));float lp=max(P.r,max(P.g,P.b));P=mix(vec3(dot(P,vec3(.2126,.7152,.0722))),P,laSan?mix(.15,.85,smoothstep(.12,.5,x)):.35);vec3 Q=P*P*(1.+2.2*smoothstep(.72,1.,lp));' +
   ' g=max(g,0.);g=sqrt(g*g*(1.-F*.86)+Q*F*1.2);' +
   // đường cong sáng kiểu máy ảnh: chỗ sáng dịu dần, vân gạch trắng không bị cháy; ngoài trời nắng gắt thì ép sớm hơn
-  ' g*=ngoai>.5?vec3(1.):vec3(.945,.937,.926);float mx=max(g.r,max(g.g,g.b)),kn=ngoai>.5?.72:.86,kd=ngoai>.5?.25:.13;if(mx>kn){float z=kn+kd*(1.-exp(-(mx-kn)/(kd*1.25)));g*=z/mx;}' +
+  ' if(ngoai<.5)g*=.95;float mx=max(g.r,max(g.g,g.b)),kn=ngoai>.5?.72:.89,kd=ngoai>.5?.25:.105;if(mx>kn){float z=kn+kd*(1.-exp(-(mx-kn)/(kd*1.25)));g*=z/mx;}' +
   ' vec3 C=D.rgb+g*(1.-D.a);' +
   // quầng sáng quanh đèn, cửa sổ; tương phản và màu rất nhẹ như ảnh chụp; rắc hạt mịn để mảng màu phẳng không bị sọc
   ' C=1.-(1.-C)*(1.-fx.r*vec3(.30,.275,.24));C=mix(C,C*C*(3.-2.*C),.16-.12*ngoai);float L=dot(C,vec3(.2126,.7152,.0722));C=mix(vec3(L),C,1.06);' +
