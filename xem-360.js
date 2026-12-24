@@ -57,7 +57,7 @@ var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0,
       ['tuong', 3, 5.7, -8.4, -3.6, -0.5, 6.7], ['tuong', 3, 5.7, -3.6, 1.2, -0.5, 6.7], ['tuong', 3, 5.7, 1.2, 6.0, -0.5, 6.7], ['tuong', 3, 5.7, 6.0, 6.4, -0.5, 6.7]] },
   // m16: nhà vườn mái Thái sân rộng dựng 3D theo video mẫu, đứng giữa sân nhìn vào nhà; tấm thảm giữa sân, sảnh + bậc tam cấp, trụ cổng là mặt phụ
   // m16: mặt trước là chính ảnh phối (máy ảnh cao 2,9 m đứng trước cổng), hai bên và phía sau dựng nối tiếp; anhCao: nửa góc đứng của ảnh phối để mở ra đúng khung ảnh (24/12/2026)
-  m16: { ten: 'Nhà vườn mái Thái, sân rộng', R: [18.0, 8.0, 20.05], may: [9.0, 2.9, 14.2], nhin: [0, -0.135], ma: 'm16-anh2', phang: 0, anhCao: 0.439, nha: 1, san: [0, 20.05], tenT: 'Trụ cổng', them: { tam: 'Thảm giữa sân', bac: 'Bậc tam cấp' }, phu: 'Nền sân, thảm giữa sân, bậc tam cấp, trụ cổng',
+  m16: { ten: 'Nhà vườn mái Thái, sân rộng', R: [18.0, 8.0, 20.05], may: [9.0, 2.9, 14.2], nhin: [0, -0.135], ma: 'm16-anh4', phang: 0, anhCao: 0.439, nha: 1, san: [0, 20.05], tenT: 'Trụ cổng', them: { tam: 'Thảm giữa sân', bac: 'Bậc tam cấp' }, phu: 'Nền sân, thảm giữa sân, bậc tam cấp, trụ cổng',
     mat: [['tam', 1, 0.004, 6.694, 11.306, 2.36, 5.82], ['bac', 1, 0.458, 6.87, 11.13, 0, 0.82], ['bac', 1, 0.314, 6.78, 11.22, 0.82, 1.02], ['bac', 1, 0.159, 6.69, 11.31, 1.02, 1.24],
       ['bac', 2, 0.82, 6.87, 11.13, 0.314, 0.458], ['bac', 2, 1.02, 6.78, 11.22, 0.159, 0.314], ['bac', 2, 1.24, 6.69, 11.31, 0, 0.159],
       ['cot', 2, 10.3, 7.162, 7.701, 0, 2.226], ['cot', 2, 10.3, 10.305, 10.85, 0, 2.226], ['cot', 0, 7.701, 10.0, 10.3, 0, 2.226], ['cot', 0, 10.305, 10.0, 10.3, 0, 2.226]],
@@ -279,6 +279,14 @@ function keoVan(anh, k) {
     x.putImageData(I, 0, 0); m.width = m.height = 1; c.naturalWidth = w; c.naturalHeight = h; return c; // lát gạch xem naturalWidth, naturalHeight để biết ảnh đứng hay nằm
   });
 }
+// Thu ảnh gạch một lần về gần cỡ sẽ vẽ (gấp đôi) rồi mới lát: lát gần nghìn viên thẳng từ ảnh gốc 2000 điểm thì card màn hình bị treo, hình 3D bị ngắt (sân lớn)
+function vuaCo(anh, g, s) {
+  var can = Math.max(64, Math.ceil(Math.max(g.dai, g.rong) * s * 2)); return anh.map(function (im) {
+    var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, k = can / Math.max(w, h); if (!(k < 0.75)) return im;
+    var c = document.createElement('canvas'), x; c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
+    c.naturalWidth = c.width; c.naturalHeight = c.height; return c;
+  });
+}
 // Khách phóng to: vẽ riêng mảnh mặt lát đang nhìn thấy ở đúng độ nét của ảnh gạch gốc, đè lên mặt lát chung (mặt chung phải trải cả phòng nên mỗi viên chỉ được vài trăm điểm)
 Xem.prototype.boSoi = function (san) { if (this.oSoi && this.oSoi.san === san) { this.oSoi = null; this.gl.uniform1i(this.U.mZ, 0); } if (this.mat2) this.mat2[san] = null; };
 Xem.prototype.soi = function () {
@@ -311,7 +319,7 @@ function tyLe16(w, h, s) {
 }
 Xem.prototype.veMat = function (san, ds, anh, w, h, s) {
   s = tyLe16(w, h, s); var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
-  ds.forEach(function (p, i) { V.lat(x, s, { x: 0, y: p.y || 0, w: w, h: p.h || h }, p.z.g, anh[i], p.z, !san, 2); }); return c;
+  ds.forEach(function (p, i) { V.lat(x, s, { x: 0, y: p.y || 0, w: w, h: p.h || h }, p.z.g, vuaCo(anh[i], p.z.g, s), p.z, !san, 2); }); return c;
 };
 // Lát lại bằng ảnh nét khi khách dừng tay: máy tính tự làm sau khi phòng đã mở, điện thoại chỉ làm khi khách phóng to
 Xem.prototype.henNet = function () {
