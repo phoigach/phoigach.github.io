@@ -222,7 +222,8 @@ BoVe.prototype.xoay = function (goc) { var self = this, ma = this.phong; this.go
 function diemAnh(im, W, H) { var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H); return x.getImageData(0, 0, W, H).data; }
 // Cân bằng màu: ánh sáng trong phòng chỉ giữ phần sáng tối, không được làm gạch ngả màu hay tối đi so với mẫu thật.
 // Lấy trung bình ánh sáng trên phần gạch nhìn thấy của sàn và của tường, rồi quy về đúng màu mặt gạch.
-var GIU_MAU = 0.2, DEU = 0.85, DICH = 1;
+// Ánh sáng chỉ làm gạch sáng tối, gần như không nhuộm màu, để màu gạch giống viên gốc (cùng cách với cảnh 360°)
+var NHUOM = 0.15, DEU = 0.85, DICH = 1;
 // giua = [x0, x1] mét: tường sau chỉ đo phần này (mảng tivi), hai mảng bên tối hơn không kéo mảng giữa bị chói
 function canMau(S, Ph, D, W, H, q, giua) {
   var st = 2 / W, R = q.R, c = q.c, T = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], i, j, n, w, N;
@@ -247,8 +248,8 @@ function hinhSoi(im, W, H, b) {
 // Bảng tra: ánh sáng lưu trong ảnh (0..255) -> hệ số nhân màu gạch, riêng từng kênh màu
 function bangSang(n) {
   if (n[3] < 50) return [0, 1, 2].map(function () { return new Float32Array(256).map(function (_, i) { return i / 204; }); });
-  var m = [n[0] / n[3], n[1] / n[3], n[2] / n[3]], l = 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2];
-  return m.map(function (v) { var k = DICH * (1 + GIU_MAU * (v / l - 1)), r = new Float32Array(256); for (var i = 0; i < 256; i++) r[i] = k * Math.pow(Math.max(i, 1) / v, DEU); return r; });
+  var m = [n[0] / n[3], n[1] / n[3], n[2] / n[3]];
+  return m.map(function (v) { var k = DICH, r = new Float32Array(256); for (var i = 0; i < 256; i++) r[i] = k * Math.pow(Math.max(i, 1) / v, DEU); return r; });
 }
 // dan là hàm gọi khi xong: vẽ dần từng dải trong lúc rảnh để máy yếu không bị khựng; hình cũ giữ nguyên tới khi vẽ xong
 BoVe.prototype.dangVe = function () { return !!this.dan; };
@@ -294,10 +295,10 @@ BoVe.prototype.ve = function (W, H, dan) {
         if (!S) { var g = id === 0 ? 0.97 : id === 1 ? 0.99 : 0.93; cr *= g; cg *= g; cb *= g; bo = 0; }
       } else if (id === 4) { cr = 246; cg = 246; cb = 244; }
       if (S) { // ảnh "sang" lưu ánh sáng chia 1,25 để giữ được chỗ sáng hơn trắng
-        var sg = CAN[id ? 1 : 0]; cr *= sg[0][S[o]]; cg *= sg[1][S[o + 1]]; cb *= sg[2][S[o + 2]];
+        var sg = CAN[id ? 1 : 0], a0 = sg[0][S[o]], a1 = sg[1][S[o + 1]], a2 = sg[2][S[o + 2]], al0 = (0.2126 * a0 + 0.7152 * a1 + 0.0722 * a2) * (1 - NHUOM); cr *= al0 + a0 * NHUOM; cg *= al0 + a1 * NHUOM; cb *= al0 + a2 * NHUOM;
         // hình soi trộn theo độ sáng thật như mắt nhìn: nhìn xiên soi rõ hơn, gạch đậm thấy rõ hơn gạch sáng
-        if (bo) { var So = id ? So1 : So0, o3 = o / 4 * 3; cr = Math.sqrt(cr * cr * (1 - bo) + So[o3] * bo); cg = Math.sqrt(cg * cg * (1 - bo) + So[o3 + 1] * bo); cb = Math.sqrt(cb * cb * (1 - bo) + So[o3 + 2] * bo); }
-        cr *= 0.965; cg *= 0.957; cb *= 0.946;
+        if (bo) { var So = id ? So1 : So0, o3 = o / 4 * 3; var sm = id ? 0.35 : 0.5, sl = (0.2126 * So[o3] + 0.7152 * So[o3 + 1] + 0.0722 * So[o3 + 2]) * (1 - sm); cr = Math.sqrt(cr * cr * (1 - bo) + (sl + So[o3] * sm) * bo); cg = Math.sqrt(cg * cg * (1 - bo) + (sl + So[o3 + 1] * sm) * bo); cb = Math.sqrt(cb * cb * (1 - bo) + (sl + So[o3 + 2] * sm) * bo); }
+        cr *= 0.965; cg *= 0.965; cb *= 0.965;
         var mx = Math.max(cr, cg, cb); if (mx > 204) { var nen = (204 + 47 * (1 - Math.exp((204 - mx) / 59))) / mx; cr *= nen; cg *= nen; cb *= nen; } // chỗ sáng dịu dần như máy ảnh, vân và ron không bị cháy trắng
         if (cr < 0) cr = 0; if (cg < 0) cg = 0; if (cb < 0) cb = 0;
       }
