@@ -17,6 +17,10 @@ Trang này để người khác (hoặc Yến sau này) giữ app chạy đượ
 
 App tự hỏi bản mới mỗi 30 phút và mỗi lần mở lại. Có bản mới thì hiện nút vàng **"Có bản mới, bấm để cập nhật"** ở đầu màn hình. Nếu vẫn không thấy: trên máy tính bấm Ctrl+Shift+R; trên điện thoại đóng hẳn app rồi mở lại.
 
+## Chuyển mọi người sang app mới (phoigach.pages.dev)
+
+App cũ (phoigach.github.io) hiện thanh vàng **"Chuyển ngay"**: bấm là mở app mới, mang theo đăng nhập, gạch yêu thích, bộ phối, dự án, báo giá và phiếu giao chưa lên máy chủ. Mã ở `chuyen-app.js`. Muốn tắt thanh vàng: để trống `appMoi` trong `cau-hinh.js`. Link 360° đã gửi khách trên địa chỉ cũ vẫn chạy.
+
 ## Sửa code và đẩy lên web (trên laptop)
 
 1. Sửa tệp trong thư mục mã nguồn.
