@@ -15,7 +15,7 @@ var DOI_TEP_360 = { 'khach-sangam360': 'khach-sangam360d', 'bep-sangam360': 'bep
 // DO_MOI_360: phòng có cảnh ngoài cửa sổ mới, chỉ lớp đồ đạc đổi (tệp -do2, -do2-nho)
 var DO_MOI_360 = { 'm03-anh2': 1, 'm04-anh3': 1, 'm05-anh2': 1, 'm06-anh2': 1, 'm07-anh2': 1, 'm09-anh2': 1, 'm12-anh3': 1, 'm13-anh2': 1, 'bep-heritage360': 1, 'bep-indochine360': 1, 'bep-luxury360': 1, 'bep-marblekim360': 1, 'bep-modern360': 1, 'bep-scandinavian360': 1, 'bep-tancodien360': 1, 'khach-heritage360': 3, 'khach-indochine360': 3, 'khach-luxury360': 3, 'khach-marblekim360': 3, 'khach-modern360': 2, 'khach-scandinavian360': 2, 'khach-tancodien360': 3, 'ngu-heritage360': 3, 'ngu-indochine360': 3, 'ngu-luxury360': 3, 'ngu-marblekim360': 3, 'ngu-modern360': 3, 'ngu-sangam360': 2, 'ngu-scandinavian360': 3, 'ngu-tancodien360': 3, 'tam-sangam360': 1 };
 // NET_360: lớp dựng lại nét hơn. 1 = phản chiếu (tệp -phan2, -phan2-nho), 2 = ánh sáng trên gạch (tệp -sang2, chỉ máy tính tải)
-var NET_360 = { 'khach-trong360': 3, 'ngu-trong360': 3, 'bep-trong360': 3, 'tam-trong360': 3, 'bep-heritage360': 3, 'bep-indochine360': 3, 'bep-luxury360': 3, 'bep-marblekim360': 3, 'bep-modern360': 3, 'bep-sangam360b': 3, 'bep-scandinavian360': 3, 'bep-tancodien360': 3, 'khach-heritage360': 3, 'khach-indochine360': 3, 'khach-luxury360': 3, 'khach-marblekim360': 3, 'khach-modern360': 3, 'khach-sangam360d': 3, 'khach-scandinavian360': 3, 'khach-tancodien360': 3, 'ngu-heritage360': 3, 'ngu-indochine360': 3, 'ngu-luxury360': 3, 'ngu-marblekim360': 3, 'ngu-modern360': 3, 'ngu-sangam360': 3, 'ngu-scandinavian360': 3, 'ngu-tancodien360': 3, 'tam-heritage360': 3, 'tam-indochine360': 3, 'tam-luxury360': 3, 'tam-marblekim360': 3, 'tam-modern360': 3, 'tam-sangam360': 3, 'tam-scandinavian360': 3, 'tam-tancodien360': 3 };
+var NET_360 = { 'canho-jega360': 3, 'nhago-jega360': 3, 'khach-trong360': 3, 'ngu-trong360': 3, 'bep-trong360': 3, 'tam-trong360': 3, 'bep-heritage360': 3, 'bep-indochine360': 3, 'bep-luxury360': 3, 'bep-marblekim360': 3, 'bep-modern360': 3, 'bep-sangam360b': 3, 'bep-scandinavian360': 3, 'bep-tancodien360': 3, 'khach-heritage360': 3, 'khach-indochine360': 3, 'khach-luxury360': 3, 'khach-marblekim360': 3, 'khach-modern360': 3, 'khach-sangam360d': 3, 'khach-scandinavian360': 3, 'khach-tancodien360': 3, 'ngu-heritage360': 3, 'ngu-indochine360': 3, 'ngu-luxury360': 3, 'ngu-marblekim360': 3, 'ngu-modern360': 3, 'ngu-sangam360': 3, 'ngu-scandinavian360': 3, 'ngu-tancodien360': 3, 'tam-heritage360': 3, 'tam-indochine360': 3, 'tam-luxury360': 3, 'tam-marblekim360': 3, 'tam-modern360': 3, 'tam-sangam360': 3, 'tam-scandinavian360': 3, 'tam-tancodien360': 3 };
 // TRONG: đang xem phòng trống (nút Bỏ nội thất), giữ khi chuyển phòng; CO_TRONG: phòng đã có bản trống
 var TRONG = false, CO_TRONG = { khach: 1, ngu: 1, bep: 1, tam: 1, wc: 1 };
 var CACH_360 = ['sangam', 'marblekim', 'heritage', 'luxury', 'modern', 'scandinavian', 'indochine', 'tancodien'], PHONG_360 = {
@@ -24,8 +24,11 @@ var CACH_360 = ['sangam', 'marblekim', 'heritage', 'luxury', 'modern', 'scandina
   bep: { ten: 'Phòng bếp', R: [4.2, 2.7, 3.9], may: [2.75, 1.45, 2.45], nhin: [-0.35, -0.1] },
   tam: { ten: 'Phòng tắm', R: [2.8, 2.6, 3.2], may: [1.5, 1.45, 2.0], nhin: [-0.1, -0.1] },
   wc: { ten: 'WC nhỏ', R: [1.4, 2.6, 2.2], may: [0.7, 1.45, 1.15], nhin: [0, -0.15], cua: 'tam' },
-  // rong: phòng khách + bếp ăn liền nhau còn trống (ảnh 360° thiết kế JEGA của Yến, 23/12/2026), chỉ mở từ "Dự án của tôi", không nằm trong hàng chuyển phòng
-  rong: { ten: 'Phòng khách + bếp ăn', R: [4.117, 2.817, 9.967], may: [1.733, 1.04, 8.667], nhin: [0, -0.12], ma: 'rong-jega360', rieng: 1 } };
+  // rong: phòng khách + bếp ăn liền nhau còn trống (ảnh 360° thiết kế JEGA của Yến, 23/12/2026), chỉ mở từ "Tạo Dự Án Riêng", không nằm trong hàng chuyển phòng
+  rong: { ten: 'Phòng khách + bếp ăn', R: [4.117, 2.817, 9.967], may: [1.733, 1.04, 8.667], nhin: [0, -0.12], ma: 'rong-jega360', rieng: 1 },
+  // canho, nhago: hai căn mẫu JEGA có nội thất (24/12/2026), chỉ mở từ "Tạo Dự Án Riêng". vach: tường không nằm trên vỏ hộp phòng [trục, vị trí, từ, đến] (mét)
+  canho: { ten: 'Căn hộ hiện đại', R: [8.138, 2.79, 12.028], may: [5.425, 1.55, 6.355], nhin: [0, -0.16], ma: 'canho-jega360', rieng: 1, vach: [[0, 3.281, 5.882, 12.028]] },
+  nhago: { ten: 'Phòng khách ấm cúng', R: [8.099, 3.058, 5.732], may: [6.785, 1.475, 5.068], nhin: [-0.25, -0.12], ma: 'nhago-jega360', rieng: 1, vach: [[0, 4.457, 0, 3.519], [2, 3.519, 0, 4.457], [0, 4.457, 4.527, 5.732]] } };
 // Sân trước nhà (mở từ màn Mặt tiền & sân vườn): nền sân + tường mặt tiền, không nằm trong hàng chuyển phòng
 var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0, 1.5, 5.2], nhin: [0, -0.12], ma: 'san-capbon368' },
   pho: { ten: 'Mặt tiền nhà phố', R: [6.0, 12.0, 14.0], may: [3.0, 1.6, 5.0], nhin: [0, 0.2], ma: 'pho-3tang360' },
@@ -107,15 +110,15 @@ function sanPhang(P) { return P.sanPh != null ? P.sanPh : ANH360(P) && P.phang !
 function ANH360(P) { return /-anh\d*$/.test(P.ma || ''); }
 var DINH = '#version 300 es\nin vec2 p;out vec2 q;void main(){q=p;gl_Position=vec4(p,0.,1.);}';
 var MAU = '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;' +
-  'uniform sampler2D tS,tP,tD,tN,tT,tE,tMN,tMT,tB,tZ;uniform vec4 oZ;uniform int mZ;uniform float gio,coM;uniform vec3 R,c,s0,s1;uniform vec4 nhin;uniform vec2 bo,mp;uniform float tl,hk,netNgoai,sanPh,ngoai;uniform int nE;uniform vec4 eP[16],eQ[16],eT[16];' +
+  'uniform sampler2D tS,tP,tD,tN,tT,tE,tMN,tMT,tB,tZ;uniform vec4 oZ;uniform int mZ;uniform float gio,coM,vachE;uniform vec3 R,c,s0,s1;uniform vec4 nhin;uniform vec2 bo,mp;uniform float tl,hk,netNgoai,sanPh,ngoai;uniform int nE;uniform vec4 eP[16],eQ[16],eT[16];' +
   // lấy mẫu cong (Catmull-Rom, 5 điểm) cho lớp đồ đạc: phóng to mép vẫn mượt và nét, không bị bậc thang
   'vec4 cong(sampler2D t,vec2 e){vec2 z=vec2(textureSize(t,0)),p=e*z,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,m=(c+w2/w)/z,a=(c-1.)/z,b=(c+2.)/z;' +
   ' vec4 k=textureLod(t,m,0.);float g0=w.x*w0.y,g1=w0.x*w.y,g2=w.x*w.y,g3=w3.x*w.y,g4=w.x*w3.y;vec4 r=textureLod(t,vec2(m.x,a.y),0.)*g0+textureLod(t,vec2(a.x,m.y),0.)*g1+k*g2+textureLod(t,vec2(b.x,m.y),0.)*g3+textureLod(t,vec2(m.x,b.y),0.)*g4;return clamp(r/(g0+g1+g2+g3+g4),0.,1.);}' +
   // gach: lấy mẫu mặt gạch t tại u. tZ là mảnh nét đúng cỡ ảnh gốc phủ lên chỗ khách đang phóng to (ô oZ của mặt l).
-  'vec3 gach(sampler2D t,vec2 u,int l){vec3 a=texture(t,u).rgb,b=texture(t,u,1.6).rgb;vec2 z=(u-oZ.xy)*oZ.zw,e=min(z,1.-z);vec3 za=texture(tZ,z).rgb,zb=texture(tZ,z,1.6).rgb;float w=mZ==l?smoothstep(0.,.06,min(e.x,e.y)):0.;a=mix(a,za,w);b=mix(b,zb,w);' +
-  ' return a+netNgoai*max(a-b,vec3(-.06));}' +
+  'vec3 gach(sampler2D t,vec2 u,int l){vec3 a=texture(t,u,-.5).rgb,b=texture(t,u,1.4).rgb,c4=texture(t,u,3.4).rgb;vec2 z=(u-oZ.xy)*oZ.zw,e=min(z,1.-z);vec3 za=texture(tZ,z).rgb,zb=texture(tZ,z,1.6).rgb;float w=mZ==l?smoothstep(0.,.06,min(e.x,e.y)):0.;a=mix(a,za,w);b=mix(b,zb,w);' +
+  ' return a+netNgoai*(clamp(a-b,-.12,.14)+.3*clamp(b-c4,-.1,.1));}' +
   // s0, s1: trung bình ánh sáng trên sàn và tường. Ánh sáng chỉ làm gạch sáng tối, gần như không nhuộm màu, để màu gạch giống viên gốc (Yến báo lệch màu 24/12/2026)
-  'vec3 sang(vec3 s,vec3 m){vec3 k=pow(max(s,vec3(.004))/m,vec3(' + DEU + '));return mix(vec3(dot(k,vec3(.2126,.7152,.0722))),k,ngoai>.5?.5:.15);}' +
+  'vec3 sang(vec3 s,vec3 m){vec3 k=pow(max(s,vec3(.004))/m,vec3(' + DEU + '));float l=dot(k,vec3(.2126,.7152,.0722)),lech=(max(k.r,max(k.g,k.b))-min(k.r,min(k.g,k.b)))/max(l,.05);return mix(vec3(l),k,ngoai>.5?.5:mix(.15,.8,smoothstep(.14,.42,lech)));}' +
   'void main(){' +
   ' float cy=cos(nhin.x),sy=sin(nhin.x),cp=cos(nhin.y),sp=sin(nhin.y);vec3 f=vec3(sy*cp,sp,-cy*cp),r=vec3(cy,0.,sy),u=cross(r,f);' +
   // hk: 0 = nhìn thường, 1 = hành tinh nhỏ (chiếu nổi từ đỉnh cầu), dùng cho đoạn mở đầu
@@ -143,24 +146,23 @@ var MAU = '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;' +
   // ph: độ phủ ở mép mặt phụ, mép mờ dần trong 1 điểm ảnh nên không răng cưa (thảm giữa sân, bậc)
   // ax 3: mặt trụ tròn bán kính k quanh chỗ đứng (mặt tiền trong ảnh 360° chụp sẵn), a = độ dài cung tính từ hướng chính diện
   '  if(ax==3){float rr=max(length(d.xz),1e-4);t=eP[i].y/rr;a=atan(d.x,-d.z)*eP[i].y;bb=(c+d*t).y;float r2=rr*rr;gx2=vec2(eP[i].y*(d.x*dX.z-d.z*dX.x)/r2,t*(dX.y-d.y*dot(d.xz,dX.xz)/r2));gy2=vec2(eP[i].y*(d.x*dY.z-d.z*dY.x)/r2,t*(dY.y-d.y*dot(d.xz,dY.xz)/r2));}else{float dd=dM[ax];if(abs(dd)<1e-5)dd=1e-5;t=(eP[i].y-c[ax])/dd;vec3 p=c+dM*t;a=p[ax==0?2:0];bb=p[ax==1?2:1];vec3 qx=t*(mX-dM*mX[ax]/dd),qy=t*(mY-dM*mY[ax]/dd);gx2=vec2(qx[ax==0?2:0],qx[ax==1?2:1]);gy2=vec2(qy[ax==0?2:0],qy[ax==1?2:1]);}float fb=(bb-eQ[i].x)/(eQ[i].y-eQ[i].x);vec2 v=eT[i].xy+vec2((a-eP[i].z)/(eP[i].w-eP[i].z),ax==1?fb:1.-fb)*eT[i].zw,kt=vec2(eT[i].z/(eP[i].w-eP[i].z),(ax==1?1.:-1.)*eT[i].w/(eQ[i].y-eQ[i].x)),vx=gx2*kt,vy=gy2*kt;float fa=max(length(vec2(gx2.x,gy2.x)),1e-5),fh=max(length(vec2(gx2.y,gy2.y)),1e-5),ph=min(min(a-eP[i].z,eP[i].w-a)/fa,min(bb-eQ[i].x,eQ[i].y-bb)/fh)+1.;if(chiNen||t<=0.||t>=min(te,ax==3?tr:tm))continue;' +
-  '  if(ph<=0.)continue;v=clamp(v,eT[i].xy,eT[i].xy+eT[i].zw);vec3 gp=textureGrad(tE,v,vx,vy).rgb;if(ph<1.){g=mix(g,gp,ph);if(ph<.5)continue;}else{te=t;g=gp;}' +
-  '  bool nm=ax==1;m=nm?s0:s1;co=ax==3?length(n.xz):abs(normalize(dM)[ax]);b=eQ[i].z;M=vec4(.5,.5,b,1.);}' +
+  '  if(ph<=0.)continue;v=clamp(v,eT[i].xy,eT[i].xy+eT[i].zw);vec3 gp;if(vachE>.5){gp=textureGrad(tT,v,vx*.7,vy*.7).rgb;vec3 g3=textureGrad(tT,v,vx*2.6,vy*2.6).rgb;gp+=netNgoai*(clamp(gp-g3,-.12,.14)+.3*clamp(g3-textureGrad(tT,v,vx*10.,vy*10.).rgb,-.1,.1));}else gp=textureGrad(tE,v,vx,vy).rgb;if(ph<1.){g=mix(g,gp,ph);if(ph<.5)continue;}else{te=t;g=gp;}' +
+  '  bool nm=ax==1;m=nm?s0:s1;co=ax==3?length(n.xz):abs(normalize(dM)[ax]);b=eQ[i].z;M=vec4(.5,.5,b,1.);if(vachE>.5&&coM>.5){M=textureGrad(tMT,v,vx,vy);b=M.b;}}' +
   // cây lá lay nhẹ, mặt nước ngoài cửa gợn: chỉ dời chỗ lấy ảnh vài phần nghìn, khung cửa và đồ đạc đứng yên
   ' vec3 fx=textureLod(tB,e,0.).rgb;vec2 ed=e;if(gio>0.){float pha=e.x*95.+e.y*60.;ed+=fx.g*vec2(sin(gio*1.3+pha)+.5*sin(gio*2.9+pha*2.3),.35*sin(gio*1.7+pha*1.4))*.00055;ed+=fx.b*vec2(sin(gio*1.6+e.y*900.+e.x*160.),.5*sin(gio*2.1+e.x*420.+e.y*700.))*.00036;}' +
-  ' vec3 S=textureLod(tS,e,0.).rgb;float ld=log2(max(length(dFdx(n)),length(dFdy(n)))*float(textureSize(tD,0).x)/6.2832+1e-6);vec4 D=ld>.15?textureLod(tD,ed,ld*.8):cong(tD,ed);vec4 Dm=textureLod(tD,ed,1.8+max(ld,0.));D.rgb=clamp(D.rgb+.32*(D.rgb-Dm.rgb/max(Dm.a,.01))*smoothstep(.9,1.,D.a)*smoothstep(.5,1.,Dm.a),0.,1.);' +
-  ' g*=sang(S,m);' +
+  ' vec3 S=textureLod(tS,e,0.).rgb;float ld=log2(max(length(dFdx(n)),length(dFdy(n)))*float(textureSize(tD,0).x)/6.2832+1e-6);vec4 D=ld>.15?textureLod(tD,ed,ld*.8):cong(tD,ed);vec4 Dm=textureLod(tD,ed,1.8+max(ld,0.));vec4 D5=textureLod(tD,ed,4.4+max(ld,0.));float dd=smoothstep(.9,1.,D.a);vec3 m1=Dm.rgb/max(Dm.a,.01),m5=D5.rgb/max(D5.a,.01);D.rgb=clamp(D.rgb+dd*(.5*clamp(D.rgb-m1,-.2,.2)*smoothstep(.5,1.,Dm.a)+.16*clamp(m1-m5,-.25,.25)*smoothstep(.6,1.,D5.a)),0.,1.);' +
   // Phản chiếu theo từng loại men. b = độ bóng của viên (0..1; ron = 0). Men bóng soi rõ như gương mờ, men mờ chỉ ửng sáng, nhoè dài theo chiều đứng.
   // M.rg: mỗi viên nghiêng khác nhau một chút như thợ lát thật, nên hình soi bị lệch nhẹ ở đường ron.
-  ' float nh=1.-smoothstep(.2,.95,b),x=1.-co,x2=x*x;vec2 ep=e+(M.rg-.5)*.0052*b*min(co,.8);float lo=mix(.15,4.6,nh),dv=.012*nh;' +
-  ' vec3 P=(textureLod(tP,ep,lo).rgb*2.+textureLod(tP,ep+vec2(0.,dv),lo).rgb+textureLod(tP,ep-vec2(0.,dv),lo).rgb+textureLod(tP,ep-vec2(0.,2.2*dv),lo).rgb)/5.;' +
+  ' vec3 gm=g;g*=sang(S,m);float nh=1.-smoothstep(.2,.95,b),x=1.-co,x2=x*x;vec2 ep=e+(M.rg-.5)*.0052*b*min(co,.8);float lo=mix(.15,5.2,nh),dv=.012*nh,dh=.007*nh;' +
+  ' vec3 P=(textureLod(tP,ep,lo).rgb*2.+textureLod(tP,ep+vec2(dh,dv),lo).rgb+textureLod(tP,ep+vec2(-dh,-dv),lo).rgb+textureLod(tP,ep+vec2(dh*.6,-2.2*dv),lo).rgb)/5.;' +
   // nhìn gần như thẳng xuống nền thì men bóng soi ít hơn nhìn xiên, vân gạch không bị mảng bóng mờ che
-  ' float F=mix(.05,laSan?.44:.23,b)+mix(.20,.60,b)*mix(x2*x2,x2*x,b);F*=smoothstep(0.,.10,b+.02);if(laSan)F*=mix(.4,1.,smoothstep(.12,.5,x));float lp=max(P.r,max(P.g,P.b));P=mix(vec3(dot(P,vec3(.2126,.7152,.0722))),P,laSan?mix(.15,.85,smoothstep(.12,.5,x)):.35);vec3 Q=P*P*(1.+2.2*smoothstep(.72,1.,lp));' +
-  ' g=max(g,0.);g=sqrt(g*g*(1.-F*.86)+Q*F*1.2);' +
+  ' float F=mix(.05,laSan?.44:.23,b)+mix(.20,.60,b)*mix(x2*x2,x2*x,b);F*=smoothstep(0.,.10,b+.02);if(laSan)F*=mix(.4,1.,smoothstep(.12,.5,x));float lp=max(P.r,max(P.g,P.b));float Pd=smoothstep(.2,.5,(lp-min(P.r,min(P.g,P.b)))/max(lp,.05));P=mix(vec3(dot(P,vec3(.2126,.7152,.0722))),P,max(laSan?mix(.15,.85,smoothstep(.12,.5,x)):.35,.8*Pd));vec3 Q=P*P*(1.+2.2*smoothstep(.72,1.,lp));' +
+  ' float hat=dot(gm-(laSan?texture(tN,us,2.2).rgb:gm),vec3(.2126,.7152,.0722));F*=clamp(1.+(1.-b)*7.*hat,.35,2.2);g=max(g,0.);g=sqrt(g*g*(1.-F*.86)+Q*F*1.2);' +
   // đường cong sáng kiểu máy ảnh: chỗ sáng dịu dần, vân gạch trắng không bị cháy; ngoài trời nắng gắt thì ép sớm hơn
   ' if(ngoai<.5)g*=.95;float mx=max(g.r,max(g.g,g.b)),kn=ngoai>.5?.72:.89,kd=ngoai>.5?.25:.105;if(mx>kn){float z=kn+kd*(1.-exp(-(mx-kn)/(kd*1.25)));g*=z/mx;}' +
   ' vec3 C=D.rgb+g*(1.-D.a);' +
   // quầng sáng quanh đèn, cửa sổ; tương phản và màu rất nhẹ như ảnh chụp; rắc hạt mịn để mảng màu phẳng không bị sọc
-  ' C=1.-(1.-C)*(1.-fx.r*vec3(.30,.275,.24));C=mix(C,C*C*(3.-2.*C),.16-.12*ngoai);float L=dot(C,vec3(.2126,.7152,.0722));C=mix(vec3(L),C,1.06);' +
+  ' C=1.-(1.-C)*(1.-fx.r*vec3(.30,.275,.24));C=mix(C,C*C*(3.-2.*C),.16-.12*ngoai+(ngoai>.5?0.:.2*D.a));if(ngoai<.5)C=max(C-.01*D.a*(1.-C)*(1.-C),0.);float L=dot(C,vec3(.2126,.7152,.0722));C=mix(vec3(L),C,1.06);' +
   ' C+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;o=vec4(C,1.);}';
 
 function El(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; }
@@ -175,10 +177,16 @@ function Xem(P, cv) {
   this.P = P; this.cv = cv; this.gl = gl; this.yaw = P.nhin[0]; this.pit = P.nhin[1]; this.mo = P.mo0 || (P.laNgoai ? 0.68 : ANH360(P) ? 0.54 : 1); this.dauGoc = ANH360(P) && P.phang !== 0; this.dauDoc = !P.mo0 && !P.laNgoai && !ANH360(P); this.U = {}; this.tyLe = 1;
   var ct = gl.createProgram(); gl.attachShader(ct, maGl(gl, gl.VERTEX_SHADER, DINH)); gl.attachShader(ct, maGl(gl, gl.FRAGMENT_SHADER, MAU)); gl.linkProgram(ct); if (!gl.getProgramParameter(ct, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(ct)); gl.useProgram(ct);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); var a = gl.getAttribLocation(ct, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  var self = this; ['R', 'c', 's0', 's1', 'nhin', 'bo', 'mp', 'tl', 'hk', 'sanPh', 'ngoai', 'gio', 'coM', 'nE', 'eP', 'eQ', 'eT', 'netNgoai', 'oZ', 'mZ'].forEach(function (k) { self.U[k] = gl.getUniformLocation(ct, k); });
+  var self = this; ['R', 'c', 's0', 's1', 'nhin', 'bo', 'mp', 'tl', 'hk', 'sanPh', 'ngoai', 'gio', 'coM', 'vachE', 'nE', 'eP', 'eQ', 'eT', 'netNgoai', 'oZ', 'mZ'].forEach(function (k) { self.U[k] = gl.getUniformLocation(ct, k); });
   this.T = ['tS', 'tP', 'tD', 'tN', 'tT', 'tE', 'tMN', 'tMT', 'tB', 'tZ'].map(function (k, i) { gl.uniform1i(gl.getUniformLocation(ct, k), i); var T = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, T); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(i > 7 ? [0, 0, 0, 255] : [128, 128, 0, 255])); return T; });
-  gl.uniform3fv(this.U.R, P.R); gl.uniform3fv(this.U.c, P.may); gl.uniform1f(this.U.netNgoai, P.ma === 'm15-anh3' ? 0.78 : 0.45); this.dh = gl.getExtension('EXT_texture_filter_anisotropic'); this.manh = manh(gl);
+  gl.uniform3fv(this.U.R, P.R); gl.uniform3fv(this.U.c, P.may); gl.uniform1f(this.U.netNgoai, P.ma === 'm15-anh3' ? 0.95 : ANH360(P) ? 0.6 : 0.8); this.dh = gl.getExtension('EXT_texture_filter_anisotropic'); this.manh = manh(gl);
+  if (P.vach) { var W = Math.max(P.R[0], P.R[2]), A = [], Q = [], E = []; P.vach.forEach(function (v) { A.push(v[0], v[1], v[2], v[3]); Q.push(0, P.R[1], 0.2, 0); E.push(0, 0, (v[3] - v[2]) / W, 1); }); gl.uniform1f(this.U.vachE, 1); gl.uniform1i(this.U.nE, P.vach.length); gl.uniform4fv(this.U.eP, A); gl.uniform4fv(this.U.eQ, Q); gl.uniform4fv(this.U.eT, E); }
 }
+// Tia nhìn d gặp mặt nào trước: k = 0, 2 tường; 1 nền hoặc trần. Tính cả tường lửng (vach)
+Xem.prototype.gap = function (d) {
+  var R = this.P.R, c = this.P.may, t = d.map(function (v, k) { return (v > 0 ? R[k] - c[k] : -c[k]) / v; }), k = t.indexOf(Math.min.apply(null, t)), g = t[k];
+  (this.P.vach || []).forEach(function (v) { var q = (v[1] - c[v[0]]) / d[v[0]], o = 2 - v[0], a = c[o] + d[o] * q; if (q > 0 && q < g && a >= v[2] && a <= v[3]) { g = q; k = v[0]; } }); return { k: k, t: g };
+};
 Xem.prototype.nap = function (i, im, gach) {
   var gl = this.gl; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.T[i]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i === 2);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); var g360 = i === 3 && ANH360(this.P); // nền ảnh 360°: ra ngoài tấm gạch thì lát tiếp (soi gương), không kéo dài hàng cuối thành sọc
@@ -192,12 +200,12 @@ Xem.prototype.tai = function () {
     L.length = 3;
     if (self.P.ma !== maT) return; // khách đã đổi chỗ đứng trong lúc tải
     L.forEach(function (im, i) { self.nap(i, im); }); self.toMai(L[2]);
-    var W = 512, H = 256, A = L.map(function (im) { return doc(im, W, H); }), n = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], R = self.P.R, c = self.P.may;
+    var W = 512, H = 256, A = L.map(function (im) { return doc(im, W, H); }), n = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]];
     self.al = A[2]; self.hieuUng(A[2], W, H);
     for (var j = 0; j < H; j++) for (var i = 0; i < W; i++) {
       var o = (j * W + i) * 4; if (A[2][o + 3] > 12) continue;
       var lo = ((i + 0.5) / W - 0.5) * 2 * Math.PI, la = (0.5 - (j + 0.5) / H) * Math.PI, w = Math.cos(la), d = [Math.sin(lo) * w, Math.sin(la), -Math.cos(lo) * w];
-      var t = d.map(function (v, k) { return (v > 0 ? R[k] - c[k] : -c[k]) / v; }), k = t.indexOf(Math.min.apply(null, t)); if (k === 1 && d[1] > 0) continue;
+      var k = self.gap(d).k; if (k === 1 && d[1] > 0) continue;
       var T = n[k === 1 ? 0 : 1], x = 1 - Math.abs(d[k]), b = w * (0.12 + 0.6 * x * x * x * x);
       for (var e = 0; e < 3; e++) T[e] += w * Math.pow(Math.max(A[0][o + e] / 255, 0.004), DEU); T[3] += w; T[4] += b; T[5] += b * (0.2126 * A[1][o] + 0.7152 * A[1][o + 1] + 0.0722 * A[1][o + 2]);
     }
@@ -423,8 +431,8 @@ Xem.prototype.huongTai = function (x, y) {
   return d.map(function (v, i) { return v / n * (1 - w) + p[i] * w; });
 };
 Xem.prototype.cham = function (x, y) {
-  var R = this.P.R, c = this.P.may, d = this.huongTai(x, y), t = d.map(function (v, k) { return (v > 0 ? R[k] - c[k] : -c[k]) / v; }), k = t.indexOf(Math.min.apply(null, t));
-  return k === 1 ? (d[1] < 0 ? 'nen' : null) : [c[1] + d[1] * t[k]];
+  var c = this.P.may, d = this.huongTai(x, y), g = this.gap(d);
+  return g.k === 1 ? (d[1] < 0 ? 'nen' : null) : [c[1] + d[1] * g.t];
 };
 
 // Tường chia 3 phần: gạch dưới cao 1,2 m, một hàng viền, gạch trên. Mặc định vẫn một mẫu cả tường, khách bấm nút mới chia.
@@ -472,7 +480,7 @@ function mo(o) {
   var SAN = !!SAN_360[o.phong], rieng = CACH_360.indexOf(o.cach) >= 0, P = PHONG_360[o.phong] || SAN_360[o.phong]; if (!P || dang) return; P = Object.assign({ ma: maPhong(o.phong, o.cach), laNgoai: SAN }, P);
   var trong = TRONG && !!CO_TRONG[o.phong]; if (o.nhin) P.nhin = o.nhin; else if (o.chiXem && !trong && o.phong === 'khach') { var doc = innerWidth < innerHeight * 0.8; if (o.cach === 'sangam') P.nhin = [doc ? 0.85 : 0.6, -0.13]; else if (doc && o.cach === 'marblekim') P.nhin = [-0.8, -0.1]; } // link khách: mở ra thấy ngay hoàng hôn soi xuống nền gạch
   var d = El('<div id="x360" role="dialog" aria-modal="true" aria-label="Xem ' + P.ten + ' 360 độ"><div class="x-hinh"><canvas tabindex="0" aria-label="Kéo để nhìn quanh phòng"></canvas><div class="x-nhans"></div><div class="x-ranh" hidden><svg preserveAspectRatio="none"><path/></svg><button role="slider" aria-label="Kéo đường ranh lên xuống để chia tường 2 mã"><i aria-hidden="true"></i><span></span></button></div><div class="x-phong" role="group" aria-label="' + (SAN ? 'Chuyển cảnh' : 'Chuyển phòng') + '">' + Object.keys(SAN ? SAN_360 : PHONG_360).filter(function (p) { if (!SAN && (P.rieng || PHONG_360[p].rieng)) return false; return !SAN || !P.nha && !SAN_360[p].nha; }).map(function (p) { return '<button data-p="' + p + '" aria-pressed="' + (p === o.phong) + '" style="background-image:url(' + (SAN ? 'phong-cach/ngoai-' + p + '.webp' : p === 'wc' ? 'phong-360/wc-nho.webp' : 'phong-cach/' + (rieng ? o.cach : 'sangam') + '-' + p + '.webp') + ')"><span>' + (SAN ? SAN_360 : PHONG_360)[p].ten.replace(/^Phòng /, '<em>Phòng </em>') + '</span></button>'; }).join('') + '</div>' +
-    '<div class="x-tren">' + (o.chiXem ? '' : '<button class="x-dong" aria-label="Đóng xem 360 độ">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>') + (o.logo ? '<img class="x-logo" src="' + o.logo + '" alt="Phối Gạch">' : '') + '<b>' + P.ten + ' 360°<small>' + (SAN ? (P.phu || (o.phong === 'pho' ? 'Vỉa hè và tường mặt tiền' : 'Nền sân và tường mặt tiền')) : trong ? 'Phòng trống, chỉ xem gạch' : 'Nội thất ' + (rieng && o.tenCach || 'Sang trọng ấm')) + '</small></b>' + (CO_TRONG[o.phong] ? '<button class="x-trong" aria-pressed="' + trong + '">' + (trong ? 'Hiện nội thất' : 'Bỏ nội thất') + '</button>' : '') + (o.guiLink ? '<button class="x-link" aria-label="Gửi link xem 360 độ cho khách"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/></svg>Gửi link 360°</button>' : '') + (window.DeviceOrientationEvent && matchMedia('(pointer: coarse)').matches ? '<button class="x-nghieng" aria-pressed="false" aria-label="Nghiêng điện thoại để nhìn quanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6"/></svg>Nghiêng máy</button>' : '') + '</div><p class="x-tin" role="status">Đang mở phòng…</p></div>' +
+    '<div class="x-tren">' + (o.chiXem ? '' : '<button class="x-dong" aria-label="Đóng xem 360 độ">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>') + (o.logo ? '<img class="x-logo" src="' + o.logo + '" alt="Phối Gạch">' : '') + '<b>' + P.ten + ' 360°<small>' + (SAN ? (P.phu || (o.phong === 'pho' ? 'Vỉa hè và tường mặt tiền' : 'Nền sân và tường mặt tiền')) : trong ? 'Phòng trống, chỉ xem gạch' : P.rieng ? o.tenCach || 'Dự án riêng' : 'Nội thất ' + (rieng && o.tenCach || 'Sang trọng ấm')) + '</small></b>' + (CO_TRONG[o.phong] ? '<button class="x-trong" aria-pressed="' + trong + '">' + (trong ? 'Hiện nội thất' : 'Bỏ nội thất') + '</button>' : '') + (o.guiLink ? '<button class="x-link" aria-label="Gửi link xem 360 độ cho khách"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/></svg>Gửi link 360°</button>' : '') + (window.DeviceOrientationEvent && matchMedia('(pointer: coarse)').matches ? '<button class="x-nghieng" aria-pressed="false" aria-label="Nghiêng điện thoại để nhìn quanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6"/></svg>Nghiêng máy</button>' : '') + '</div><p class="x-tin" role="status">Đang mở phòng…</p></div>' +
     '<div class="x-duoi"><div class="x-tab"><div role="tablist" class="x-vung"></div><button class="x-chia" aria-pressed="false" hidden>Dải viền</button><button class="x-chia x-hai" aria-pressed="false" hidden>Ốp 2 mã</button><button class="x-chia x-lat" aria-pressed="false" hidden></button><label class="x-tim"><span class="an-chu">Tìm mã gạch</span><input type="search" placeholder="Tìm mã gạch" autocomplete="off"></label></div><div class="x-ds"></div></div></div>');
   var cv = d.querySelector('canvas'), tin = d.querySelector('.x-tin'), ds = d.querySelector('.x-ds'), tim = d.querySelector('input'), v = 'nen', hien = 24, x, B = { nen: o.B.nen, tuong: o.B.tuong }, chia = SAN || P.rieng ? null : o.chia3 ? (nhoChia[o.phong] = o.chia3) : CHIA3 && !o.chiXem && (nhoChia[o.phong] = nhoChia[o.phong] || { bat: false }), nutChia = d.querySelector('.x-chia'), cu = document.activeElement;
   if (SAN && P.them && o.gachV) Object.keys(P.them).forEach(function (k) { var g = o.gachV(k); if (g) B[k] = { g: g }; });
@@ -497,6 +505,7 @@ function mo(o) {
     var R = P.R, c = P.may, cao = k === 'nen' ? 0 : k === 'tren' ? Math.min(R[1] - 0.35, 2.2) : k === 'vien' ? (dv() ? (function (L) { return L.length ? (L[0].b + L[0].h / 2) / 1000 : 1.2; })(DaiVien.hang(chia.cfg, R[1] * 1000, DaiVien.caoHang(B.tuong), B.vien.g)) : CAO_DUOI / 1000 + (B.vien.ngang ? B.vien.g.rong : B.vien.g.dai) / 2000) : ba() ? (hai() ? (chia.cfg.n * caoV() / 1000 + R[1]) / 2 : dv() ? 1.9 : 0.65) : 1.55;
     var l = [], i, them = function (p) { if (!x.che(p)) l.push(p); };
     if (k === 'nen') { for (i = 0; i < 16; i++) [0.9, 1.4, 2, 2.7].forEach(function (r) { them([Math.max(0.3, Math.min(R[0] - 0.3, c[0] + Math.cos(i * Math.PI / 8) * r)), 0, Math.max(0.3, Math.min(R[2] - 0.3, c[2] + Math.sin(i * Math.PI / 8) * r))]); }); return l; }
+    if (P.vach) P.vach.forEach(function (q) { for (i = 1; i < 6; i++) { var p = [0, cao, 0], s = c[q[0]] > q[1] ? 0.02 : -0.02; p[q[0]] = q[1] + s; p[2 - q[0]] = q[2] + (q[3] - q[2]) * i / 6; them(p); } });
     for (i = 1; i < 10; i++) { var u = i / 10; them([0.02, cao, R[2] * u]); them([R[0] - 0.02, cao, R[2] * u]); them([R[0] * u, cao, 0.02]); them([R[0] * u, cao, R[2] - 0.02]); } return l;
   };
   // Đường ranh trên tường + nút kéo

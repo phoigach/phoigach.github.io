@@ -103,6 +103,18 @@ const GOC = path.resolve(__dirname, '..');
     let co = false; for (let i = 0; i < 8 && !co; i++) { await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('.x-link').click()); await p.waitForTimeout(1500); co = await p.evaluate(() => /workers\.dev\/x\/THU/.test((document.querySelector('#hop-link textarea') || {}).value || '')); }
     can(co, 'không tạo được link kèm ảnh'); await p.context().close();
   });
+  // Tạo Dự Án Riêng (24/12/2026): tạo dự án từ từng mẫu phòng, mở được 360°, dự án lưu đúng mẫu, trang link của mẫu mở được
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': Tạo Dự Án Riêng đủ mẫu phòng', async () => {
+    const p = await mo('Tạo Dự Án Riêng', kho, true); await p.goto(may.url); await xong(p);
+    for (const k of ['canho', 'nhago', 'rong']) {
+      await p.evaluate(() => document.getElementById('nut-da').click()); await p.click('#da-mau [data-p=' + k + ']'); await p.fill('#da-ten', 'Thử ' + k); await p.click('#da-tao');
+      await p.waitForSelector('#x360 canvas'); await p.waitForTimeout(1500); if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'da-' + k + '-' + kho.viewport.width + '.png') });
+      const d = await p.evaluate(() => JSON.parse(localStorage.getItem('pg_duan'))[0]); can(d.p === k && d.ten === 'Thử ' + k, 'dự án lưu sai mẫu: ' + JSON.stringify(d));
+      await p.evaluate(() => document.querySelector('#x360 .x-dong').click()); await p.waitForSelector('#x360', { state: 'detached' });
+      if (kho === mt) { const m = a => a.join('_').replace(/\+/g, 'c'), q = await mo('Link mẫu ' + k, dt, false); await q.goto(may.url + 'xem/' + k + '-sangam.html#' + k + '.sangam.' + m(d.b.nen) + '.' + m(d.b.tuong) + '~' + encodeURIComponent('Nhà thử')); await q.waitForSelector('#x360 canvas'); can(/Nhà thử/.test(await q.innerText('#x360 .x-tren')), 'link không ghi tên dự án'); await q.context().close(); }
+    }
+    await p.context().close();
+  });
   // App cũ và app mới đều lấy tệp từ máy kiểm tra, trình duyệt vẫn thấy đúng hai địa chỉ thật
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': link cũ hỏng thì mời chuyển sang app mới, dữ liệu đi theo', async () => {
     const CU = 'https://phoigach.github.io/', MOI = 'https://phoigach.pages.dev/', p = await mo('Chuyển app', kho, false), c = p.context();

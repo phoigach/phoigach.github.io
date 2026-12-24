@@ -18,7 +18,7 @@
 .cao-cap #menu button:hover svg{color:var(--chu)}
 .cao-cap #menu button[aria-current=true]{background:none;box-shadow:none;color:var(--chu)}
 .cao-cap #menu button[aria-current=true]:after{content:"";position:absolute;left:14px;right:14px;bottom:-9px;height:2px;border-radius:2px;background:var(--vang)}
-.cao-cap #menu b{background:var(--vang);top:2px;right:2px}
+.cao-cap #menu b{background:var(--vang);position:static;flex:none;margin-left:-2px}.cao-cap #menu b:empty{display:none}
 .cao-cap .tron{width:38px;height:38px;border:0;background:var(--o)}
 .cao-cap .tron:hover{background:rgba(255,255,255,.08);color:var(--chu)}
 .cao-cap .tron svg{width:18px;height:18px}
@@ -301,8 +301,6 @@
 @media(max-width:560px){.cao-cap body>header{gap:5px}.cao-cap .tron,.cao-cap #nut-cai,.cao-cap #nut-bg,.cao-cap #nut-pgh,.cao-cap #chu-tk{width:34px;height:34px;padding:0;justify-content:center}.cao-cap .logo b{font-size:17px}.cao-cap .logo .dau-logo{width:28px;height:28px}}
 /* Nút Phiếu giao luôn có chữ. Màn vừa thu gọn thực đơn và chữ nút Cài app để đủ chỗ; điện thoại ẩn chữ tên app */
 @media(max-width:1640px){.cao-cap #menu button{padding:8px 10px}}
-/* Mục Dự án của tôi (24/12/2026): màn hẹp chỉ ghi "Dự án" để hàng mục không đè nút tìm */
-@media(max-width:1640px){#m-da i{display:none}}
 @media(max-width:1430px){.cao-cap #menu button{padding:8px 7px;gap:5px}}
 @media(max-width:1500px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #nut-cai span{display:none}}
 @media(max-width:560px){.cao-cap #nut-pgh{width:auto;padding:0 9px;gap:4px;font-size:11.5px;font-weight:600}.cao-cap #nut-pgh svg{width:16px;height:16px}}
@@ -311,6 +309,10 @@
 @media(max-width:380px){.cao-cap body>header:has(#nut-pgh:not([hidden])){gap:4px}.cao-cap #nut-pgh{padding:0 7px;font-size:11px}}
 @media(max-width:680px){.cao-cap body>header:has(#nut-pgh:not([hidden])) .logo span{display:none}}
 /* Tài khoản có nút Báo giá, Phiếu giao: hàng mục bỏ biểu tượng và ghi gọn để không đè nút tìm, tên app không bị ép xuống dòng (24/12/2026) */
-@media(max-width:1960px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu button svg,.cao-cap body>header:has(#nut-bg:not([hidden])) #menu button svg{display:none}.cao-cap body>header:has(#nut-pgh:not([hidden])) #m-da i,.cao-cap body>header:has(#nut-bg:not([hidden])) #m-da i{display:none}}
+@media(max-width:1960px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu button svg,.cao-cap body>header:has(#nut-bg:not([hidden])) #menu button svg{display:none}}
 .cao-cap body>header .logo{flex-shrink:0}
+/* "Tạo Dự Án Riêng" dài hơn tên cũ: tài khoản có Báo giá, Phiếu giao trên màn dưới 1400 thì các nút bên phải gọn lại để không tràn (24/12/2026) */
+@media(min-width:1041px) and (max-width:1400px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #nut-bg svg,.cao-cap body>header:has(#nut-pgh:not([hidden])) #nut-pgh svg{display:none}}
+@media(max-width:1360px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #nut-tk span{display:none}}
+@media(min-width:1041px) and (max-width:1240px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu button{padding:8px 3px;font-size:12.5px}.cao-cap body>header:has(#nut-pgh:not([hidden])) .tron,.cao-cap body>header:has(#nut-pgh:not([hidden])) #chu-tk{width:34px;height:34px}}
 @media(max-width:1400px){.cao-cap body>header:has(#nut-pgh:not([hidden])) .logo span,.cao-cap body>header:has(#nut-bg:not([hidden])) .logo span{display:none}}
