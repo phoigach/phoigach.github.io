@@ -28,7 +28,7 @@ var them = document.createElement('button'); them.id = 'nut-them-dt'; them.class
 them.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 var menu = document.createElement('div'); menu.id = 'menu-dt'; menu.hidden = true;
 dau.appendChild(them); dau.appendChild(menu);
-var MUC = [['nut-tk', 'Thống kê'], ['nut-da', 'Dự án của tôi'], ['nut-luu', 'Bộ sưu tập của bạn'], ['nut-sang', 'Đổi giao diện sáng / tối'], ['nut-cai', 'Cài app vào máy'], ['nut-thoat', 'Đăng xuất']];
+var MUC = [['nut-tk', 'Thống kê'], ['nut-da', 'Tạo Dự Án Riêng'], ['nut-luu', 'Bộ sưu tập của bạn'], ['nut-sang', 'Đổi giao diện sáng / tối'], ['nut-cai', 'Cài app vào máy'], ['nut-thoat', 'Đăng xuất']];
 function dongMenu() { menu.hidden = true; them.setAttribute('aria-expanded', 'false'); }
 them.onclick = function (e) {
   e.stopPropagation(); if (!menu.hidden) return dongMenu();

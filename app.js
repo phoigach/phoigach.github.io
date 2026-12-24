@@ -758,41 +758,46 @@ function veLuu() {
   }).join('') || '<p style="grid-column:1/-1">Chưa có bộ nào. Bấm Lưu để giữ bộ đang xem, lưu hai bộ trở lên để so sánh cạnh nhau.</p>';
 }
 
-/* ---------- Dự án của tôi (Yến 23/12/2026): mỗi dự án là phòng khách + bếp ăn rộng còn trống, chọn gạch nền, tường, xoay 360°, lưu, gửi link ---------- */
+/* ---------- Tạo Dự Án Riêng (Yến 23/12/2026): chọn mẫu phòng, chọn gạch nền, tường, xoay 360°, lưu, gửi link ---------- */
+// Mẫu phòng của dự án (Yến 24/12/2026): khoá trùng với PHONG_360 trong xem-360.js và trang xem/<khoá>-sangam.html. nen, tuong: gạch lát sẵn khi mới mở
+var MAU_DA = { canho: { ten: 'Căn hộ hiện đại', phu: 'Đủ nội thất', nen: '8080BARI004-H+', tuong: '60120NILE001-H+' }, nhago: { ten: 'Phòng khách ấm cúng', phu: 'Đủ nội thất', nen: '2080BANYAN004-H+', tuong: '3060SAHARA005' }, rong: { ten: 'Phòng khách + bếp ăn', phu: 'Phòng trống' } }, mauDa = 'canho';
+function phongDa(x) { return Object.prototype.hasOwnProperty.call(MAU_DA, x.p) ? x.p : 'rong'; } // dự án lưu trước 24/12/2026 đều là phòng trống
+function veMauDa() { $('da-mau').innerHTML = Object.keys(MAU_DA).map(function (k) { var m = MAU_DA[k]; return '<button type="button" data-p="' + k + '" aria-pressed="' + (k === mauDa) + '"><img src="phong-cach/da-' + k + '.webp" alt="" width="480" height="270" loading="lazy"><b>' + m.ten + '</b><small>' + m.phu + '</small></button>'; }).join(''); }
 var DA_TOI_DA = 40;
 function duAn() { return nho('duan') || []; }
 function veDuAn() {
-  var d = duAn(), ngay = function (t) { var x = new Date(t); return x.getDate() + '/' + (x.getMonth() + 1) + '/' + x.getFullYear(); };
+  veMauDa(); var d = duAn(), ngay = function (t) { var x = new Date(t); return x.getDate() + '/' + (x.getMonth() + 1) + '/' + x.getFullYear(); };
   $('ds-da').innerHTML = d.map(function (x, i) {
     var g1 = tim(x.b.nen[0]), g2 = tim(x.b.tuong[0]), anh = function (g) { return g ? '<img src="' + esc(anhGoc(g)) + '" alt="">' : ''; };
-    return '<div class="da-mot"><div class="da-anh">' + anh(g1) + anh(g2) + '</div><p><b>' + esc(x.ten) + '</b><br>Nền ' + esc(x.b.nen[0]) + '<br>Tường ' + esc(x.b.tuong[0]) + '<br><small>Sửa ' + ngay(x.ngay) + '</small></p><div class="hang"><button class="chip" data-mo="' + i + '">Mở 360°</button><button class="bo" data-ten="' + i + '">Đổi tên</button><button class="bo" data-xoa="' + i + '">Xoá</button></div></div>';
-  }).join('') || '<p style="grid-column:1/-1">Chưa có dự án nào. Gõ tên khách rồi bấm Tạo dự án: mở ra phòng khách + bếp ăn rộng còn trống để chọn gạch nền, gạch tường và xoay 360°.</p>';
+    return '<div class="da-mot"><div class="da-anh">' + anh(g1) + anh(g2) + '</div><p><b>' + esc(x.ten) + '</b><br><small>' + MAU_DA[phongDa(x)].ten + '</small><br>Nền ' + esc(x.b.nen[0]) + '<br>Tường ' + esc(x.b.tuong[0]) + '<br><small>Sửa ' + ngay(x.ngay) + '</small></p><div class="hang"><button class="chip" data-mo="' + i + '">Mở 360°</button><button class="bo" data-ten="' + i + '">Đổi tên</button><button class="bo" data-xoa="' + i + '">Xoá</button></div></div>';
+  }).join('') || '<p style="grid-column:1/-1">Chưa có dự án nào. Chọn một mẫu phòng ở trên, gõ tên khách rồi bấm Tạo dự án để chọn gạch nền, gạch tường và xoay 360°.</p>';
 }
-function anhGoc(g) { return g.anh || ('anh-gach/' + g.ma + '-1.webp'); }
+function anhGoc(g) { return (g.anh && g.anh[0]) || ('anh-gach/' + g.ma + '-1.webp'); }
 function taoDuAn(ten) {
   ten = String(ten || '').trim().slice(0, 60); if (!ten) { bao('Gõ tên dự án (ví dụ tên khách) trước nha'); $('da-ten').focus(); return; }
-  var t = TUONG_CHINH.khach, gn = (BO.khach && BO.khach.nen && BO.khach.nen.g) || tim(BO_CACH.sangam.khach.nen), gt = (BO.khach && BO.khach[t] && BO.khach[t].g) || tim(BO_CACH.sangam.khach[t]);
-  var d = duAn(); d.unshift({ id: Date.now().toString(36), ten: ten, ngay: Date.now(), b: nen1({ nen: dat(gn, 'nen', null), tuong: dat(gt, t, null) }) });
+  var t = TUONG_CHINH.khach, gn = (BO.khach && BO.khach.nen && BO.khach.nen.g) || tim(BO_CACH.sangam.khach.nen), gt = (BO.khach && BO.khach[t] && BO.khach[t].g) || tim(BO_CACH.sangam.khach[t]), m = MAU_DA[mauDa];
+  if (m.nen) { gn = tim(m.nen) || gn; gt = tim(m.tuong) || gt; }
+  var d = duAn(); d.unshift({ id: Date.now().toString(36), ten: ten, p: mauDa, ngay: Date.now(), b: nen1({ nen: dat(gn, 'nen', null), tuong: dat(gt, t, null) }) });
   if (d.length > DA_TOI_DA) { bao('Giữ ' + DA_TOI_DA + ' dự án mới nhất, dự án cũ nhất vừa được bỏ ra.'); d = d.slice(0, DA_TOI_DA); }
   if (!nho('duan', d)) return bao('Máy không cho lưu. Hãy tắt chế độ ẩn danh rồi thử lại.');
   $('da-ten').value = ''; veDuAn(); moDuAn(0);
 }
 function moDuAn(i) {
-  var d = duAn(), s = d[i]; if (!s) return; var id = s.id, t = TUONG_CHINH.khach;
+  var d = duAn(), s = d[i]; if (!s) return; var id = s.id, t = TUONG_CHINH.khach, phong = phongDa(s);
   var z = function (a, v) { var g = tim(a[0]); if (!g) return null; var o = dat(g, v, null); if (kieuDuoc(g, v).indexOf(a[1]) >= 0) o.kieu = a[1]; o.ngang = !!a[2] || g.rong === g.dai; if (TEN_RON[a[3]]) o.ron = a[3]; return o; };
   var B = { nen: z(s.b.nen, 'nen') || dat(tim(BO_CACH.sangam.khach.nen), 'nen', null), tuong: z(s.b.tuong, t) || dat(tim(BO_CACH.sangam.khach[t]), t, null) };
   var luu = function () { var d2 = duAn(), j = d2.findIndex(function (x) { return x.id === id; }); if (j < 0) return; d2[j].b = nen1({ nen: B.nen, tuong: B.tuong }); d2[j].ngay = Date.now(); d2.unshift(d2.splice(j, 1)[0]); nho('duan', d2); };
   var tai = window.Xem360 ? Promise.resolve() : new Promise(function (ok, loi) { var sc = document.createElement('script'); sc.src = 'xem-360.js'; sc.onload = ok; sc.onerror = function () { sc.remove(); loi(); }; document.head.appendChild(sc); });
   if ($('d-da').open) $('d-da').close();
   tai.then(function () {
-    Xem360.mo({ phong: 'rong', cach: 'sangam', tenCach: 'Dự án ' + s.ten, B: B, hao: HAO.thang,
+    Xem360.mo({ phong: phong, cach: 'sangam', tenCach: 'Dự án ' + s.ten, B: B, hao: HAO.thang,
       ds: function (v) { return DS.filter(function (g) { return GoiY.hopVung(g, 'khach', v === 'nen' ? 'nen' : t); }); },
       kieuLat: function (v, z) { return KieuLat.cach(z.g, kieuDuoc(z.g, v === 'nen' ? 'nen' : t), v === 'nen'); }, doiLat: function (v, z) { B[v === 'nen' ? 'nen' : 'tuong'] = z; luu(); }, gan: function () { return GAN; },
       chon: function (v, g) { demPhoi(g, 'khach'); var k = v === 'nen' ? 'nen' : 'tuong'; B[k] = dat(g, k === 'nen' ? 'nen' : t, B[k]); luu(); return B[k]; },
-      // Link gửi khách: trang xem/rong-sangam.html, không cần đăng nhập, tên dự án đi sau dấu ~
+      // Link gửi khách: trang xem/<mẫu phòng>-sangam.html, không cần đăng nhập, tên dự án đi sau dấu ~
       guiLink: function (B2) {
         var m = nen1({ nen: B2.nen, tuong: B2.tuong }), ma = function (a) { return a.join('_').replace(/\+/g, 'c'); };
-        var l = location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/rong-sangam.html#rong.sangam.' + ma(m.nen) + '.' + ma(m.tuong) + '~' + encodeURIComponent(s.ten);
+        var l = location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + phong + '-sangam.html#' + phong + '.sangam.' + ma(m.nen) + '.' + ma(m.tuong) + '~' + encodeURIComponent(s.ten);
         var chu = 'Dự án ' + s.ten + ' 360°, gạch nền ' + B2.nen.g.ma + ', gạch tường ' + B2.tuong.g.ma + '. Bấm link để xoay xem khắp phòng:\n' + l;
         if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share) return navigator.share({ title: 'Dự án ' + s.ten + ' · Phối Gạch Đồng Tâm', text: chu }).then(function () { return ''; }, function () { return chep(chu).then(function () { return 'Đã chép link, dán vào Zalo gửi khách'; }); });
         hopLink(chu, false, 'Link dự án ' + s.ten); return chep(chu).then(function () { return ''; }, function () { return ''; });
@@ -1078,6 +1083,7 @@ function gan() {
   $('m-da').onclick = $('nut-da').onclick;
   // Mục mới có bé bot chỉ cho từng tài khoản (Yến 24/12/2026): thêm mục mới thì gọi beChi(id nút, khoá, lời)
   setTimeout(function () { beChi(['m-da', 'nut-them-dt', 'nut-da'], 'du-an', 'Tạo dự án phối riêng khác biệt mới ở đây nha!'); }, 2500);
+  $('da-mau').onclick = function (e) { var b = e.target.closest('button'); if (b) { mauDa = b.dataset.p; veMauDa(); $('da-mau').querySelector('[data-p=' + mauDa + ']').focus(); } };
   $('da-tao').onclick = function () { taoDuAn($('da-ten').value); };
   $('da-ten').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); taoDuAn($('da-ten').value); } };
   $('ds-da').onclick = function (e) {
