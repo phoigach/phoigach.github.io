@@ -1,5 +1,5 @@
 // Chuyển từ app cũ (phoigach.github.io) sang app mới (CAU_HINH.appMoi), mang theo dữ liệu lưu trong máy.
-// App cũ: thanh vàng dưới đầu trang, bấm một cái là mở app mới kèm dữ liệu ở sau dấu # của địa chỉ (phần này trình duyệt không gửi lên máy chủ nào).
+// App cũ: thanh vàng dưới đầu trang (bình thường ẩn, chỉ hiện khi link cũ hỏng, xem canhHong), bấm một cái là mở app mới kèm dữ liệu ở sau dấu # của địa chỉ (phần này trình duyệt không gửi lên máy chủ nào).
 // App mới: nhận dữ liệu, gộp vào máy (không đè thứ đang có), rồi mời cài app.
 // iPhone cho mỗi app một ngăn nhớ riêng, nên app cũ chép thêm một bản vào bộ nhớ tạm; app mới cài xong có nút "Dán dữ liệu từ app cũ" ở màn đăng nhập.
 (function () {
@@ -109,12 +109,12 @@ function kieu() {
 function nut(chu, lam, lop) { var b = document.createElement('button'); b.type = 'button'; b.textContent = chu; b.onclick = lam; if (lop) b.className = lop; return b; }
 
 // App cũ: thanh vàng
-function appCu() {
+function appCu(hong) {
   kieu(); var t = document.createElement('button'), san = null, chuNut = localStorage.getItem('pg_da_chuyen') ? 'Mở app mới' : 'Chuyển ngay'; t.id = 'ch-thanh'; t.type = 'button';
   t.innerHTML = '<span></span><b></b>'; var chu = t.firstChild, n = t.lastChild;
-  chu.textContent = localStorage.getItem('pg_da_chuyen') ? 'Đây là app cũ. Bạn đã chuyển sang app mới rồi.' : 'Đã có app Phối Gạch mới. Bấm để chuyển, dữ liệu trong máy được mang theo.'; n.textContent = chuNut;
+  chu.textContent = localStorage.getItem('pg_da_chuyen') ? 'Đây là app cũ. Bạn đã chuyển sang app mới rồi.' : hong ? 'Link cũ đang trục trặc. Bấm để sang app mới, dữ liệu trong máy được mang theo.' : 'Đã có app Phối Gạch mới. Bấm để chuyển, dữ liệu trong máy được mang theo.'; n.textContent = chuNut;
   document.querySelector('body>header').insertAdjacentElement('afterend', t);
-  var cai = document.getElementById('nut-cai'); if (cai) cai.hidden = true; // không mời cài thêm app cũ nữa
+  var cai = document.getElementById('nut-cai'); var caiCu = cai && cai.hidden; if (cai) cai.hidden = true; // không mời cài thêm app cũ nữa
   // Gói sẵn để lúc bấm mở được ngay (iPhone chỉ cho mở trang và chép khi làm liền theo cú bấm)
   var goi = function () { var v = vet(); if (san && san.v === v && Date.now() - san.luc < HAN / 3) return Promise.resolve(san.s); return dongGoi().then(function (s) { san = { v: v, s: s, luc: Date.now() }; return s; }); };
   var di = function (s) {
@@ -124,12 +124,29 @@ function appCu() {
     var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
   };
   ['pointerenter', 'touchstart', 'focus'].forEach(function (e) { t.addEventListener(e, function () { goi().catch(function () {}); }, { passive: true }); });
-  setTimeout(function () { goi().catch(function () {}); }, 3000);
+  setTimeout(function () { if (doc('pg_tk')) goi().catch(function () {}); }, 3000);
   t.onclick = function () {
     if (san && san.v === vet() && Date.now() - san.luc < HAN / 3) return di(san.s);
     t.disabled = true; n.textContent = 'Đang gói dữ liệu…';
     goi().then(di, function (e) { console.error(e); location.href = MOI; }).then(function () { t.disabled = false; n.textContent = chuNut; });
   };
+  return function () { t.remove(); if (cai) cai.hidden = caiCu; };
+}
+// App đã cài mở từ bản lưu trong máy nên link cũ hỏng vẫn chạy được: lúc đó app tự hỏi cả hai địa chỉ rồi mới mời chuyển.
+// Hỏi link cũ bằng HEAD vì sw.js không đụng tới HEAD (GET sẽ lấy bản lưu trong máy và tưởng link còn sống).
+// Hỏng 3 lần liền, cách nhau 20 giây, mà link mới vẫn mở được thì mới hiện; mất mạng thì không hiện; link cũ chạy lại thì tự ẩn.
+function canhHong() {
+  var lan = 0, bo = null, hen = 0, dang = false;
+  var song = function (u, cach) { return Promise.race([fetch(u + 'sw.js?kt=' + Date.now(), { method: cach, cache: 'no-store' }).then(function (m) { return m.ok; }, function () { return false; }), new Promise(function (ok) { setTimeout(function () { ok(false); }, 12000); })]); };
+  var hoi = function () {
+    if (dang || document.hidden) return; dang = true; clearTimeout(hen);
+    song(location.origin + '/', 'HEAD').then(function (c) { return c ? 'tot' : song(MOI, 'GET').then(function (m) { return m ? 'hong' : 'mang'; }); }).then(function (k) {
+      dang = false; lan = k === 'hong' ? lan + 1 : 0;
+      if (k === 'tot' && bo) { bo(); bo = null; } if (lan >= 3 && !bo) bo = appCu(true);
+      hen = setTimeout(hoi, k === 'hong' && !bo ? 20000 : 10 * 6e4);
+    });
+  };
+  hoi(); document.addEventListener('visibilitychange', hoi); addEventListener('online', hoi);
 }
 
 // App mới: báo đã nhận và mời cài
@@ -169,12 +186,8 @@ function nutDan() {
 }
 
 if (laCu) {
-  // Chờ đăng nhập xong mới biết tài khoản có được mời chuyển không
-  var goc = document.documentElement, xet = function () {
-    if (!goc.classList.contains('da-vao')) return false; var tk = doc('pg_tk') || {}, cho = CAU_HINH.appMoiCho || [];
-    if (!cho.length || cho.indexOf(tk.quyen) >= 0 || cho.indexOf(tk.u) >= 0) appCu(); return true;
-  };
-  if (!xet()) { var soi = new MutationObserver(function () { if (xet()) soi.disconnect(); }); soi.observe(goc, { attributes: true, attributeFilter: ['class'] }); }
+  // #thu-chuyen: xem thử thanh vàng khi link cũ còn tốt
+  if (CAU_HINH.appMoiHien === 'luon' || location.hash === '#thu-chuyen') appCu(); else if (CAU_HINH.appMoiHien === 'hong') canhHong();
   return;
 }
 if (location.hash.indexOf('#' + DAU) === 0) {
