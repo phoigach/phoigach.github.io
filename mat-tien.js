@@ -377,6 +377,7 @@ function dienTichVung(canh, kieu) {
     var hn = m.Hn, k = kieuMat(m, kieu);
     var ve = function (p) { return p.map(function (q) { return ap(hn, q[0], q[1]); }); };
     var tong = m.poly.reduce(function (s, p) { return s + dienTich(ve(p)); }, 0) - (m.tru || []).reduce(function (s, p) { return s + dienTich(ve(p)); }, 0);
+    if (m.dt) tong = m.dt * 1e6; // nền lát kín tới chân trời của vòng 360°: ghi sẵn diện tích sân ước chừng (m²)
     var phu = 0;
     if (k === 'goc') (m.phu || []).forEach(function (p) { var a = 0; p.pl.forEach(function (q, i) { a += (i ? -1 : 1) * dienTich(q); }); r[p.vung] = (r[p.vung] || 0) + a / 1e6; phu += a / 1e6; });
     var con = tong / 1e6 - phu, vd = hai(k) ? 'dam' : k === 'goc' ? m.caro : null;

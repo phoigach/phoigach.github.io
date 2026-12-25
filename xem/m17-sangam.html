@@ -59,7 +59,7 @@ Promise.all([lay('gach.json'), lay('anh-phoi.json').catch(function () { return {
   var ve360 = null, canh = L.mt && window.MatTien && (window.CANH_MT || []).find(function (c) { return c.id === L.p; });
   if (canh) { var ch = {}; Object.keys(L.mt.chon).forEach(function (v) { var g = theo[L.mt.chon[v]]; if (g) ch[v] = g; }); ve360 = function (loai, P, s) { return MatTien.ve360(canh, ch, L.mt.kieu, P, loai, s); }; }
   loi.hidden = true;
-  Xem360.mo({ phong: L.p, cach: L.c, tenCach: Object.prototype.hasOwnProperty.call(CACH, L.c) ? CACH[L.c] : '', B: B, chia3: c3, tim: z, chiXem: true, tuXoay: !L.z, logo: 'icon-192.png', ve360: ve360, ngoi: canh && canh.ngoi && /^[0-9A-F]{6}$/.test(L.mt.chon.ngoi || '') ? { hex: '#' + L.mt.chon.ngoi, to: MatTien.toNgoi } : null,
+  Xem360.mo({ phong: L.p, cach: L.c, tenCach: Object.prototype.hasOwnProperty.call(CACH, L.c) ? CACH[L.c] : '', B: B, chia3: c3, tim: z, chiXem: true, tuXoay: !L.z, logo: 'icon-192.png', ve360: ve360, gachV: canh ? function (v) { return ch[v]; } : null, ngoi: canh && canh.ngoi && /^[0-9A-F]{6}$/.test(L.mt.chon.ngoi || '') ? { hex: '#' + L.mt.chon.ngoi, to: MatTien.toNgoi } : null,
     ds: function (v) { return [B[v] && B[v].g].filter(Boolean); }, chon: function () { return null; } });
   var duoi = document.querySelector('#x360 .x-tab');
   if (duoi) { var a = document.createElement('a'); a.className = 'x-mo-app'; a.href = './'; a.innerHTML = '<img src="icon-192.png" alt="" style="width:22px;height:22px;border-radius:5px;vertical-align:-6px;margin-right:6px">Phối Gạch · Đồng Tâm'; duoi.appendChild(a); }

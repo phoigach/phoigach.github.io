@@ -1,7 +1,7 @@
 # dung18.py <ra.png> <rộng> <mẫu>: phần video 2 không quay tới (nửa sau: mặt nhà kính, mái hiên, đầu giàn gỗ).
 # Mét; gốc = máy quay, cao 1,5. y+ = nhìn ra giữa sân (kinh độ 43 của đoạn quay), x- = phía đoạn quay bắt đầu. Đo từ đường tụ của video: mép mái hiên y .45 cao 3.15, giàn gỗ cao 3.56 từ y 1.9, tường rào x ±11.7 cao 2.4
 import bpy,sys,math,random
-ra,RW,SM=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); PH='/tmp/ph'; R=random.Random(5)
+ra,RW,SM=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); BON=len(sys.argv)>4; PH='/tmp/ph'; R=random.Random(5)
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene
 def mat(ten,mau=(.5,.5,.5),ro=.5,kim=0,tx=None,ty=1.,nhan=(1,1,1),bump=.6,phat=0):
     m=bpy.data.materials.new(ten); m.use_nodes=True; N,L=m.node_tree.nodes,m.node_tree.links; b=N['Principled BSDF']; b.inputs['Base Color'].default_value=(*mau,1); b.inputs['Roughness'].default_value=ro; b.inputs['Metallic'].default_value=kim
@@ -26,7 +26,7 @@ def hop(x,y,z,m,bo=.004):
 def pn(x,y,z):   # tấm kính một mặt
     me=bpy.data.meshes.new('k'); me.from_pydata([(x[0],y,z[0]),(x[1],y,z[0]),(x[1],y,z[1]),(x[0],y,z[1])],[],[(3,2,1,0)]); me.materials.append(M['kinh']); S.collection.objects.link(bpy.data.objects.new('k',me))
 YF=-2.6; XN=8.4; ZT=3.15
-hop((-14,14),(-9,14),(-.1,0),'nen',0)
+hop((-14,14),(-9,14),(-.1,0),'nen',0).visible_camera=False   # nền để trong suốt: app lát gạch thật vào
 for s_ in(-1,1): hop(sorted((s_*11.7,s_*11.95)),(-9,14),(0,2.4),'vang'); hop(sorted((s_*11.62,s_*12.02)),(-9,14),(2.4,2.47),'vang')
 hop((-14,14),(-9.2,-9),(0,2.4),'vang')
 # mái hiên và diềm
@@ -89,7 +89,18 @@ for x_ in(-7.6,-2.62,2.62,7.6): den('SPOT',x_,-1.9,3.1,26,AM,rot=(math.radians(-
 for x_ in(-5.4,0,5.2): den('AREA',x_,-5.4,2.9,115,(1,.82,.62),2.4)
 for x_ in(-5.4,0,5.4): den('AREA',x_,-1.0,3.12,10,AM,2.2)
 w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; b=w.node_tree.nodes['Background']; b.inputs[0].default_value=(.74,.74,.78,1); b.inputs[1].default_value=1.05
+if BON:
+    for o in S.objects:
+        if o.type=='MESH': o.visible_camera=False
+    n0=set(S.objects); hop((9.45,10.05),(3.0,9.4),(0,.5),'kem',.015); hop((9.52,9.98),(3.07,9.33),(.44,.5),'da',0)
+    with bpy.data.libraries.load(f'{PH}/pachira_aquatica_01/pachira_aquatica_01.blend') as (a,b): b.objects=list(a.objects)
+    Q=[o for o in b.objects if o.type=='MESH']; y=3.2
+    while y<9.3:
+        q=R.uniform(0,6.28); k=R.uniform(1.0,1.5); e=R.choice('ccd'); x=9.75+R.uniform(-.1,.1)
+        for o in Q:
+            if o.name.split('.')[0].endswith('_'+e): n=o.copy(); S.collection.objects.link(n); n.location=(x,y,.5); n.rotation_euler=(0,0,q); n.scale=(k,)*3
+        y+=R.uniform(.28,.42)
 c=bpy.data.cameras.new('c'); c.type='PANO'; c.panorama_type='EQUIRECTANGULAR'; C=bpy.data.objects.new('c',c); S.collection.objects.link(C); C.location=(0,0,1.5); C.rotation_euler=(math.radians(90),0,math.radians(180)); S.camera=C   # giữa ảnh = nhìn thẳng vào nhà
 S.render.engine='CYCLES'; S.cycles.samples=SM; S.cycles.use_denoising=True; S.cycles.max_bounces=8; S.cycles.transparent_max_bounces=16; S.render.film_transparent=True; S.view_settings.view_transform='Standard'; S.render.resolution_x,S.render.resolution_y=RW,RW//2; S.render.filepath=ra; S.render.image_settings.color_mode='RGBA'
-r=S.render; r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=0,1,.25,1
+r=S.render; r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=(0,1,.25,1) if not BON else (0,.36,.40,.60)
 bpy.ops.render.render(write_still=True)
