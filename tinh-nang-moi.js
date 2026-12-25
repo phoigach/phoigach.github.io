@@ -11,6 +11,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 173, ten: 'Thư viện đủ mẫu, mẫu mới lên đầu', chu: 'Nhà vệ sinh nhỏ, dự án riêng, mặt tiền, sân vườn, phòng 360° đều có hình trong Thư viện. Bấm vào mẫu là mở ra phối gạch ngay.',
+    hinh: ['phong-cach-lon/mau-m12.webp', 'phong-cach-lon/mau-tam-sangam.webp'], nut: 'Mở Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Thư viện ở đây nha' }] },
   { ban: 171, ten: 'Đổi màu mái ngói', chu: 'Hai nhà mái Thái chọn được 24 mẫu ngói. Khách thấy ngay mái mới đi với gạch sân và gạch ốp ra sao.',
     hinh: ['gioi-thieu/ngoi-1.webp', 'gioi-thieu/ngoi-2.webp'], nut: 'Thử đổi ngói',
     thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m16"]' }, { bam: '#mt-vung [data-v="ngoi"]', loi: 'Bấm ô Mái ngói để đổi màu' }] },

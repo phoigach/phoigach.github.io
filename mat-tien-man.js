@@ -265,6 +265,7 @@ function dong() { el.hidden = true; document.documentElement.style.overflow = ''
 function mo(o) {
   O = o; dung(); el.hidden = false; document.documentElement.style.overflow = 'hidden';
   if (o.mo && o.mo.id) { S.chon[o.mo.id] = o.mo.chon || {}; S.kieu[o.mo.id] = o.mo.kieu || 'goc'; S.m2[o.mo.id + (o.mo.kieu && o.mo.kieu !== 'goc' ? '~' + o.mo.kieu : '')] = o.mo.m2 || {}; S.ngoi[o.mo.id] = o.mo.ngoi || ''; S.id = o.mo.id; ghi(S); }
+  if (o.xem) S.id = o.xem; // mở từ Thư viện: đúng nhà vừa bấm, giữ gạch đã chọn trước đó của nhà này
   $('#mt-bg').hidden = !o.baoGia;
   chonCanh(S.id || dsCanh()[0].id);
 }
