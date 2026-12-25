@@ -638,11 +638,11 @@ var thuVien = 'khach';
 //   1. Khai mẫu: nhà vệ sinh ở WC_TV, phòng 360° dựng lại nội thất ở MOI_TV; mẫu trong MAU_DA (dự án) và CANH_MT (nhà mẫu) tự có thẻ. Mẫu mới ghi lên đầu.
 //   2. Để 2 ảnh 4:3 trong phong-cach-lon/: mau-<khoá>.webp (1600×1200) và mau-<khoá>-nho.webp (560×420), lát đúng gạch ghi trên thẻ.
 //   3. Ghi '<mục>/<khoá>' lên ĐẦU MOI_NHAT, bỏ bớt mẫu cũ ở cuối.
-var MOI_NHAT = ['wc/vs', 'moi/tam-sangam', 'moi/bep-sangam', 'moi/ngu-sangam', 'moi/khach-sangam', 'duan/canho', 'duan/nhago', 'mt/m16', 'mt/m04'];
+var MOI_NHAT = ['wc/vs', 'moi/khach-marblekim', 'moi/ngu-marblekim', 'moi/bep-marblekim', 'moi/tam-marblekim', 'moi/khach-sangam', 'moi/ngu-sangam', 'duan/canho', 'duan/nhago', 'mt/m16', 'mt/m04'];
 // gach: bộ gạch riêng của mẫu (không ghi thì dùng bộ phòng tắm Sang trọng ấm); vien + dai: gạch và kiểu dải viền
 var WC_TV = { vs: { ten: 'Nhà vệ sinh tủ gỗ', mo: 'Tủ gỗ sồi, gương lớn soi đúng mã gạch, tường ốp nửa dưới đậm', gach: { nen: '3060NOBLE005-H+', tuong: '3060NOBLE003-H+', vien: '3060NOBLE005-H+', dai: { kieu: 'nua', t: -4 } } },
   wc: { ten: 'WC nhỏ 1,4 × 2,2 m', mo: 'Phòng hẹp, thấy rõ gạch nền và gạch tường' } }; // khoá trùng PHONG_360 trong xem-360.js
-var MOI_TV = ['tam-sangam', 'bep-sangam', 'ngu-sangam', 'khach-sangam']; // <phòng>-<phong cách> đã dựng lại nội thất 360°
+var MOI_TV = ['khach-marblekim', 'ngu-marblekim', 'bep-marblekim', 'tam-marblekim', 'tam-sangam', 'bep-sangam', 'ngu-sangam', 'khach-sangam']; // <phòng>-<phong cách> đã dựng lại nội thất 360°
 var NHOM_TV = { nhat: { ten: 'Mới nhất', hinh: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>' }, wc: { ten: 'Nhà vệ sinh nhỏ', icon: 'tam' }, duan: { ten: 'Dự án riêng', hinh: '<path d="M4 20V8l8-4 8 4v12zM9 20v-6h6v6M8 10h.01M16 10h.01M12 10h.01"/>' }, mt: { ten: 'Mặt tiền & sân vườn' }, moi: { ten: 'Phòng 360°', hinh: '<circle cx="12" cy="12" r="9"/><path d="M3 12c0 2 4 3.6 9 3.6s9-1.6 9-3.6M12 3c-2.4 2.4-3.6 5.4-3.6 9s1.2 6.6 3.6 9"/>' } };
 function tenTV(p) { return NHOM_TV[p] ? NHOM_TV[p].ten : tenPhong(p); }
 // Các mẫu của mục đang xem: ảnh nhỏ, ảnh lớn, gạch đang lát trong ảnh, việc làm khi bấm nút

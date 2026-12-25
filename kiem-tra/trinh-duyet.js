@@ -185,10 +185,10 @@ const GOC = path.resolve(__dirname, '..');
     await p.waitForSelector('#gt', { state: 'detached' }); await p.reload(); await xong(p); await p.waitForTimeout(1500); can(!(await p.$('#gt')), 'xem rồi mà lần sau vẫn hiện');
     await p.emulateMedia({ reducedMotion: 'reduce' }); // từ đây thử luôn chế độ giảm chuyển động, máy kiểm tra cũng đỡ nặng
     // Bản sau có tính năng mới thì chỉ giới thiệu mục mới
-    await p.evaluate(() => localStorage.setItem('pg_moi_kiemtra', '173')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); can(await p.locator('#gt .gt-cham i').count() === 0 && /Nhà vệ sinh/.test(await p.innerText('#gt h3')), 'đã xem tới bản 173 mà không chỉ hiện mục 174');
+    await p.evaluate(() => localStorage.setItem('pg_moi_kiemtra', '176')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); can(await p.locator('#gt .gt-cham i').count() === 0 && /Nhà vệ sinh/.test(await p.innerText('#gt h3')), 'đã xem tới bản 176 mà không chỉ hiện mục 177');
     await p.click('#gt .gt-thu'); await p.waitForSelector('#gt-chi'); await p.waitForTimeout(500); await chup('chi'); await p.waitForFunction(() => window.Xem360 && Xem360.dang() && /Nhà vệ sinh/.test(document.querySelector('#x360 b').innerText)); await chup('thu-vien');
     // Từng nút dùng thử còn lại phải mở đúng màn
-    for (const [muc, man] of [[2, '#d-cach[open] #tv-ds [data-ap]'], [3, '#mt-ngoi [data-n]:nth-child(4)'], [4, '#x360 canvas']]) {
+    for (const [muc, man] of [[2, '#d-cach[open] #tv-ds [data-ap]'], [3, '#d-cach[open] #tv-ds [data-ap]'], [4, '#mt-ngoi [data-n]:nth-child(4)']]) {
       await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); for (let i = 1; i < muc; i++) await p.click('#gt .gt-tiep');
       await p.click('#gt .gt-thu'); await p.waitForSelector(man, { state: 'visible' });
     }
