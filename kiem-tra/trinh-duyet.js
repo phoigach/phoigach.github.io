@@ -154,7 +154,8 @@ const GOC = path.resolve(__dirname, '..');
       can(!k.length, 'mục ' + (i + 1) + ': ' + k.join(', ')); await p.click('#gt .gt-tiep');
     }
     await p.waitForSelector('#gt', { state: 'detached' }); await p.reload(); await xong(p); await p.waitForTimeout(1500); can(!(await p.$('#gt')), 'xem rồi mà lần sau vẫn hiện');
-    // Tài khoản khác trên cùng máy vẫn được xem; bản sau có tính năng mới thì chỉ giới thiệu mục mới
+    await p.emulateMedia({ reducedMotion: 'reduce' }); // từ đây thử luôn chế độ giảm chuyển động, máy kiểm tra cũng đỡ nặng
+    // Bản sau có tính năng mới thì chỉ giới thiệu mục mới
     await p.evaluate(() => localStorage.setItem('pg_moi_kiemtra', '170')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); can(await p.locator('#gt .gt-cham i').count() === 0 && /ngói/.test(await p.innerText('#gt h3')), 'đã xem tới bản 170 mà không chỉ hiện mục 171');
     await p.click('#gt .gt-thu'); await p.waitForSelector('#gt-chi'); await p.waitForTimeout(500); await chup('chi'); await p.waitForSelector('#mt-ngoi [data-n]:nth-child(4)', { state: 'visible' }); await chup('ngoi');
     // Từng nút dùng thử còn lại phải mở đúng màn
