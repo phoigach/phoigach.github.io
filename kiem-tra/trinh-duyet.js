@@ -129,6 +129,22 @@ const GOC = path.resolve(__dirname, '..');
     }
     await p.context().close();
   });
+  // Thư viện (25/12/2026): mở ra ở mục Mới nhất, mọi mẫu của mọi mục có đủ ảnh nhỏ, ảnh lớn; bấm mẫu thì mở đúng chỗ
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': Thư viện đủ mẫu, đủ ảnh', async () => {
+    const p = await mo('Thư viện', kho, true); await p.goto(may.url); await xong(p); const moTV = async m => { await p.evaluate(() => document.getElementById('xem-tv').click()); if (m) await p.evaluate(m => document.querySelector('#tv-phong [data-p=' + m + ']').click(), m); await p.waitForSelector('#tv-ds [data-ap]'); };
+    await moTV(); const dau = await p.evaluate(() => [document.querySelector('#tv-phong [aria-selected=true]').dataset.p, document.querySelectorAll('#tv-ds .tv-the').length, PG.thuVien.nhat.length].join()); can(/^nhat,(\d+),\1$/.test(dau), 'mục Mới nhất không mở đầu tiên hoặc có mẫu không tìm thấy: ' + dau);
+    if (process.env.CHUP) { await p.waitForTimeout(1200); await p.screenshot({ path: path.join(process.env.CHUP, 'tv-' + kho.viewport.width + '.png') }); }
+    const thieu = await p.evaluate(async () => { const R = []; for (const n of PG.thuVien.muc) { const ds = PG.thuVien.mau(n); if (!ds.length) R.push('mục ' + n + ' trống'); for (const m of ds) for (const u of [m.nho, m.lon]) if (!(await fetch(u, { method: 'HEAD' })).ok) R.push(u); for (const m of ds) if (m.gach.some(x => !DS_GACH.some(g => g.ma.indexOf(x[1]) === 0))) R.push(n + '/' + m.k + ' ghi mã gạch không có'); } return R; }); can(!thieu.length, 'thiếu: ' + thieu.join(', '));
+    await p.evaluate(() => document.querySelector('#tv-ds .tv-the img').click()); await p.waitForSelector('#d-anh-lon[open]'); const t1 = await p.innerText('#d-anh-lon figcaption b'); await p.click('#d-anh-lon .al-toi'); can(await p.innerText('#d-anh-lon figcaption b') !== t1, 'không lướt được sang mẫu sau'); await p.click('#d-anh-lon .dong');
+    if (process.env.CHUP) for (const m of ['mt', 'wc', 'duan']) { await p.evaluate(m => document.querySelector('#tv-phong [data-p=' + m + ']').click(), m); await p.waitForTimeout(700); await p.screenshot({ path: path.join(process.env.CHUP, 'tv-' + m + '-' + kho.viewport.width + '.png') }); }
+    await p.evaluate(() => document.querySelector('#d-cach .dong').click());
+    await moTV('mt'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=m12]').click()); await p.waitForSelector('#mt-ds [data-c=m12][aria-pressed=true]'); await p.evaluate(() => MatTienMan.dong());
+    await moTV('duan'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=nhago]').click()); await p.waitForSelector('#d-da[open] #da-mau [data-p=nhago][aria-pressed=true]'); await p.evaluate(() => document.getElementById('d-da').close());
+    await moTV('wc'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=wc]').click()); await p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san);
+    can(await p.evaluate(() => /WC nhỏ/.test(document.querySelector('#x360 b').innerText)), 'bấm WC nhỏ nhưng mở phòng khác');
+    if (kho === mt) { const [r] = await Promise.all([p.waitForRequest(/workers\.dev\/up/, { timeout: 60000 }), p.evaluate(() => document.querySelector('.x-link').click())]), k = JSON.parse(r.postData()); can(/^wc\.sangam\./.test(k.h) && k.p === 'tam', 'link gửi từ WC nhỏ không mở WC nhỏ: ' + k.h); }
+    await p.context().close();
+  });
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': chọn ngói trong khung Vùng gạch', async () => {
     const p = await mo('Chọn ngói', kho, true); await p.goto(may.url); await xong(p); await p.evaluate(() => document.querySelector('#phong [data-mt]').click()); await p.waitForSelector('#mt-ds [data-c]');
     const ve = () => p.waitForFunction(() => document.querySelector('#mt .mt-dang').hidden && document.getElementById('mt-cv').dataset.xong), hinh = () => p.evaluate(() => document.getElementById('mt-cv').toDataURL('image/jpeg', 0.5));
@@ -156,10 +172,10 @@ const GOC = path.resolve(__dirname, '..');
     await p.waitForSelector('#gt', { state: 'detached' }); await p.reload(); await xong(p); await p.waitForTimeout(1500); can(!(await p.$('#gt')), 'xem rồi mà lần sau vẫn hiện');
     await p.emulateMedia({ reducedMotion: 'reduce' }); // từ đây thử luôn chế độ giảm chuyển động, máy kiểm tra cũng đỡ nặng
     // Bản sau có tính năng mới thì chỉ giới thiệu mục mới
-    await p.evaluate(() => localStorage.setItem('pg_moi_kiemtra', '170')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); can(await p.locator('#gt .gt-cham i').count() === 0 && /ngói/.test(await p.innerText('#gt h3')), 'đã xem tới bản 170 mà không chỉ hiện mục 171');
-    await p.click('#gt .gt-thu'); await p.waitForSelector('#gt-chi'); await p.waitForTimeout(500); await chup('chi'); await p.waitForSelector('#mt-ngoi [data-n]:nth-child(4)', { state: 'visible' }); await chup('ngoi');
+    await p.evaluate(() => localStorage.setItem('pg_moi_kiemtra', '172')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); can(await p.locator('#gt .gt-cham i').count() === 0 && /Thư viện/.test(await p.innerText('#gt h3')), 'đã xem tới bản 172 mà không chỉ hiện mục 173');
+    await p.click('#gt .gt-thu'); await p.waitForSelector('#gt-chi'); await p.waitForTimeout(500); await chup('chi'); await p.waitForSelector('#d-cach[open] #tv-ds [data-ap]', { state: 'visible' }); await chup('thu-vien');
     // Từng nút dùng thử còn lại phải mở đúng màn
-    for (const [muc, man] of [[2, '#x360 canvas'], [3, '#d-da[open]'], [4, '#bg .bg-dong']]) {
+    for (const [muc, man] of [[2, '#mt-ngoi [data-n]:nth-child(4)'], [3, '#x360 canvas'], [4, '#d-da[open]']]) {
       await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); for (let i = 1; i < muc; i++) await p.click('#gt .gt-tiep');
       await p.click('#gt .gt-thu'); await p.waitForSelector(man, { state: 'visible' });
     }
