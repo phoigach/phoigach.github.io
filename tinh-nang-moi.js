@@ -4,14 +4,18 @@
 //   ban   số bản có tính năng này (bằng BAN trong sw.js, phải lớn hơn mọi mục cũ thì tài khoản đã xem rồi mới thấy lại)
 //   ten   tên ngắn;  chu  một hai câu nói dùng để làm gì
 //   hinh  1 hoặc 2 ảnh ngang (2 ảnh thì quét qua lại để so);  luot: 1 = ảnh rất ngang, lướt từ trái sang phải
-//   nut   chữ trên nút dùng thử;  thu  các bước bé bot dẫn tới đúng chỗ: { bam: 'css của nút', loi: 'lời bé nói', dt: 1 = chỉ trên điện thoại }
-//   dau   1 = luôn đứng đầu màn giới thiệu, dù có mục mới hơn (Yến 25/12/2026: Tạo Dự Án Riêng); vẫn chỉ hiện với tài khoản chưa xem mục đó
+//   nut   chữ trên nút dùng thử;  thu  các bước bé bot dẫn tới đúng chỗ: { bam: 'css của nút', loi: 'lời bé nói', dt: 1 = chỉ trên điện thoại, chi: 1 = chỉ cho thấy, không bấm giúp }
+//   dau   1, 2, 3 = luôn đứng đầu theo thứ tự này, dù có mục mới hơn (Yến 25/12/2026: Tạo Dự Án Riêng, link 360°, bé bot); vẫn chỉ hiện với tài khoản chưa xem mục đó
 //   khi   css phải có trên trang thì mới giới thiệu (tính năng chỉ dành cho nhân viên hoặc quản lý)
 // Sửa lỗi nhỏ, thêm ảnh, thêm mã gạch thì không cần thêm mục. Mục cũ quá vài tháng thì xoá cho gọn.
 // Xem thử lại lúc nào cũng được: mở app với #gioi-thieu ở cuối địa chỉ.
 (function () {
 'use strict';
 var DS = [
+  { ban: 178, dau: 2, ten: 'Gửi link 360° cho khách', chu: 'Phối xong, gửi khách một đường link. Khách mở trên điện thoại là xoay xem khắp phòng, có nhạc nhẹ, không cần cài app hay đăng nhập.',
+    hinh: ['gioi-thieu/link-360.webp'], nut: 'Xem nút gửi link', thu: [{ bam: '#nut-360', loi: 'Vào xem 360° trước nha' }, { bam: '#x360 .x-link', loi: 'Bấm nút này để gửi link cho khách', chi: 1 }] },
+  { ban: 178, dau: 3, ten: 'Bé bot trả lời giúp bạn', chu: 'Hỏi giá, tồn kho, lịch nhập hàng hay cách dùng app, gõ chữ hoặc nói đều được. Bé còn soạn sẵn hình gạch để gửi khách.',
+    hinh: ['gioi-thieu/be-bot.webp'], nut: 'Hỏi bé bot', thu: [{ bam: '#tl-nut', loi: 'Bé bot ở đây nha' }] },
   { ban: 176, ten: 'Marble ánh kim, nội thất mới', chu: 'Phòng khách, phòng ngủ, bếp, phòng tắm Marble ánh kim được dựng lại: vải, gỗ, đá rõ từng chi tiết khi xem 360°.',
     hinh: ['phong-cach-lon/mau-khach-marblekim.webp', 'phong-cach-lon/mau-bep-marblekim.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 173, ten: 'Thư viện đủ mẫu, mẫu mới lên đầu', chu: 'Nhà vệ sinh nhỏ, dự án riêng, mặt tiền, sân vườn, phòng 360° đều có hình trong Thư viện. Bấm vào mẫu là mở ra phối gạch ngay.',
@@ -19,7 +23,7 @@ var DS = [
   { ban: 171, ten: 'Đổi màu mái ngói', chu: 'Hai nhà mái Thái chọn được 24 mẫu ngói. Khách thấy ngay mái mới đi với gạch sân và gạch ốp ra sao.',
     hinh: ['gioi-thieu/ngoi-1.webp', 'gioi-thieu/ngoi-2.webp'], nut: 'Thử đổi ngói',
     thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m16"]' }, { bam: '#mt-vung [data-v="ngoi"]', loi: 'Bấm ô Mái ngói để đổi màu' }] },
-  { ban: 170, ten: 'Phòng 360° chân thật hơn', chu: 'Bốn phòng Sang trọng ấm có nội thất mới: vải, gỗ, đá rõ từng chi tiết. Link 360° gửi khách còn có nhạc nhẹ.',
+  { ban: 170, ten: 'Phòng 360° chân thật hơn', chu: 'Bốn phòng Sang trọng ấm có nội thất mới: vải, gỗ, đá rõ từng chi tiết.',
     hinh: ['gioi-thieu/phong-360.webp'], luot: 1, nut: 'Vào phòng 360°', thu: [{ bam: '#nut-360', loi: 'Nút 360° ở đây nha' }] },
   { ban: 165, dau: 1, ten: 'Tạo Dự Án Riêng', chu: 'Chọn căn hộ, nhà ở hoặc phòng trống, đặt tên công trình của khách rồi phối gạch riêng cho công trình đó.',
     hinh: ['og/nhago-sangam.jpg', 'og/canho-sangam.jpg'], nut: 'Tạo dự án thử',
@@ -27,14 +31,14 @@ var DS = [
   { ban: 155, ten: 'Báo giá biết còn hàng hay không', chu: 'Gõ mã và số m², app báo đủ hàng, thiếu hay hết hàng. Chỉ bạn thấy, khách không thấy.',
     hinh: ['gioi-thieu/bao-gia-kho.webp'], nut: 'Mở Báo giá', khi: '#nut-bg:not([hidden])', thu: [{ bam: '#nut-bg', loi: 'Báo giá ở đây nha' }] }
 ];
-var TOI_DA = 4; // lâu ngày mới mở app cũng chỉ giới thiệu bấy nhiêu mục mới nhất
+var TOI_DA = 5; // lâu ngày mới mở app cũng chỉ giới thiệu bấy nhiêu mục mới nhất
 var EM = matchMedia('(prefers-reduced-motion: reduce)').matches, XEM_THU = location.hash === '#gioi-thieu';
 
 function tk() { try { return JSON.parse(localStorage.getItem('pg_tk')) || {}; } catch (e) { return {}; } }
 function khoa() { return 'pg_moi_' + String(tk().u || '').toLowerCase(); }
 function daXem() { try { return +localStorage.getItem(khoa()) || 0; } catch (e) { return 0; } }
 function nhoXem() { try { localStorage.setItem(khoa(), String(Math.max(daXem(), DS[0].ban))); } catch (e) {} }
-function chuaXem() { var n = XEM_THU ? 0 : daXem(); return DS.filter(function (m) { return m.ban > n && (!m.khi || document.querySelector(m.khi)); }).sort(function (a, b) { return (b.dau || 0) - (a.dau || 0); }).slice(0, TOI_DA); }
+function chuaXem() { var n = XEM_THU ? 0 : daXem(); return DS.filter(function (m) { return m.ban > n && (!m.khi || document.querySelector(m.khi)); }).sort(function (a, b) { return (a.dau || 99) - (b.dau || 99); }).slice(0, TOI_DA); }
 function hien(e) { return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }
 
 function kieu() {
@@ -60,6 +64,7 @@ function kieu() {
   + '@media(max-height:520px) and (min-width:561px){#gt .gt-the{display:flex;max-width:860px}#gt .gt-hinh{flex:0 0 46%;aspect-ratio:auto}#gt .gt-chu{flex:1}#gt .gt-x{background:#2b2f35}#gt h3{padding-right:90px}}'
   // Vòng sáng chỉ đúng nút lúc dùng thử
   + '#gt-chi{position:fixed;z-index:2147483000;border-radius:14px;pointer-events:none;box-shadow:0 0 0 3px #E9CC93,0 0 0 200vmax rgba(8,10,12,.62);animation:gt-tho .8s ease-in-out infinite alternate}#gt-loi{position:fixed;z-index:2147483001;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(330px,calc(100vw - 20px));padding:8px 16px 8px 8px;border-radius:999px;background:#F3DDAA;color:#14161a;font-weight:600;font-size:15px;line-height:1.35;pointer-events:none;box-shadow:0 12px 34px rgba(0,0,0,.45);animation:gt-nay .4s cubic-bezier(.2,1.5,.4,1) both}#gt-loi img{width:40px;height:40px;border-radius:50%;flex:none}'
+  + 'body:has(#gt-chi) #x360 .x-tin{visibility:hidden}'
   + '@keyframes gt-hien{from{opacity:0}}@keyframes gt-bay{from{opacity:0;transform:translateY(-60vh) rotate(-25deg) scale(.6)}}@keyframes gt-vong{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.5)}}@keyframes gt-len{from{opacity:0;transform:translateY(16px)}}@keyframes gt-the{from{opacity:0;transform:translateY(46px) scale(.94)}}'
   + '@keyframes gt-gan{from{transform:scale(1.12)}}@keyframes gt-luot{from{transform:translateX(0)}to{transform:translateX(calc(var(--du,0px)*-1))}}@keyframes gt-quet{0%,12%{clip-path:inset(0 100% 0 0)}45%,62%{clip-path:inset(0 0 0 0)}95%,100%{clip-path:inset(0 100% 0 0)}}@keyframes gt-vach{0%,12%{left:0}45%,62%{left:100%}95%,100%{left:0}}@keyframes gt-loe{to{transform:translateX(100%)}}@keyframes gt-nay{from{opacity:0;transform:scale(.4)}}@keyframes gt-tho{to{box-shadow:0 0 0 7px #E9CC93,0 0 0 200vmax rgba(8,10,12,.62)}}'
   + '@media(prefers-reduced-motion:reduce){#gt *,#gt[open],#gt-chi,#gt-loi{animation:none!important;transition:none!important}#gt .gt-hinh img.quet{clip-path:inset(0 0 0 50%)}#gt .gt-vach{left:50%}}';
@@ -131,7 +136,7 @@ function dan(buoc) {
         v.style.cssText = 'left:' + (r.left - 5) + 'px;top:' + (r.top - 5) + 'px;width:' + (r.width + 10) + 'px;height:' + (r.height + 10) + 'px';
         l.innerHTML = '<img src="tro-ly.webp" alt=""><span></span>'; l.lastChild.textContent = b.loi; document.body.appendChild(v); document.body.appendChild(l);
         l.style.left = Math.max(10, Math.min(innerWidth - l.offsetWidth - 10, r.left + r.width / 2 - l.offsetWidth / 2)) + 'px'; l.style.top = (r.bottom + 18 + l.offsetHeight < innerHeight ? r.bottom + 18 : Math.max(10, r.top - l.offsetHeight - 18)) + 'px';
-        setTimeout(function () { if (ngung) return; don(); (nut() || e).click(); lam(i + 1); /* tìm lại nút: màn có thể vừa vẽ lại lúc đang chỉ, nút cũ không còn trên trang */ }, 1700);
+        setTimeout(function () { if (ngung) return; don(); if (!b.chi) (nut() || e).click(); lam(i + 1); /* tìm lại nút: màn có thể vừa vẽ lại lúc đang chỉ, nút cũ không còn trên trang */ }, b.chi ? 4500 : 1700);
       }, 350);
     })();
   })(0);
