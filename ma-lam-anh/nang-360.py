@@ -25,7 +25,7 @@ def nguon(goc, k, ds):
     ma = next(m for m in ds if m.startswith(k + '-')); S = np.asarray(Image.open(f'{goc}/{ma}-sang.webp').convert('RGB')).astype(np.float32); A = alpha(f'{goc}/{ma}-do.webp')
     return np.clip((S @ [.2126, .7152, .0722] - 74) / 104, 0, 1).astype(np.float32), A
 def lam(ma, P, goc, ds):
-    k = ma.split('-')[0]; f = G + ma + '-do2.webp'; A = alpha(f if os.path.exists(f) else G + ma + '-do.webp'); ho = A < .5
+    k = ma.split('-')[0]; f = G + ma + '-do2.webp'; f = G + ma + '-do3.webp'; A = alpha(f if os.path.exists(f) else G + ma + '-do.webp'); ho = A < .5
     a0 = np.asarray(Image.open(G + ma + '-sang-san.webp').convert('RGBA')); dau = a0[..., 3]
     t0, Ag = nguon(goc, k, ds); R, c = P['R'], P['may']; ch = np.cos(la)
     # vùng: 1 nền sân, 2 mặt đứng, 5 bậc
@@ -53,6 +53,12 @@ def lam(ma, P, goc, ds):
     rgb = np.where(dung[..., None], w, rgb)
     # --- bậc: giữ nét cổ bậc, mũi bậc của ảnh
     b = np.stack([.66 + .42 * t0, .67 + .40 * t0, .70 + .36 * t0], -1); rgb = np.where((vung == 5)[..., None], b, rgb)
+    # bậc trước cửa nhà phố: mặt bậc bắt nắng, mũi bậc viền sáng, cổ bậc tối, bóng đổ xuống sân
+    for r in P['mat']:
+        if r[0] != 'bac' or k not in ('m01', 'm02', 'm08', 'm09'): continue
+        n = 3 if k == 'm09' else 1; y = (c[1] + r[2] * np.tan(la)) - r[5]; cao = (r[6] - r[5]) / n; q = np.clip(y / cao, 0, n - 1e-3) % 1; o = (vung == 5) & (y >= 0); sg = mo(np.where(nen, bongCay, 0), 14) / np.maximum(mo(nen, 14), .05)
+        ho0 = np.where(q < .56, .50 + .16 * q, np.where(q < .61, 1.22, .86 + .1 * np.clip((q - .61) / .3, 0, 1)))[..., None]; m = np.stack([1.0 + .2 * sg, 1.0 + .18 * sg, 1.02 + .12 * sg], -1) * ho0; rgb = np.where(o[..., None], m, rgb)
+        a = lo * r[2]; ngang = np.clip((a - r[3] + .12) / .12, 0, 1) * np.clip((r[4] + .12 - a) / .12, 0, 1); d0 = r[2] * 0 + c[1] / np.maximum(np.tan(-la), .01) - 0; x0 = np.clip((r[2] - d0) / .32, 0, 1); rgb *= np.where(nen & (d0 < r[2] + .02), 1 - .38 * (1 - x0) ** 1.6 * ngang, 1)[..., None]
     x = np.dstack([(rgb * 204).clip(0, 255), dau]).astype(np.uint8)
     Image.fromarray(x).save(G + ma + '-nang.webp', quality=88, method=5, exact=True); print(ma, os.path.getsize(G + ma + '-nang.webp') // 1024, 'KB', flush=True)
 if __name__ == '__main__':

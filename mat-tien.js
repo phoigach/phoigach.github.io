@@ -42,10 +42,12 @@ function mauRon(g) { return 'rgb(' + (g.rgb || [200, 200, 200]).map(function (v)
 
 // Lát gạch g lên ngữ cảnh c (đơn vị mm, đã scale), phủ hình chữ nhật [x0,y0,x1,y1]. ngang: viên chữ nhật nằm ngang.
 // lech: true = hàng lẻ dịch nửa viên; số f = hàng thứ i dịch i×f viên (so le bậc thang)
+// THAT: lát cho 360° nhà mẫu m01–m15: ron xi măng 4 mm sẫm hơn viên, mỗi viên lệch sáng nhẹ như lô gạch thật, mép viên vát bắt sáng
+var THAT = false;
 function lat(c, g, anh, x0, y0, x1, y1, ngang, ron, lech) {
   var a = Math.max(g.rong, g.dai), b = Math.min(g.rong, g.dai), w = ngang ? a : b, h = ngang ? b : a;
-  ron = ron == null ? 2 : ron;
-  c.fillStyle = mauRon(g); c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  ron = ron == null ? 2 : ron; if (THAT) ron = Math.min(4, Math.min(a, b) / 40);
+  c.fillStyle = THAT ? 'rgb(' + (g.rgb || [200, 200, 200]).map(function (v) { return Math.round(v * 0.5 + 14); }).join(',') + ')' : mauRon(g); c.fillRect(x0, y0, x1 - x0, y1 - y0);
   if (!anh.length) return;
   var i0 = Math.floor(y0 / h) - 1, i1 = Math.ceil(y1 / h) + 1;
   for (var i = i0; i < i1; i++) {
@@ -56,6 +58,11 @@ function lat(c, g, anh, x0, y0, x1, y1, ngang, ron, lech) {
       c.save(); c.beginPath(); c.rect(x + ron / 2, y + ron / 2, w - ron, h - ron); c.clip();
       if (xoay) { c.translate(x + w / 2, y + h / 2); c.rotate(Math.PI / 2); c.drawImage(im, -h / 2, -w / 2, h, w); }
       else c.drawImage(im, x, y, w, h);
+      if (THAT && h > 80) {
+        if (xoay) { c.rotate(-Math.PI / 2); c.translate(-x - w / 2, -y - h / 2); }
+        var le = bam(i + 91, j + 37) - 0.5, r2 = ron / 2; c.fillStyle = le > 0 ? 'rgba(255,255,255,' + le * 0.1 + ')' : 'rgba(0,0,0,' + -le * 0.11 + ')'; c.fillRect(x, y, w, h);
+        c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(x, y + r2, w, 2.5); c.fillRect(x + r2, y, 2.5, h); c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(x, y + h - r2 - 2.5, w, 2.5); c.fillRect(x + w - r2 - 2.5, y, 2.5, h);
+      }
       c.restore();
     }
   }
@@ -173,6 +180,9 @@ function ve360(canh, chon, kieu, P, loai, s) {
     : loai === 'tuong' ? [ten('tuong')].concat((P.dai || []).map(function (d) { return d[0]; })) : (P.mat || []).map(function (r) { return ten(r[0]); });
   can = can.filter(function (v, i) { return v && chon[v] && can.indexOf(v) === i; });
   return Promise.all(can.map(function (v) { return taiGach(chon[v]); })).then(function (a) {
+    THAT = /^m(0[1-9]|1[0-5])-anh/.test(P.ma || ''); try { return veTam(a); } finally { THAT = false; }
+  });
+  function veTam(a) {
     var anh = {}, R = P.R, c = document.createElement('canvas'), x; can.forEach(function (v, i) { anh[v] = a[i]; });
     if (loai === 'nen') {
       var W = R[0] * 1000, H = R[2] * 1000, X0 = P.san[0] * 1000, Z0 = P.san[1] * 1000;
@@ -200,7 +210,7 @@ function ve360(canh, chon, kieu, P, loai, s) {
       x.restore(); q.t = [q.x / rong, q.y / c.height, q.w / rong, q.h / c.height]; q.g = g;
     });
     return { c: c, mat: o.filter(function (q) { return q.t; }).map(function (q) { return { r: q.r, t: q.t, g: q.g }; }) };
-  });
+  }
 }
 
 // Lấy mẫu gạch cho từng điểm ảnh của mặt (chiếu ngược chính xác, 2×2 mẫu chống răng cưa).
