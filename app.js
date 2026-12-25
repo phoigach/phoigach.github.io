@@ -638,8 +638,10 @@ var thuVien = 'khach';
 //   1. Khai mẫu: nhà vệ sinh ở WC_TV, phòng 360° dựng lại nội thất ở MOI_TV; mẫu trong MAU_DA (dự án) và CANH_MT (nhà mẫu) tự có thẻ. Mẫu mới ghi lên đầu.
 //   2. Để 2 ảnh 4:3 trong phong-cach-lon/: mau-<khoá>.webp (1600×1200) và mau-<khoá>-nho.webp (560×420), lát đúng gạch ghi trên thẻ.
 //   3. Ghi '<mục>/<khoá>' lên ĐẦU MOI_NHAT, bỏ bớt mẫu cũ ở cuối.
-var MOI_NHAT = ['moi/khach-marblekim', 'moi/ngu-marblekim', 'moi/bep-marblekim', 'moi/tam-marblekim', 'moi/khach-sangam', 'moi/ngu-sangam', 'duan/canho', 'duan/nhago', 'mt/m16', 'mt/m04', 'wc/wc'];
-var WC_TV = { wc: { ten: 'WC nhỏ 1,4 × 2,2 m', mo: 'Phòng hẹp, thấy rõ gạch nền và gạch tường' } }; // khoá trùng PHONG_360 trong xem-360.js
+var MOI_NHAT = ['wc/vs', 'moi/khach-marblekim', 'moi/ngu-marblekim', 'moi/bep-marblekim', 'moi/tam-marblekim', 'moi/khach-sangam', 'moi/ngu-sangam', 'duan/canho', 'duan/nhago', 'mt/m16', 'mt/m04'];
+// gach: bộ gạch riêng của mẫu (không ghi thì dùng bộ phòng tắm Sang trọng ấm); vien + dai: gạch và kiểu dải viền
+var WC_TV = { vs: { ten: 'Nhà vệ sinh tủ gỗ', mo: 'Tủ gỗ sồi, gương lớn soi đúng mã gạch, tường ốp nửa dưới đậm', gach: { nen: '3060NOBLE005-H+', tuong: '3060NOBLE003-H+', vien: '3060NOBLE005-H+', dai: { kieu: 'nua', t: -4 } } },
+  wc: { ten: 'WC nhỏ 1,4 × 2,2 m', mo: 'Phòng hẹp, thấy rõ gạch nền và gạch tường' } }; // khoá trùng PHONG_360 trong xem-360.js
 var MOI_TV = ['khach-marblekim', 'ngu-marblekim', 'bep-marblekim', 'tam-marblekim', 'tam-sangam', 'bep-sangam', 'ngu-sangam', 'khach-sangam']; // <phòng>-<phong cách> đã dựng lại nội thất 360°
 var NHOM_TV = { nhat: { ten: 'Mới nhất', hinh: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>' }, wc: { ten: 'Nhà vệ sinh nhỏ', icon: 'tam' }, duan: { ten: 'Dự án riêng', hinh: '<path d="M4 20V8l8-4 8 4v12zM9 20v-6h6v6M8 10h.01M16 10h.01M12 10h.01"/>' }, mt: { ten: 'Mặt tiền & sân vườn' }, moi: { ten: 'Phòng 360°', hinh: '<circle cx="12" cy="12" r="9"/><path d="M3 12c0 2 4 3.6 9 3.6s9-1.6 9-3.6M12 3c-2.4 2.4-3.6 5.4-3.6 9s1.2 6.6 3.6 9"/>' } };
 function tenTV(p) { return NHOM_TV[p] ? NHOM_TV[p].ten : tenPhong(p); }
@@ -649,7 +651,7 @@ function mauTV(p) {
   var mau = function (k, ten, mo, gach, nut, ap) { return { k: k, ten: ten, mo: mo, gach: dong(gach), nho: anh(k) + '-nho.webp', lon: anh(k) + '.webp', nut: nut, ap: function () { if ($('d-cach').open) $('d-cach').close(); ap(); } }; };
   var phong2 = function (st, r) { var b = BO_CACH[st][r]; return [['Nền', b.nen], ['Gạch ốp tường', b[TUONG_CHINH[r]]]]; };
   if (p === 'nhat') return MOI_NHAT.map(function (x) { var i = x.indexOf('/'), m = mauTV(x.slice(0, i)).find(function (m) { return m.k === x.slice(i + 1); }); return m && Object.assign(m, { k: x }); }).filter(Boolean);
-  if (p === 'wc') return Object.keys(WC_TV).map(function (k) { return mau(k, WC_TV[k].ten, WC_TV[k].mo, phong2('sangam', 'tam'), 'Mở 360° và phối gạch', function () { apDung('sangam', 'tam'); mo360({ wc: k }); }); });
+  if (p === 'wc') return Object.keys(WC_TV).map(function (k) { var b = WC_TV[k].gach; return mau(k, WC_TV[k].ten, WC_TV[k].mo, b ? [['Nền', b.nen], ['Gạch ốp tường', b.tuong], ['Gạch dải viền', b.vien]] : phong2('sangam', 'tam'), 'Mở 360° và phối gạch', function () { apDung('sangam', 'tam'); if (b) boRieng(b); mo360({ wc: k }); }); });
   if (p === 'moi') return MOI_TV.map(function (k) { var x = k.split('-'), r = x[0], st = x[1]; return mau(k, tenPhong(r) + ' ' + PHONG_CACH[st].ten, 'Nội thất dựng lại, vải, gỗ, đá rõ từng chi tiết', phong2(st, r), 'Mở 360° và phối gạch', function () { apDung(st, r); mo360(); }); });
   if (p === 'duan') return Object.keys(MAU_DA).map(function (k) { var m = MAU_DA[k], b = BO_CACH.sangam.khach; return mau(k, m.ten, m.phu, [['Nền', m.nen || b.nen], ['Gạch ốp tường', m.tuong || b[TUONG_CHINH.khach]]], 'Tạo dự án với mẫu này', function () { mauDa = k; veDuAn(); $('d-da').showModal(); $('da-ten').focus(); }); });
   if (p === 'mt') return (window.CANH_MT || []).map(function (c) { var T = CANH_MT.TEN; return mau(c.id, c.ten, c.loai === 'san' ? 'Sân vườn' : 'Mặt tiền, bấm để đổi từng vùng gạch', Object.keys(c.mac).map(function (v) { return [T[v] || v, c.mac[v]]; }), 'Phối gạch theo mẫu này', function () { moMatTien({ xem: c.id }); }); });
@@ -658,6 +660,13 @@ function mauTV(p) {
     var c = PHONG_CACH[st], b = BO_CACH[st][p], u = p === 'vuon' ? ['phong-cach/' + st + '-vuon.webp', 'phong-cach/' + st + '-vuon.webp'] : ['phong-cach-lon/' + st + '-' + p + '-nho.webp', 'phong-cach-lon/' + st + '-' + p + '.webp'];
     return { k: st, ten: c.ten, mo: c.mo, mau: c.mau, gach: dong(VUNG[p].map(function (x) { return [x[1], b[x[0]]]; })), nho: u[0], lon: u[1], nut: 'Phối gạch theo mẫu này', ap: function () { apDung(st, p); } };
   });
+}
+// Lát bộ gạch riêng của mẫu nhà vệ sinh; mã khách đã ghim thì giữ, không đè lên
+function boRieng(b) {
+  var B = BO.tam, n = tim(b.nen), t = tim(b.tuong), v = tim(b.vien);
+  if (n && !GHIM.nen) B.nen = dat(n, 'nen', null);
+  if (t && !GHIM.tuong) { B.duoi = dat(t, 'duoi', null); delete B.tren; delete B.nhan; if (v && window.DaiVien) B.dai = Object.assign({}, dat(v, 'vien', null), { cfg: DaiVien.mac(b.dai) }); }
+  doi(true);
 }
 function veThuVien() {
   $('tv-phong').innerHTML = Object.keys(NHOM_TV).concat(Object.keys(VUNG)).map(function (p) { var n = NHOM_TV[p]; return '<button role="tab" data-p="' + p + '" aria-selected="' + (p === thuVien) + '">' + icon(!n ? ICON_PHONG[p] : n.hinh || (n.icon ? ICON_PHONG[n.icon] : ICON_MT)) + '<span>' + esc(tenTV(p)) + '</span></button>'; }).join('');
