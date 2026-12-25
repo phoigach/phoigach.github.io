@@ -12,16 +12,16 @@
 (function () {
 'use strict';
 var DS = [
-  { ban: 183, ten: 'Sân vườn 360° mới', chu: 'Nhà vườn mái Thái được dựng lại từ đầu: từng viên gạch, viên ngói, bậc tam cấp và cây xanh. Đứng ngoài cổng hay vào giữa sân đều xoay xem được.',
+  { ban: 184, ten: 'Sân vườn 360° mới', chu: 'Nhà vườn mái Thái được dựng lại từ đầu: từng viên gạch, viên ngói, bậc tam cấp và cây xanh. Đứng ngoài cổng hay vào giữa sân đều xoay xem được.',
     hinh: ['phong-cach-lon/mau-m16.webp'], nut: 'Vào xem sân', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m16"]' }, { bam: '#mt-360', loi: 'Bấm Xem 360° rồi vào sân nha' }] },
+  { ban: 183, ten: 'Luxury, nội thất mới', chu: 'Bốn phòng Luxury được dựng lại: sofa da, vải, gỗ, đá rõ từng chi tiết khi xem 360°. Marble ánh kim cũng đã có nội thất mới.',
+    hinh: ['phong-cach-lon/mau-khach-luxury.webp', 'phong-cach-lon/mau-khach-marblekim.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 178, dau: 2, ten: 'Gửi link 360° cho khách', chu: 'Phối xong, gửi khách một đường link. Khách mở trên điện thoại là xoay xem khắp phòng, có nhạc nhẹ, không cần cài app hay đăng nhập.',
     hinh: ['gioi-thieu/link-360.webp'], nut: 'Xem nút gửi link', thu: [{ bam: '#nut-360', loi: 'Vào xem 360° trước nha' }, { bam: '#x360 .x-link', loi: 'Bấm nút này để gửi link cho khách', chi: 1 }] },
   { ban: 178, dau: 3, ten: 'Bé bot trả lời giúp bạn', chu: 'Hỏi giá, tồn kho, lịch nhập hàng hay cách dùng app, gõ chữ hoặc nói đều được. Bé còn soạn sẵn hình gạch để gửi khách.',
     hinh: ['gioi-thieu/be-bot.webp'], nut: 'Hỏi bé bot', thu: [{ bam: '#tl-nut', loi: 'Bé bot ở đây nha' }] },
   { ban: 177, ten: 'Nhà vệ sinh tủ gỗ 360°', chu: 'Mẫu nhà vệ sinh mới: tủ gỗ, chậu đá, vòi sen. Đổi mã nào thì gạch trong gương đổi theo mã đó.',
     hinh: ['gioi-thieu/ve-sinh-1.webp', 'gioi-thieu/ve-sinh-2.webp'], nut: 'Xem nhà vệ sinh', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện' }, { bam: '#tv-ds [data-ap="wc/vs"]', loi: 'Bấm đây để phối gạch cho phòng này' }, { bam: '#nut-360', loi: 'Rồi vào xem 360° nha' }] },
-  { ban: 176, ten: 'Marble ánh kim, nội thất mới', chu: 'Phòng khách, phòng ngủ, bếp, phòng tắm Marble ánh kim được dựng lại: vải, gỗ, đá rõ từng chi tiết khi xem 360°.',
-    hinh: ['phong-cach-lon/mau-khach-marblekim.webp', 'phong-cach-lon/mau-bep-marblekim.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 173, ten: 'Thư viện đủ mẫu, mẫu mới lên đầu', chu: 'Nhà vệ sinh nhỏ, dự án riêng, mặt tiền, sân vườn, phòng 360° đều có hình trong Thư viện. Bấm vào mẫu là mở ra phối gạch ngay.',
     hinh: ['phong-cach-lon/mau-m12.webp', 'phong-cach-lon/mau-tam-sangam.webp'], nut: 'Mở Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Thư viện ở đây nha' }] },
   { ban: 171, ten: 'Đổi màu mái ngói', chu: 'Hai nhà mái Thái chọn được 24 mẫu ngói. Khách thấy ngay mái mới đi với gạch sân và gạch ốp ra sao.',
