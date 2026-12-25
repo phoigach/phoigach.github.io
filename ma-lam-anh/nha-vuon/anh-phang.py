@@ -28,5 +28,6 @@ luu = lambda a, p, **k: Image.fromarray(a).save(f'{ra}/{p}', **k)
 C = (len_mau(tuoi_la(anh[..., :3])) * 255 + .5).clip(0, 255).astype('uint8'); luu(C, ten + '.jpg', quality=92, subsampling=0); Image.fromarray(C).crop((0, 0, W, H)).resize((216, 135), Image.LANCZOS).save(f'{ra}/nho/{ten}.jpg', quality=85)
 N = np.zeros((H, W, 3), 'uint8'); N[..., 0] = so * 12; luu(N, ten + '-na.png', optimize=True)
 ref = np.percentile(Yl[la], 80); s8 = (128 * np.power(np.maximum(sg[..., :3] / ref, 0), 1 / 2.2)).clip(0, 200).astype('uint8'); luu(s8, ten + '-sang.jpg', quality=90, subsampling=0)
-luu((np.clip(ng[..., 1], 0, 1) * 255 + .5).astype('uint8'), ten + '-ngoi.png', optimize=True)
+# mái bóng trên gạch, kính chỉ là phản chiếu mờ (< 0,35), không tính là mái
+luu((np.clip((ng[..., 1] - .35) / .6, 0, 1) * 255 + .5).astype('uint8'), ten + '-ngoi.png', optimize=True)
 for v, na, q, kt in bang: print("  { vung: '%s', na: %d, q: %s, kt: %s, poly: [%s], phanChieu: 0.35 }," % (v, na, json.dumps(q), json.dumps(kt), json.dumps(q)))
