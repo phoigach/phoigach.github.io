@@ -11,6 +11,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 176, ten: 'Marble ánh kim, nội thất mới', chu: 'Phòng khách, phòng ngủ, bếp, phòng tắm Marble ánh kim được dựng lại: vải, gỗ, đá rõ từng chi tiết khi xem 360°.',
+    hinh: ['phong-cach-lon/mau-khach-marblekim.webp', 'phong-cach-lon/mau-bep-marblekim.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 173, ten: 'Thư viện đủ mẫu, mẫu mới lên đầu', chu: 'Nhà vệ sinh nhỏ, dự án riêng, mặt tiền, sân vườn, phòng 360° đều có hình trong Thư viện. Bấm vào mẫu là mở ra phối gạch ngay.',
     hinh: ['phong-cach-lon/mau-m12.webp', 'phong-cach-lon/mau-tam-sangam.webp'], nut: 'Mở Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Thư viện ở đây nha' }] },
   { ban: 171, ten: 'Đổi màu mái ngói', chu: 'Hai nhà mái Thái chọn được 24 mẫu ngói. Khách thấy ngay mái mới đi với gạch sân và gạch ốp ra sao.',

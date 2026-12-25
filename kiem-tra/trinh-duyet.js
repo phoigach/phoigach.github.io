@@ -182,10 +182,10 @@ const GOC = path.resolve(__dirname, '..');
     await p.waitForSelector('#gt', { state: 'detached' }); await p.reload(); await xong(p); await p.waitForTimeout(1500); can(!(await p.$('#gt')), 'xem rồi mà lần sau vẫn hiện');
     await p.emulateMedia({ reducedMotion: 'reduce' }); // từ đây thử luôn chế độ giảm chuyển động, máy kiểm tra cũng đỡ nặng
     // Bản sau có tính năng mới thì chỉ giới thiệu mục mới
-    await p.evaluate(() => localStorage.setItem('pg_moi_kiemtra', '172')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); can(await p.locator('#gt .gt-cham i').count() === 0 && /Thư viện/.test(await p.innerText('#gt h3')), 'đã xem tới bản 172 mà không chỉ hiện mục 173');
+    await p.evaluate(() => localStorage.setItem('pg_moi_kiemtra', '175')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); can(await p.locator('#gt .gt-cham i').count() === 0 && /Marble ánh kim/.test(await p.innerText('#gt h3')), 'đã xem tới bản 175 mà không chỉ hiện mục 176');
     await p.click('#gt .gt-thu'); await p.waitForSelector('#gt-chi'); await p.waitForTimeout(500); await chup('chi'); await p.waitForSelector('#d-cach[open] #tv-ds [data-ap]', { state: 'visible' }); await chup('thu-vien');
     // Từng nút dùng thử còn lại phải mở đúng màn
-    for (const [muc, man] of [[2, '#mt-ngoi [data-n]:nth-child(4)'], [3, '#x360 canvas'], [4, '#d-da[open]']]) {
+    for (const [muc, man] of [[2, '#d-cach[open] #tv-ds [data-ap]'], [3, '#mt-ngoi [data-n]:nth-child(4)'], [4, '#x360 canvas']]) {
       await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); for (let i = 1; i < muc; i++) await p.click('#gt .gt-tiep');
       await p.click('#gt .gt-thu'); await p.waitForSelector(man, { state: 'visible' });
     }
