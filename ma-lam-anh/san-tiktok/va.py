@@ -12,7 +12,9 @@ for v in CF.VA:
         t=np.linspace(1,0,n)[None]; w=(t*t*(3-2*t)*np.minimum(c(A),r(c(B0))))[...,None]; A[:]=np.clip(A*(1-w)+B0*w,0,255).astype(np.uint8); continue
     if v[0]=='lap':   # ('lap', đa giác, nở, chỉ trời): xoá và lấp trời mượt từ xung quanh
         p=pts(v[1]); d=int(6*S); x0,y0=np.maximum(np.floor(p.min(0)).astype(int)-d,0); x1,y1=np.ceil(p.max(0)).astype(int)+d; z=a[y0:y1,x0:x1].astype(np.float32); k=np.zeros(z.shape[:2],np.uint8); cv2.fillPoly(k,[np.int32(p-[x0,y0])],1)
-        tr=cv2.erode(((z[...,0]-z[...,2]>25)&(z[...,0]>115)&(z[...,0]>z[...,1]+4)).astype(np.uint8),np.ones((int(.12*S)|1,)*2)); w0=(tr*(1-k)).astype(np.float32); x=z*w0[...,None]; w=w0; Ls=[]
+        tr=cv2.erode(((z[...,0]-z[...,2]>25)&(z[...,0]>115)&(z[...,0]>z[...,1]+4)).astype(np.uint8),np.ones((int(.12*S)|1,)*2));
+        if len(v)>3: cv2.fillPoly(tr,[np.int32(pts(v[3])-[x0,y0])],0)   # vật trùng màu trời (mái ngói xanh)
+        w0=(tr*(1-k)).astype(np.float32); x=z*w0[...,None]; w=w0; Ls=[]
         while min(x.shape[:2])>4: Ls.append((x,w)); x=cv2.pyrDown(x); w=cv2.pyrDown(w)
         r=x/np.maximum(w,1e-4)[...,None]
         for x,w in Ls[::-1]: r=cv2.GaussianBlur(cv2.pyrUp(r,dstsize=(x.shape[1],x.shape[0])),(0,0),1.5); kk=np.clip(w*2,0,1)[...,None]; r=np.where(w[...,None]>1e-3,x/np.maximum(w,1e-3)[...,None],0)*kk+r*(1-kk)
