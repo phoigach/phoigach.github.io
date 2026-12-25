@@ -7,7 +7,7 @@ var TEN = { tuong: 'Ốp tường mặt tiền', nhan: 'Ốp điểm nhấn', ba
 var GACH = {
   trangVan: '60120NILE001-H+', xamVan: '60120NILE003-H+', kem: '60120STONE003-FP-H+', nau: '60120LANGBIANG003FP-H+', den: '60120LANGBIANG007FP-H+',
   terrazzo: '6060VICTORIA005', terrazzoXam: '6060VICTORIA007', denNen: '6060VICTORIA008', xamNen: '6060TRANGAN004-FP', kemNen: '6060VAMCOTAY004', xamNhat: '6060CATANIA003-FP-H+', gach: '1020ROCK014',
-  nhatDai: '3060HOANGLIENSON006', damDai: '3060DATANLA002'
+  nhatDai: '3060HOANGLIENSON006', damDai: '3060DATANLA002', namDai: '3060HOANGLIENSON001'
 };
 function C(id, ten, loai, w, h, mmpx, mac, mat) { var c = { id: id, ten: ten, loai: loai, anh: 'mat-tien/' + id + '.jpg', w: w, h: h, mmpx: mmpx, mac: mac, mat: mat }; if (mat.some(function (m) { return m.na; })) c.na = 'mat-tien/' + id + '-na.png'; return c; }
 
@@ -15,6 +15,10 @@ function C(id, ten, loai, w, h, mmpx, mac, mat) { var c = { id: id, ten: ten, lo
 var CHAU_M04 = [[[122, 545], [134, 545], [135, 518], [163, 518], [164, 545], [176, 545], [175, 568], [170, 600], [163, 606], [137, 606], [129, 602], [122, 568]], [[707, 545], [719, 545], [719, 520], [742, 520], [743, 545], [757, 545], [756, 568], [752, 602], [748, 606], [718, 606], [712, 600], [708, 568]]];
 // Thứ tự trong hàng chọn nhà: hai nhà mái Thái đứng đầu (Yến 24/12/2026)
 window.CANH_MT = [
+ // m18: cắt từ vòng 360° của video sân tường vàng, phía sau người đứng dựng thêm mặt nhà kính và mái hiên
+ Object.assign(C('m18', 'Sân tường vàng, giàn gỗ', 'ca2', 1600, 1000, 8, { san: GACH.nhatDai, dam: GACH.namDai }, [
+  { vung: 'san', na: 12, q: [[-5074.5, 1102.7], [6674.5, 1102.7], [1217.8, 412.2], [382.2, 412.2]], kt: [24000, 24000], poly: [[[0, 412], [1600, 412], [1600, 1000], [0, 1000]]] }
+ ]), { sang: 'mat-tien/m18-sang.jpg', kieu0: 'sole' }),
  // m19: cắt từ vòng 360° ghép bằng video thật, mặc định lát so le hai màu như trong video
  Object.assign(C('m19', 'Nhà vườn mái ngói xanh, rào trắng', 'ca2', 1600, 1000, 8, { san: GACH.nhatDai, dam: GACH.damDai }, [
   { vung: 'san', na: 12, q: [[-3388.4, 1038.1], [4988.4, 1038.1], [1177.0, 561.6], [423.0, 561.6]], kt: [24000, 24000], poly: [[[0, 562], [1600, 562], [1600, 1000], [0, 1000]]] }

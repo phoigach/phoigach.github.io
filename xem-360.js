@@ -65,6 +65,8 @@ var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0,
   // m17: ghép từ video thật sân nhà trắng mái đỏ (kênh @vibui.dongtam, đã được phép), nền sân tách riêng để lát mã gạch thật
   // m19: ghép từ video thật nhà trắng mái ngói xanh; bồn cây cạnh nhà dựng thêm để che góc video không quay tới
   m19: { ten: 'Nhà vườn mái ngói xanh, rào trắng', R: [60.0, 12.0, 60.0], may: [30.0, 1.5, 30.0], nhin: [0.05, -0.06], mo0: 0.78, goc: 1.15, sanPh: 0, ma: 'm19-anh1', nha: 1, cuaNha: [-0.1, -0.05, 0.16, 0.32], san: [0, 12], tam: 12 },
+  // m18: ghép từ video sân tường vàng (hình dựng 3D trên kênh @vibui.dongtam), video chỉ quay 90° nên mặt nhà kính, mái hiên phía sau dựng thêm (dung18.py)
+  m18: { ten: 'Sân tường vàng, giàn gỗ', R: [60.0, 12.0, 60.0], may: [30.0, 1.5, 30.0], nhin: [-0.72, -0.16], mo0: 0.78, goc: 1.15, sanPh: 0, ma: 'm18-anh1', nha: 1, cuaNha: [-3.05, -0.04, 0.3, 0.36], san: [0, 12], tam: 12 },
   m17: { ten: 'Nhà vườn sân rộng, mái ngói đỏ', R: [60.0, 12.0, 60.0], may: [30.0, 1.5, 30.0], nhin: [0.07, -0.1], mo0: 0.78, goc: 1.15, sanPh: 0, ma: 'm17-anh1', nha: 1, cuaNha: [-0.02, 0.03, 0.2, 0.2], san: [0, 12], tam: 12 },
   m16: { ten: 'Nhà vườn mái Thái, sân rộng', R: [18.0, 8.0, 20.05], may: [9.0, 2.9, 14.2], nhin: [0, -0.135], ma: 'm16-anh5', phang: 0, anhCao: 0.439, nha: 1, cuaNha: [0, -0.06, 0.2, 0.16], san: [0, 20.05], tenT: 'Trụ cổng', them: { tam: 'Thảm giữa sân', bac: 'Bậc tam cấp' }, phu: 'Nền sân, thảm giữa sân, bậc tam cấp, trụ cổng',
     mat: [['tam', 1, 0.004, 6.694, 11.306, 2.36, 5.82], ['bac', 1, 0.458, 6.87, 11.13, 0, 0.82], ['bac', 1, 0.314, 6.78, 11.22, 0.82, 1.02], ['bac', 1, 0.159, 6.69, 11.31, 1.02, 1.24],

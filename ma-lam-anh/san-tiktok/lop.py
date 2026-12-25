@@ -3,7 +3,7 @@ import cv2,numpy as np,sys,importlib; from PIL import Image
 a=cv2.imread(sys.argv[1]); M=np.load(sys.argv[2]); CF=importlib.import_module(sys.argv[3]); ma,ra=sys.argv[4:6]; PH,PW=a.shape[:2]; S=PW/360; q=PW/4096
 yaw=(np.arange(PW)+.5)/S-180; el=(PH/2-(np.arange(PH)+.5))/S; line=np.interp(yaw,*zip(*CF.CHAN)).astype(np.float32); duoi=el[:,None]<line[None]
 f=a.astype(np.int16); B,G,R=f[...,0],f[...,1],f[...,2]; n=lambda k:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(k*q)|1,)*2)
-floor=(M>0)|(el[:,None]<-24.5)
+floor=(M>0)|((el[:,None]<-24.5)&(not getattr(CF,'DU',0)))
 if getattr(CF,'MAUNEN',None):
     c=(yaw>CF.MAUNEN[0])&(yaw<CF.MAUNEN[1]); t=((abs(R-G)<24)&(abs(G-B)<26)&(R+G+B>300)&duoi).astype(np.uint8); t=cv2.morphologyEx(cv2.morphologyEx(t,cv2.MORPH_CLOSE,n(9)),cv2.MORPH_OPEN,n(6))>0; floor[:,c]=t[:,c]|(el[:,None]<-42)
 floor&=duoi
