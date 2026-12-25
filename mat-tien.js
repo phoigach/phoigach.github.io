@@ -125,7 +125,7 @@ function chuan(canh) {
   if (canh._ok) return canh;
   var hcn = function (a) { return a.map(function (p) { return typeof p[0] === 'number' && p.length === 4 ? [[p[0], p[1]], [p[2], p[1]], [p[2], p[3]], [p[0], p[3]]] : p; }); };
   canh.mat.forEach(function (m) {
-    m.poly = hcn(m.poly); if (m.tru) m.tru = hcn(m.tru); if (m.cayVung) m.cayVung = hcn(m.cayVung); if (m.vatVung) m.vatVung = hcn(m.vatVung);
+    m.that = canh.id !== 'm16' && /^m\d\d$/.test(canh.id); m.poly = hcn(m.poly); if (m.tru) m.tru = hcn(m.tru); if (m.cayVung) m.cayVung = hcn(m.cayVung); if (m.vatVung) m.vatVung = hcn(m.vatVung);
     if (!m.q) {
       var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, k = m.mmpx || canh.mmpx || 10;
       m.poly.forEach(function (p) { p.forEach(function (q) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }); });
@@ -149,7 +149,7 @@ function veMat(m, chon, anhVung, kieu) {
   var tw = Math.max(2, Math.ceil((u1 - u0) * tl)), th = Math.max(2, Math.ceil((v1 - v0) * tl));
   var t = document.createElement('canvas'); t.width = tw; t.height = th; var x = t.getContext('2d');
   x.scale(tl, tl); x.translate(-u0, -v0);
-  phuMat(x, m, chon, anhVung, kieuMat(m, kieu), u0, v0, u1, v1);
+  THAT = m.that; try { phuMat(x, m, chon, anhVung, kieuMat(m, kieu), u0, v0, u1, v1); } finally { THAT = false; }
   return { d: x.getImageData(0, 0, tw, th).data, tw: tw, th: th, u0: u0, v0: v0, tl: tl, hn: hn };
 }
 // Lát mặt m (đơn vị mm trên mặt phẳng) lên ngữ cảnh x: gạch chính, gạch đậm theo kiểu lát, rồi các vùng phụ (khung viền, ô giữa)
@@ -316,7 +316,7 @@ function chuanBi(canh, goc) {
     // m.sang = [ô px, bán kính lấy sáng nhất, bán kính làm mờ]: bán kính lớn hơn hoa văn gạch cũ thì hoa văn biến mất
     var M = mo(m), lu = new Float32Array(n), mau = [];
     for (e = 0; e < n; e++) { lu[e] = luma(M, idx[e] * 4); if (e % 7 === 0) mau.push(lu[e]); }
-    mau.sort(function (p, q) { return p - q; }); var chuan = mau[Math.floor(mau.length * 0.6)] || 128;
+    mau.sort(function (p, q) { return p - q; }); var chuan = mau[Math.floor(mau.length * (m.that ? 0.82 : 0.6))] || 128;
     var s = new Float32Array(n), ph = new Float32Array(n);
     for (e = 0; e < n; e++) {
       s[e] = Math.max(0.3, Math.min(1.6, Math.pow(lu[e] / chuan, m.tuongPhan || 0.9))) * (m.dam || 1); // m.dam: cổ bậc quay mặt đứng nên tối hơn mặt sảnh
@@ -326,9 +326,21 @@ function chuanBi(canh, goc) {
     (m.bong || []).forEach(function (b) {
       for (e = 0; e < n; e++) { var p = idx[e], px = p % W, py = (p - px) / W, dx = (px - b[0]) / b[2], dy = (py - b[1]) / b[3], d = dx * dx + dy * dy; if (d < 1) s[e] *= 1 - b[4] * (1 - d) * (1 - d); }
     });
+    if (m.that && laSan(m) && canh.id !== 'm15') nangSan(m, goc, W, H, idx, s, ph);
     m._cb = { idx: idx, s: s, ph: ph };
   });
   return (canh._cb = { anh: anh });
+}
+
+// Nền sân nhà mẫu: giữ đúng vệt nắng, bóng cây của ảnh chụp (không lọc phẳng). Hoa văn gạch cũ (khung viền, ô giữa) sáng tối khác nhau
+// nên mỗi mảng so với chỗ nắng nhất của chính mảng đó, rồi mới nhân vào gạch mới.
+function nangSan(m, goc, W, H, idx, s, ph) {
+  var M = bongSang(goc, W, H, 4, 0, 1), c = document.createElement('canvas'), x, v, e, n = idx.length, nh = new Uint8Array(n), mau = []; c.width = W; c.height = H; x = c.getContext('2d', { willReadFrequently: true });
+  (m.phu || []).forEach(function (p, i) { x.fillStyle = 'rgb(' + (i + 1) * 40 + ',0,0)'; x.beginPath(); duongDa(x, p.pl.map(function (d) { return d.map(function (q) { return ap(m.H, q[0], q[1]); }); })); x.fill('evenodd'); });
+  v = x.getImageData(0, 0, W, H).data;
+  for (e = 0; e < n; e++) { nh[e] = Math.round(v[idx[e] * 4] / 40); if (e % 5 === 0) (mau[nh[e]] = mau[nh[e]] || []).push(M[idx[e] * 4]); }
+  var chuan = mau.map(function (a) { a.sort(function (p, q) { return p - q; }); return Math.max(40, a[Math.floor(a.length * 0.93)]); });
+  for (e = 0; e < n; e++) { var t = Math.pow(M[idx[e] * 4] / (chuan[nh[e]] || 200), 0.85); s[e] = Math.max(0.42, Math.min(1.1, t * 1.05)); ph[e] = 0; }
 }
 
 // Phối ngói: canh.ngoi = ảnh mặt nạ mái (trắng = ngói). Giữ nguyên bóng nắng và sóng ngói của ảnh gốc, chỉ thay màu men theo mã màu hex

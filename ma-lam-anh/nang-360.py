@@ -26,7 +26,7 @@ def nguon(goc, k, ds):
     return np.clip((S @ [.2126, .7152, .0722] - 74) / 104, 0, 1).astype(np.float32), A
 def lam(ma, P, goc, ds):
     k = ma.split('-')[0]; f = G + ma + '-do2.webp'; f = G + ma + '-do3.webp'; A = alpha(f if os.path.exists(f) else G + ma + '-do.webp'); ho = A < .5
-    a0 = np.asarray(Image.open(G + ma + '-sang-san.webp').convert('RGBA')); dau = a0[..., 3]
+    a0 = np.asarray(Image.open(G + ma + '-sang-san.webp').convert('RGBA')); dau = np.where(la > -.05, 255, a0[..., 3])   # trên chân trời không thể là nền sân
     t0, Ag = nguon(goc, k, ds); R, c = P['R'], P['may']; ch = np.cos(la)
     # vùng: 1 nền sân, 2 mặt đứng, 5 bậc
     t = [np.where(v > 0, R[i] - c[i], -c[i]) / np.where(abs(v) < 1e-6, 1e-6, v) for i, v in enumerate((np.sin(lo) * ch, np.sin(la), -np.cos(lo) * ch))]
@@ -47,7 +47,7 @@ def lam(ma, P, goc, ds):
     vat = np.where(la > -1.2, A, 0) * 1.0; khuat = np.clip(mo(np.maximum(vat, ~nen & (la > -.9)), 5) * 1.5 - .25, 0, 1) * .30 + np.clip(mo(np.maximum(vat, ~nen & (la > -.9)), 26) * 1.3 - .2, 0, 1) * .20
     s = bongCay ** .9; rgb = np.stack([.70 + .375 * s, .715 + .345 * s, .75 + .27 * s], -1); rgb *= (1 - khuat)[..., None]
     # --- mặt đứng: giữ quầng đèn, bóng mái hiên của ảnh, bỏ vân tường cũ
-    tuongOK = binary_erosion(Ag < .5, iterations=5) & dung; tw = lap(t0, tuongOK, (3, 8, 24, 80)); tw = mo(tw, 5) * .6 + mo(tw, 22) * .4
+    tuongOK = binary_erosion(Ag < .5, iterations=5) & dung; tw = lap(t0, tuongOK, (3, 8, 24, 80)); tw = mo(tw, 30) if k in ('m13', 'm11') else mo(tw, 5) * .6 + mo(tw, 22) * .4
     kw = np.clip(mo(np.where(dung, A, 0), 5) * 1.5 - .25, 0, 1) * .16
     w = np.stack([.80 + .26 * tw, .805 + .235 * tw, .82 + .19 * tw], -1) * (1 - kw)[..., None]
     rgb = np.where(dung[..., None], w, rgb)

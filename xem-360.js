@@ -38,8 +38,8 @@ var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0,
   pho: { ten: 'Mặt tiền nhà phố', R: [6.0, 12.0, 14.0], may: [3.0, 1.6, 5.0], nhin: [0, 0.2], ma: 'pho-3tang360' },
   // Nhà mẫu có 360° riêng (nha: 1): san = gốc mặt phẳng nền sân của ảnh mẫu, dai = dải ngang trên mặt tiền, mat = mặt phụ (bậc, trụ cổng)
   // m11: ảnh 360° tạo sẵn của chính căn nhà, gạch thay ở nền sân, tường trắng và dải điểm nhấn (tường đá bên phải giữ như ảnh)
-  m11: { ten: 'Nhà cấp 4 có sân, hoa văn quả trám', R: [6.4, 7, 8.7], may: [3.1, 1.6, 4.68], nhin: [0, -0.1], phang: 0, mo0: 0.85, moNho: 0.62, ma: 'm11-anh2', nha: 1, cuaNha: [0, 0.08, 0.65, 0.43], san: [0.72, 7.22], sanK: 0.72, dai: [['nhan', 1.73, 2.28]] },
-  m14: { ten: 'Nhà cấp 4 có sân, khung viền nâu', R: [7.8, 7, 9.5], may: [4.0, 1.6, 5.29], nhin: [0, -0.1], phang: 0, mo0: 0.85, moNho: 0.62, ma: 'm14-anh2', nha: 1, cuaNha: [0.08, 0.1, 0.49, 0.38], san: [0.4, 7.3], sanK: 1.25, dai: [['nhan', 1.38, 1.8]] },
+  m11: { ten: 'Nhà cấp 4 có sân, hoa văn quả trám', R: [6.4, 7, 8.7], may: [3.1, 1.6, 4.68], nhin: [0, -0.1], phang: 0, nua: 0.45, mo0: 0.78, moNho: 0.62, ma: 'm11-anh2', nha: 1, cuaNha: [0, 0.08, 0.65, 0.43], san: [0.72, 7.22], sanK: 0.72, dai: [['nhan', 1.73, 2.28]] },
+  m14: { ten: 'Nhà cấp 4 có sân, khung viền nâu', R: [7.8, 7, 9.5], may: [4.0, 1.6, 5.29], nhin: [0, -0.1], phang: 0, nua: 0.45, mo0: 0.78, moNho: 0.62, ma: 'm14-anh2', nha: 1, cuaNha: [0.08, 0.1, 0.49, 0.38], san: [0.4, 7.3], sanK: 1.25, dai: [['nhan', 1.38, 1.8]] },
   // m04: mặt tiền rộng trong ảnh 360° coi như mặt trụ tròn quanh chỗ đứng (trục 3)
   m04: { ten: 'Nhà cấp 4 mái thái, cột đá nâu', R: [16.0, 5.0, 10.8], may: [8.0, 1.6, 4.83], nhin: [0, -0.1], nhinMai: 0.08, ma: 'm04-anh3', nha: 1, cuaNha: [-0.23, 0.03, 0.43, 0.37], san: [0, 10.8],
     mat: [['bac', 2, 1.797, 3.372, 10.496, 0, 0.123], ['bac', 1, 0.123, 3.372, 10.496, 1.721, 1.797], ['bac', 2, 1.721, 3.445, 10.484, 0.123, 0.279], ['bac', 1, 0.279, 3.445, 10.484, 0.83, 1.721],
@@ -72,7 +72,7 @@ var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0,
     diem2: { nut: ['Vào sân', 'Ra cổng'], R: [14.0, 4.5, 14.0], may: [7.0, 1.6, 7.0], nhin: [0, -0.1], ma: 'm16-anh3', cuaNha: [0, 0, 0.25, 0.22], phang: 1, anhCao: 0, mo0: 0.78, goc: 1.15, sanPh: 0, san: [0, 14.0],
       mat: [['tam', 1, 0.004, 4.85, 9.15, 4.0, 6.1], ['bac', 3, 4.05, -2.12, 2.04, -0.3, 0.62], ['cot', 3, 3.6, -10.52, -9.75, -0.5, 2.4], ['cot', 3, 3.6, 9.47, 10.23, -0.5, 2.4]] } },
   // m15: ảnh 360° có nhà trải gần 210° quanh máy, nhìn toàn cảnh 200° thấy nhà và cổng ở cả hai đầu màn hình (Yến báo 23/12/2026), nên thu góc nhìn còn khoảng 130°; sanPh 0: gạch nền tính theo mặt phẳng thật mọi hướng, hết cong vặn cạnh bồn trúc
-  m15: { ten: 'Sân lát caro sọc dài', R: [9.3, 4.4, 9.3], may: [4.65, 1.6, 4.65], nhin: [0, -0.16], phang: 0, mo0: 0.85, moNho: 0.62, sanPh: 0, ma: 'm15-anh3', nha: 1, cuaNha: [-0.03, 0.05, 0.84, 0.4], san: [0.65, 8.65] },
+  m15: { ten: 'Sân lát caro sọc dài', R: [9.3, 4.4, 9.3], may: [4.65, 1.6, 4.65], nhin: [0, -0.1], phang: 0, nua: 0.45, mo0: 0.78, moNho: 0.62, sanPh: 0, ma: 'm15-anh3', nha: 1, cuaNha: [-0.03, 0.05, 0.84, 0.4], san: [0.65, 8.65] },
   m03: { ten: 'Nhà cấp 4 ốp xám, mảng gạch đỏ', R: [8.0, 4.4, 6.0], may: [4.0, 1.6, 2.0], nhin: [0, -0.1], ma: 'm03-anh2', nha: 1, cuaNha: [0.36, 0.04, 0.67, 0.49], san: [0, 6.0], sanK: 0.5, gk: 2,
     mat: [['bac', 3, 1.9, -1.2, 2.7, -0.2, 0.65], ['nhan', 3, 2.0, -3.2, -1.65, -0.5, 6.5], ['tuong', 3, 2.0, -1.65, 2.5, -0.5, 6.5]] },
   m05: { ten: 'Nhà cấp 4 đá trắng, cột đá xám', R: [10.0, 4.4, 6.5], may: [5.0, 1.6, 3.3], nhin: [0, -0.1], ma: 'm05-anh2', nha: 1, cuaNha: [0.35, 0, 0.57, 0.4], san: [0, 6.5],
@@ -97,6 +97,7 @@ var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0,
       ['tuong', 3, 5.0, -8.0, -3.2, -0.5, 2.15], ['tuong', 3, 5.0, -3.2, 1.6, -0.5, 2.15], ['tuong', 3, 5.0, 1.6, 6.4, -0.5, 2.15], ['tuong', 3, 5.0, 6.4, 7.0, -0.5, 2.15],
       ['tuong', 3, 5.0, -8.0, -3.2, 2.69, 7.0], ['tuong', 3, 5.0, -3.2, 1.6, 2.69, 7.0], ['tuong', 3, 5.0, 1.6, 6.4, 2.69, 7.0], ['tuong', 3, 5.0, 6.4, 7.0, 2.69, 7.0]] } };
 
+// nua: nhà cong lồi khi trải phẳng, cong lõm khi nhìn phối cảnh, nên pha hai cách nhìn cho cửa và mái gần thẳng (m11, m14, m15)
 // cảnh dựng từ ảnh 360° chụp tại cổng: mở rộng tầm nhìn cho thấy trọn mặt tiền, không quay từ dưới chân lên (chỗ chân máy trong ảnh)
 // Tên các lớp ảnh của một phòng 360°: dau = 3 ảnh nhẹ để mở phòng (ánh sáng, phản chiếu, đồ đạc)
 function tep360(ma) {
@@ -458,7 +459,7 @@ Xem.prototype.khung = function (W, H) {
   k.getContext('2d').drawImage(cv, 0, 0); cv.width = w0; cv.height = h0; this.ve(); return k;
 };
 // Mức trải phẳng như ảnh (0..1): nhà dựng từ ảnh khi thu nhỏ hết cỡ trông như ảnh chụp cả cổng, nhà, sân; phóng to dần về nhìn phối cảnh
-Xem.prototype.phang = function () { return ANH360(this.P) && this.P.phang !== 0 ? Math.max(0, Math.min(1, Math.max((0.9 - this.mo) / 0.4, (this.tl * Math.atan(this.k) - 0.9) / 0.5))) : 0; };
+Xem.prototype.phang = function () { if (this.P.nua) return this.P.nua; return ANH360(this.P) && this.P.phang !== 0 ? Math.max(0, Math.min(1, Math.max((0.9 - this.mo) / 0.4, (this.tl * Math.atan(this.k) - 0.9) / 0.5))) : 0; };
 // Đổi chỗ đứng: khung phòng, hướng nhìn và góc mở lấy lại theo P mới
 Xem.prototype.doiDiem = function () { var P = this.P, gl = this.gl; gl.uniform3fv(this.U.R, P.R); gl.uniform3fv(this.U.cM, P.may); this.yaw = P.nhin[0]; this.pit = P.nhin[1]; this.mo = P.mo0 || 0.54; this.daKhung = 0; this.dauGoc = P.phang !== 0; };
 Xem.prototype.gioi = function () { this.pit = Math.max(ANH360(this.P) ? -1.05 : -1.35, Math.min(1.2, this.pit)); this.mo = Math.max(ANH360(this.P) ? this.P.moNho || 0.3 : this.P.laNgoai ? 0.42 : 0.75, Math.min(3, this.mo)); this.ve(); if (this.cho2) this.henNet(); };
