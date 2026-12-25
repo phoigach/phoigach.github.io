@@ -17,12 +17,14 @@ const GOC = path.resolve(__dirname, '..');
     return { ok: true, ten: 'Kiểm tra', quyen: 'quan-ly' };
   };
   const mo = async (ten, kho, dangNhap) => {
-    const c = await b.newContext(Object.assign({ serviceWorkers: 'block' }, kho));
+    const c = await b.newContext(Object.assign({ serviceWorkers: 'block' }, kho, { gioiThieu: undefined }));
     // Mọi địa chỉ ngoài app: trả lời giả, không gọi ra mạng
     await c.route(u => !u.href.startsWith(may.url), r => /script\.google/.test(r.request().url()) ? r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify(traLoi(r.request().postData())) }) : /workers\.dev\/up/.test(r.request().url()) ? r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, contentType: 'application/json', body: '{"id":"THU"}' }) : (/docs\.google/.test(r.request().url()) && loi.push(ten + ': app còn đọc thẳng Google Sheet, khoá chia sẻ là hỏng'), r.abort()));
     if (dangNhap) await c.addInitScript(() => localStorage.setItem('pg_tk', JSON.stringify({ u: 'kiemtra', h: 'x', ten: 'Kiểm tra', quyen: 'quan-ly', sheet: 1, han: Date.now() + 864e5 })));
+    // Màn giới thiệu tính năng mới có việc kiểm tra riêng, các việc khác coi như đã xem
+    if (!kho.gioiThieu) await c.addInitScript(() => localStorage.setItem('pg_moi_kiemtra', '99999'));
     const p = await c.newPage(); p.setDefaultTimeout(30000);
-    p.on('pageerror', e => loi.push(ten + ': lỗi mã ' + e.message));
+    p.on('pageerror', e => loi.push(ten + ': lỗi mã ' + e.message + ' ' + String(e.stack || '').split('\n').slice(1, 4).join(' ').replace(/\s+/g, ' ')));
     // ảnh nét (anh-gach-hd) không bắt buộc có đủ, app tự dùng ảnh thường
     p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(may.url) && !/anh-gach-hd\//.test(r.url())) loi.push(ten + ': không có tệp ' + r.url().slice(may.url.length)); });
     return p;
@@ -141,6 +143,29 @@ const GOC = path.resolve(__dirname, '..');
     await p.click('#mt-ds [data-c=m01]'); await p.waitForTimeout(300); can(!(await p.$('#mt-vung [data-v=ngoi]')), 'nhà không có mái ngói vẫn hiện ô ngói');
     await p.context().close();
   });
+  // Giới thiệu tính năng mới (25/12/2026): hiện một lần cho mỗi tài khoản, đi hết các mục, dùng thử dẫn tới đúng chỗ, lần sau không hiện lại
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': giới thiệu tính năng mới', async () => {
+    const p = await mo('Giới thiệu', Object.assign({ gioiThieu: 1 }, kho), true), chup = async s => { if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'gt-' + s + '-' + kho.viewport.width + '.png') }); };
+    await p.goto(may.url); await xong(p); await p.waitForSelector('#gt[open]'); await p.waitForTimeout(900); await chup('mo');
+    await p.waitForSelector('#gt .gt-the'); const n = await p.locator('#gt .gt-cham i').count(); can(n > 1, 'không có mục nào');
+    for (let i = 0; i < n; i++) {
+      await p.waitForTimeout(process.env.CHUP ? 2600 : 700); await chup(i + 1);
+      const k = await p.evaluate(() => { const g = document.getElementById('gt'), R = []; if (g.scrollWidth > innerWidth) R.push('tràn ngang'); if (g.scrollHeight > innerHeight + 1) R.push('phải cuộn dọc'); [...g.querySelectorAll('.gt-the button')].filter(b => b.offsetParent).forEach(b => { const r = b.getBoundingClientRect(); if (b.offsetHeight < 44 || /* offsetHeight: không tính lúc thẻ còn đang phóng to */ r.left < 0 || r.right > innerWidth || b.scrollWidth > b.clientWidth + 1) R.push('nút "' + b.innerText + '" nhỏ hoặc bị cắt'); }); [...g.querySelectorAll('.gt-hinh img')].forEach(a => { if (!a.naturalWidth) R.push('thiếu ảnh ' + a.src); }); return R; });
+      can(!k.length, 'mục ' + (i + 1) + ': ' + k.join(', ')); await p.click('#gt .gt-tiep');
+    }
+    await p.waitForSelector('#gt', { state: 'detached' }); await p.reload(); await xong(p); await p.waitForTimeout(1500); can(!(await p.$('#gt')), 'xem rồi mà lần sau vẫn hiện');
+    await p.emulateMedia({ reducedMotion: 'reduce' }); // từ đây thử luôn chế độ giảm chuyển động, máy kiểm tra cũng đỡ nặng
+    // Bản sau có tính năng mới thì chỉ giới thiệu mục mới
+    await p.evaluate(() => localStorage.setItem('pg_moi_kiemtra', '170')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); can(await p.locator('#gt .gt-cham i').count() === 0 && /ngói/.test(await p.innerText('#gt h3')), 'đã xem tới bản 170 mà không chỉ hiện mục 171');
+    await p.click('#gt .gt-thu'); await p.waitForSelector('#gt-chi'); await p.waitForTimeout(500); await chup('chi'); await p.waitForSelector('#mt-ngoi [data-n]:nth-child(4)', { state: 'visible' }); await chup('ngoi');
+    // Từng nút dùng thử còn lại phải mở đúng màn
+    for (const [muc, man] of [[2, '#x360 canvas'], [3, '#d-da[open]'], [4, '#bg .bg-dong']]) {
+      await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); for (let i = 1; i < muc; i++) await p.click('#gt .gt-tiep');
+      await p.click('#gt .gt-thu'); await p.waitForSelector(man, { state: 'visible' });
+    }
+    await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); await p.keyboard.press('Escape'); await p.waitForSelector('#gt', { state: 'detached' });
+    can(await p.evaluate(() => +localStorage.getItem('pg_moi_kiemtra') > 0), 'bỏ qua mà không nhớ'); await p.context().close();
+  });
   // App cũ và app mới đều lấy tệp từ máy kiểm tra, trình duyệt vẫn thấy đúng hai địa chỉ thật
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': link cũ hỏng thì mời chuyển sang app mới, dữ liệu đi theo', async () => {
     const CU = 'https://phoigach.github.io/', MOI = 'https://phoigach.pages.dev/', p = await mo('Chuyển app', kho, false), c = p.context();
@@ -171,4 +196,4 @@ const GOC = path.resolve(__dirname, '..');
   console.log('Đạt:\n- ' + dat.join('\n- '));
   if (loi.length) { console.error('KHÔNG ĐẠT:\n- ' + [...new Set(loi)].slice(0, 40).join('\n- ')); process.exit(1); }
 })().catch(e => { console.error(e); process.exit(1); });
-setTimeout(() => { console.error('KHÔNG ĐẠT: quá ' + 300 + ' giây'); process.exit(1); }, 300000).unref();
+setTimeout(() => { console.error('KHÔNG ĐẠT: quá ' + 420 + ' giây'); process.exit(1); }, 420000).unref();

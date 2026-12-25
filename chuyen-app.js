@@ -20,7 +20,7 @@ function loai(k) {
   if (GOP[k]) return GOP[k]; if (k === 'pg_tk') return 'tk';
   if (/^pg_(bg|pgh)_.*_xoa$|^pg_pgh_xoa_/.test(k)) return 'xoa'; if (/^pg_pgh_nhap_/.test(k)) return 'don';
   if (/^pg_bg_/.test(k)) return 'bg'; if (/^pg_pgh_/.test(k)) return 'pgh';
-  return /^(dv360|pg_(kt|gan|ghim|dang|tinhTien|mt|sang|tl_doc)|pg_(bgc|tkbu|chi)_.*)$/.test(k) ? 'don' : '';
+  return /^(dv360|pg_(kt|gan|ghim|dang|tinhTien|mt|sang|tl_doc)|pg_(bgc|tkbu|chi|moi)_.*)$/.test(k) ? 'don' : '';
 }
 function khoaMang() { var r = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (loai(k)) r.push(k); } return r.sort(); }
 function vet() { return khoaMang().map(function (k) { return k + '\n' + localStorage.getItem(k); }).join('\n'); }

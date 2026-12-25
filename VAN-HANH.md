@@ -26,6 +26,14 @@ Giá trên Sheet `MaGach` và giá keo, ron, ngói (`phu-kien.json`) đang gồm
 
 App tự hỏi bản mới mỗi 30 phút và mỗi lần mở lại. Có bản mới thì hiện nút vàng **"Có bản mới, bấm để cập nhật"** ở đầu màn hình. Nếu vẫn không thấy: trên máy tính bấm Ctrl+Shift+R; trên điện thoại đóng hẳn app rồi mở lại.
 
+## Giới thiệu tính năng mới
+
+Mở app lên, mỗi tài khoản thấy màn giới thiệu **một lần** cho mỗi đợt tính năng mới (nhớ theo từng máy: cùng tài khoản mở trên máy khác thì thấy thêm một lần ở máy đó).
+
+- Ra tính năng mới: thêm một mục lên đầu danh sách `DS` trong `tinh-nang-moi.js` (tên, một hai câu, ảnh, nút dùng thử), `ban` bằng số bản mới trong `sw.js`. Ảnh để ở `gioi-thieu/`.
+- Sửa lỗi nhỏ, thêm ảnh hay mã gạch thì không cần thêm mục, khách sẽ không bị hỏi.
+- Xem lại bất cứ lúc nào: mở https://phoigach.github.io/#gioi-thieu
+
 ## Link dự phòng (phoigach.pages.dev)
 
 Link chính vẫn là phoigach.github.io. Khi link này hỏng, app đã cài vẫn mở được từ bản lưu trong máy và khoảng 1 phút sau tự hiện thanh vàng **"Chuyển ngay"**: bấm là mở link dự phòng, mang theo đăng nhập, gạch yêu thích, bộ phối, dự án, báo giá và phiếu giao chưa lên máy chủ. Link cũ chạy lại thì thanh vàng tự ẩn. Mã ở `chuyen-app.js`.
