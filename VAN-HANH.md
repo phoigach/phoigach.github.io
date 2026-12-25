@@ -34,6 +34,16 @@ Mở app lên, mỗi tài khoản thấy màn giới thiệu **một lần** cho
 - Sửa lỗi nhỏ, thêm ảnh hay mã gạch thì không cần thêm mục, khách sẽ không bị hỏi.
 - Xem lại bất cứ lúc nào: mở https://phoigach.github.io/#gioi-thieu
 
+## Thư viện: mẫu mới nào cũng đưa vào, nằm trên đầu
+
+Thư viện mở ra ở mục **Mới nhất**. Mỗi lần có mẫu phòng, mẫu nhà mới (Yến dặn 25/12/2026):
+
+1. Khai mẫu trong `app.js`: nhà vệ sinh ở `WC_TV`, phòng 360° dựng lại nội thất ở `MOI_TV`; mẫu trong `MAU_DA` (dự án) và `CANH_MT` (nhà mẫu) tự có thẻ. Mẫu mới ghi lên đầu.
+2. Để 2 ảnh trong `phong-cach-lon/`, lát đúng gạch ghi trên thẻ: `mau-<khoá>.webp` (1600×1200) và `mau-<khoá>-nho.webp` (560×420).
+3. Ghi `'<mục>/<khoá>'` lên đầu danh sách `MOI_NHAT`.
+
+Thiếu ảnh hay ghi sai khoá thì bước "Dùng thử app" báo không đạt.
+
 ## Link dự phòng (phoigach.pages.dev)
 
 Link chính vẫn là phoigach.github.io. Khi link này hỏng, app đã cài vẫn mở được từ bản lưu trong máy và khoảng 1 phút sau tự hiện thanh vàng **"Chuyển ngay"**: bấm là mở link dự phòng, mang theo đăng nhập, gạch yêu thích, bộ phối, dự án, báo giá và phiếu giao chưa lên máy chủ. Link cũ chạy lại thì thanh vàng tự ẩn. Mã ở `chuyen-app.js`.
