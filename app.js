@@ -647,7 +647,7 @@ var thuVien = 'khach';
 //   1. Khai mẫu: nhà vệ sinh ở WC_TV, phòng 360° dựng lại nội thất ở MOI_TV; mẫu trong MAU_DA (dự án) và CANH_MT (nhà mẫu) tự có thẻ. Mẫu mới ghi lên đầu.
 //   2. Để 2 ảnh 4:3 trong phong-cach-lon/: mau-<khoá>.webp (1600×1200) và mau-<khoá>-nho.webp (560×420), lát đúng gạch ghi trên thẻ.
 //   3. Ghi '<mục>/<khoá>' lên ĐẦU MOI_NHAT, bỏ bớt mẫu cũ ở cuối.
-var MOI_NHAT = ['moi/khach-modern', 'moi/ngu-modern', 'moi/bep-modern', 'moi/tam-modern', 'moi/khach-luxury', 'wc/vs', 'moi/khach-marblekim', 'duan/canho', 'duan/nhago', 'mt/m16', 'mt/m04'];
+var MOI_NHAT = ['mt/m16', 'moi/khach-modern', 'moi/ngu-modern', 'moi/bep-modern', 'moi/tam-modern', 'moi/khach-luxury', 'wc/vs', 'moi/khach-marblekim', 'duan/canho', 'duan/nhago', 'mt/m04'];
 // ngan: tên trên thẻ Phong cách của phòng tắm; thanh: tên nút riêng trên thanh chọn phòng, đứng ngay trước Phòng tắm (Yến chọn)
 // gach: bộ gạch riêng của mẫu (không ghi thì dùng bộ phòng tắm Sang trọng ấm); vien + dai: gạch và kiểu dải viền
 var WC_TV = { vs: { ten: 'Nhà vệ sinh tủ gỗ', ngan: 'Nhà vệ sinh gỗ', thanh: 'Nhà vệ sinh', mo: 'Tủ gỗ sồi, gương lớn soi đúng mã gạch, tường ốp nửa dưới đậm', gach: { nen: '3060NOBLE005-H+', tuong: '3060NOBLE003-H+', vien: '3060NOBLE005-H+', dai: { kieu: 'nua', t: -4 } } },

@@ -30,7 +30,8 @@ const GOC = path.resolve(__dirname, '..');
     p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(may.url) && !/anh-gach-hd\//.test(r.url())) loi.push(ten + ': không có tệp ' + r.url().slice(may.url.length)); });
     return p;
   };
-  const viec = async (ten, f) => { if (process.env.CHI && !ten.includes(process.env.CHI)) return; /* CHI='chuyển sang app' chạy riêng vài việc */ const t = Date.now(); try { await f(); dat.push(ten + ' (' + ((Date.now() - t) / 1000).toFixed(1) + 's)'); } catch (e) { loi.push(ten + ': ' + String(e.message).split('\n')[0]); } };
+  const viec = async (ten, f) => { if (process.env.CHI && !ten.includes(process.env.CHI)) return; /* CHI='chuyển sang app' chạy riêng vài việc */ const t = Date.now(), cu = b.contexts(); console.log('… ' + ten); /* in ngay việc đang chạy: quá giờ thì biết kẹt ở đâu */ try { await f(); dat.push(ten + ' (' + ((Date.now() - t) / 1000).toFixed(1) + 's)'); } catch (e) { const l = ten + ': ' + String(e.message).split('\n').slice(0, 4).join(' | ').slice(0, 500) + String(e.stack || '').split('\n').filter(x => /trinh-duyet/.test(x)).slice(0, 2).join(' '); loi.push(l); console.log('  HỎNG ' + l);
+    for (const c of b.contexts()) if (!cu.includes(c)) await Promise.race([c.close().catch(() => {}), new Promise(k => setTimeout(k, 5000))]); } }; // việc hỏng thì đóng trang của nó, không để trang dở làm chậm việc sau
   const xong = p => p.waitForFunction(() => window.PG && document.getElementById('dang').hidden);
   const coHinh = (p, sel) => p.waitForFunction(s => { const c = [...document.querySelectorAll(s)].find(x => x.width > 100); if (!c) return false; const k = document.createElement('canvas'); k.width = k.height = 12; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 12, 12); const d = g.getImageData(0, 0, 12, 12).data, m = new Set(); for (let i = 0; i < d.length; i += 4) m.add(d[i] >> 4); return m.size > 3; }, sel);
   const can = (dk, chu) => { if (!dk) throw new Error(chu); };
@@ -120,7 +121,7 @@ const GOC = path.resolve(__dirname, '..');
     const p = await mo('Link sân vườn', dt, false), san = ma => p.waitForFunction(m => { const d = window.Xem360 && Xem360.dang(); return d && d.x && d.x.san && d.x.P.ma.startsWith(m); }, ma);
     await p.goto(may.url + 'xem/m16-sangam.html#m16.sangam.3060DATANLA002_thang_1_cung.1020ROCK014_thang_1_cung.goc!san~3060DATANLA002!cot~1020ROCK014'); await san('m16');
     await p.locator('.x-vao', { hasText: 'Đi vào nhà' }).click(); await san('khach'); can(await p.locator('.x-mo-app').count() === 1, 'mất nút mở app'); await p.locator('.x-ra-o').click(); await san('m16');
-    await p.locator('.x-diem').click(); await san('m16-anh3'); await p.context().close();
+    await p.locator('.x-diem').click(); await san('m16-net1s'); await p.context().close();
   });
   await viec('Link 360°: nhạc nhẹ', async () => {
     const p = await mo('Nhạc link', dt, false), kt = () => p.evaluate(() => ({ phat: document.querySelector('.x-nhac').getAttribute('aria-pressed'), nho: localStorage.getItem('pg_nhac'), n: document.querySelectorAll('.x-nhac').length }));
@@ -226,9 +227,9 @@ const GOC = path.resolve(__dirname, '..');
     // Máy đã xem tới bản 177: chỉ hiện các mục mới hơn bản 177, không hiện lại Tạo Dự Án Riêng (Yến: mỗi máy một lần thôi)
     await p.evaluate(() => localStorage.setItem('pg_moi_kiemtra', '177')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); can(await p.locator('#gt .gt-cham i').count() === Math.min(5, [...require('fs').readFileSync(path.join(GOC, 'tinh-nang-moi.js'), 'utf8').matchAll(/\{ ban: (\d+)/g)].filter(m => +m[1] > 177).length) && /link 360/.test(await p.innerText('#gt h3')), 'máy đã xem tới bản 177 mà không chỉ hiện các mục mới hơn');
     // Từng nút dùng thử còn lại phải mở đúng màn
-    for (const [muc, ten, man] of [[1, 'Tạo Dự Án Riêng', '#d-da[open]'], [2, 'Gửi link 360° cho khách', '#x360 .x-link'], [3, 'Bé bot trả lời giúp bạn', '#tl-khung'], [4, 'Mặt tiền, sân vườn thật hơn', '#mt #mt-360'], [5, 'Modern, nội thất mới', '#d-cach[open] #tv-ds [data-ap]']]) {
+    for (const [muc, ten, man] of [[1, 'Tạo Dự Án Riêng', '#d-da[open]'], [2, 'Gửi link 360° cho khách', '#x360 .x-link'], [3, 'Bé bot trả lời giúp bạn', '#tl-khung'], [4, 'Mặt tiền, sân vườn thật hơn', '#mt #mt-360'], [5, 'Sân vườn 360° mới', '#x360 .x-link']]) {
       await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); for (let i = 1; i < muc; i++) await p.click('#gt .gt-tiep');
-      can(await p.innerText('#gt h3') === ten, 'mục ' + muc + ' không phải ' + ten); await p.click('#gt .gt-thu'); if (muc === 1) { await p.waitForSelector('#gt-chi'); await p.waitForTimeout(500); await chup('chi'); } await p.waitForSelector(man, { state: 'visible' }); if (/^Nhà vệ sinh/.test(ten)) can(/Nhà vệ sinh/.test(await p.innerText('#x360 b')), 'mục nhà vệ sinh mở phòng khác'); if (muc === 2) { await p.waitForFunction(() => { const a = document.getElementById('gt-chi'), b = document.querySelector('#x360 .x-link'); if (!a || !b) return false; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return Math.abs(x.left + 5 - y.left) < 3 && Math.abs(x.top + 5 - y.top) < 3; }); await chup('link'); }
+      can(await p.innerText('#gt h3') === ten, 'mục ' + muc + ' không phải ' + ten); await p.click('#gt .gt-thu'); if (muc === 1) { await p.waitForSelector('#gt-chi'); await p.waitForTimeout(500); await chup('chi'); } await p.waitForSelector(man, { state: 'visible' }); if (/^Nhà vệ sinh/.test(ten)) can(/Nhà vệ sinh/.test(await p.innerText('#x360 b')), 'mục nhà vệ sinh mở phòng khác'); if (ten === 'Sân vườn 360° mới') can(/Nhà vườn/.test(await p.innerText('#x360 b')), 'mục sân vườn mở cảnh khác'); if (muc === 2) { await p.waitForFunction(() => { const a = document.getElementById('gt-chi'), b = document.querySelector('#x360 .x-link'); if (!a || !b) return false; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return Math.abs(x.left + 5 - y.left) < 3 && Math.abs(x.top + 5 - y.top) < 3; }); await chup('link'); }
     }
     await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); await p.keyboard.press('Escape'); await p.waitForSelector('#gt', { state: 'detached' });
     can(await p.evaluate(() => +localStorage.getItem('pg_moi_kiemtra') > 0), 'bỏ qua mà không nhớ'); await p.context().close();
@@ -263,4 +264,4 @@ const GOC = path.resolve(__dirname, '..');
   console.log('Đạt:\n- ' + dat.join('\n- '));
   if (loi.length) { console.error('KHÔNG ĐẠT:\n- ' + [...new Set(loi)].slice(0, 40).join('\n- ')); process.exit(1); }
 })().catch(e => { console.error(e); process.exit(1); });
-setTimeout(() => { console.error('KHÔNG ĐẠT: quá ' + 420 + ' giây'); process.exit(1); }, 420000).unref();
+setTimeout(() => { console.error('KHÔNG ĐẠT: quá 600 giây'); process.exit(1); }, 600000).unref(); // bộ kiểm tra đã dài khoảng 420 giây trên máy GitHub (26/12/2026)
