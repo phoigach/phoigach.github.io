@@ -12,6 +12,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 186, ten: 'Mặt tiền, sân vườn thật hơn', chu: '15 mẫu nhà có nắng, bóng cây, đường ron và sắc độ từng viên như sân lát thật, cả hình thường lẫn 360°.',
+    hinh: ['gioi-thieu/nang-1.webp', 'gioi-thieu/nang-2.webp'], nut: 'Xem mặt tiền', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m10"]' }, { bam: '#mt-360', loi: 'Vào xem 360° nha', chi: 1 }] },
   { ban: 185, ten: 'Sân vườn 360° mới', chu: 'Nhà vườn mái Thái được dựng lại từ đầu: từng viên gạch, viên ngói, bậc tam cấp và cây xanh. Đứng ngoài cổng hay vào giữa sân đều xoay xem được.',
     hinh: ['phong-cach-lon/mau-m16.webp'], nut: 'Vào xem sân', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m16"]' }, { bam: '#mt-360', loi: 'Bấm Xem 360° rồi vào sân nha' }] },
   { ban: 184, ten: 'Modern, nội thất mới', chu: 'Bốn phòng Modern được dựng lại: vải, gỗ, đá rõ từng chi tiết khi xem 360°. Luxury và Marble ánh kim cũng đã có nội thất mới.',

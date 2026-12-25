@@ -99,7 +99,7 @@ window.CANH_MT = [
   { vung: 'bac', poly: [[200, 1140, 675, 1165]], phanChieu: 0.3 },
   { vung: 'via', q: [[0, 1160], [853, 1160], [912, 1225], [-60, 1225]], kt: [7170, 2500], poly: [[0, 1165, 853, 1230]], tru: [[28, 1146, 202, 1184], [666, 1148, 730, 1170]], cay: true, phanChieu: 0.4 }
  ]),
- C('m10', 'Nhà cấp 4 có sân, cổng trụ đá', 'ca2', 1280, 960, 8, { tuong: GACH.kem, nhan: GACH.xamVan, bac: GACH.den, san: GACH.kemNen, vien: GACH.xamNen, tam: GACH.kemNen, cot: GACH.kem }, [
+ C('m10', 'Nhà cấp 4 có sân, cổng trụ đá', 'ca2', 1280, 960, 8, { tuong: GACH.kem, nhan: GACH.xamVan, bac: GACH.den, san: GACH.kemNen, vien: GACH.terrazzoXam, tam: GACH.kemNen, cot: GACH.kem }, [
   { vung: 'tuong', poly: [[330, 135, 1030, 530]], tru: [[529, 207, 899, 550], [351, 237, 414, 446], [413, 386, 530, 424], [899, 386, 1030, 424], [503, 498, 553, 565], [889, 498, 939, 565]], cay: true },
   { vung: 'nhan', poly: [[413, 386, 530, 424], [899, 386, 1030, 424], [330, 530, 1040, 556]], cay: true },
   { vung: 'bac', poly: [[333, 556, 1040, 588]], phanChieu: 0.4 },
@@ -112,7 +112,7 @@ window.CANH_MT = [
           { vung: 'tam', a: [[[547, 638], [775, 638], [790, 680], [532, 680]]] },
           { vung: 'vien', a: [[[120, 832], [1135, 832], [1140, 860], [105, 860]]] }] }
  ]),
- C('m11', 'Nhà cấp 4 có sân, hoa văn quả trám', 'ca2', 1280, 960, 7.5, { tuong: GACH.trangVan, nhan: GACH.xamVan, san: GACH.xamNhat, vien: GACH.xamNen, tam: GACH.xamNen }, [
+ C('m11', 'Nhà cấp 4 có sân, hoa văn quả trám', 'ca2', 1280, 960, 7.5, { tuong: GACH.trangVan, nhan: GACH.xamVan, san: GACH.xamNhat, vien: GACH.denNen, tam: GACH.denNen }, [
   { vung: 'tuong', poly: [[300, 140, 1000, 590]], tru: [[402, 210, 893, 578], [340, 258, 358, 282], [940, 258, 958, 282], [300, 395, 402, 418], [893, 395, 1000, 418], [[331, 528], [398, 527], [397, 537], [391, 560], [388, 578], [388, 594], [340, 594], [340, 578], [338, 560], [332, 537]], [[903, 528], [971, 527], [970, 537], [965, 560], [962, 578], [960, 594], [911, 594], [911, 578], [909, 560], [905, 537]], [357, 498, 373, 530], [928, 498, 943, 530]], cay: true },
   { vung: 'nhan', poly: [[300, 395, 402, 418], [893, 395, 1000, 418], [150, 355, 300, 418]], cay: true },
   { vung: 'san', q: [[145, 875], [1245, 875], [890, 602], [400, 602]], kt: [6600, 8000], sang: [8, 9, 3], phanChieu: 0.5,
