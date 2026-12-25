@@ -12,7 +12,7 @@
 (function () {
 'use strict';
 var DS = [
-  { ban: 187, ten: 'Ba sân vườn 360° như thật', chu: 'Ghép từ video của Vĩ Bùi. Đổi mã gạch sân, chọn lát so le hay một mã, khách xoay xem khắp sân.',
+  { ban: 187, ten: 'Ba sân vườn 360° như thật', chu: 'Ghép từ video của Vĩ Bùi. Đổi mã gạch sân, kiểu lát, màu ngói hai nhà mái ngói, khách xoay xem khắp sân.',
     hinh: ['phong-cach-lon/mau-m17.webp', 'phong-cach-lon/mau-m19.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Ba mẫu mới nằm đầu Thư viện' }, { bam: '#tv-ds [data-ap="mt/m17"]', loi: 'Bấm đây để đổi gạch sân này' }] },
   { ban: 186, ten: 'Mặt tiền, sân vườn thật hơn', chu: '15 mẫu nhà có nắng, bóng cây, đường ron và sắc độ từng viên như sân lát thật, cả hình thường lẫn 360°.',
     hinh: ['gioi-thieu/nang-1.webp', 'gioi-thieu/nang-2.webp'], nut: 'Xem mặt tiền', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m10"]' }, { bam: '#mt-360', loi: 'Vào xem 360° nha', chi: 1 }] },

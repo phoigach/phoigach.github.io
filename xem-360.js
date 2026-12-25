@@ -65,10 +65,10 @@ var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0,
   // chiNen: chỉ nền sân đổi gạch (không có tường ốp), hàng nút dưới ghi gạch nhạt và gạch đậm phối
   // m17: ghép từ video thật sân nhà trắng mái đỏ (kênh @vibui.dongtam, đã được phép), nền sân tách riêng để lát mã gạch thật
   // m19: ghép từ video thật nhà trắng mái ngói xanh; bồn cây cạnh nhà dựng thêm để che góc video không quay tới
-  m19: { ten: 'Nhà vườn mái ngói xanh, rào trắng', R: [60.0, 12.0, 60.0], may: [30.0, 1.5, 30.0], nhin: [0.05, -0.06], mo0: 0.78, goc: 1.15, sanPh: 0, ma: 'm19-anh1', nha: 1, cuaNha: [-0.1, -0.05, 0.16, 0.32], san: [0, 12], tam: 12, chiNen: 1, them: { dam: 'Gạch đậm phối' }, phu: 'Nền sân' },
+  m19: { ten: 'Nhà vườn mái ngói xanh, rào trắng', R: [60.0, 12.0, 60.0], may: [30.0, 1.5, 30.0], nhin: [0.05, -0.06], nhinMai: 0.17, mo0: 0.78, goc: 1.15, sanPh: 0, ma: 'm19-anh1', nha: 1, cuaNha: [-0.1, -0.05, 0.16, 0.32], san: [0, 12], tam: 12, chiNen: 1, them: { dam: 'Gạch đậm phối' }, phu: 'Nền sân' },
   // m18: ghép từ video sân tường vàng (hình dựng 3D trên kênh @vibui.dongtam), video chỉ quay 90° nên mặt nhà kính, mái hiên phía sau dựng thêm (dung18.py)
   m18: { ten: 'Sân tường vàng, giàn gỗ', R: [60.0, 12.0, 60.0], may: [30.0, 1.5, 30.0], nhin: [-0.72, -0.16], mo0: 0.78, goc: 1.15, sanPh: 0, ma: 'm18-anh1', nha: 1, cuaNha: [-3.05, -0.04, 0.3, 0.36], san: [0, 12], tam: 12, chiNen: 1, them: { dam: 'Gạch đậm phối' }, phu: 'Nền sân' },
-  m17: { ten: 'Nhà vườn sân rộng, mái ngói đỏ', R: [60.0, 12.0, 60.0], may: [30.0, 1.5, 30.0], nhin: [0.07, -0.1], mo0: 0.78, goc: 1.15, sanPh: 0, ma: 'm17-anh1', nha: 1, cuaNha: [-0.02, 0.03, 0.2, 0.2], san: [0, 12], tam: 12, chiNen: 1, them: { dam: 'Gạch đậm phối' }, phu: 'Nền sân' },
+  m17: { ten: 'Nhà vườn sân rộng, mái ngói đỏ', R: [60.0, 12.0, 60.0], may: [30.0, 1.5, 30.0], nhin: [0.07, -0.1], nhinMai: 0.2, mo0: 0.78, goc: 1.15, sanPh: 0, ma: 'm17-anh1', nha: 1, cuaNha: [-0.02, 0.03, 0.2, 0.2], san: [0, 12], tam: 12, chiNen: 1, them: { dam: 'Gạch đậm phối' }, phu: 'Nền sân' },
   // m16: nhà vườn mái Thái dựng Blender 25/12/2026 (ma-lam-anh/nha-vuon/), chuẩn là ba video sân thật Yến gửi. Toạ độ: x = x Blender + 8,6; z = 3,5 - y Blender.
   // Hai chỗ đứng dùng chung một sân: ngoài cổng (máy đứng trên vỉa hè) và trong sân; mặt phụ là ba bậc, chân tường, hai trụ cổng
   m16: { ten: 'Nhà vườn mái Thái, sân rộng', R: [17.2, 8.0, 19.0], may: [8.6, 1.9, 22.1], nhin: [0, -0.03], mo0: 1.35, ma: 'm16-net1', nha: 1, cuaNha: [0, 0, 0.13, 0.1], san: [0, 3.5, 1], tenT: 'Trụ cổng', them: { tam: 'Thảm giữa sân', bac: 'Bậc tam cấp' }, phu: 'Nền sân, bậc tam cấp, trụ cổng',
@@ -275,7 +275,7 @@ Xem.prototype.tai = function () {
   });
 };
 // Mái ngói đổi màu theo mẫu đang chọn (o.ngoi = { hex, to: MatTien.toNgoi }). Mặt nạ mái phong-360/<mã>-ngoi.png, chỉ tô phần có mái rồi đè lên lớp đồ đạc
-var MAI_360 = { 'm04-anh3': 1, 'm16-net1': 1, 'm16-net1s': 1 };
+var MAI_360 = { 'm17-anh1': 1, 'm19-anh1': 1, 'm04-anh3': 1, 'm16-net1': 1, 'm16-net1s': 1 };
 Xem.prototype.taiMai = function (ma) {
   var self = this; if (!this.ngoi || !MAI_360[ma]) return []; this.mai = this.mai || {}; if (this.mai[ma]) return [];
   return [taiAnh('phong-360/' + ma + '-ngoi.png').then(function (im) {

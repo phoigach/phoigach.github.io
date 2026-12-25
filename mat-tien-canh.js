@@ -18,11 +18,11 @@ window.CANH_MT = [
  // m17: cắt từ vòng 360° ghép bằng video thật (ma-lam-anh/san-tiktok), chỉ nền sân đổi gạch
  Object.assign(C('m17', 'Nhà vườn sân rộng, mái ngói đỏ', 'ca2', 1600, 1000, 8, { san: GACH.nhatDai, dam: GACH.damDai }, [
   { vung: 'san', na: 12, q: [[-3247.2, 918.5], [4847.2, 918.5], [1189.8, 458.8], [410.2, 458.8]], kt: [24000, 24000], lap: 1, dt: 200, poly: [[[0, 459], [1600, 459], [1600, 1000], [0, 1000]]] }
- ]), { sang: 'mat-tien/m17-sang.jpg', kieuMo: 'sole', mo: 'Sân vườn 360°, chọn gạch nhạt và gạch đậm' }),
+ ]), { sang: 'mat-tien/m17-sang.jpg', ngoi: 'mat-tien/m17-ngoi.png', ngoiGoc: '#7d3a3c', kieuMo: 'sole', mo: 'Sân vườn 360°, chọn gạch nhạt và gạch đậm' }),
  // m19: cắt từ vòng 360° ghép bằng video thật, mặc định lát so le hai màu như trong video
  Object.assign(C('m19', 'Nhà vườn mái ngói xanh, rào trắng', 'ca2', 1600, 1000, 8, { san: GACH.nhatDai, dam: GACH.damDai }, [
   { vung: 'san', na: 12, q: [[-3388.4, 1038.1], [4988.4, 1038.1], [1177.0, 561.6], [423.0, 561.6]], kt: [24000, 24000], lap: 1, dt: 200, poly: [[[0, 562], [1600, 562], [1600, 1000], [0, 1000]]] }
- ]), { sang: 'mat-tien/m19-sang.jpg', kieuMo: 'sole', mo: 'Sân vườn 360°, chọn gạch nhạt và gạch đậm' }),
+ ]), { sang: 'mat-tien/m19-sang.jpg', ngoi: 'mat-tien/m19-ngoi.png', ngoiGoc: '#2f4a86', ngoiM: 0.1, /* mái trong bóng râm: màu ngói mới cũng phải tối theo */ kieuMo: 'sole', mo: 'Sân vườn 360°, chọn gạch nhạt và gạch đậm' }),
  // m18: cắt từ vòng 360° của video sân tường vàng, phía sau người đứng dựng thêm mặt nhà kính và mái hiên
  Object.assign(C('m18', 'Sân tường vàng, giàn gỗ', 'ca2', 1600, 1000, 8, { san: GACH.nhatDai, dam: GACH.namDai }, [
   { vung: 'san', na: 12, q: [[-5074.5, 1102.7], [6674.5, 1102.7], [1217.8, 412.2], [382.2, 412.2]], kt: [24000, 24000], lap: 1, dt: 160, poly: [[[0, 412], [1600, 412], [1600, 1000], [0, 1000]]] }
