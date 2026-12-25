@@ -11,7 +11,7 @@
 (function () {
 'use strict';
 var DS = [
-  { ban: 174, ten: 'Nhà vệ sinh tủ gỗ 360°', chu: 'Mẫu nhà vệ sinh mới: tủ gỗ, chậu đá, vòi sen. Đổi mã nào thì gạch trong gương đổi theo mã đó.',
+  { ban: 176, ten: 'Nhà vệ sinh tủ gỗ 360°', chu: 'Mẫu nhà vệ sinh mới: tủ gỗ, chậu đá, vòi sen. Đổi mã nào thì gạch trong gương đổi theo mã đó.',
     hinh: ['gioi-thieu/ve-sinh-1.webp', 'gioi-thieu/ve-sinh-2.webp'], nut: 'Xem nhà vệ sinh', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện' }, { bam: '#tv-ds [data-ap="wc/vs"]', loi: 'Bấm đây để mở phòng 360°' }] },
   { ban: 173, ten: 'Thư viện đủ mẫu, mẫu mới lên đầu', chu: 'Nhà vệ sinh nhỏ, dự án riêng, mặt tiền, sân vườn, phòng 360° đều có hình trong Thư viện. Bấm vào mẫu là mở ra phối gạch ngay.',
     hinh: ['phong-cach-lon/mau-m12.webp', 'phong-cach-lon/mau-tam-sangam.webp'], nut: 'Mở Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Thư viện ở đây nha' }] },
