@@ -12,12 +12,12 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 183, ten: 'Mặt tiền, sân vườn thật hơn', chu: '15 mẫu nhà có nắng, bóng cây, đường ron và sắc độ từng viên như sân lát thật, cả hình thường lẫn 360°.',
+    hinh: ['gioi-thieu/nang-1.webp', 'gioi-thieu/nang-2.webp'], nut: 'Xem mặt tiền', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m10"]' }, { bam: '#mt-360', loi: 'Vào xem 360° nha', chi: 1 }] },
   { ban: 178, dau: 2, ten: 'Gửi link 360° cho khách', chu: 'Phối xong, gửi khách một đường link. Khách mở trên điện thoại là xoay xem khắp phòng, có nhạc nhẹ, không cần cài app hay đăng nhập.',
     hinh: ['gioi-thieu/link-360.webp'], nut: 'Xem nút gửi link', thu: [{ bam: '#nut-360', loi: 'Vào xem 360° trước nha' }, { bam: '#x360 .x-link', loi: 'Bấm nút này để gửi link cho khách', chi: 1 }] },
   { ban: 178, dau: 3, ten: 'Bé bot trả lời giúp bạn', chu: 'Hỏi giá, tồn kho, lịch nhập hàng hay cách dùng app, gõ chữ hoặc nói đều được. Bé còn soạn sẵn hình gạch để gửi khách.',
     hinh: ['gioi-thieu/be-bot.webp'], nut: 'Hỏi bé bot', thu: [{ bam: '#tl-nut', loi: 'Bé bot ở đây nha' }] },
-  { ban: 183, ten: 'Mặt tiền, sân vườn thật hơn', chu: '15 mẫu nhà có nắng, bóng cây, đường ron và sắc độ từng viên như sân lát thật, cả hình thường lẫn 360°.',
-    hinh: ['gioi-thieu/nang-1.webp', 'gioi-thieu/nang-2.webp'], nut: 'Xem mặt tiền', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m10"]' }, { bam: '#mt-360', loi: 'Vào xem 360° nha', chi: 1 }] },
   { ban: 177, ten: 'Nhà vệ sinh tủ gỗ 360°', chu: 'Mẫu nhà vệ sinh mới: tủ gỗ, chậu đá, vòi sen. Đổi mã nào thì gạch trong gương đổi theo mã đó.',
     hinh: ['gioi-thieu/ve-sinh-1.webp', 'gioi-thieu/ve-sinh-2.webp'], nut: 'Xem nhà vệ sinh', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện' }, { bam: '#tv-ds [data-ap="wc/vs"]', loi: 'Bấm đây để phối gạch cho phòng này' }, { bam: '#nut-360', loi: 'Rồi vào xem 360° nha' }] },
   { ban: 176, ten: 'Marble ánh kim, nội thất mới', chu: 'Phòng khách, phòng ngủ, bếp, phòng tắm Marble ánh kim được dựng lại: vải, gỗ, đá rõ từng chi tiết khi xem 360°.',
