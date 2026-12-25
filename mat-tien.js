@@ -127,7 +127,7 @@ function chuan(canh) {
   if (canh._ok) return canh;
   var hcn = function (a) { return a.map(function (p) { return typeof p[0] === 'number' && p.length === 4 ? [[p[0], p[1]], [p[2], p[1]], [p[2], p[3]], [p[0], p[3]]] : p; }); };
   canh.mat.forEach(function (m) {
-    m.that = canh.id !== 'm16' && /^m\d\d$/.test(canh.id); m.poly = hcn(m.poly); if (m.tru) m.tru = hcn(m.tru); if (m.cayVung) m.cayVung = hcn(m.cayVung); if (m.vatVung) m.vatVung = hcn(m.vatVung);
+    m.that = /^m(0[1-9]|1[0-5])$/.test(canh.id); m.poly = hcn(m.poly); if (m.tru) m.tru = hcn(m.tru); if (m.cayVung) m.cayVung = hcn(m.cayVung); if (m.vatVung) m.vatVung = hcn(m.vatVung);
     if (!m.q) {
       var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, k = m.mmpx || canh.mmpx || 10;
       m.poly.forEach(function (p) { p.forEach(function (q) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }); });
@@ -143,7 +143,18 @@ function chuan(canh) {
   canh._ok = 1; return canh;
 }
 
+// Sân rộng tới chân trời: chỉ vẽ một ô [rộng, sâu] mm quanh 12 m rồi lát lặp. Cạnh ô chia chẵn cho 2 viên ngang, 4 hàng nên caro và so le nối liền, không lộ mép
+function oLap(g) {
+  var tron = function (b) { var n = Math.max(1, Math.round(12000 / b)); return b * (n > 1 && n * b > 12900 ? n - 1 : n); };
+  return g ? [tron(2 * Math.max(g.rong, g.dai)), tron(4 * Math.min(g.rong, g.dai))] : [12000, 12000];
+}
+
 function veMat(m, chon, anhVung, kieu) {
+  if (m.lap) {
+    var o = oLap(chon[m.vung]), tL = 0.25, cl = document.createElement('canvas'); cl.width = Math.round(o[0] * tL); cl.height = Math.round(o[1] * tL);
+    var xl = cl.getContext('2d', { willReadFrequently: true }); xl.scale(tL, tL); phuMat(xl, m, chon, anhVung, kieuMat(m, kieu), 0, 0, o[0], o[1]);
+    return { d: xl.getImageData(0, 0, cl.width, cl.height).data, tw: cl.width, th: cl.height, u0: 0, v0: 0, tl: tL, hn: m.Hn, lap: 1 };
+  }
   var h = m.H, hn = m.Hn, pv = phamVi(m, hn);
   // mặt phẳng: kẹp phạm vi cho khỏi quá lớn khi gần đường chân trời
   var u0 = Math.max(pv[0], -20000), v0 = Math.max(pv[1], -20000), u1 = Math.min(pv[2], 40000), v1 = Math.min(pv[3], 40000);
@@ -191,6 +202,7 @@ function ve360(canh, chon, kieu, P, loai, s) {
   function veTam(a) {
     var anh = {}, R = P.R, c = document.createElement('canvas'), x; can.forEach(function (v, i) { anh[v] = a[i]; });
     if (loai === 'nen') {
+      if (P.tam) { var o = oLap(chon[m.vung]); c.oLap = [o[0] / 1000, o[1] / 1000]; P = Object.assign({}, P, { san: [0, c.oLap[1]] }); R = [c.oLap[0], R[1], c.oLap[1]]; }
       var W = R[0] * 1000, H = R[2] * 1000, X0 = P.san[0] * 1000, Z0 = P.san[1] * 1000;
       c.width = Math.round(W * s); c.height = Math.round(H * s); x = c.getContext('2d'); x.scale(s, s); x.translate(X0, Z0);
       var kk = P.sanK || 1;
@@ -231,7 +243,7 @@ function chieu(T, idx, W) {
     var nx = Math.max(2, Math.min(4, Math.ceil(tl * Math.max(Math.abs((h[0] * (x + 1) + h[1] * y + h[2]) / wc - ua), Math.abs((h[3] * (x + 1) + h[4] * y + h[5]) / wc - va)))));
     for (var a = 0; a < ny; a++) for (var c = 0; c < nx; c++) {
       var X = x + (c + 0.5) / nx, Y = y + (a + 0.5) / ny, w = h[6] * X + h[7] * Y + h[8], u = (h[0] * X + h[1] * Y + h[2]) / w, v = (h[3] * X + h[4] * Y + h[5]) / w;
-      var i = Math.floor((u - u0) * tl), j = Math.floor((v - v0) * tl); if (i < 0 || j < 0 || i >= tw || j >= th) continue;
+      var i = Math.floor((u - u0) * tl), j = Math.floor((v - v0) * tl); if (T.lap) { i = (i % tw + tw) % tw; j = (j % th + th) % th; } if (i < 0 || j < 0 || i >= tw || j >= th) continue;
       var k = (j * tw + i) * 4; r += D[k]; g += D[k + 1]; b += D[k + 2]; n++;
     }
     if (!n) continue;
@@ -430,6 +442,7 @@ function dienTichVung(canh, kieu) {
     var hn = m.Hn, k = kieuMat(m, kieu);
     var ve = function (p) { return p.map(function (q) { return ap(hn, q[0], q[1]); }); };
     var tong = m.poly.reduce(function (s, p) { return s + dienTich(ve(p)); }, 0) - (m.tru || []).reduce(function (s, p) { return s + dienTich(ve(p)); }, 0);
+    if (m.dt) tong = m.dt * 1e6; // nền lát kín tới chân trời của vòng 360°: ghi sẵn diện tích sân ước chừng (m²)
     var phu = 0;
     if (k === 'goc') (m.phu || []).forEach(function (p) { var a = 0; p.pl.forEach(function (q, i) { a += (i ? -1 : 1) * dienTich(q); }); r[p.vung] = (r[p.vung] || 0) + a / 1e6; phu += a / 1e6; });
     var con = tong / 1e6 - phu, vd = hai(k) ? 'dam' : k === 'goc' ? m.caro : null;
