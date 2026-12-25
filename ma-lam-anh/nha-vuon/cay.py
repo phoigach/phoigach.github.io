@@ -11,11 +11,12 @@ XOAY = mp.inputs['Rotation']
 # rặng cây sau tường rào và sau nhà che chân trời
 for i in range(64):
     g = 2 * math.pi * i / 64; r = 19 + R.uniform(-2.5, 6); x, y = math.cos(g) * r, -3 + math.sin(g) * r * 1.05
+    if y < SY0 + 1: continue   # đường trước cổng để trống
     if R.random() < .45: dat('jacaranda_tree_LOD1', x, y, -.3, R.uniform(.33, .5))
     else: dat('tree_small_02_LOD1', x * .86, y * .9, -.2, R.uniform(1.2, 1.9))
 for i in range(150):
     g = 2 * math.pi * i / 150; r = 15.5 + R.uniform(-1.2, 1.5); x, y = math.cos(g) * r, -3 + math.sin(g) * r * 1.15
-    if abs(x) > TX + .8 or y > NY + 1 or y < SY0 - 1: dat(R.choice(['shrub_02_a_LOD0', 'shrub_02_c_LOD0', 'pachira_aquatica_01_leaves_d']), x, y, 0, R.uniform(1.8, 2.8))
+    if abs(x) > TX + .8 and y > SY0 or y > NY + 1: dat(R.choice(['shrub_02_a_LOD0', 'shrub_02_c_LOD0', 'pachira_aquatica_01_leaves_d']), x, y, 0, R.uniform(1.8, 2.8))
 # bồn hoa: cây lớn, cây lá, hoa, viền thấp
 def pachira(x, y, z, tl, k='d'):
     q = R.uniform(0, 6.28)
@@ -25,15 +26,27 @@ for s in (-1, 1):
     while y < 9:
         x = s * (SX + .95)
         k = R.random()
-        if k < .34: pachira(x, y, .12, R.uniform(.8, 1.15), 'd')
-        elif k < .6: pachira(x, y, .12, R.uniform(1, 1.3), 'c')
+        if k < .40: pachira(x, y, .12, R.uniform(1.0, 1.45), 'd')
+        elif k < .62: pachira(x, y, .12, R.uniform(1.3, 1.8), 'c')
+        elif k < .80: dat(R.choice(['shrub_02_a_LOD0', 'shrub_02_c_LOD0', 'shrub_02_d_LOD0']), x, y, .12, R.uniform(.9, 1.4))
         else: dat('anthurium_botany_01_a', x, y, .12, R.uniform(.9, 1.2), nghieng=.06)
         for _ in range(3): dat('fern_02_' + R.choice('abc'), s * (SX + R.uniform(.45, .95)), y + R.uniform(-.5, .5), .12, R.uniform(.7, 1.0), nghieng=.08)
         for _ in range(3): dat('calathea_orbifolia_01_' + R.choice('abc'), s * (SX + R.uniform(.4, .8)), y + R.uniform(-.5, .5), .12, R.uniform(.75, 1.05), nghieng=.08)
-        y += R.uniform(.75, 1.05)
+        y += R.uniform(.5, .8)
     P = sorted(k for k in KHO if k.startswith('periwinkle')); Q = [k for k in KHO if k.startswith('shrub_04')]
     for i in range(900): dat(R.choice(P), s * (SX + R.uniform(.17, .48)), R.uniform(SY0, 8), .11, R.uniform(1.0, 1.6), nghieng=.2)
     for i in range(160): dat(R.choice(Q), s * (SX + R.uniform(.2, .6)), R.uniform(SY0, 8), .11, R.uniform(.9, 1.4), nghieng=.15)
+# tán cây lớn sát ngoài tường rào hai bên và sau nhà, rặng thấp bít khoảng trống dưới tán
+for s in (-1, 1):
+    for y in (-12, -8, -3, 1.5, 6, 10.5): dat('jacaranda_tree_LOD1', s * (12.3 + R.uniform(-.5, 1)), y + R.uniform(-.8, .8), -.2, R.uniform(.36, .5))
+    y = -15.5
+    while y < 12: dat(R.choice(['shrub_02_a_LOD0', 'shrub_02_c_LOD0', 'shrub_02_b_LOD0']), s * (11.1 + R.uniform(-.2, .5)), y, 0, R.uniform(2.0, 2.7)); pachira(s * 11.6, y + .4, 0, R.uniform(1.7, 2.3), 'd'); y += 1.05
+for x in range(-9, 10, 3): dat('jacaranda_tree_LOD1', x, 13 + R.uniform(-.7, 1), -.2, R.uniform(.38, .5))
+for x in range(-30, 31, 4): dat('jacaranda_tree_LOD1', x + R.uniform(-1, 1), SY0 - 21 + R.uniform(-1.5, 1.5), -.2, R.uniform(.4, .55))
+for s in (-1, 1):
+    for y in range(-34, -13, 4): dat('jacaranda_tree_LOD1', s * (31 + R.uniform(-2, 2)), y, -.2, R.uniform(.4, .55)); dat('shrub_02_a_LOD0', s * 29, y, 0, 3); dat('shrub_02_c_LOD0', s * 29, y + 2, 0, 3)
+x = -30
+while x < 30: dat(R.choice(['shrub_02_a_LOD0', 'shrub_02_c_LOD0']), x, SY0 - 14.5 + R.uniform(-.4, .4), 0, R.uniform(2.2, 3.2)); pachira(x + .5, SY0 - 15, 0, R.uniform(2, 2.8), 'd'); x += 1.1
 dat('jacaranda_tree_LOD1', -9.3, -7.6, .1, .36, 1.2); dat('island_tree_01_LOD1', 9.35, -5.2, .1, 1.05, 2.0)
 # chậu lục giác đá xanh có cây dáng như trong video, chậu đất nung hai bên bậc
 def chau6(x, y, k=1.0):
@@ -42,10 +55,10 @@ def chau6(x, y, k=1.0):
 def chum(x, y, k, ten=('potted_plant_01_', ('stem', 'pot', 'pebbles', 'leaves'))):
     q = R.uniform(0, 6)
     for p in ten[1]:
-        if ten[0] + p in KHO: dat(ten[0] + p, x, y, .004, k, q)
+        if ten[0] + p in KHO: dat(ten[0] + p, x, y, .004 + KHO[ten[0] + p]['z'] * k - (.045 * k if p == 'dirt' else 0), k * (.92 if p == 'dirt' else 1), q)
 T2 = ('potted_plant_02_', ('pot', 'leaves', 'dirt'))
 for s in (-1, 1):
-    chum(s * 3.45, -.75, 1.75, T2); chum(s * 3.5, -2.55, 1.3); chum(s * 5.6, -.62, 1.5)
+    chum(s * 3.78, -.62, 1.7, T2); chum(s * 3.5, -2.55, 1.3); chum(s * 5.6, -.62, 1.5)
     chau6(s * 6.9, -4.1, .95); dat('island_tree_03_LOD1', s * 6.9, -4.1, .56, .55)
     # đèn hiên và đèn trụ
     hop((s * 1.62 - .045, s * 1.62 + .045), (-.10, 0), (F + 1.75, F + 2.05), 'den', .004); hop((s * 1.62 - .03, s * 1.62 + .03), (-.085, -.02), (F + 1.79, F + 2.01), 'bong', .002)
@@ -61,4 +74,4 @@ def la(n=45):
         for u, v, h in ((-1, 0, 0), (-.3, .42, .010), (.4, .34, .012), (1, 0, .003), (.4, -.34, .010), (-.3, -.42, .012)): V.append((x + l * (u * math.cos(a) - v * math.sin(a)), y + l * (u * math.sin(a) + v * math.cos(a)), .006 + h))
         Fa.append(tuple(range(k, k + 6)))
     M['la'] = mat('la', (.21, .095, .022), .6); them('laRung', V, Fa, 'la')
-la()
+la(); tuoi()

@@ -2,7 +2,7 @@
 # Cây, chậu, bầu trời: Poly Haven (CC0), tải vào thư mục PH bằng tai.py. Gạch lấy đúng ảnh mặt gạch của app.
 import bpy, bmesh, math, random, os
 from mathutils import Vector, Matrix
-HERE = os.path.dirname(os.path.abspath(__file__)); APP = os.path.join(HERE, '..', '..'); PH = os.environ.get('PH', '/tmp/ph')
+HERE = os.path.dirname(os.path.abspath(__file__)); APP = os.environ.get('APP') or os.path.join(HERE, '..', '..'); PH = os.environ.get('PH', '/tmp/ph')
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; R = random.Random(7)
 F, ZE = .45, 3.80          # cốt nền nhà, cao độ diềm mái
 NX, NY = 6.2, 9.0          # nửa rộng nhà, sâu nhà
@@ -65,7 +65,8 @@ M = dict(
     tuong=mat('tuong', (.74, .66, .53), .82, bump=.35, bs=95, bd=.0012, loang=.07), trang=mat('trang', (.80, .79, .76), .6, bump=.2, bs=80, bd=.001, loang=.05),
     rao=mat('rao', (.72, .67, .58), .85, bump=.4, bs=80, bd=.0015, loang=.13, ls=.8), da=mat('da', (.40, .39, .37), .62, bump=.5, bs=140, bd=.002, loang=.22, ls=6),
     khung=mat('khung', (.055, .030, .018), .3, coat=.3), kim=mat('kim', (.75, .72, .66), .22, 1), den=mat('den', (.016, .016, .018), .38), chau=mat('chau', (.20, .20, .195), .55, bump=.5, bs=70, bd=.002, loang=.3, ls=5),
-    ron=mat('ron', (.42, .41, .39), .9, bump=.5, bs=400, bd=.0008), dat=mat('dat', (.050, .032, .020), .95, bump=1, bs=45, bd=.02, loang=.4, ls=9), co=mat('co', (.045, .075, .018), .95, bump=1, bs=25, bd=.03, loang=.4, ls=4),
+    ronDen=mat('ronDen', (.045, .040, .034), .8), ron=mat('ron', (.42, .41, .39), .9, bump=.5, bs=400, bd=.0008), dat=mat('dat', (.050, .032, .020), .95, bump=1, bs=45, bd=.02, loang=.4, ls=9), co=mat('co', (.045, .075, .018), .95, bump=1, bs=25, bd=.03, loang=.4, ls=4),
+    viaHe=gach('viaHe', ['4040GECKO007-%d-c.webp' % i for i in (1, 2, 3)], ro=.6, bump=.4, vet=.12), duong=mat('duong', (.075, .075, .078), .9, bump=1, bs=180, bd=.004, loang=.25, ls=1), cot=gach('cot', ['1020ROCK014-%d-c.webp' % i for i in (1, 2, 3)], ro=.55, bump=.5),
     toi=mat('toi', (.10, .085, .07), .8), rem=mat('rem', (.72, .69, .63), .9), go=go('go'), ngoi=ngoi('ngoi', (.185, .042, .030)),
     sang=gach('sang', ['3060HOANGLIENSON006-%s-c.webp' % i for i in ('1', '2', '3', 'f1')]), dam=gach('dam', ['3060DATANLA002-%s-c.webp' % i for i in ('1', '2', '3', 'g1')]),
     bac=gach('bac', ['60120LANGBIANG007-%d.webp' % i for i in (1, 2, 3)], ro=.13, nham=.05, bump=.05, vet=.03), hien=gach('hien', ['60120STONE003-%s-c.webp' % i for i in ('1', '2', '3', 'f1')], ro=.13, nham=.05, bump=.05, vet=.03))
@@ -104,6 +105,8 @@ def phang(o, co, no, xoaNgoai=True):  # cắt lưới bằng mặt phẳng, bỏ
 # ---------- lát gạch: từng viên là một khối riêng, nghiêng lệch rất nhỏ như thợ lát ----------
 def latMat(ten, goc, U, V, bien, vien, chon, ron=.004, cao=.004, lechH=0, vat=.0012, nghieng=.0006, seed=1):
     """goc: điểm gốc; U, V: hướng đơn vị; bien=(u0,v0,u1,v1); vien=(dài, rộng) theo U, V; chon(i,j) -> tên vật liệu; lechH: hàng j dịch j*lechH viên"""
+    if os.environ.get('PHANG') and ten not in ('hien', 'viaHe'):   # dựng lớp 360: mặt phẳng trơn, app tự lát từng viên lên
+        goc, U, V = Vector(goc), Vector(U), Vector(V); N = U.cross(V); u0, v0, u1, v1 = bien; return them(ten, [tuple(goc + U * u + V * v + N * cao) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))], [(0, 1, 2, 3)], chon(0, 0))
     r = random.Random(seed); goc, U, V = Vector(goc), Vector(U), Vector(V); N = U.cross(V); a, b = vien; u0, v0, u1, v1 = bien; nhom = {}
     for j in range(math.floor(v0 / b) - 1, math.ceil(v1 / b) + 1):
         d = (j * lechH) % 2 if lechH else 0
@@ -133,9 +136,15 @@ def latMat(ten, goc, U, V, bien, vien, chon, ron=.004, cao=.004, lechH=0, vat=.0
                 Fa.append(tuple(k + w for w in g))
                 for w in g: UV.append(uv((vong[1] if w > 7 else vong[0])[w % 4])); C.append((c, c, c * r.uniform(.995, 1.005), 1))
         o = them(f'{ten}-{vl}', [tuple(p) for p in P], Fa, vl); l = o.data.uv_layers.new(name='vien'); l.data.foreach_set('uv', [w for p in UV for w in p]); v = o.data.color_attributes.new('lech', 'FLOAT_COLOR', 'CORNER'); v.data.foreach_set('color', [w for p in C for w in p])
-    q = [goc + U * u + V * v + N * (cao - .0016) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))]; them(ten + '-ron', [tuple(p) for p in q], [(0, 1, 2, 3)], 'ron')
+    q = [goc + U * u + V * v + N * (cao - .0016) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))]; them(ten + '-ron', [tuple(p) for p in q], [(0, 1, 2, 3)], 'ronDen' if 'bac' in nhom else 'ron')
 
-latMat('san', (0, 0, 0), (1, 0, 0), (0, 1, 0), (-SX, SY0, SX, SY1), (.6, .3), lambda i, j: 'dam' if i % 2 else 'sang', lechH=.5)
+KIEU = os.environ.get('KIEU', 'cheo')   # cheo: bậc thang chạy chéo; doi: hai bên soi gương qua trục cửa, dải chụm vào cửa; doc: răng cưa chạy thẳng vào nhà
+def mauVien(i, j):
+    d = (j * .5) % 2; x = i + d + .5   # tâm viên theo số viên, tính từ trục cửa
+    if KIEU == 'cheo': return 'dam' if i % 2 else 'sang'
+    if KIEU == 'doi': return 'dam' if math.floor(abs(x) - j * .5 + .5 + 1000) % 2 else 'sang'
+    return 'dam' if math.floor(x - (.5 if j % 2 else 0) + 1000) % 2 else 'sang'
+latMat('san', (0, 0, 0), (1, 0, 0), (0, 1, 0), (-SX, SY0, SX, SY1), (.6, .3), mauVien, lechH=.5)
 # tam cấp ba bậc ôm ba phía, mặt bậc nhô 2,5 cm
 for k, (r, z) in enumerate(((.66, .15), (.33, .30), (0, F))):
     x, y = PX + r, PY - r; den = 'bac' if k < 2 else 'bac'
@@ -272,7 +281,21 @@ for s in (-1, 1):
     for y in range(-15, 7, 3): hop((a - .04, b + .04), (y - .17, y + .17), (0, 2.22), 'rao', .006); hop((a - .09, b + .09), (y - .22, y + .22), (2.22, 2.30), 'da', .012)
     hop((SX, SX + .14) if s > 0 else (-SX - .14, -SX), (SY0, SY1 + 6), (0, .19), 'da', .012)
     n = 60; them('datBon', [(s * (SX + .1 + 1.35 * i), -16 + j * 26 / n, .13 + .05 * math.sin(j * 1.3) * i * .5) for j in range(n + 1) for i in (0, 1)], [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(n)], 'dat')
-hop((-TX, TX), (SY0 - .3, SY0), (0, 1.0), 'rao'); them('ngoai', [(-90, -90, -.05), (90, -90, -.05), (90, 90, -.05), (-90, 90, -.05)], [(0, 1, 2, 3)], 'co')
+# cổng mở rộng 4,4 m: hai trụ ốp gạch 10x20, tường thấp và lan can sắt hai bên
+GX, GR = 2.5, .60
+for s in (-1, 1):
+    x0, x1 = s * GX - GR / 2, s * GX + GR / 2; y0, y1 = SY0 - GR, SY0
+    hop((x0 + .012, x1 - .012), (y0 + .012, y1 - .012), (0, 2.25), 'da', 0)
+    for k, (g, U, a) in enumerate((((x0, y0, 0), (1, 0, 0), GR), ((x1, y0, 0), (0, 1, 0), GR), ((x1, y1, 0), (-1, 0, 0), GR), ((x0, y1, 0), (0, -1, 0), GR))):
+        g = Vector(g) - Vector(U).cross(Vector((0, 0, 1))) * .012; latMat(f'tru{s}{k}', tuple(g), U, (0, 0, 1), (0, 0, a, 2.25), (.2, .1), lambda i, j: 'cot', cao=.012, ron=.003, lechH=.5, seed=80 + k + s)
+    hop((x0 - .08, x1 + .08), (y0 - .08, y1 + .08), (2.25, 2.36), 'da', .012); hop((x0 + .02, x1 - .02), (y0 + .02, y1 - .02), (2.36, 2.42), 'da', .02)
+    a, b = (x1, TX) if s > 0 else (-TX, x0)
+    hop((a, b), (SY0 - .38, SY0 - .2), (0, .70), 'rao'); hop((a, b), (SY0 - .42, SY0 - .16), (.70, .77), 'da', .01)
+    for z in (.92, 1.62): hop((a, b), (SY0 - .31, SY0 - .27), (z, z + .04), 'den', .003)
+    n = int((b - a) / .125)
+    for i in range(1, n): x = a + (b - a) * i / n; hop((x - .009, x + .009), (SY0 - .299, SY0 - .281), (.77, 1.78), 'den', 0)
+latMat('viaHe', (0, SY0, -.006), (1, 0, 0), (0, 1, 0), (-26, -4.2, 26, -.002), (.4, .4), lambda i, j: 'viaHe', seed=99); hop((-60, 60), (SY0 - 10.5, SY0 - 4.2), (-.2, -.03), 'duong', 0); hop((-40, 40), (SY0 - 4.35, SY0 - 4.2), (-.2, .002), 'da', .01)
+them('ngoai', [(-90, -90, -.05), (90, -90, -.05), (90, 90, -.05), (-90, 90, -.05)], [(0, 1, 2, 3)], 'co')
 
 # ---------- cây ----------
 KHO = {}
@@ -280,8 +303,15 @@ def nap(a, loc):
     with bpy.data.libraries.load(f'{PH}/{a}/{a}.blend') as (s, d): d.objects = [n for n in s.objects if loc(n)]
     for o in d.objects:
         if o and o.type == 'MESH':
-            o.parent = None; KHO[o.name] = o
+            o['z'] = o.location.z; o.parent = None; KHO[o.name] = o
             for m in o.data.materials: pass
+def tuoi(sang=1.6, dam=1.06):   # lá cây Poly Haven khá tối dưới nắng Việt Nam: nâng sáng màu lá, giữ nguyên chậu và đất
+    for m in bpy.data.materials:
+        if m.name in M or 'potted' in m.name or not m.use_nodes: continue
+        for b in [n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']:
+            i = b.inputs['Base Color']
+            if not i.links: continue
+            q = i.links[0].from_socket; h = m.node_tree.nodes.new('ShaderNodeHueSaturation'); h.inputs['Value'].default_value = sang; h.inputs['Saturation'].default_value = dam; m.node_tree.links.new(q, h.inputs['Color']); m.node_tree.links.new(h.outputs[0], i)
 def dat(ten, x, y, z, tl=1, xoay=None, nghieng=0, tlz=None):
     g = KHO[ten]; o = bpy.data.objects.new(ten, g.data); S.collection.objects.link(o); o.location = (x, y, z); o.rotation_euler = (R.gauss(0, nghieng), R.gauss(0, nghieng), R.uniform(0, 6.28) if xoay is None else xoay); o.scale = (tl, tl, tlz or tl)
     for mo in g.modifiers: pass
