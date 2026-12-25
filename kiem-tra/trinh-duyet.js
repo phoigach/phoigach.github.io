@@ -24,7 +24,7 @@ const GOC = path.resolve(__dirname, '..');
     // Màn giới thiệu tính năng mới có việc kiểm tra riêng, các việc khác coi như đã xem
     if (!kho.gioiThieu) await c.addInitScript(() => localStorage.setItem('pg_moi_kiemtra', '99999'));
     const p = await c.newPage(); p.setDefaultTimeout(30000);
-    p.on('pageerror', e => loi.push(ten + ': lỗi mã ' + e.message));
+    p.on('pageerror', e => loi.push(ten + ': lỗi mã ' + e.message + ' ' + String(e.stack || '').split('\n').slice(1, 4).join(' ').replace(/\s+/g, ' ')));
     // ảnh nét (anh-gach-hd) không bắt buộc có đủ, app tự dùng ảnh thường
     p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(may.url) && !/anh-gach-hd\//.test(r.url())) loi.push(ten + ': không có tệp ' + r.url().slice(may.url.length)); });
     return p;
@@ -150,7 +150,7 @@ const GOC = path.resolve(__dirname, '..');
     await p.waitForSelector('#gt .gt-the'); const n = await p.locator('#gt .gt-cham i').count(); can(n > 1, 'không có mục nào');
     for (let i = 0; i < n; i++) {
       await p.waitForTimeout(process.env.CHUP ? 2600 : 700); await chup(i + 1);
-      const k = await p.evaluate(() => { const g = document.getElementById('gt'), R = []; if (g.scrollWidth > innerWidth) R.push('tràn ngang'); if (g.scrollHeight > innerHeight + 1) R.push('phải cuộn dọc'); [...g.querySelectorAll('.gt-the button')].filter(b => b.offsetParent).forEach(b => { const r = b.getBoundingClientRect(); if (r.height < 44 || r.left < 0 || r.right > innerWidth || b.scrollWidth > b.clientWidth + 1) R.push('nút "' + b.innerText + '" nhỏ hoặc bị cắt'); }); [...g.querySelectorAll('.gt-hinh img')].forEach(a => { if (!a.naturalWidth) R.push('thiếu ảnh ' + a.src); }); return R; });
+      const k = await p.evaluate(() => { const g = document.getElementById('gt'), R = []; if (g.scrollWidth > innerWidth) R.push('tràn ngang'); if (g.scrollHeight > innerHeight + 1) R.push('phải cuộn dọc'); [...g.querySelectorAll('.gt-the button')].filter(b => b.offsetParent).forEach(b => { const r = b.getBoundingClientRect(); if (b.offsetHeight < 44 || /* offsetHeight: không tính lúc thẻ còn đang phóng to */ r.left < 0 || r.right > innerWidth || b.scrollWidth > b.clientWidth + 1) R.push('nút "' + b.innerText + '" nhỏ hoặc bị cắt'); }); [...g.querySelectorAll('.gt-hinh img')].forEach(a => { if (!a.naturalWidth) R.push('thiếu ảnh ' + a.src); }); return R; });
       can(!k.length, 'mục ' + (i + 1) + ': ' + k.join(', ')); await p.click('#gt .gt-tiep');
     }
     await p.waitForSelector('#gt', { state: 'detached' }); await p.reload(); await xong(p); await p.waitForTimeout(1500); can(!(await p.$('#gt')), 'xem rồi mà lần sau vẫn hiện');

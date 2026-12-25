@@ -115,18 +115,18 @@ function dan(buoc) {
   document.addEventListener('pointerdown', nguoiCham, true);
   (function lam(i) {
     if (ngung) return; if (i >= ds.length) return document.removeEventListener('pointerdown', nguoiCham, true);
-    var b = ds[i], het = Date.now() + 5000;
+    var b = ds[i], het = Date.now() + 15000;
     (function tim() {
-      if (ngung) return; var e = [].filter.call(document.querySelectorAll(b.bam), hien)[0];
+      if (ngung) return; var nut = function () { return [].filter.call(document.querySelectorAll(b.bam), hien)[0]; }, e = nut();
       if (!e) { if (Date.now() < het) setTimeout(tim, 120); else lam(ds.length); return; }
       if (!b.loi) { e.click(); return setTimeout(function () { lam(i + 1); }, 250); }
       e.scrollIntoView({ block: 'center', inline: 'center' });
       setTimeout(function () {
-        if (ngung) return; var r = e.getBoundingClientRect(), v = document.createElement('div'), l = document.createElement('div'); v.id = 'gt-chi'; l.id = 'gt-loi'; l.setAttribute('role', 'status');
+        if (ngung) return; e = nut() || e; var r = e.getBoundingClientRect(), v = document.createElement('div'), l = document.createElement('div'); v.id = 'gt-chi'; l.id = 'gt-loi'; l.setAttribute('role', 'status');
         v.style.cssText = 'left:' + (r.left - 5) + 'px;top:' + (r.top - 5) + 'px;width:' + (r.width + 10) + 'px;height:' + (r.height + 10) + 'px';
         l.innerHTML = '<img src="tro-ly.webp" alt=""><span></span>'; l.lastChild.textContent = b.loi; document.body.appendChild(v); document.body.appendChild(l);
         l.style.left = Math.max(10, Math.min(innerWidth - l.offsetWidth - 10, r.left + r.width / 2 - l.offsetWidth / 2)) + 'px'; l.style.top = (r.bottom + 18 + l.offsetHeight < innerHeight ? r.bottom + 18 : Math.max(10, r.top - l.offsetHeight - 18)) + 'px';
-        setTimeout(function () { if (ngung) return; don(); e.click(); lam(i + 1); }, 1700);
+        setTimeout(function () { if (ngung) return; don(); (nut() || e).click(); lam(i + 1); /* tìm lại nút: màn có thể vừa vẽ lại lúc đang chỉ, nút cũ không còn trên trang */ }, 1700);
       }, 350);
     })();
   })(0);
