@@ -255,6 +255,7 @@ function bangSang(n) {
 BoVe.prototype.dangVe = function () { return !!this.dan; };
 BoVe.prototype.thoi = function () { if (this.dan) { clearTimeout(this.dan.hen); this.dan = null; } };
 BoVe.prototype.ve = function (W, H, dan) {
+  if (MAT.some(function (m) { return !this.mat[m]; }, this)) return false; // phòng đầu tiên chưa tải xong mà màn hình đã đổi cỡ: chưa có gì để vẽ, tải xong app tự vẽ
   this.thoi(); W = Math.round(W); H = Math.round(H); var cv = this.cv, x = cv.getContext('2d'), doiCo = function () { if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } }; if (!dan) doiCo();
   var kHinh = [this.phong, this.goc, W, H, this.kMat, this.lop && this.lop.map(function (i) { return i ? i.src : ''; })].join('~'), cu = KHO_HINH.lay(kHinh);
   if (cu) { doiCo(); x.putImageData(cu, 0, 0); if (dan) dan(); return true; }
