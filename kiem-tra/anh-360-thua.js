@@ -4,7 +4,7 @@
 // Thiếu ảnh mà phòng đang cần thì báo lỗi. Đọc thẳng các bảng trong xem-360.js nên thêm phòng mới không phải sửa tệp này.
 const fs = require('fs'), path = require('path'), vm = require('vm'), GOC = path.resolve(__dirname, '..') + '/', AN = GOC + 'phong-360/';
 const doc = f => fs.readFileSync(GOC + f, 'utf8'), s = doc('xem-360.js'), lay = re => (s.match(re) || [''])[0];
-const ma = [lay(/^var DOI_TEP_360.*$/m), lay(/^var DO_MOI_360.*$/m), lay(/^var NET_360.*$/m), 'var TRONG = false, CO_TRONG = { khach: 1, ngu: 1, bep: 1, tam: 1, wc: 1 };',
+const ma = [lay(/^var DOI_TEP_360.*$/m), lay(/^var DO_MOI_360.*$/m), lay(/^var NET_360.*$/m), lay(/^var NANG_360.*$/m), 'var TRONG = false, CO_TRONG = { khach: 1, ngu: 1, bep: 1, tam: 1, wc: 1 };',
   'var ' + s.slice(s.indexOf('CACH_360 = ['), s.indexOf('// Sân trước nhà')), lay(/^function tep360[\s\S]*?^}/m), lay(/^function maPhong.*$/m)].join('\n');
 const X = vm.createContext({ R: {} });
 vm.runInContext(ma + '; Object.keys(PHONG_360).forEach(function (p) { [false, true].forEach(function (t) { TRONG = t; CACH_360.forEach(function (c) { R[maPhong(p, c)] = 1; }); }); });', X);
