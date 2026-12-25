@@ -7,15 +7,19 @@
 // Điện thoại: mặt lát và số mẫu lấy mẫu nhỏ hơn để vẽ nhanh
 var NHE = (self.matchMedia && matchMedia('(pointer: coarse)').matches) || (self.innerWidth || 1200) < 1000;
 var KT_MAT = NHE ? 1024 : 2048, MAU_TOI_DA = NHE ? 4 : 8;
-var khoAnh = {};
+var khoAnh = {}, dangCho = {}, lanTai = 0;
 function taiAnh(url) {
   if (!khoAnh[url]) khoAnh[url] = new Promise(function (ok) {
-    var i = new Image(); i.crossOrigin = 'anonymous';
-    i.onload = function () { ok(i); };
-    i.onerror = function () { delete khoAnh[url]; ok(null); };
+    var i = new Image(); i.crossOrigin = 'anonymous'; dangCho[url] = ok;
+    i.onload = function () { delete dangCho[url]; ok(i); };
+    i.onerror = function () { delete dangCho[url]; delete khoAnh[url]; ok(null); };
     i.src = url;
   });
   return khoAnh[url];
+}
+// Mạng đứng giữa chừng: xin lại những ảnh còn chờ (thêm ?l= để trình duyệt không nối vào lượt đang đứng), lượt nào về trước thì dùng
+function taiLai() {
+  lanTai++; Object.keys(dangCho).forEach(function (url) { var ok = dangCho[url], i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { delete dangCho[url]; ok(i); }; i.src = url + (url.indexOf('?') < 0 ? '?l=' : '&l=') + lanTai; });
 }
 function taiGach(g) { return Promise.all(g.anh.map(taiAnh)).then(function (a) { return a.filter(Boolean); }); }
 // Ảnh nét (anh-gach-hd/, cùng tên tệp) chỉ tải khi xem 360° cần soi kỹ. g.hd: mỗi ký tự ứng với một face, 1 là có ảnh nét; face nào chưa có thì dùng ảnh thường
@@ -345,5 +349,5 @@ BoVe.prototype.cham = function (x, y) {
   return kq;
 };
 
-window.VePhong = { NHE: NHE, BoVe: BoVe, GOC: GOC, mayQuay: mayQuay, PHONG: PHONG, lat: lat, taiGach: taiGach, taiNet: taiNet, taiTruoc: taiTruoc };
+window.VePhong = { NHE: NHE, BoVe: BoVe, GOC: GOC, mayQuay: mayQuay, PHONG: PHONG, lat: lat, taiGach: taiGach, taiNet: taiNet, taiTruoc: taiTruoc, taiLai: taiLai };
 })();
