@@ -224,10 +224,10 @@ const GOC = path.resolve(__dirname, '..');
     await p.waitForSelector('#gt', { state: 'detached' }); await p.reload(); await xong(p); await p.waitForTimeout(1500); can(!(await p.$('#gt')), 'xem rồi mà lần sau vẫn hiện');
     await p.emulateMedia({ reducedMotion: 'reduce' }); // từ đây thử luôn chế độ giảm chuyển động, máy kiểm tra cũng đỡ nặng
     // Bản sau có tính năng mới thì chỉ giới thiệu mục mới
-    // Máy đã xem tới bản 177: chỉ hiện 4 mục mới (bản 178, 183, 184), không hiện lại Tạo Dự Án Riêng (Yến: mỗi máy một lần thôi)
+    // Máy đã xem tới bản 177: chỉ hiện 4 mục mới (bản 178, 184, 185), không hiện lại Tạo Dự Án Riêng (Yến: mỗi máy một lần thôi)
     await p.evaluate(() => localStorage.setItem('pg_moi_kiemtra', '177')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); can(await p.locator('#gt .gt-cham i').count() === 4 && /link 360/.test(await p.innerText('#gt h3')), 'máy đã xem tới bản 177 mà không chỉ hiện 4 mục mới');
     // Từng nút dùng thử còn lại phải mở đúng màn
-    for (const [muc, ten, man] of [[1, 'Tạo Dự Án Riêng', '#d-da[open]'], [2, 'Gửi link 360° cho khách', '#x360 .x-link'], [3, 'Bé bot trả lời giúp bạn', '#tl-khung'], [4, 'Sân vườn 360° mới', '#x360 .x-link'], [5, 'Luxury, nội thất mới', '#d-cach[open] #tv-ds [data-ap]']]) {
+    for (const [muc, ten, man] of [[1, 'Tạo Dự Án Riêng', '#d-da[open]'], [2, 'Gửi link 360° cho khách', '#x360 .x-link'], [3, 'Bé bot trả lời giúp bạn', '#tl-khung'], [4, 'Sân vườn 360° mới', '#x360 .x-link'], [5, 'Modern, nội thất mới', '#d-cach[open] #tv-ds [data-ap]']]) {
       await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); for (let i = 1; i < muc; i++) await p.click('#gt .gt-tiep');
       can(await p.innerText('#gt h3') === ten, 'mục ' + muc + ' không phải ' + ten); await p.click('#gt .gt-thu'); if (muc === 1) { await p.waitForSelector('#gt-chi'); await p.waitForTimeout(500); await chup('chi'); } await p.waitForSelector(man, { state: 'visible' }); if (muc === 4) can(/Nhà vườn/.test(await p.innerText('#x360 b')), 'mục sân vườn mở cảnh khác'); if (muc === 2) { await p.waitForFunction(() => { const a = document.getElementById('gt-chi'), b = document.querySelector('#x360 .x-link'); if (!a || !b) return false; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return Math.abs(x.left + 5 - y.left) < 3 && Math.abs(x.top + 5 - y.top) < 3; }); await chup('link'); }
     }
