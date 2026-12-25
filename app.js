@@ -398,16 +398,17 @@ function xoay(d) {
 
 /* ---------- giao diện ---------- */
 var NHOM_PHONG = [['Sinh hoạt', ['khach', 'ngu']], ['Bếp & phòng tắm', ['bep', 'tam']], ['Ngoài trời', ['vuon']]];
+function nutWC(p, hinh, phu) { return p !== 'tam' ? '' : Object.keys(WC_TV).filter(function (k) { return WC_TV[k].thanh; }).map(function (k) { return '<button data-wc="' + k + '">' + hinh(k) + '<span>' + WC_TV[k].thanh + phu + '</span></button>'; }).join(''); }
 function vePhongTab() {
   if (document.documentElement.classList.contains('cao-cap')) {
     $('phong').innerHTML = NHOM_PHONG.map(function (n) {
       return '<p class="nhom">' + n[0] + '</p>' + n[1].filter(function (p) { return VUNG[p]; }).map(function (p) {
-        return '<button role="tab" data-p="' + p + '" aria-selected="' + (p === phong) + '"><span class="anh-p" style="background-image:url(phong-cach/' + (CACH[p] || cachCua(p)[0]) + '-' + p + '.webp)"></span><span>' + tenPhong(p) + '<small>' + VUNG[p].map(function (x) { return x[1]; }).join(' · ') + '</small></span></button>';
+        return nutWC(p, function (k) { return '<span class="anh-p" style="background-image:url(phong-cach-lon/mau-' + k + '-nho.webp)"></span>'; }, '<small>Xem và phối gạch trong 360°</small>') + '<button role="tab" data-p="' + p + '" aria-selected="' + (p === phong) + '"><span class="anh-p" style="background-image:url(phong-cach/' + (CACH[p] || cachCua(p)[0]) + '-' + p + '.webp)"></span><span>' + tenPhong(p) + '<small>' + VUNG[p].map(function (x) { return x[1]; }).join(' · ') + '</small></span></button>';
       }).join('') + (n[1].indexOf('vuon') >= 0 ? '<button data-mt="1"><span class="anh-p" style="background-image:url(mat-tien/nho/m12.jpg)"></span><span>Mặt tiền &amp; sân vườn<small>Phối trên ảnh nhà mẫu · ốp tường · lát sân · tam cấp</small></span></button>' : '');
     }).join('');
     return;
   }
-  $('phong').innerHTML = Object.keys(VUNG).map(function (p) { return '<button role="tab" data-p="' + p + '" aria-selected="' + (p === phong) + '">' + icon(ICON_PHONG[p]) + '<span>' + tenPhong(p) + '</span></button>'; }).join('') + '<button data-mt="1">' + icon(ICON_MT) + '<span>Mặt tiền &amp; sân</span></button>';
+  $('phong').innerHTML = Object.keys(VUNG).map(function (p) { return nutWC(p, function () { return icon(ICON_PHONG.tam); }, '') + '<button role="tab" data-p="' + p + '" aria-selected="' + (p === phong) + '">' + icon(ICON_PHONG[p]) + '<span>' + tenPhong(p) + '</span></button>'; }).join('') + '<button data-mt="1">' + icon(ICON_MT) + '<span>Mặt tiền &amp; sân</span></button>';
 }
 // Dải viền & tính gạch: chọn kiểu dải, gạch dải, kích thước phòng; áp vào phòng 3D, 360° và bảng chi phí
 var KT = nho('kt') || {};
@@ -627,7 +628,9 @@ function apDung(st, p) {
 }
 function chamMau(m) { return '<span class="cham">' + m.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span>'; }
 function veCach() {
-  $('ds-cach').innerHTML = cachCua(phong).map(function (st) {
+  $('ds-cach').innerHTML = (phong === 'tam' ? Object.keys(WC_TV) : []).map(function (k) { // mẫu nhà vệ sinh nằm trên đầu, bấm là mở 360°
+    return '<button class="cach" data-wc="' + k + '"><i style="background-image:url(phong-cach-lon/mau-' + k + '-nho.webp)"></i><b>' + WC_TV[k].ngan + '</b><small class="mo-cach">' + WC_TV[k].mo + '</small><small class="cach-360">Mở 360°</small></button>';
+  }).join('') + cachCua(phong).map(function (st) {
     var c = PHONG_CACH[st];
     return '<button class="cach" data-st="' + st + '" aria-pressed="' + (CACH[phong] === st) + '"><i style="background-image:url(phong-cach/' + st + '-' + phong + '.webp)"></i><b>' + c.ten + '</b><small class="mo-cach">' + c.mo + '</small>' + chamMau(c.mau) + '</button>';
   }).join('');
@@ -638,8 +641,11 @@ var thuVien = 'khach';
 //   1. Khai mẫu: nhà vệ sinh ở WC_TV, phòng 360° dựng lại nội thất ở MOI_TV; mẫu trong MAU_DA (dự án) và CANH_MT (nhà mẫu) tự có thẻ. Mẫu mới ghi lên đầu.
 //   2. Để 2 ảnh 4:3 trong phong-cach-lon/: mau-<khoá>.webp (1600×1200) và mau-<khoá>-nho.webp (560×420), lát đúng gạch ghi trên thẻ.
 //   3. Ghi '<mục>/<khoá>' lên ĐẦU MOI_NHAT, bỏ bớt mẫu cũ ở cuối.
-var MOI_NHAT = ['moi/khach-marblekim', 'moi/ngu-marblekim', 'moi/bep-marblekim', 'moi/tam-marblekim', 'moi/khach-sangam', 'moi/ngu-sangam', 'duan/canho', 'duan/nhago', 'mt/m16', 'mt/m04', 'wc/wc'];
-var WC_TV = { wc: { ten: 'WC nhỏ 1,4 × 2,2 m', mo: 'Phòng hẹp, thấy rõ gạch nền và gạch tường' } }; // khoá trùng PHONG_360 trong xem-360.js
+var MOI_NHAT = ['wc/vs', 'moi/khach-marblekim', 'moi/ngu-marblekim', 'moi/bep-marblekim', 'moi/tam-marblekim', 'moi/khach-sangam', 'moi/ngu-sangam', 'duan/canho', 'duan/nhago', 'mt/m16', 'mt/m04'];
+// ngan: tên trên thẻ Phong cách của phòng tắm; thanh: tên nút riêng trên thanh chọn phòng, đứng ngay trước Phòng tắm (Yến chọn)
+// gach: bộ gạch riêng của mẫu (không ghi thì dùng bộ phòng tắm Sang trọng ấm); vien + dai: gạch và kiểu dải viền
+var WC_TV = { vs: { ten: 'Nhà vệ sinh tủ gỗ', ngan: 'Nhà vệ sinh gỗ', thanh: 'Nhà vệ sinh', mo: 'Tủ gỗ sồi, gương lớn soi đúng mã gạch, tường ốp nửa dưới đậm', gach: { nen: '3060NOBLE005-H+', tuong: '3060NOBLE003-H+', vien: '3060NOBLE005-H+', dai: { kieu: 'nua', t: -4 } } },
+  wc: { ten: 'WC nhỏ 1,4 × 2,2 m', ngan: 'Nhà vệ sinh nhỏ', mo: 'Phòng hẹp, thấy rõ gạch nền và gạch tường' } }; // khoá trùng PHONG_360 trong xem-360.js
 var MOI_TV = ['khach-marblekim', 'ngu-marblekim', 'bep-marblekim', 'tam-marblekim', 'tam-sangam', 'bep-sangam', 'ngu-sangam', 'khach-sangam']; // <phòng>-<phong cách> đã dựng lại nội thất 360°
 var NHOM_TV = { nhat: { ten: 'Mới nhất', hinh: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>' }, wc: { ten: 'Nhà vệ sinh nhỏ', icon: 'tam' }, duan: { ten: 'Dự án riêng', hinh: '<path d="M4 20V8l8-4 8 4v12zM9 20v-6h6v6M8 10h.01M16 10h.01M12 10h.01"/>' }, mt: { ten: 'Mặt tiền & sân vườn' }, moi: { ten: 'Phòng 360°', hinh: '<circle cx="12" cy="12" r="9"/><path d="M3 12c0 2 4 3.6 9 3.6s9-1.6 9-3.6M12 3c-2.4 2.4-3.6 5.4-3.6 9s1.2 6.6 3.6 9"/>' } };
 function tenTV(p) { return NHOM_TV[p] ? NHOM_TV[p].ten : tenPhong(p); }
@@ -649,7 +655,7 @@ function mauTV(p) {
   var mau = function (k, ten, mo, gach, nut, ap) { return { k: k, ten: ten, mo: mo, gach: dong(gach), nho: anh(k) + '-nho.webp', lon: anh(k) + '.webp', nut: nut, ap: function () { if ($('d-cach').open) $('d-cach').close(); ap(); } }; };
   var phong2 = function (st, r) { var b = BO_CACH[st][r]; return [['Nền', b.nen], ['Gạch ốp tường', b[TUONG_CHINH[r]]]]; };
   if (p === 'nhat') return MOI_NHAT.map(function (x) { var i = x.indexOf('/'), m = mauTV(x.slice(0, i)).find(function (m) { return m.k === x.slice(i + 1); }); return m && Object.assign(m, { k: x }); }).filter(Boolean);
-  if (p === 'wc') return Object.keys(WC_TV).map(function (k) { return mau(k, WC_TV[k].ten, WC_TV[k].mo, phong2('sangam', 'tam'), 'Mở 360° và phối gạch', function () { apDung('sangam', 'tam'); mo360({ wc: k }); }); });
+  if (p === 'wc') return Object.keys(WC_TV).map(function (k) { var b = WC_TV[k].gach; return mau(k, WC_TV[k].ten, WC_TV[k].mo, b ? [['Nền', b.nen], ['Gạch ốp tường', b.tuong], ['Gạch dải viền', b.vien]] : phong2('sangam', 'tam'), 'Mở 360° và phối gạch', function () { moWC(k); }); });
   if (p === 'moi') return MOI_TV.map(function (k) { var x = k.split('-'), r = x[0], st = x[1]; return mau(k, tenPhong(r) + ' ' + PHONG_CACH[st].ten, 'Nội thất dựng lại, vải, gỗ, đá rõ từng chi tiết', phong2(st, r), 'Mở 360° và phối gạch', function () { apDung(st, r); mo360(); }); });
   if (p === 'duan') return Object.keys(MAU_DA).map(function (k) { var m = MAU_DA[k], b = BO_CACH.sangam.khach; return mau(k, m.ten, m.phu, [['Nền', m.nen || b.nen], ['Gạch ốp tường', m.tuong || b[TUONG_CHINH.khach]]], 'Tạo dự án với mẫu này', function () { mauDa = k; veDuAn(); $('d-da').showModal(); $('da-ten').focus(); }); });
   if (p === 'mt') return (window.CANH_MT || []).map(function (c) { var T = CANH_MT.TEN; return mau(c.id, c.ten, c.loai === 'san' ? 'Sân vườn' : 'Mặt tiền, bấm để đổi từng vùng gạch', Object.keys(c.mac).map(function (v) { return [T[v] || v, c.mac[v]]; }), 'Phối gạch theo mẫu này', function () { moMatTien({ xem: c.id }); }); });
@@ -658,6 +664,15 @@ function mauTV(p) {
     var c = PHONG_CACH[st], b = BO_CACH[st][p], u = p === 'vuon' ? ['phong-cach/' + st + '-vuon.webp', 'phong-cach/' + st + '-vuon.webp'] : ['phong-cach-lon/' + st + '-' + p + '-nho.webp', 'phong-cach-lon/' + st + '-' + p + '.webp'];
     return { k: st, ten: c.ten, mo: c.mo, mau: c.mau, gach: dong(VUNG[p].map(function (x) { return [x[1], b[x[0]]]; })), nho: u[0], lon: u[1], nut: 'Phối gạch theo mẫu này', ap: function () { apDung(st, p); } };
   });
+}
+// Mở một mẫu nhà vệ sinh trong 360°, dùng chung gạch với phòng tắm. giu: đang phối dở phòng tắm thì giữ nguyên gạch và dải viền
+function moWC(k, giu) { if (!(giu && phong === 'tam' && (GHIM.nen || GHIM.tuong || BO.tam.dai))) { apDung('sangam', 'tam'); if (WC_TV[k].gach) boRieng(WC_TV[k].gach); } mo360({ wc: k }); }
+// Lát bộ gạch riêng của mẫu nhà vệ sinh; mã khách đã ghim thì giữ, không đè lên
+function boRieng(b) {
+  var B = BO.tam, n = tim(b.nen), t = tim(b.tuong), v = tim(b.vien);
+  if (n && !GHIM.nen) B.nen = dat(n, 'nen', null);
+  if (t && !GHIM.tuong) { B.duoi = dat(t, 'duoi', null); delete B.tren; delete B.nhan; if (v && window.DaiVien) B.dai = Object.assign({}, dat(v, 'vien', null), { cfg: DaiVien.mac(b.dai) }); }
+  doi(true);
 }
 function veThuVien() {
   $('tv-phong').innerHTML = Object.keys(NHOM_TV).concat(Object.keys(VUNG)).map(function (p) { var n = NHOM_TV[p]; return '<button role="tab" data-p="' + p + '" aria-selected="' + (p === thuVien) + '">' + icon(!n ? ICON_PHONG[p] : n.hinh || (n.icon ? ICON_PHONG[n.icon] : ICON_MT)) + '<span>' + esc(tenTV(p)) + '</span></button>'; }).join('');
@@ -999,7 +1014,7 @@ function gan() {
   $('nut-bg').onclick = moBaoGia; $('nut-pgh').onclick = moPhieuGiao; $('nut-tk').onclick = moThongKe;
   $('nut-sang').onclick = function () { var h = document.documentElement, on = !h.classList.contains('sang'); h.classList.toggle('sang', on); try { localStorage.setItem('pg_sang', on ? '1' : '0'); } catch (e) {} bao(on ? 'Đã chuyển sang giao diện sáng' : 'Đã chuyển sang giao diện tối'); };
   $('tab-cc').onclick = function (e) { var b = e.target.closest('[data-t]'); if (!b) return; document.querySelector('main').dataset.t = b.dataset.t; $('tab-cc').querySelectorAll('[data-t]').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); };
-  $('phong').onclick = function (e) { if (e.target.closest('[data-mt]')) return moMatTien(); var b = e.target.closest('[data-p]'); if (!b || b.dataset.p === phong) return; veGocGiua(); phong = b.dataset.p; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; var loG = apGhim(phong); if (GHIM.nen || GHIM.tuong) cheDo = 'phong'; doi(true); baoGhim(phong, loG); };
+  $('phong').onclick = function (e) { if (e.target.closest('[data-mt]')) return moMatTien(); var w = e.target.closest('[data-wc]'); if (w) return moWC(w.dataset.wc, true); var b = e.target.closest('[data-p]'); if (!b || b.dataset.p === phong) return; veGocGiua(); phong = b.dataset.p; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; var loG = apGhim(phong); if (GHIM.nen || GHIM.tuong) cheDo = 'phong'; doi(true); baoGhim(phong, loG); };
   $('vung').onclick = function (e) { if (e.target.closest('[data-dai]')) return moDai(); var b = e.target.closest('[data-v]'); if (!b) return; if (b.dataset.v === 'tat') { loai = 'tat'; vung = 'nen'; hien = 9; veChon(); veVung(); veLoc(); veGach(); veDay(); } else chonVung(b.dataset.v); };
   $('dang-chon').onclick = function (e) {
     var b = e.target.closest('[data-k]'); if (!b) return; var k = b.dataset.k, o = BO[phong][vung];
@@ -1013,7 +1028,7 @@ function gan() {
     xemSauChon(g);
     $('d-thich').close(); nhoGan(g); doi(vung === 'nen'); bao('Đã dùng ' + g.ma + ' cho ' + tenVung(phong, vung).toLowerCase());
   };
-  $('ds-cach').onclick = function (e) { var b = e.target.closest('[data-st]'); if (b) apDung(b.dataset.st, phong); };
+  $('ds-cach').onclick = function (e) { var w = e.target.closest('[data-wc]'); if (w) return moWC(w.dataset.wc); var b = e.target.closest('[data-st]'); if (b) apDung(b.dataset.st, phong); };
   $('xem-tv').onclick = function () { moThuVien(); };
     $('tv-phong').onclick = function (e) { var b = e.target.closest('[data-p]'); if (b) { thuVien = b.dataset.p; var cuon = $('tv-phong').scrollLeft; veThuVien(); $('tv-phong').scrollLeft = cuon; $('tv-phong').querySelector('[aria-selected=true]').scrollIntoView({ block: 'nearest', inline: 'center' }); $('tv-ds').scrollTop = 0; } };
   $('tv-ds').onclick = function (e) { var b = e.target.closest('[data-ap]'); if (b) return mauTV().find(function (m) { return m.k === b.dataset.ap; }).ap(); var h = e.target.closest('.tv-the img'); if (h) xemAnhLon(h.closest('.tv-the').querySelector('[data-ap]').dataset.ap); };

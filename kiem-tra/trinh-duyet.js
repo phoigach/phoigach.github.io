@@ -152,6 +152,9 @@ const GOC = path.resolve(__dirname, '..');
     await moTV('duan'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=nhago]').click()); await p.waitForSelector('#d-da[open] #da-mau [data-p=nhago][aria-pressed=true]'); await p.evaluate(() => document.getElementById('d-da').close());
     await moTV('wc'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=wc]').click()); await p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san);
     can(await p.evaluate(() => /WC nhỏ/.test(document.querySelector('#x360 b').innerText)), 'bấm WC nhỏ nhưng mở phòng khác');
+    await p.evaluate(() => Xem360.dang().dong()); await moTV('wc'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=vs]').click()); await p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san);
+    const vs = await p.evaluate(() => [document.querySelector('#x360 b').innerText, PG.BO.tam.nen.g.ma, PG.BO.tam.duoi.g.ma, PG.BO.tam.dai.g.ma].join()); can(/^Nhà vệ sinh tủ gỗ[^,]*,3060NOBLE005-H\+,3060NOBLE003-H\+,3060NOBLE005-H\+$/.test(vs), 'nhà vệ sinh tủ gỗ mở sai phòng hoặc sai gạch: ' + vs);
+    await p.evaluate(() => Xem360.dang().dong()); await moTV('wc'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=wc]').click()); await p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san);
     if (kho === mt) { const [r] = await Promise.all([p.waitForRequest(/workers\.dev\/up/, { timeout: 60000 }), p.evaluate(() => document.querySelector('.x-link').click())]), k = JSON.parse(r.postData()); can(/^wc\.sangam\./.test(k.h) && k.p === 'tam', 'link gửi từ WC nhỏ không mở WC nhỏ: ' + k.h); }
     await p.context().close();
   });
@@ -169,11 +172,28 @@ const GOC = path.resolve(__dirname, '..');
     await p.click('#mt-ds [data-c=m01]'); await p.waitForTimeout(300); can(!(await p.$('#mt-vung [data-v=ngoi]')), 'nhà không có mái ngói vẫn hiện ô ngói');
     await p.context().close();
   });
+  // Nhà vệ sinh gỗ trên thanh chọn phòng; phòng tắm có thêm nhà vệ sinh gỗ và nhỏ ở Phong cách (Yến 25/12/2026)
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': nhà vệ sinh gỗ ở thanh chọn phòng và Phong cách', async () => {
+    const p = await mo('Nhà vệ sinh gỗ', kho, true); await p.goto(may.url); await xong(p);
+    const bam = s => p.evaluate(s => document.querySelector(s).click(), s), mo360 = async ten360 => { await p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san); const t = await p.innerText('#x360 b'); can(t.startsWith(ten360), 'mở nhầm phòng: ' + t); }, dong = async () => { await p.evaluate(() => Xem360.dang().dong()); await p.waitForSelector('#x360', { state: 'detached' }); }, ma = () => p.evaluate(() => [PG.BO.tam.nen.g.ma, PG.BO.tam.duoi.g.ma].join());
+    can(await p.evaluate(() => { const n = document.querySelector('#phong [data-p=tam]').previousElementSibling; return n.dataset.wc === 'vs' && n.lastElementChild.firstChild.textContent === 'Nhà vệ sinh'; }), 'thanh chọn phòng không có Nhà vệ sinh ngay trước Phòng tắm');
+    if (kho === mt) for (const [w, ls] of [[1100, 0], [1200, 0], [1300, 0], [1366, 0], [1366, .6], [1440, 0], [1440, .6], [1536, 0]]) { /* ls: giả lập máy có phông chữ rộng hơn */ await p.setViewportSize({ width: w, height: 768 }); await p.evaluate(x => { document.querySelectorAll('#phong button').forEach(b => { b.style.letterSpacing = x + 'px'; }); }, ls); const k = await p.evaluate(() => { const o = document.querySelector('#b3').getBoundingClientRect(), n = [...document.querySelectorAll('#phong button')].map(x => x.getBoundingClientRect()).filter(x => x.width); return [n[0].left - o.left, o.right - n[n.length - 1].right, Math.max(...n.map(x => x.top)) - Math.min(...n.map(x => x.top))].map(Math.round); }); can(k[0] >= 0 && k[1] >= 0 && k[2] === 0, 'thanh chọn phòng tràn ở màn rộng ' + w + ': ' + k); if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'thanh-' + w + '-' + ls + '.png'), clip: { x: 0, y: 0, width: w, height: 120 } }); } if (kho === mt) { await p.setViewportSize(kho.viewport); await p.evaluate(() => { document.querySelectorAll('#phong button').forEach(b => { b.style.letterSpacing = ''; }); }); }
+    can(!(await p.$('#ds-cach [data-wc]')), 'phòng khách mà Phong cách lại có nhà vệ sinh');
+    if (process.env.CHUP) { if (kho === dt) await p.click('#buoc-dt [data-b="3"]'); await p.waitForTimeout(800); await p.screenshot({ path: path.join(process.env.CHUP, 'wc-thanh-' + kho.viewport.width + '.png') }); }
+    await bam('#phong [data-wc=vs]'); await mo360('Nhà vệ sinh tủ gỗ'); can(await ma() === '3060NOBLE005-H+,3060NOBLE003-H+', 'sai bộ gạch mẫu: ' + await ma()); await dong();
+    can(await p.evaluate(() => [...document.querySelectorAll('#ds-cach [data-wc]')].map(x => x.dataset.wc).join()) === 'vs,wc', 'Phong cách của phòng tắm thiếu nhà vệ sinh gỗ hoặc nhỏ');
+    if (process.env.CHUP) { await p.click(kho === dt ? '#buoc-dt [data-b="2"]' : 'text="Phong cách"'); await p.waitForTimeout(1200); await p.screenshot({ path: path.join(process.env.CHUP, 'wc-cach-' + kho.viewport.width + '.png') }); }
+    await bam('#ds-cach [data-wc=wc]'); await mo360('WC nhỏ'); await dong(); await bam('#ds-cach [data-wc=vs]'); await mo360('Nhà vệ sinh tủ gỗ'); await dong();
+    // Đang phối dở phòng tắm: vào nhà vệ sinh gỗ từ thanh chọn phòng thì giữ nguyên gạch
+    await bam('#ds-cach [data-st=luxury]'); await p.waitForTimeout(300); await xong(p); await p.evaluate(() => { localStorage.setItem('pg_ghim', JSON.stringify({ nen: '3060DATANLA002' })); }); await p.reload(); await xong(p); await bam('#phong [data-p=bep]'); await p.waitForTimeout(300); await xong(p); await bam('#phong [data-p=tam]'); await p.waitForTimeout(300); await xong(p);
+    const truoc = await ma(); can(truoc.startsWith('3060DATANLA002'), 'phòng tắm không giữ gạch nền đã chọn: ' + truoc); await bam('#phong [data-wc=vs]'); await mo360('Nhà vệ sinh tủ gỗ'); can(await ma() === truoc, 'mất gạch đang phối: ' + truoc + ' thành ' + await ma());
+    await p.context().close();
+  });
   // Giới thiệu tính năng mới (25/12/2026): hiện một lần cho mỗi tài khoản, đi hết các mục, dùng thử dẫn tới đúng chỗ, lần sau không hiện lại
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': giới thiệu tính năng mới', async () => {
     const p = await mo('Giới thiệu', Object.assign({ gioiThieu: 1 }, kho), true), chup = async s => { if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'gt-' + s + '-' + kho.viewport.width + '.png') }); };
     await p.goto(may.url); await xong(p); await p.waitForSelector('#gt[open]'); await p.waitForTimeout(900); await chup('mo');
-    await p.waitForSelector('#gt .gt-the'); const n = await p.locator('#gt .gt-cham i').count(); can(n > 1, 'không có mục nào');
+    await p.waitForSelector('#gt .gt-the'); const n = await p.locator('#gt .gt-cham i').count(); can(n > 1, 'không có mục nào'); can(await p.innerText('#gt h3') === 'Tạo Dự Án Riêng', 'Tạo Dự Án Riêng không đứng đầu');
     for (let i = 0; i < n; i++) {
       await p.waitForTimeout(process.env.CHUP ? 2600 : 700); await chup(i + 1);
       const k = await p.evaluate(() => { const g = document.getElementById('gt'), R = []; if (g.scrollWidth > innerWidth) R.push('tràn ngang'); if (g.scrollHeight > innerHeight + 1) R.push('phải cuộn dọc'); [...g.querySelectorAll('.gt-the button')].filter(b => b.offsetParent).forEach(b => { const r = b.getBoundingClientRect(); if (b.offsetHeight < 44 || /* offsetHeight: không tính lúc thẻ còn đang phóng to */ r.left < 0 || r.right > innerWidth || b.scrollWidth > b.clientWidth + 1) R.push('nút "' + b.innerText + '" nhỏ hoặc bị cắt'); }); [...g.querySelectorAll('.gt-hinh img')].forEach(a => { if (!a.naturalWidth) R.push('thiếu ảnh ' + a.src); }); return R; });
@@ -182,12 +202,12 @@ const GOC = path.resolve(__dirname, '..');
     await p.waitForSelector('#gt', { state: 'detached' }); await p.reload(); await xong(p); await p.waitForTimeout(1500); can(!(await p.$('#gt')), 'xem rồi mà lần sau vẫn hiện');
     await p.emulateMedia({ reducedMotion: 'reduce' }); // từ đây thử luôn chế độ giảm chuyển động, máy kiểm tra cũng đỡ nặng
     // Bản sau có tính năng mới thì chỉ giới thiệu mục mới
-    await p.evaluate(() => localStorage.setItem('pg_moi_kiemtra', '175')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); can(await p.locator('#gt .gt-cham i').count() === 0 && /Marble ánh kim/.test(await p.innerText('#gt h3')), 'đã xem tới bản 175 mà không chỉ hiện mục 176');
-    await p.click('#gt .gt-thu'); await p.waitForSelector('#gt-chi'); await p.waitForTimeout(500); await chup('chi'); await p.waitForSelector('#d-cach[open] #tv-ds [data-ap]', { state: 'visible' }); await chup('thu-vien');
+    // Máy đã xem tới bản 177: chỉ hiện 2 mục mới của bản 178, không hiện lại Tạo Dự Án Riêng (Yến: mỗi máy một lần thôi)
+    await p.evaluate(() => localStorage.setItem('pg_moi_kiemtra', '177')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); can(await p.locator('#gt .gt-cham i').count() === 2 && /link 360/.test(await p.innerText('#gt h3')), 'máy đã xem tới bản 177 mà không chỉ hiện 2 mục mới');
     // Từng nút dùng thử còn lại phải mở đúng màn
-    for (const [muc, man] of [[2, '#d-cach[open] #tv-ds [data-ap]'], [3, '#mt-ngoi [data-n]:nth-child(4)'], [4, '#x360 canvas']]) {
+    for (const [muc, ten, man] of [[1, 'Tạo Dự Án Riêng', '#d-da[open]'], [2, 'Gửi link 360° cho khách', '#x360 .x-link'], [3, 'Bé bot trả lời giúp bạn', '#tl-khung'], [4, 'Nhà vệ sinh tủ gỗ 360°', '#x360 .x-link'], [5, 'Marble ánh kim, nội thất mới', '#d-cach[open] #tv-ds [data-ap]']]) {
       await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); for (let i = 1; i < muc; i++) await p.click('#gt .gt-tiep');
-      await p.click('#gt .gt-thu'); await p.waitForSelector(man, { state: 'visible' });
+      can(await p.innerText('#gt h3') === ten, 'mục ' + muc + ' không phải ' + ten); await p.click('#gt .gt-thu'); if (muc === 1) { await p.waitForSelector('#gt-chi'); await p.waitForTimeout(500); await chup('chi'); } await p.waitForSelector(man, { state: 'visible' }); if (muc === 4) can(/Nhà vệ sinh/.test(await p.innerText('#x360 b')), 'mục nhà vệ sinh mở phòng khác'); if (muc === 2) { await p.waitForFunction(() => { const a = document.getElementById('gt-chi'), b = document.querySelector('#x360 .x-link'); if (!a || !b) return false; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return Math.abs(x.left + 5 - y.left) < 3 && Math.abs(x.top + 5 - y.top) < 3; }); await chup('link'); }
     }
     await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); await p.keyboard.press('Escape'); await p.waitForSelector('#gt', { state: 'detached' });
     can(await p.evaluate(() => +localStorage.getItem('pg_moi_kiemtra') > 0), 'bỏ qua mà không nhớ'); await p.context().close();
