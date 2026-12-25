@@ -15,6 +15,10 @@ function C(id, ten, loai, w, h, mmpx, mac, mat) { var c = { id: id, ten: ten, lo
 var CHAU_M04 = [[[122, 545], [134, 545], [135, 518], [163, 518], [164, 545], [176, 545], [175, 568], [170, 600], [163, 606], [137, 606], [129, 602], [122, 568]], [[707, 545], [719, 545], [719, 520], [742, 520], [743, 545], [757, 545], [756, 568], [752, 602], [748, 606], [718, 606], [712, 600], [708, 568]]];
 // Thứ tự trong hàng chọn nhà: hai nhà mái Thái đứng đầu (Yến 24/12/2026)
 window.CANH_MT = [
+ // m17: cắt từ vòng 360° ghép bằng video thật (ma-lam-anh/san-tiktok), chỉ nền sân đổi gạch
+ Object.assign(C('m17', 'Nhà vườn sân rộng, mái ngói đỏ', 'ca2', 1600, 1000, 8, { san: GACH.terrazzo }, [
+  { vung: 'san', na: 12, q: [[-3247.2, 918.5], [4847.2, 918.5], [1189.8, 458.8], [410.2, 458.8]], kt: [24000, 24000], poly: [[[0, 459], [1600, 459], [1600, 1000], [0, 1000]]] }
+ ]), { sang: 'mat-tien/m17-sang.jpg' }),
  // m16: nhà vườn mái Thái, ảnh Yến gửi 23/12/2026 (thay cảnh dựng 3D cũ trông ảo). Mặt nạ từng mặt lấy ở ảnh vùng (kênh đỏ = na)
  Object.assign(C('m16', 'Nhà vườn mái Thái, sân rộng', 'ca2', 1606, 979, 8, { san: GACH.kemNen, tam: GACH.denNen, bac: GACH.den, cot: GACH.gach }, [
   { vung: 'san', na: 12, q: [[153, 566], [-1031, 979], [2640, 979], [1456, 566]], kt: [11230, 18000], poly: [[[153, 566], [-1031, 979], [2640, 979], [1456, 566]]], phanChieu: 0.35 },

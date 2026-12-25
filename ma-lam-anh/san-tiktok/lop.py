@@ -36,7 +36,7 @@ def mo(sx,sy): p=200; k=lambda z:cv2.GaussianBlur(np.concatenate([z[:,-p:],z,z[:
 b0,b1,b2=mo(4,2.2),mo(11,8),mo(40,30); u=np.clip((-e-9)/9,0,1)[:,None]; v=np.clip((-e-20)/12,0,1)[:,None]; L=b0*(1-u)+b1*u; L=L*(1-v)+b2*v
 k=np.clip(ws*3,0,1); L=dien(L[...,None].repeat(3,2),np.maximum(k,1e-4).astype(np.float32))[...,0]; m=float(np.average(L,weights=ws*np.cos(np.radians(e))[:,None])); r=np.clip(L/m,.15,3.2); mu=getattr(CF,'NANG',.85); r=r**mu
 xa=np.clip((-e-34)/16,0,1)[:,None]; r=r*(1-xa)+(.0+np.average(r[H*70//100:H*72//100]))*xa
-s=np.clip(.52*r**(1/1.0),0.02,1); s8=np.clip(s*255,0,255).astype(np.uint8); ghi('sang-san',np.dstack([s8]*3+[np.full_like(s8,255)]),90)
+s=np.clip(getattr(CF,"SANG",.52)*r**(1/1.0),0.02,1); s8=np.clip(s*255,0,255).astype(np.uint8); ghi('sang-san',np.dstack([s8]*3+[np.full_like(s8,255)]),90)
 # phản chiếu: soi gương toàn cảnh quanh chân từng vật
 W,H=2048,1024; p=cv2.resize(a,(W,H),interpolation=cv2.INTER_AREA); x,y=np.meshgrid(np.arange(W,dtype=np.float32),np.arange(H,dtype=np.float32)); ln=cv2.GaussianBlur(np.interp((np.arange(W)+.5)/W*360-180,yaw,line)[None].astype(np.float32),(0,0),6)[0]; e2=-(e[:,None])+2*ln[None]*.9; my=(.5-e2/180)*H-.5; r=cv2.remap(p,x,my.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); r=np.where((e[:,None]<0)[...,None],r,p); ghi('phan',cv2.GaussianBlur(r,(0,0),1.2)[...,::-1].copy(),82)
 z=np.where(floor[...,None]>0,(cv2.resize(s8,(PW,PH))[...,None]*np.float32([.9,.95,1])),0)*(1-al[...,None])+a*al[...,None]; cv2.imwrite('xemlop.jpg',cv2.resize(z.clip(0,255).astype(np.uint8),(4096,2048),interpolation=cv2.INTER_AREA))
