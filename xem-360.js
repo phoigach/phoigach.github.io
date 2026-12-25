@@ -328,15 +328,15 @@ Xem.prototype.lat = function (san, ds) {
 // Nhà mẫu: tấm gạch nền, tường vẽ sẵn theo cách phối của màn mặt tiền (kiểu lát, khung viền, dải điểm nhấn); mặt phụ ghép một tấm
 Xem.prototype.latVe = function (loai, f, gb) {
   if (loai !== 'phu') this.boSoi(loai === 'nen');
-  // P.tam (m): sân rất rộng thì vẽ một tấm vuông cạnh tam rồi lát lặp cho sắc nét; tam phải chia hết cho mọi khổ gạch (12 m)
+  // P.tam (m): sân rất rộng thì vẽ một tấm vuông cạnh tam rồi lát lặp cho sắc nét; mat-tien.js chỉnh cạnh tấm (oLap) cho chẵn viên theo khổ gạch đang chọn
   var P1 = loai === 'nen' && this.P.tam ? Object.assign({}, this.P, { R: [this.P.tam, this.P.R[1], this.P.tam], san: [0, this.P.tam] }) : this.P;
   var self = this, R = P1.R, w = (loai === 'nen' ? R[0] : Math.max(R[0], R[2])) * 1000, luot = this['l' + loai] = (this['l' + loai] || 0) + 1, sanM15 = this.P.ma === 'm15-anh3', canhCong = ANH360(this.P) || this.P.laNgoai, s = loai === 'phu' ? (NHE ? 0.25 : 0.4) : Math.min(NHE ? (canhCong ? 0.48 : 0.3) : (canhCong ? 0.75 : 0.55), (NHE ? (canhCong ? 5600 : 2400) : (canhCong ? 7600 : 4600)) / w);
   // Card hình mỗi máy chỉ nhận ảnh tới một cỡ (nhiều máy là 8192 điểm), quá cỡ thì nền ra đen
-  if (loai !== 'phu') s = Math.min(s, (this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE) - 2) / (Math.max(w, R[loai === 'nen' ? 2 : 1] * 1000)));
+  if (loai !== 'phu') s = Math.min(s, (this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE) - 2) / (Math.max(w, R[loai === 'nen' ? 2 : 1] * 1000) * (this.P.tam ? 1.08 : 1)));
   // Mới mở hoặc vừa đổi chỗ đứng: lát bản nhẹ cho hiện ngay, khách nhìn thấy rồi mới lát bản nét ở phía sau
   var P0 = P1, nhe = loai !== 'phu' && this.nhanh, net = function (r) {
     if (luot !== self['l' + loai] || self.dong) return; var gl = self.gl;
-    if (loai !== 'phu') { self.nap(loai === 'nen' ? 3 : 4, r, true); r.width = r.height = 1; var sn = loai === 'nen'; self['b' + sn] = bong(gb); gl.uniform2f(self.U.bo, self.btrue || 0, (self.bfalse || 0) * 0.8); return self.ve(); }
+    if (loai !== 'phu') { if (r.oLap) gl.uniform2f(self.U.tam, r.oLap[0], r.oLap[1]); self.nap(loai === 'nen' ? 3 : 4, r, true); r.width = r.height = 1; var sn = loai === 'nen'; self['b' + sn] = bong(gb); gl.uniform2f(self.U.bo, self.btrue || 0, (self.bfalse || 0) * 0.8); return self.ve(); }
     var M = r.mat.slice(0, 16), A = [], Q = [], T = []; self.nap(5, r.c, true);
     M.forEach(function (q) { var e = q.r; A.push(e[1], e[2], e[3], e[4]); Q.push(e[5], e[6], bong({ g: q.g }) * (e[1] === 1 ? 1 : 0.8), 0); T.push(q.t[0], q.t[1], q.t[2], q.t[3]); });
     gl.uniform1i(self.U.nE, M.length); if (M.length) { gl.uniform4fv(self.U.eP, A); gl.uniform4fv(self.U.eQ, Q); gl.uniform4fv(self.U.eT, T); } self.ve();

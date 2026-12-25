@@ -134,7 +134,18 @@ function chuan(canh) {
   canh._ok = 1; return canh;
 }
 
+// Sân rộng tới chân trời: chỉ vẽ một ô [rộng, sâu] mm quanh 12 m rồi lát lặp. Cạnh ô chia chẵn cho 2 viên ngang, 4 hàng nên caro và so le nối liền, không lộ mép
+function oLap(g) {
+  var tron = function (b) { var n = Math.max(1, Math.round(12000 / b)); return b * (n > 1 && n * b > 12900 ? n - 1 : n); };
+  return g ? [tron(2 * Math.max(g.rong, g.dai)), tron(4 * Math.min(g.rong, g.dai))] : [12000, 12000];
+}
+
 function veMat(m, chon, anhVung, kieu) {
+  if (m.lap) {
+    var o = oLap(chon[m.vung]), tL = 0.25, cl = document.createElement('canvas'); cl.width = Math.round(o[0] * tL); cl.height = Math.round(o[1] * tL);
+    var xl = cl.getContext('2d', { willReadFrequently: true }); xl.scale(tL, tL); phuMat(xl, m, chon, anhVung, kieuMat(m, kieu), 0, 0, o[0], o[1]);
+    return { d: xl.getImageData(0, 0, cl.width, cl.height).data, tw: cl.width, th: cl.height, u0: 0, v0: 0, tl: tL, hn: m.Hn, lap: 1 };
+  }
   var h = m.H, hn = m.Hn, pv = phamVi(m, hn);
   // mặt phẳng: kẹp phạm vi cho khỏi quá lớn khi gần đường chân trời
   var u0 = Math.max(pv[0], -20000), v0 = Math.max(pv[1], -20000), u1 = Math.min(pv[2], 40000), v1 = Math.min(pv[3], 40000);
@@ -175,6 +186,7 @@ function ve360(canh, chon, kieu, P, loai, s) {
   return Promise.all(can.map(function (v) { return taiGach(chon[v]); })).then(function (a) {
     var anh = {}, R = P.R, c = document.createElement('canvas'), x; can.forEach(function (v, i) { anh[v] = a[i]; });
     if (loai === 'nen') {
+      if (P.tam) { var o = oLap(chon[m.vung]); c.oLap = [o[0] / 1000, o[1] / 1000]; P = Object.assign({}, P, { san: [0, c.oLap[1]] }); R = [c.oLap[0], R[1], c.oLap[1]]; }
       var W = R[0] * 1000, H = R[2] * 1000, X0 = P.san[0] * 1000, Z0 = P.san[1] * 1000;
       c.width = Math.round(W * s); c.height = Math.round(H * s); x = c.getContext('2d'); x.scale(s, s); x.translate(X0, Z0);
       var kk = P.sanK || 1;
@@ -215,7 +227,7 @@ function chieu(T, idx, W) {
     var nx = Math.max(2, Math.min(4, Math.ceil(tl * Math.max(Math.abs((h[0] * (x + 1) + h[1] * y + h[2]) / wc - ua), Math.abs((h[3] * (x + 1) + h[4] * y + h[5]) / wc - va)))));
     for (var a = 0; a < ny; a++) for (var c = 0; c < nx; c++) {
       var X = x + (c + 0.5) / nx, Y = y + (a + 0.5) / ny, w = h[6] * X + h[7] * Y + h[8], u = (h[0] * X + h[1] * Y + h[2]) / w, v = (h[3] * X + h[4] * Y + h[5]) / w;
-      var i = Math.floor((u - u0) * tl), j = Math.floor((v - v0) * tl); if (i < 0 || j < 0 || i >= tw || j >= th) continue;
+      var i = Math.floor((u - u0) * tl), j = Math.floor((v - v0) * tl); if (T.lap) { i = (i % tw + tw) % tw; j = (j % th + th) % th; } if (i < 0 || j < 0 || i >= tw || j >= th) continue;
       var k = (j * tw + i) * 4; r += D[k]; g += D[k + 1]; b += D[k + 2]; n++;
     }
     if (!n) continue;
