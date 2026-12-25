@@ -173,7 +173,7 @@ const GOC = path.resolve(__dirname, '..');
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': giới thiệu tính năng mới', async () => {
     const p = await mo('Giới thiệu', Object.assign({ gioiThieu: 1 }, kho), true), chup = async s => { if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'gt-' + s + '-' + kho.viewport.width + '.png') }); };
     await p.goto(may.url); await xong(p); await p.waitForSelector('#gt[open]'); await p.waitForTimeout(900); await chup('mo');
-    await p.waitForSelector('#gt .gt-the'); const n = await p.locator('#gt .gt-cham i').count(); can(n > 1, 'không có mục nào');
+    await p.waitForSelector('#gt .gt-the'); const n = await p.locator('#gt .gt-cham i').count(); can(n > 1, 'không có mục nào'); can(await p.innerText('#gt h3') === 'Tạo Dự Án Riêng', 'Tạo Dự Án Riêng không đứng đầu');
     for (let i = 0; i < n; i++) {
       await p.waitForTimeout(process.env.CHUP ? 2600 : 700); await chup(i + 1);
       const k = await p.evaluate(() => { const g = document.getElementById('gt'), R = []; if (g.scrollWidth > innerWidth) R.push('tràn ngang'); if (g.scrollHeight > innerHeight + 1) R.push('phải cuộn dọc'); [...g.querySelectorAll('.gt-the button')].filter(b => b.offsetParent).forEach(b => { const r = b.getBoundingClientRect(); if (b.offsetHeight < 44 || /* offsetHeight: không tính lúc thẻ còn đang phóng to */ r.left < 0 || r.right > innerWidth || b.scrollWidth > b.clientWidth + 1) R.push('nút "' + b.innerText + '" nhỏ hoặc bị cắt'); }); [...g.querySelectorAll('.gt-hinh img')].forEach(a => { if (!a.naturalWidth) R.push('thiếu ảnh ' + a.src); }); return R; });
@@ -185,7 +185,7 @@ const GOC = path.resolve(__dirname, '..');
     await p.evaluate(() => localStorage.setItem('pg_moi_kiemtra', '175')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); can(await p.locator('#gt .gt-cham i').count() === 0 && /Marble ánh kim/.test(await p.innerText('#gt h3')), 'đã xem tới bản 175 mà không chỉ hiện mục 176');
     await p.click('#gt .gt-thu'); await p.waitForSelector('#gt-chi'); await p.waitForTimeout(500); await chup('chi'); await p.waitForSelector('#d-cach[open] #tv-ds [data-ap]', { state: 'visible' }); await chup('thu-vien');
     // Từng nút dùng thử còn lại phải mở đúng màn
-    for (const [muc, man] of [[2, '#d-cach[open] #tv-ds [data-ap]'], [3, '#mt-ngoi [data-n]:nth-child(4)'], [4, '#x360 canvas']]) {
+    for (const [muc, man] of [[1, '#d-da[open]'], [2, '#d-cach[open] #tv-ds [data-ap]'], [3, '#d-cach[open] #tv-ds [data-ap]'], [4, '#mt-ngoi [data-n]:nth-child(4)']]) {
       await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); for (let i = 1; i < muc; i++) await p.click('#gt .gt-tiep');
       await p.click('#gt .gt-thu'); await p.waitForSelector(man, { state: 'visible' });
     }

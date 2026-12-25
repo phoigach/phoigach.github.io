@@ -5,6 +5,7 @@
 //   ten   tên ngắn;  chu  một hai câu nói dùng để làm gì
 //   hinh  1 hoặc 2 ảnh ngang (2 ảnh thì quét qua lại để so);  luot: 1 = ảnh rất ngang, lướt từ trái sang phải
 //   nut   chữ trên nút dùng thử;  thu  các bước bé bot dẫn tới đúng chỗ: { bam: 'css của nút', loi: 'lời bé nói', dt: 1 = chỉ trên điện thoại }
+//   dau   1 = luôn đứng đầu màn giới thiệu, dù có mục mới hơn (Yến 25/12/2026: Tạo Dự Án Riêng); vẫn chỉ hiện với tài khoản chưa xem mục đó
 //   khi   css phải có trên trang thì mới giới thiệu (tính năng chỉ dành cho nhân viên hoặc quản lý)
 // Sửa lỗi nhỏ, thêm ảnh, thêm mã gạch thì không cần thêm mục. Mục cũ quá vài tháng thì xoá cho gọn.
 // Xem thử lại lúc nào cũng được: mở app với #gioi-thieu ở cuối địa chỉ.
@@ -20,7 +21,7 @@ var DS = [
     thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m16"]' }, { bam: '#mt-vung [data-v="ngoi"]', loi: 'Bấm ô Mái ngói để đổi màu' }] },
   { ban: 170, ten: 'Phòng 360° chân thật hơn', chu: 'Bốn phòng Sang trọng ấm có nội thất mới: vải, gỗ, đá rõ từng chi tiết. Link 360° gửi khách còn có nhạc nhẹ.',
     hinh: ['gioi-thieu/phong-360.webp'], luot: 1, nut: 'Vào phòng 360°', thu: [{ bam: '#nut-360', loi: 'Nút 360° ở đây nha' }] },
-  { ban: 165, ten: 'Tạo Dự Án Riêng', chu: 'Chọn căn hộ, nhà ở hoặc phòng trống, đặt tên công trình của khách rồi phối gạch riêng cho công trình đó.',
+  { ban: 165, dau: 1, ten: 'Tạo Dự Án Riêng', chu: 'Chọn căn hộ, nhà ở hoặc phòng trống, đặt tên công trình của khách rồi phối gạch riêng cho công trình đó.',
     hinh: ['og/nhago-sangam.jpg', 'og/canho-sangam.jpg'], nut: 'Tạo dự án thử',
     thu: [{ bam: '#nut-them-dt', loi: 'Trên điện thoại, nằm trong nút này', dt: 1 }, { bam: '#menu-dt [data-n="nut-da"], #m-da, #nut-da', loi: 'Tạo Dự Án Riêng ở đây nha' }] },
   { ban: 155, ten: 'Báo giá biết còn hàng hay không', chu: 'Gõ mã và số m², app báo đủ hàng, thiếu hay hết hàng. Chỉ bạn thấy, khách không thấy.',
@@ -33,7 +34,7 @@ function tk() { try { return JSON.parse(localStorage.getItem('pg_tk')) || {}; } 
 function khoa() { return 'pg_moi_' + String(tk().u || '').toLowerCase(); }
 function daXem() { try { return +localStorage.getItem(khoa()) || 0; } catch (e) { return 0; } }
 function nhoXem() { try { localStorage.setItem(khoa(), String(Math.max(daXem(), DS[0].ban))); } catch (e) {} }
-function chuaXem() { var n = XEM_THU ? 0 : daXem(); return DS.filter(function (m) { return m.ban > n && (!m.khi || document.querySelector(m.khi)); }).slice(0, TOI_DA); }
+function chuaXem() { var n = XEM_THU ? 0 : daXem(); return DS.filter(function (m) { return m.ban > n && (!m.khi || document.querySelector(m.khi)); }).sort(function (a, b) { return (b.dau || 0) - (a.dau || 0); }).slice(0, TOI_DA); }
 function hien(e) { return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }
 
 function kieu() {
