@@ -14,6 +14,9 @@ floor=cv2.morphologyEx(floor.astype(np.uint8),cv2.MORPH_CLOSE,n(4)); floor=cv2.m
 # bỏ đốm nhỏ hai phía
 for v in (0,1):
     c,lab,st,_=cv2.connectedComponentsWithStats((floor==v).astype(np.uint8)); be=np.where(st[:,4]<(500 if v==0 else 260)*q*q)[0]; floor[np.isin(lab,be)]=1-v
+# mép chậu: làm trơn đường viền trong ô TRON (độ): (kinh 0, kinh 1, vĩ 0, vĩ 1, độ mượt)
+for x0,x1,e0,e1,g in getattr(CF,'TRON',[]):
+    k=cv2.GaussianBlur(floor.astype(np.float32),(0,0),g*S)>.46; o=np.ix_((el>e0)&(el<e1),(yaw>x0)&(yaw<x1)); floor[o]=k[o]
 fm=cv2.dilate(floor,n(2.4)); al=1-cv2.GaussianBlur(fm.astype(np.float32),(0,0),.8*q)   # ăn vào vật 1 điểm, mép mềm
 def dien(im,w):
     x=im.astype(np.float32)*w[...,None]; L=[]
