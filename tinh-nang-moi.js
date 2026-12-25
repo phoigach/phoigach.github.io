@@ -12,6 +12,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 185, ten: 'Sân vườn 360° mới', chu: 'Nhà vườn mái Thái được dựng lại từ đầu: từng viên gạch, viên ngói, bậc tam cấp và cây xanh. Đứng ngoài cổng hay vào giữa sân đều xoay xem được.',
+    hinh: ['phong-cach-lon/mau-m16.webp'], nut: 'Vào xem sân', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m16"]' }, { bam: '#mt-360', loi: 'Bấm Xem 360° rồi vào sân nha' }] },
   { ban: 184, ten: 'Modern, nội thất mới', chu: 'Bốn phòng Modern được dựng lại: vải, gỗ, đá rõ từng chi tiết khi xem 360°. Luxury và Marble ánh kim cũng đã có nội thất mới.',
     hinh: ['phong-cach-lon/mau-khach-modern.webp', 'phong-cach-lon/mau-khach-luxury.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 178, dau: 2, ten: 'Gửi link 360° cho khách', chu: 'Phối xong, gửi khách một đường link. Khách mở trên điện thoại là xoay xem khắp phòng, có nhạc nhẹ, không cần cài app hay đăng nhập.',

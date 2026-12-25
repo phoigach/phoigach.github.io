@@ -15,7 +15,7 @@ var DOI_TEP_360 = { 'khach-sangam360': 'khach-sangam360e', 'ngu-sangam360': 'ngu
 // DO_MOI_360: phòng có cảnh ngoài cửa sổ mới, chỉ lớp đồ đạc đổi (tệp -do2, -do2-nho)
 var DO_MOI_360 = { 'm03-anh2': 1, 'm04-anh3': 1, 'm05-anh2': 1, 'm06-anh2': 1, 'm07-anh2': 1, 'm09-anh2': 1, 'm12-anh3': 1, 'm13-anh2': 1, 'bep-heritage360': 1, 'bep-indochine360': 1, 'bep-scandinavian360': 1, 'bep-tancodien360': 1, 'khach-heritage360': 3, 'khach-indochine360': 3, 'khach-scandinavian360': 2, 'khach-tancodien360': 3, 'ngu-heritage360': 3, 'ngu-indochine360': 3, 'ngu-scandinavian360': 3, 'ngu-tancodien360': 3 };
 // NET_360: lớp dựng lại nét hơn. 1 = phản chiếu (tệp -phan2, -phan2-nho), 2 = ánh sáng trên gạch (tệp -sang2, chỉ máy tính tải)
-var NET_360 = { 'canho-jega360': 3, 'nhago-jega360': 3, 'khach-trong360': 3, 'ngu-trong360': 3, 'bep-trong360': 3, 'tam-trong360': 3, 'vs-tugo360': 3, 'bep-heritage360': 3, 'bep-indochine360': 3, 'bep-luxury360n': 3, 'bep-marblekim360n': 3, 'bep-modern360n': 3, 'bep-sangam360n': 3, 'bep-scandinavian360': 3, 'bep-tancodien360': 3, 'khach-heritage360': 3, 'khach-indochine360': 3, 'khach-luxury360n': 3, 'khach-marblekim360n': 3, 'khach-modern360n': 3, 'khach-sangam360e': 3, 'khach-scandinavian360': 3, 'khach-tancodien360': 3, 'ngu-heritage360': 3, 'ngu-indochine360': 3, 'ngu-luxury360n': 3, 'ngu-marblekim360n': 3, 'ngu-modern360n': 3, 'ngu-sangam360n': 3, 'ngu-scandinavian360': 3, 'ngu-tancodien360': 3, 'tam-heritage360': 3, 'tam-indochine360': 3, 'tam-luxury360n': 3, 'tam-marblekim360n': 3, 'tam-modern360n': 3, 'tam-sangam360n': 3, 'tam-scandinavian360': 3, 'tam-tancodien360': 3 };
+var NET_360 = { 'm16-net1': 3, 'm16-net1s': 3, 'canho-jega360': 3, 'nhago-jega360': 3, 'khach-trong360': 3, 'ngu-trong360': 3, 'bep-trong360': 3, 'tam-trong360': 3, 'vs-tugo360': 3, 'bep-heritage360': 3, 'bep-indochine360': 3, 'bep-luxury360n': 3, 'bep-marblekim360n': 3, 'bep-modern360n': 3, 'bep-sangam360n': 3, 'bep-scandinavian360': 3, 'bep-tancodien360': 3, 'khach-heritage360': 3, 'khach-indochine360': 3, 'khach-luxury360n': 3, 'khach-marblekim360n': 3, 'khach-modern360n': 3, 'khach-sangam360e': 3, 'khach-scandinavian360': 3, 'khach-tancodien360': 3, 'ngu-heritage360': 3, 'ngu-indochine360': 3, 'ngu-luxury360n': 3, 'ngu-marblekim360n': 3, 'ngu-modern360n': 3, 'ngu-sangam360n': 3, 'ngu-scandinavian360': 3, 'ngu-tancodien360': 3, 'tam-heritage360': 3, 'tam-indochine360': 3, 'tam-luxury360n': 3, 'tam-marblekim360n': 3, 'tam-modern360n': 3, 'tam-sangam360n': 3, 'tam-scandinavian360': 3, 'tam-tancodien360': 3 };
 // TRONG: đang xem phòng trống (nút Bỏ nội thất), giữ khi chuyển phòng; CO_TRONG: phòng đã có bản trống
 var TRONG = false, CO_TRONG = { khach: 1, ngu: 1, bep: 1, tam: 1, wc: 1 };
 var CACH_360 = ['sangam', 'marblekim', 'heritage', 'luxury', 'modern', 'scandinavian', 'indochine', 'tancodien'], PHONG_360 = {
@@ -60,15 +60,16 @@ var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0,
   m13: { ten: 'Nhà cấp 4 có sân, ô vuông xám', R: [10.0, 4.4, 7.0], may: [5.0, 1.6, 5.73], nhin: [0, -0.1], ma: 'm13-anh2', nha: 1, cuaNha: [0.19, 0.17, 0.57, 0.44], san: [3.5, 6.31], sanK: 0.55,
     mat: [['bac', 3, 4.2, -4.4, 4.9, -0.3, 0.6], ['nhan', 3, 5.7, -9.4, -8.25, -0.5, 6.7], ['nhan', 3, 5.7, 6.18, 7.25, -0.5, 6.7],
       ['tuong', 3, 5.7, -8.4, -3.6, -0.5, 6.7], ['tuong', 3, 5.7, -3.6, 1.2, -0.5, 6.7], ['tuong', 3, 5.7, 1.2, 6.0, -0.5, 6.7], ['tuong', 3, 5.7, 6.0, 6.4, -0.5, 6.7]] },
-  // m16: nhà vườn mái Thái sân rộng dựng 3D theo video mẫu, đứng giữa sân nhìn vào nhà; tấm thảm giữa sân, sảnh + bậc tam cấp, trụ cổng là mặt phụ
-  // m16: mặt trước là chính ảnh phối (máy ảnh cao 2,9 m đứng trước cổng), hai bên và phía sau dựng nối tiếp; anhCao: nửa góc đứng của ảnh phối để mở ra đúng khung ảnh (24/12/2026)
-  m16: { ten: 'Nhà vườn mái Thái, sân rộng', R: [18.0, 8.0, 20.05], may: [9.0, 2.9, 14.2], nhin: [0, -0.135], ma: 'm16-anh5', phang: 0, anhCao: 0.439, nha: 1, cuaNha: [0, -0.06, 0.2, 0.16], san: [0, 20.05], tenT: 'Trụ cổng', them: { tam: 'Thảm giữa sân', bac: 'Bậc tam cấp' }, phu: 'Nền sân, thảm giữa sân, bậc tam cấp, trụ cổng',
-    mat: [['tam', 1, 0.004, 6.694, 11.306, 2.36, 5.82], ['bac', 1, 0.458, 6.87, 11.13, 0, 0.82], ['bac', 1, 0.314, 6.78, 11.22, 0.82, 1.02], ['bac', 1, 0.159, 6.69, 11.31, 1.02, 1.24],
-      ['bac', 2, 0.82, 6.87, 11.13, 0.314, 0.458], ['bac', 2, 1.02, 6.78, 11.22, 0.159, 0.314], ['bac', 2, 1.24, 6.69, 11.31, 0, 0.159],
-      ['cot', 2, 10.3, 7.162, 7.701, 0, 2.226], ['cot', 2, 10.3, 10.305, 10.85, 0, 2.226], ['cot', 0, 7.701, 10.0, 10.3, 0, 2.226], ['cot', 0, 10.305, 10.0, 10.3, 0, 2.226]],
-    // chỗ đứng thứ hai: giữa sân, dựng từ ảnh 360° Yến gửi 24/12/2026
-    diem2: { nut: ['Vào sân', 'Ra cổng'], R: [14.0, 4.5, 14.0], may: [7.0, 1.6, 7.0], nhin: [0, -0.1], ma: 'm16-anh3', cuaNha: [0, 0, 0.25, 0.22], phang: 1, anhCao: 0, mo0: 0.78, goc: 1.15, sanPh: 0, san: [0, 14.0],
-      mat: [['tam', 1, 0.004, 4.85, 9.15, 4.0, 6.1], ['bac', 3, 4.05, -2.12, 2.04, -0.3, 0.62], ['cot', 3, 3.6, -10.52, -9.75, -0.5, 2.4], ['cot', 3, 3.6, 9.47, 10.23, -0.5, 2.4]] } },
+  // m16: nhà vườn mái Thái dựng Blender 25/12/2026 (ma-lam-anh/nha-vuon/), chuẩn là ba video sân thật Yến gửi. Toạ độ: x = x Blender + 8,6; z = 3,5 - y Blender.
+  // Hai chỗ đứng dùng chung một sân: ngoài cổng (máy đứng trên vỉa hè) và trong sân; mặt phụ là ba bậc, chân tường, hai trụ cổng
+  m16: { ten: 'Nhà vườn mái Thái, sân rộng', R: [17.2, 8.0, 19.0], may: [8.6, 1.9, 22.1], nhin: [0, -0.03], mo0: 1.35, ma: 'm16-net1', nha: 1, cuaNha: [0, 0, 0.13, 0.1], san: [0, 3.5, 1], tenT: 'Trụ cổng', them: { tam: 'Thảm giữa sân', bac: 'Bậc tam cấp' }, phu: 'Nền sân, bậc tam cấp, trụ cổng',
+    mat: [['bac', 1, 0.451, 6.25, 10.95, 3.5, 5.95], ['bac', 1, 0.301, 5.92, 11.28, 3.5, 6.28], ['bac', 1, 0.151, 5.59, 11.61, 3.5, 6.61],
+      ['bac', 2, 5.931, 6.275, 10.925, 0.3, 0.428], ['bac', 2, 6.261, 5.945, 11.255, 0.15, 0.278], ['bac', 2, 6.591, 5.615, 11.585, 0, 0.128], ['bac', 2, 3.512, 2.28, 5.55, 0, 0.44], ['bac', 2, 3.512, 11.65, 14.92, 0, 0.44],
+      ['cot', 2, 19.6, 5.8, 6.4, 0, 2.25], ['cot', 2, 19.6, 10.8, 11.4, 0, 2.25], ['cot', 0, 6.4, 19.0, 19.6, 0, 2.25], ['cot', 0, 10.8, 19.0, 19.6, 0, 2.25]],
+    diem2: { nut: ['Vào sân', 'Ra cổng'], R: [17.2, 8.0, 19.0], may: [8.6, 1.6, 12.3], nhin: [0, -0.06], mo0: 0.95, ma: 'm16-net1s', cuaNha: [0, 0.02, 0.22, 0.17], san: [0, 3.5, 1],
+      mat: [['bac', 1, 0.451, 6.25, 10.95, 3.5, 5.95], ['bac', 1, 0.301, 5.92, 11.28, 3.5, 6.28], ['bac', 1, 0.151, 5.59, 11.61, 3.5, 6.61],
+        ['bac', 2, 5.931, 6.275, 10.925, 0.3, 0.428], ['bac', 2, 6.261, 5.945, 11.255, 0.15, 0.278], ['bac', 2, 6.591, 5.615, 11.585, 0, 0.128], ['bac', 2, 3.512, 2.28, 5.55, 0, 0.44], ['bac', 2, 3.512, 11.65, 14.92, 0, 0.44],
+        ['cot', 2, 19.0, 5.8, 6.4, 0, 2.25], ['cot', 2, 19.0, 10.8, 11.4, 0, 2.25], ['cot', 0, 6.4, 19.0, 19.6, 0, 2.25], ['cot', 0, 10.8, 19.0, 19.6, 0, 2.25]] } },
   // m15: ảnh 360° có nhà trải gần 210° quanh máy, nhìn toàn cảnh 200° thấy nhà và cổng ở cả hai đầu màn hình (Yến báo 23/12/2026), nên thu góc nhìn còn khoảng 130°; sanPh 0: gạch nền tính theo mặt phẳng thật mọi hướng, hết cong vặn cạnh bồn trúc
   m15: { ten: 'Sân lát caro sọc dài', R: [9.3, 4.4, 9.3], may: [4.65, 1.6, 4.65], nhin: [0, -0.1], mo0: 0.78, goc: 1.15, sanPh: 0, ma: 'm15-anh3', nha: 1, cuaNha: [-0.03, 0.05, 0.84, 0.4], san: [0.65, 8.65] },
   m03: { ten: 'Nhà cấp 4 ốp xám, mảng gạch đỏ', R: [8.0, 4.4, 6.0], may: [4.0, 1.6, 2.0], nhin: [0, -0.1], ma: 'm03-anh2', nha: 1, cuaNha: [0.36, 0.04, 0.67, 0.49], san: [0, 6.0], sanK: 0.5, gk: 2,
@@ -264,7 +265,7 @@ Xem.prototype.tai = function () {
   });
 };
 // Mái ngói đổi màu theo mẫu đang chọn (o.ngoi = { hex, to: MatTien.toNgoi }). Mặt nạ mái phong-360/<mã>-ngoi.png, chỉ tô phần có mái rồi đè lên lớp đồ đạc
-var MAI_360 = { 'm04-anh3': 1, 'm16-anh5': 1, 'm16-anh3': 1 };
+var MAI_360 = { 'm04-anh3': 1, 'm16-net1': 1, 'm16-net1s': 1 };
 Xem.prototype.taiMai = function (ma) {
   var self = this; if (!this.ngoi || !MAI_360[ma]) return []; this.mai = this.mai || {}; if (this.mai[ma]) return [];
   return [taiAnh('phong-360/' + ma + '-ngoi.png').then(function (im) {
@@ -758,7 +759,8 @@ function mo(o) {
   if (P.diem2) {
     cuaCss(); var P1 = {}, P2 = P.diem2, o2 = 0, nD = document.createElement('button'); Object.keys(P2).forEach(function (k) { P1[k] = P[k]; });
     nD.type = 'button'; nD.className = 'x-vao x-diem'; nD.textContent = P2.nut[0]; d.querySelector('.x-tren').appendChild(nD);
-    var doiCho = function (Q) { Object.assign(P, Q); if (Q === P2 && innerWidth < innerHeight * 0.8) { P.phang = 0; P.mo0 = 0.76; } x.san = 0; x.doiDiem(); return Promise.all([x.tai(), latNha()]).then(function () { x.san = 1; }); }; // san = 0: chưa xong thì khỏi vẽ, hình cũ đang che
+    var cungSan = P1.san && P2.san && '' + P1.R + P1.san + (P1.sanK || 1) === '' + P2.R + P2.san + (P2.sanK || 1); // hai chỗ đứng trên cùng một mặt sân: gạch nền giữ nguyên, chỉ xếp lại bậc và trụ
+    var doiCho = function (Q) { Object.assign(P, Q); if (Q === P2 && innerWidth < innerHeight * 0.8) { P.phang = 0; P.mo0 = 0.76; } x.san = 0; x.doiDiem(); return Promise.all([x.tai(), cungSan && o.ve360 ? x.latVe('phu', o.ve360) : latNha()]).then(function () { x.san = 1; }); }; // san = 0: chưa xong thì khỏi vẽ, hình cũ đang che
     nD.onclick = function () {
       if (!x || !x.san || nD.disabled) return; nD.disabled = true; dungXoay(); dich = null; var phu = chupHinh(); bao(o2 ? 'Đang ra cổng…' : 'Đang vào sân…');
       var het = function () { nD.disabled = false; nD.textContent = P2.nut[o2]; if (x && !x.dong) x.ve(); requestAnimationFrame(function () { requestAnimationFrame(function () { phu.style.opacity = 0; setTimeout(function () { phu.remove(); }, 500); }); }); };
