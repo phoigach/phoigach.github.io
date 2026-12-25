@@ -1,0 +1,142 @@
+// Màn giới thiệu tính năng mới: mở app lên, mỗi tài khoản thấy một lần cho mỗi đợt tính năng mới (Yến 25/12/2026).
+//
+// RA TÍNH NĂNG MỚI thì thêm một mục lên ĐẦU danh sách DS bên dưới, không phải sửa gì khác:
+//   ban   số bản có tính năng này (bằng BAN trong sw.js, phải lớn hơn mọi mục cũ thì tài khoản đã xem rồi mới thấy lại)
+//   ten   tên ngắn;  chu  một hai câu nói dùng để làm gì
+//   hinh  1 hoặc 2 ảnh ngang (2 ảnh thì quét qua lại để so);  luot: 1 = ảnh rất ngang, lướt từ trái sang phải
+//   nut   chữ trên nút dùng thử;  thu  các bước bé bot dẫn tới đúng chỗ: { bam: 'css của nút', loi: 'lời bé nói', dt: 1 = chỉ trên điện thoại }
+//   khi   css phải có trên trang thì mới giới thiệu (tính năng chỉ dành cho nhân viên hoặc quản lý)
+// Sửa lỗi nhỏ, thêm ảnh, thêm mã gạch thì không cần thêm mục. Mục cũ quá vài tháng thì xoá cho gọn.
+// Xem thử lại lúc nào cũng được: mở app với #gioi-thieu ở cuối địa chỉ.
+(function () {
+'use strict';
+var DS = [
+  { ban: 171, ten: 'Đổi màu mái ngói', chu: 'Hai nhà mái Thái chọn được 24 mẫu ngói. Khách thấy ngay mái mới đi với gạch sân và gạch ốp ra sao.',
+    hinh: ['gioi-thieu/ngoi-1.webp', 'gioi-thieu/ngoi-2.webp'], nut: 'Thử đổi ngói',
+    thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m16"]' }, { bam: '#mt-vung [data-v="ngoi"]', loi: 'Bấm ô Mái ngói để đổi màu' }] },
+  { ban: 170, ten: 'Phòng 360° chân thật hơn', chu: 'Bốn phòng Sang trọng ấm có nội thất mới: vải, gỗ, đá rõ từng chi tiết. Link 360° gửi khách còn có nhạc nhẹ.',
+    hinh: ['gioi-thieu/phong-360.webp'], luot: 1, nut: 'Vào phòng 360°', thu: [{ bam: '#nut-360', loi: 'Nút 360° ở đây nha' }] },
+  { ban: 165, ten: 'Tạo Dự Án Riêng', chu: 'Chọn căn hộ, nhà ở hoặc phòng trống, đặt tên công trình của khách rồi phối gạch riêng cho công trình đó.',
+    hinh: ['og/nhago-sangam.jpg', 'og/canho-sangam.jpg'], nut: 'Tạo dự án thử',
+    thu: [{ bam: '#nut-them-dt', loi: 'Trên điện thoại, nằm trong nút này', dt: 1 }, { bam: '#menu-dt [data-n="nut-da"], #m-da, #nut-da', loi: 'Tạo Dự Án Riêng ở đây nha' }] },
+  { ban: 155, ten: 'Báo giá biết còn hàng hay không', chu: 'Gõ mã và số m², app báo đủ hàng, thiếu hay hết hàng. Chỉ bạn thấy, khách không thấy.',
+    hinh: ['gioi-thieu/bao-gia-kho.webp'], nut: 'Mở Báo giá', khi: '#nut-bg:not([hidden])', thu: [{ bam: '#nut-bg', loi: 'Báo giá ở đây nha' }] }
+];
+var TOI_DA = 4; // lâu ngày mới mở app cũng chỉ giới thiệu bấy nhiêu mục mới nhất
+var EM = matchMedia('(prefers-reduced-motion: reduce)').matches, XEM_THU = location.hash === '#gioi-thieu';
+
+function tk() { try { return JSON.parse(localStorage.getItem('pg_tk')) || {}; } catch (e) { return {}; } }
+function khoa() { return 'pg_moi_' + String(tk().u || '').toLowerCase(); }
+function daXem() { try { return +localStorage.getItem(khoa()) || 0; } catch (e) { return 0; } }
+function nhoXem() { try { localStorage.setItem(khoa(), String(Math.max(daXem(), DS[0].ban))); } catch (e) {} }
+function chuaXem() { var n = XEM_THU ? 0 : daXem(); return DS.filter(function (m) { return m.ban > n && (!m.khi || document.querySelector(m.khi)); }).slice(0, TOI_DA); }
+function hien(e) { return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }
+
+function kieu() {
+  if (document.getElementById('gt-css')) return; var s = document.createElement('style'); s.id = 'gt-css'; s.textContent =
+  '#gt{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;overflow:auto;background:radial-gradient(120% 90% at 50% 0,rgba(52,44,30,.94),rgba(10,12,15,.97) 62%);color:#F3EEE4;font-family:inherit;box-shadow:none;border-radius:0}'
+  + '#gt::backdrop{background:#0b0d10}#gt[open]{display:flex;animation:gt-hien .35s ease-out}#gt.tat{opacity:0;transition:opacity .22s}#gt canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}'
+  // Màn mở đầu: bé bot bay vào, vòng sáng nở ra, dòng chữ hiện lên
+  + '#gt .gt-mo{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;z-index:2;transition:opacity .3s,transform .45s}#gt .gt-mo.di{opacity:0;transform:scale(1.08);pointer-events:none}'
+  + '#gt .gt-be{position:relative;width:132px;height:132px}#gt .gt-be img{position:relative;width:100%;height:100%;border-radius:50%;box-shadow:0 14px 44px rgba(0,0,0,.5);animation:gt-bay .8s cubic-bezier(.2,1.4,.4,1) both}#gt .gt-be:before,#gt .gt-be:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #E9CC93;opacity:0;animation:gt-vong 1.5s .45s ease-out}#gt .gt-be:after{animation-delay:.7s}'
+  + '#gt .gt-mo h2{margin:0;font:700 clamp(26px,5vw,42px)/1.25 "Playfair Display",Georgia,serif;color:#F3DDAA;animation:gt-len .5s .4s both}#gt .gt-mo p{margin:0;font-size:17px;animation:gt-len .5s .55s both}'
+  // Thẻ giới thiệu
+  + '#gt .gt-the{position:relative;z-index:1;margin:auto;width:100%;max-width:min(780px,calc((100vh - 250px)*1.78));min-width:min(100%,460px);border-radius:22px;overflow:hidden;background:#1A1D21;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 1px rgba(233,204,147,.28);animation:gt-the .55s cubic-bezier(.2,1.1,.3,1) both}'
+  + '#gt .gt-hinh{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0e1013}#gt .gt-hinh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:gt-gan 7s ease-out both}#gt .gt-hinh img.luot{width:auto;max-width:none;height:100%;animation:gt-luot 9s ease-in-out infinite alternate}'
+  + '#gt .gt-hinh img.quet{animation:gt-quet 5s .9s ease-in-out infinite both}#gt .gt-vach{position:absolute;top:0;bottom:0;left:0;width:3px;margin-left:-1px;background:linear-gradient(#FFF3D2,#E9CC93);box-shadow:0 0 18px 3px rgba(240,214,156,.75);animation:gt-vach 5s .9s ease-in-out infinite both}'
+  + '#gt .gt-loe{position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,244,214,.5) 50%,transparent 62%);transform:translateX(-100%);animation:gt-loe 1s .25s ease-out}'
+  + '#gt .gt-moi{position:absolute;left:16px;top:16px;padding:6px 13px;border-radius:999px;background:linear-gradient(180deg,#F3DDAA,#D0A862);color:#14161a;font-size:13px;font-weight:700;animation:gt-nay .5s .3s cubic-bezier(.2,1.6,.4,1) both}'
+  + '#gt .gt-x{position:absolute;right:12px;top:12px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:rgba(14,16,19,.78);color:#fff;font-weight:600;font-size:14px;line-height:1;font-family:inherit;cursor:pointer;z-index:2}'
+  + '#gt .gt-chu{padding:20px 24px 22px}#gt h3{margin:0 0 8px;font:700 clamp(22px,3.4vw,29px)/1.3 "Playfair Display",Georgia,serif;color:#F3DDAA;outline:0;animation:gt-len .45s .12s both}#gt .gt-chu p{margin:0;min-height:3.1em;font-size:16px;line-height:1.55;color:#E4DED2;animation:gt-len .45s .2s both}'
+  + '#gt .gt-day{display:flex;align-items:center;gap:12px;margin-top:18px}#gt .gt-cham{display:flex;gap:7px;margin-right:auto}#gt .gt-cham i{width:9px;height:9px;border-radius:9px;background:rgba(243,221,170,.3);transition:width .3s,background .3s}#gt .gt-cham i.nay{width:28px;background:#E9CC93}'
+  + '#gt .gt-day button{min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;font-size:15.5px;line-height:1.2;font-family:inherit;cursor:pointer;white-space:nowrap}#gt .gt-thu{border:1px solid rgba(233,204,147,.55);background:none;color:#F3DDAA}#gt .gt-tiep{border:0;background:linear-gradient(180deg,#F3DDAA,#D0A862);color:#14161a}'
+  + '#gt button:focus-visible{outline:3px solid #fff;outline-offset:2px}'
+  + '@media(max-width:560px){#gt{padding:12px}#gt .gt-the{min-width:0;max-width:none}#gt .gt-hinh{aspect-ratio:4/3}#gt .gt-chu{padding:18px 18px 20px}#gt .gt-chu p{min-height:6.2em}#gt .gt-day{flex-wrap:wrap}#gt .gt-cham{width:100%;justify-content:center;margin:0 0 4px}#gt .gt-day button{flex:1 1 0;padding:0 10px}}'
+  + '@media(max-height:520px) and (min-width:561px){#gt .gt-the{display:flex;max-width:860px}#gt .gt-hinh{flex:0 0 46%;aspect-ratio:auto}#gt .gt-chu{flex:1}#gt .gt-x{background:#2b2f35}#gt h3{padding-right:90px}}'
+  // Vòng sáng chỉ đúng nút lúc dùng thử
+  + '#gt-chi{position:fixed;z-index:2147483000;border-radius:14px;pointer-events:none;box-shadow:0 0 0 3px #E9CC93,0 0 0 200vmax rgba(8,10,12,.62);animation:gt-tho .8s ease-in-out infinite alternate}#gt-loi{position:fixed;z-index:2147483001;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(330px,calc(100vw - 20px));padding:8px 16px 8px 8px;border-radius:999px;background:#F3DDAA;color:#14161a;font-weight:600;font-size:15px;line-height:1.35;pointer-events:none;box-shadow:0 12px 34px rgba(0,0,0,.45);animation:gt-nay .4s cubic-bezier(.2,1.5,.4,1) both}#gt-loi img{width:40px;height:40px;border-radius:50%;flex:none}'
+  + '@keyframes gt-hien{from{opacity:0}}@keyframes gt-bay{from{opacity:0;transform:translateY(-60vh) rotate(-25deg) scale(.6)}}@keyframes gt-vong{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.5)}}@keyframes gt-len{from{opacity:0;transform:translateY(16px)}}@keyframes gt-the{from{opacity:0;transform:translateY(46px) scale(.94)}}'
+  + '@keyframes gt-gan{from{transform:scale(1.12)}}@keyframes gt-luot{from{transform:translateX(0)}to{transform:translateX(calc(var(--du,0px)*-1))}}@keyframes gt-quet{0%,12%{clip-path:inset(0 100% 0 0)}45%,62%{clip-path:inset(0 0 0 0)}95%,100%{clip-path:inset(0 100% 0 0)}}@keyframes gt-vach{0%,12%{left:0}45%,62%{left:100%}95%,100%{left:0}}@keyframes gt-loe{to{transform:translateX(100%)}}@keyframes gt-nay{from{opacity:0;transform:scale(.4)}}@keyframes gt-tho{to{box-shadow:0 0 0 7px #E9CC93,0 0 0 200vmax rgba(8,10,12,.62)}}'
+  + '@media(prefers-reduced-motion:reduce){#gt *,#gt[open],#gt-chi,#gt-loi{animation:none!important;transition:none!important}#gt .gt-hinh img.quet{clip-path:inset(0 0 0 50%)}#gt .gt-vach{left:50%}}';
+  document.head.appendChild(s);
+}
+
+// Giấy vàng bay một đợt rồi tự dừng, không vẽ mãi cho máy khỏi nóng
+function phao(cv) {
+  if (EM) return; var t = Math.min(devicePixelRatio || 1, 2), W = cv.width = innerWidth * t, H = cv.height = innerHeight * t, g = cv.getContext('2d'), MAU = ['#F3DDAA', '#D0A862', '#FFF6DF', '#B4603C', '#8FB3A3'], ds = [], dau = 0;
+  for (var i = 0; i < (W / t < 700 ? 70 : 130); i++) { var trai = i % 2; ds.push({ x: trai ? -10 : W + 10, y: H * (.55 + Math.random() * .3), vx: (trai ? 1 : -1) * W * (.15 + Math.random() * .65), vy: -H * (.65 + Math.random() * .75), r: (4 + Math.random() * 6) * t, q: Math.random() * 6, vq: (Math.random() - .5) * 12, m: MAU[i % 5] }); }
+  requestAnimationFrame(function ve(luc) {
+    if (!cv.isConnected) return; dau = dau || luc; var s = (luc - dau) / 1000; g.clearRect(0, 0, W, H); if (s > 3.2) return;
+    g.globalAlpha = Math.min(1, (3.2 - s) / .8);
+    ds.forEach(function (o) { g.save(); g.translate(o.x + o.vx * s * (1 - s * .12), o.y + o.vy * s + H * .62 * s * s); g.rotate(o.q + o.vq * s); g.scale(1, Math.abs(Math.cos(o.q + s * 7)) + .15); g.fillStyle = o.m; g.fillRect(-o.r, -o.r / 2, o.r * 2, o.r); g.restore(); });
+    requestAnimationFrame(ve);
+  });
+}
+
+function mo(ds) {
+  kieu(); var d = document.createElement('dialog'), n = 0, dangThe = false, dong = false, truoc = document.activeElement;
+  d.id = 'gt'; d.setAttribute('aria-label', 'Giới thiệu tính năng mới');
+  d.innerHTML = '<div class="gt-mo"><div class="gt-be"><img src="tro-ly.webp" alt=""></div><h2></h2><p></p></div><canvas aria-hidden="true"></canvas>';
+  var ten = String(tk().ten || '').trim(), man = d.querySelector('.gt-mo');
+  man.querySelector('h2').textContent = 'Chào ' + (ten || 'bạn') + '!'; man.querySelector('p').textContent = ds.length > 1 ? 'App vừa có ' + ds.length + ' điều mới, xem nhanh nha' : 'App vừa có một điều mới, xem nhanh nha';
+  document.body.appendChild(d); d.showModal(); phao(d.querySelector('canvas'));
+  ds.forEach(function (m) { m.hinh.forEach(function (h) { new Image().src = h; }); });
+
+  function xong(thu) {
+    if (dong) return; dong = true; nhoXem(); document.removeEventListener('keydown', phim, true); d.classList.add('tat');
+    if (XEM_THU) { XEM_THU = false; history.replaceState(null, '', location.pathname + location.search); }
+    setTimeout(function () { d.close(); d.remove(); if (thu) dan(thu); else if (truoc && truoc.focus) truoc.focus({ preventScroll: true }); }, EM ? 0 : 220);
+  }
+  function the() {
+    if (dong) return; dangThe = true; man.classList.add('di'); var m = ds[n], cu = d.querySelector('.gt-the'), t = document.createElement('section'), h, cuoi = n === ds.length - 1;
+    t.className = 'gt-the'; t.innerHTML = '<div class="gt-hinh"></div><button type="button" class="gt-x"></button><div class="gt-chu"><h3 tabindex="-1"></h3><p></p><div class="gt-day"><span class="gt-cham" role="img"></span><button type="button" class="gt-thu"></button><button type="button" class="gt-tiep"></button></div></div>';
+    h = t.firstChild; m.hinh.forEach(function (s, i) { var a = new Image(); a.alt = ''; a.src = s; a.draggable = false; h.appendChild(a); if (m.hinh.length > 1) a.style.animation = i ? '' : 'none'; if (i) a.className = 'quet';
+      if (m.luot) { a.className = 'luot'; var du = function () { a.style.setProperty('--du', Math.max(0, a.offsetWidth - h.offsetWidth) + 'px'); }; if (a.complete) requestAnimationFrame(du); else a.onload = du; } });
+    h.insertAdjacentHTML('beforeend', (m.hinh.length > 1 ? '<span class="gt-vach"></span>' : '') + '<span class="gt-loe"></span><span class="gt-moi">Mới</span>');
+    t.querySelector('.gt-x').textContent = cuoi ? 'Đóng' : 'Bỏ qua'; t.querySelector('h3').textContent = m.ten; t.querySelector('p').textContent = m.chu;
+    var c = t.querySelector('.gt-cham'); c.setAttribute('aria-label', 'Mục ' + (n + 1) + ' trên ' + ds.length); if (ds.length > 1) ds.forEach(function (x, i) { var o = document.createElement('i'); if (i === n) o.className = 'nay'; c.appendChild(o); });
+    var b = t.querySelector('.gt-thu'), k = t.querySelector('.gt-tiep'); b.textContent = m.nut || 'Dùng thử'; b.hidden = !m.thu; k.textContent = cuoi ? 'Bắt đầu phối gạch' : 'Tiếp theo';
+    b.onclick = function () { xong(m.thu); }; k.onclick = function () { if (cuoi) xong(); else sang(1); }; t.querySelector('.gt-x').onclick = function () { xong(); };
+    if (cu) cu.replaceWith(t); else d.appendChild(t); t.querySelector('h3').focus({ preventScroll: true }); d.scrollTop = 0;
+  }
+  function sang(b) { if (!dangThe || dong || n + b < 0 || n + b >= ds.length) return; n += b; the(); }
+  function phim(e) { if (e.key === 'ArrowRight') sang(1); else if (e.key === 'ArrowLeft') sang(-1); }
+  document.addEventListener('keydown', phim, true); d.addEventListener('cancel', function (e) { e.preventDefault(); xong(); });
+  man.onclick = function () { if (!dangThe) the(); }; setTimeout(function () { if (!dangThe) the(); }, EM ? 900 : 2100);
+  var x0 = null, y0 = 0; d.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  d.addEventListener('touchend', function (e) { if (x0 == null) return; var x = e.changedTouches[0].clientX - x0, y = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) sang(x < 0 ? 1 : -1); }, { passive: true });
+}
+
+// Dùng thử: bé bot chỉ đúng nút rồi tự bấm giúp, để lần sau người dùng tự tìm được. Người dùng chạm vào đâu đó thì thôi ngay
+function dan(buoc) {
+  var ngung = false, dt = document.documentElement.classList.contains('co-dt'), ds = buoc.filter(function (b) { return !b.dt || dt; });
+  function nguoiCham(e) { if (e.isTrusted) { ngung = true; don(); document.removeEventListener('pointerdown', nguoiCham, true); } }
+  function don() { ['gt-chi', 'gt-loi'].forEach(function (i) { var e = document.getElementById(i); if (e) e.remove(); }); }
+  document.addEventListener('pointerdown', nguoiCham, true);
+  (function lam(i) {
+    if (ngung) return; if (i >= ds.length) return document.removeEventListener('pointerdown', nguoiCham, true);
+    var b = ds[i], het = Date.now() + 5000;
+    (function tim() {
+      if (ngung) return; var e = [].filter.call(document.querySelectorAll(b.bam), hien)[0];
+      if (!e) { if (Date.now() < het) setTimeout(tim, 120); else lam(ds.length); return; }
+      if (!b.loi) { e.click(); return setTimeout(function () { lam(i + 1); }, 250); }
+      e.scrollIntoView({ block: 'center', inline: 'center' });
+      setTimeout(function () {
+        if (ngung) return; var r = e.getBoundingClientRect(), v = document.createElement('div'), l = document.createElement('div'); v.id = 'gt-chi'; l.id = 'gt-loi'; l.setAttribute('role', 'status');
+        v.style.cssText = 'left:' + (r.left - 5) + 'px;top:' + (r.top - 5) + 'px;width:' + (r.width + 10) + 'px;height:' + (r.height + 10) + 'px';
+        l.innerHTML = '<img src="tro-ly.webp" alt=""><span></span>'; l.lastChild.textContent = b.loi; document.body.appendChild(v); document.body.appendChild(l);
+        l.style.left = Math.max(10, Math.min(innerWidth - l.offsetWidth - 10, r.left + r.width / 2 - l.offsetWidth / 2)) + 'px'; l.style.top = (r.bottom + 18 + l.offsetHeight < innerHeight ? r.bottom + 18 : Math.max(10, r.top - l.offsetHeight - 18)) + 'px';
+        setTimeout(function () { if (ngung) return; don(); e.click(); lam(i + 1); }, 1700);
+      }, 350);
+    })();
+  })(0);
+}
+
+// Đợi đăng nhập và phòng hiện xong mới mở. Đang bận màn khác (hộp thoại, báo giá, 360°, link người khác gửi) thì để lần mở app sau
+function ban() { return [].some.call(document.querySelectorAll('dialog[open],#ch-man,#x360,#mt,#bg,#pgh'), hien) || location.hash.indexOf('#b=') === 0; }
+(function cho() {
+  var dang = document.getElementById('dang');
+  if (!document.documentElement.classList.contains('da-vao') || !window.PG || !dang || !dang.hidden || document.hidden) return setTimeout(cho, 300);
+  setTimeout(function () { var ds = chuaXem(); if (ds.length && !ban() && window.HTMLDialogElement && HTMLDialogElement.prototype.showModal) mo(ds); }, 500);
+})();
+})();

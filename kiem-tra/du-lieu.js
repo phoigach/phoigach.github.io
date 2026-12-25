@@ -9,6 +9,11 @@ tep.filter(f => f !== './' && !co(f)).forEach(f => loi.push('sw.js giữ tệp k
 const trang = doc('index.html');
 [...trang.matchAll(/(?:src|href)="([^":#?]+\.(?:js|css|webp|png|webmanifest))"/g)].map(m => m[1]).forEach(f => { if (!co(f)) loi.push('index.html gọi tệp không có: ' + f); if (/\.(js|css)$/.test(f) && !tep.includes(f)) loi.push('Thiếu trong TEP của sw.js: ' + f); });
 
+// Màn giới thiệu tính năng mới: mục mới nhất đứng đầu, số bản không vượt bản đang có, ảnh có thật
+const gt = doc('tinh-nang-moi.js'), banGt = [...gt.matchAll(/\{ ban: (\d+)/g)].map(m => +m[1]), banNay = +sw.match(/phoi-gach-(\d+)'/)[1];
+if (!banGt.length || banGt.some((b, i) => b > banNay || (i && b > banGt[i - 1]))) loi.push('tinh-nang-moi.js: số bản phải xếp từ mới tới cũ và không lớn hơn BAN ' + banNay + ': ' + banGt.join(', '));
+[...gt.matchAll(/'((?:gioi-thieu|og)\/[^']+)'/g)].forEach(m => { if (!co(m[1])) loi.push('tinh-nang-moi.js: không có ảnh ' + m[1]); });
+
 const G = JSON.parse(doc('gach.json')), P = JSON.parse(doc('anh-phoi.json')), ds = G.gach.concat(P.them || []);
 if (ds.length < 300) loi.push('Danh mục chỉ còn ' + ds.length + ' mã');
 ds.forEach(g => {
