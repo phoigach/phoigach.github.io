@@ -263,4 +263,4 @@ const GOC = path.resolve(__dirname, '..');
   console.log('Đạt:\n- ' + dat.join('\n- '));
   if (loi.length) { console.error('KHÔNG ĐẠT:\n- ' + [...new Set(loi)].slice(0, 40).join('\n- ')); process.exit(1); }
 })().catch(e => { console.error(e); process.exit(1); });
-setTimeout(() => { console.error('KHÔNG ĐẠT: quá ' + 420 + ' giây'); process.exit(1); }, 420000).unref();
+setTimeout(() => { console.error('KHÔNG ĐẠT: quá 600 giây'); process.exit(1); }, 600000).unref(); // bộ kiểm tra đã dài khoảng 420 giây trên máy GitHub (26/12/2026)
