@@ -307,7 +307,7 @@ def nap(a, loc):
             for m in o.data.materials: pass
 def tuoi(sang=1.6, dam=1.06):   # lá cây Poly Haven khá tối dưới nắng Việt Nam: nâng sáng màu lá, giữ nguyên chậu và đất
     for m in bpy.data.materials:
-        if m.name in M or 'potted' in m.name or not m.use_nodes: continue
+        if m.name in M or m.name.startswith('hoa_') or 'potted' in m.name or not m.use_nodes: continue
         for b in [n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']:
             i = b.inputs['Base Color']
             if not i.links: continue
