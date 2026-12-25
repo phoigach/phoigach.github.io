@@ -62,7 +62,7 @@ var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0,
       ['tuong', 3, 5.7, -8.4, -3.6, -0.5, 6.7], ['tuong', 3, 5.7, -3.6, 1.2, -0.5, 6.7], ['tuong', 3, 5.7, 1.2, 6.0, -0.5, 6.7], ['tuong', 3, 5.7, 6.0, 6.4, -0.5, 6.7]] },
   // m16: nhà vườn mái Thái dựng Blender 25/12/2026 (ma-lam-anh/nha-vuon/), chuẩn là ba video sân thật Yến gửi. Toạ độ: x = x Blender + 8,6; z = 3,5 - y Blender.
   // Hai chỗ đứng dùng chung một sân: ngoài cổng (máy đứng trên vỉa hè) và trong sân; mặt phụ là ba bậc, chân tường, hai trụ cổng
-  m16: { ten: 'Nhà vườn mái Thái, sân rộng', R: [17.2, 8.0, 19.0], may: [8.6, 1.9, 22.1], nhin: [0, -0.03], mo0: 1.35, ma: 'm16-net1', nha: 1, cuaNha: [0, 0, 0.13, 0.1], san: [0, 3.5, 1], tenT: 'Trụ cổng', them: { tam: 'Thảm giữa sân', bac: 'Bậc tam cấp' }, phu: 'Nền sân, thảm giữa sân, bậc tam cấp, trụ cổng',
+  m16: { ten: 'Nhà vườn mái Thái, sân rộng', R: [17.2, 8.0, 19.0], may: [8.6, 1.9, 22.1], nhin: [0, -0.03], mo0: 1.35, ma: 'm16-net1', nha: 1, cuaNha: [0, 0, 0.13, 0.1], san: [0, 3.5, 1], tenT: 'Trụ cổng', them: { tam: 'Thảm giữa sân', bac: 'Bậc tam cấp' }, phu: 'Nền sân, bậc tam cấp, trụ cổng',
     mat: [['bac', 1, 0.451, 6.25, 10.95, 3.5, 5.95], ['bac', 1, 0.301, 5.92, 11.28, 3.5, 6.28], ['bac', 1, 0.151, 5.59, 11.61, 3.5, 6.61],
       ['bac', 2, 5.931, 6.275, 10.925, 0.3, 0.428], ['bac', 2, 6.261, 5.945, 11.255, 0.15, 0.278], ['bac', 2, 6.591, 5.615, 11.585, 0, 0.128], ['bac', 2, 3.512, 2.28, 5.55, 0, 0.44], ['bac', 2, 3.512, 11.65, 14.92, 0, 0.44],
       ['cot', 2, 19.6, 5.8, 6.4, 0, 2.25], ['cot', 2, 19.6, 10.8, 11.4, 0, 2.25], ['cot', 0, 6.4, 19.0, 19.6, 0, 2.25], ['cot', 0, 10.8, 19.0, 19.6, 0, 2.25]],
@@ -759,7 +759,8 @@ function mo(o) {
   if (P.diem2) {
     cuaCss(); var P1 = {}, P2 = P.diem2, o2 = 0, nD = document.createElement('button'); Object.keys(P2).forEach(function (k) { P1[k] = P[k]; });
     nD.type = 'button'; nD.className = 'x-vao x-diem'; nD.textContent = P2.nut[0]; d.querySelector('.x-tren').appendChild(nD);
-    var doiCho = function (Q) { Object.assign(P, Q); if (Q === P2 && innerWidth < innerHeight * 0.8) { P.phang = 0; P.mo0 = 0.76; } x.san = 0; x.doiDiem(); return Promise.all([x.tai(), latNha()]).then(function () { x.san = 1; }); }; // san = 0: chưa xong thì khỏi vẽ, hình cũ đang che
+    var cungSan = P1.san && P2.san && '' + P1.R + P1.san + (P1.sanK || 1) === '' + P2.R + P2.san + (P2.sanK || 1); // hai chỗ đứng trên cùng một mặt sân: gạch nền giữ nguyên, chỉ xếp lại bậc và trụ
+    var doiCho = function (Q) { Object.assign(P, Q); if (Q === P2 && innerWidth < innerHeight * 0.8) { P.phang = 0; P.mo0 = 0.76; } x.san = 0; x.doiDiem(); return Promise.all([x.tai(), cungSan && o.ve360 ? x.latVe('phu', o.ve360) : latNha()]).then(function () { x.san = 1; }); }; // san = 0: chưa xong thì khỏi vẽ, hình cũ đang che
     nD.onclick = function () {
       if (!x || !x.san || nD.disabled) return; nD.disabled = true; dungXoay(); dich = null; var phu = chupHinh(); bao(o2 ? 'Đang ra cổng…' : 'Đang vào sân…');
       var het = function () { nD.disabled = false; nD.textContent = P2.nut[o2]; if (x && !x.dong) x.ve(); requestAnimationFrame(function () { requestAnimationFrame(function () { phu.style.opacity = 0; setTimeout(function () { phu.remove(); }, 500); }); }); };
