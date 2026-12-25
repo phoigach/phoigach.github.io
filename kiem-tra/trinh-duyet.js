@@ -116,6 +116,12 @@ const GOC = path.resolve(__dirname, '..');
     can(co, 'không tạo được link kèm ảnh'); await p.context().close();
   });
   // Nhạc trong link gửi khách (24/12/2026): im tới khi khách chạm, chạm thì phát thật, tắt được và máy nhớ; trong app không có nhạc
+  await viec('Link sân vườn: khách vào được nhà rồi quay ra', async () => {
+    const p = await mo('Link sân vườn', dt, false), san = ma => p.waitForFunction(m => { const d = window.Xem360 && Xem360.dang(); return d && d.x && d.x.san && d.x.P.ma.startsWith(m); }, ma);
+    await p.goto(may.url + 'xem/m16-sangam.html#m16.sangam.3060DATANLA002_thang_1_cung.1020ROCK014_thang_1_cung.goc!san~3060DATANLA002!cot~1020ROCK014'); await san('m16');
+    await p.locator('.x-vao', { hasText: 'Đi vào nhà' }).click(); await san('khach'); can(await p.locator('.x-mo-app').count() === 1, 'mất nút mở app'); await p.locator('.x-ra-o').click(); await san('m16');
+    await p.locator('.x-diem').click(); await san('m16-anh3'); await p.context().close();
+  });
   await viec('Link 360°: nhạc nhẹ', async () => {
     const p = await mo('Nhạc link', dt, false), kt = () => p.evaluate(() => ({ phat: document.querySelector('.x-nhac').getAttribute('aria-pressed'), nho: localStorage.getItem('pg_nhac'), n: document.querySelectorAll('.x-nhac').length }));
     await p.addInitScript(() => { const A = AudioContext, g = A.prototype.createGain; A.prototype.createGain = function () { const n = g.call(this), a = this.createAnalyser(); n.connect(a); window.doTo = () => { const m = new Float32Array(a.fftSize); a.getFloatTimeDomainData(m); return Math.max(...m.map(Math.abs)); }; return n; }; });
