@@ -326,21 +326,46 @@ function chuanBi(canh, goc) {
     (m.bong || []).forEach(function (b) {
       for (e = 0; e < n; e++) { var p = idx[e], px = p % W, py = (p - px) / W, dx = (px - b[0]) / b[2], dy = (py - b[1]) / b[3], d = dx * dx + dy * dy; if (d < 1) s[e] *= 1 - b[4] * (1 - d) * (1 - d); }
     });
-    if (m.that && laSan(m) && canh.id !== 'm15') nangSan(m, goc, W, H, idx, s, ph);
-    m._cb = { idx: idx, s: s, ph: ph };
+    if (m.that && laSan(m) && canh.id !== 'm15') var sm = nangSan(m, goc, W, H, idx, s, ph);
+    m._cb = { idx: idx, s: s, ph: ph, sm: sm };
   });
   return (canh._cb = { anh: anh });
 }
 
 // Nền sân nhà mẫu: giữ đúng vệt nắng, bóng cây của ảnh chụp (không lọc phẳng). Hoa văn gạch cũ (khung viền, ô giữa) sáng tối khác nhau
-// nên mỗi mảng so với chỗ nắng nhất của chính mảng đó, rồi mới nhân vào gạch mới.
+// nên mỗi mảng chia cho mức sáng riêng của nó, rồi mới nhân vào gạch mới.
 function nangSan(m, goc, W, H, idx, s, ph) {
   var M = bongSang(goc, W, H, 4, 0, 1), c = document.createElement('canvas'), x, v, e, n = idx.length, nh = new Uint8Array(n), mau = []; c.width = W; c.height = H; x = c.getContext('2d', { willReadFrequently: true });
   (m.phu || []).forEach(function (p, i) { x.fillStyle = 'rgb(' + (i + 1) * 40 + ',0,0)'; x.beginPath(); duongDa(x, p.pl.map(function (d) { return d.map(function (q) { return ap(m.H, q[0], q[1]); }); })); x.fill('evenodd'); });
   v = x.getImageData(0, 0, W, H).data;
-  for (e = 0; e < n; e++) { nh[e] = Math.round(v[idx[e] * 4] / 40); if (e % 5 === 0) (mau[nh[e]] = mau[nh[e]] || []).push(M[idx[e] * 4]); }
-  var chuan = mau.map(function (a) { a.sort(function (p, q) { return p - q; }); return Math.max(40, a[Math.floor(a.length * 0.93)]); });
-  for (e = 0; e < n; e++) { var t = Math.pow(M[idx[e] * 4] / (chuan[nh[e]] || 200), 0.85); s[e] = Math.max(0.42, Math.min(1.1, t * 1.05)); ph[e] = 0; }
+  for (e = 0; e < n; e++) nh[e] = Math.round(v[idx[e] * 4] / 40);
+  for (e = 0; e < n; e++) if (!nh[e] && e % 5 === 0) mau.push(M[idx[e] * 4]);
+  mau.sort(function (p, q) { return p - q; });
+  // mảng 0 lấy chỗ nắng nhất làm chuẩn; mảng khác lấy theo tỉ lệ sáng hai bên đường ranh, nên nắng và bóng đi qua ranh không bị gãy
+  var D = Math.max(4, Math.round(W / 160)), vt = new Int32Array(W * H), chuan = [Math.max(40, mau[Math.floor(mau.length * 0.93)] || 200)], cap = {}, gan = new Uint8Array(n), buoc = [2 * D, 2 * D * W], i, j, k, f;
+  for (e = 0; e < n; e++) vt[idx[e]] = e + 1;
+  for (e = 0; e < n; e++) for (k = 0; k < 2; k++) {
+    i = idx[e]; if (!k && i % W + 2 * D >= W) continue; j = i + buoc[k]; if (j >= W * H || !(f = vt[j])) continue; f--; if (nh[e] === nh[f]) continue;
+    var ta = nh[e] + '-' + nh[f], g = Math.log((M[i * 4] + 1) / (M[j * 4] + 1)), o = cap[ta] = cap[ta] || [0, 0]; o[0] += g; o[1]++;
+    for (var q = 0, b = k ? W : 1; q <= 2 * D; q++) { var l = vt[i + q * b]; if (l) gan[l - 1] = 1; }
+  }
+  for (k = 0; k < 6; k++) Object.keys(cap).forEach(function (t) { var u = t.split('-'), c = cap[t], r = Math.exp(c[0] / c[1]); if (c[1] < 30) return; if (chuan[u[0]] && !chuan[u[1]]) chuan[u[1]] = chuan[u[0]] / r; else if (chuan[u[1]] && !chuan[u[0]]) chuan[u[0]] = chuan[u[1]] * r; });
+  // sát ranh thì lấy trung bình của phần nền sạch hai bên, không để hằn khung gạch cũ
+  var T = new Float32Array(W * H), N = new Float32Array(W * H);
+  for (e = 0; e < n; e++) { x = M[idx[e] * 4] / (chuan[nh[e]] || chuan[0]); s[e] = x; if (!gan[e]) { T[idx[e]] = x; N[idx[e]] = 1; } }
+  congHop(T, 3 * D, W, H); congHop(N, 3 * D, W, H);
+  for (e = 0; e < n; e++) { if (gan[e] && N[idx[e]] > 1) s[e] = T[idx[e]] / N[idx[e]]; s[e] = Math.max(0.42, Math.min(1.1, Math.pow(Math.max(0, s[e]), 0.85) * 1.05)); ph[e] = 0; }
+  if (!(m.phu || []).length && !m.caro) return;
+  // khách chọn kiểu lát khác ảnh mẫu: dùng bản nắng lọc êm, khung viền và ô giữa của gạch cũ không còn hằn lên
+  var sm = new Float32Array(n), R = Math.round(W / 38); T.fill(0); N.fill(0); for (e = 0; e < n; e++) { T[idx[e]] = s[e]; N[idx[e]] = 1; }
+  for (k = 0; k < 2; k++) { congHop(T, R, W, H); congHop(N, R, W, H); } for (e = 0; e < n; e++) sm[e] = T[idx[e]] / Math.max(1, N[idx[e]]); return sm;
+}
+// Cộng dồn theo ô vuông cạnh 2R + 1, ngang rồi dọc
+function congHop(A, R, W, H) {
+  [1, W].forEach(function (b) {
+    var dai = b === 1 ? W : H, hang = b === 1 ? H : W, kia = b === 1 ? W : 1, tam = new Float32Array(dai);
+    for (var h = 0; h < hang; h++) { var tg = 0, d = h * kia, z; for (z = 0; z < dai; z++) tam[z] = A[d + z * b]; for (z = 0; z < R && z < dai; z++) tg += tam[z]; for (z = 0; z < dai; z++) { if (z + R < dai) tg += tam[z + R]; if (z - R - 1 >= 0) tg -= tam[z - R - 1]; A[d + z * b] = tg; } }
+  });
 }
 
 // Phối ngói: canh.ngoi = ảnh mặt nạ mái (trắng = ngói). Giữ nguyên bóng nắng và sóng ngói của ảnh gốc, chỉ thay màu men theo mã màu hex
@@ -372,7 +397,7 @@ function ve(cv, canh, chon, kieu, ngoi) {
       if (!chon[m.vung]) return;
       var k = kieuMat(m, kieu), khoa = k + '|' + [m.vung, m.caro, 'dam'].concat((m.phu || []).map(function (p) { return p.vung; })).map(function (v) { return v && chon[v] ? chon[v].ma : ''; }).join('|');
       if (!m._lop || m._lop.k !== khoa) m._lop = { k: khoa, l: chieu(veMat(m, chon, anhVung, k), m._cb.idx, W) };
-      var l = m._lop.l, idx = m._cb.idx, s = m._cb.s, ph = m._cb.ph;
+      var l = m._lop.l, idx = m._cb.idx, s = k !== 'goc' && m._cb.sm || m._cb.s, ph = m._cb.ph;
       for (var e = 0; e < idx.length; e++) {
         if (!l.co[e]) continue; var p = idx[e], q = p * 4, k = s[e], f = ph[e], R, G, B, px = p % W;
         if (sg) { R = l.rgb[e * 3] * sg[q] / 128; G = l.rgb[e * 3 + 1] * sg[q + 1] / 128; B = l.rgb[e * 3 + 2] * sg[q + 2] / 128; } else { R = l.rgb[e * 3] * k + f; G = l.rgb[e * 3 + 1] * k + f; B = l.rgb[e * 3 + 2] * k + f; }

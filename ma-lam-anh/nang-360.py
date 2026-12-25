@@ -10,7 +10,7 @@ from scipy.ndimage import gaussian_filter, map_coordinates, binary_erosion, mini
 G = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'phong-360') + '/'
 W, H = 2560, 1280
 # Sân còn in hoa văn gạch cũ thì mượn nắng của sân cùng tầm máy: mã -> (sân cho mượn, soi gương)
-MUON = {'m10': ('m05', 1), 'm14': ('m04', 1), 'm11': ('m03', 1), 'm15': ('m08', 0), 'm12': ('m12', 0), 'm13': ('m03', 0)}
+MUON = {'m04': ('m03', 0), 'm10': ('m05', 1), 'm14': ('m04', 1), 'm11': ('m03', 1), 'm15': ('m08', 0), 'm12': ('m12', 0), 'm13': ('m03', 0)}
 lo = ((np.arange(W) + .5) / W - .5) * 2 * np.pi; la = (.5 - (np.arange(H) + .5) / H) * np.pi; lo, la = np.meshgrid(lo.astype(np.float32), la.astype(np.float32))
 mo = lambda a, s: gaussian_filter(a.astype(np.float32), s, mode=('nearest', 'wrap'))
 def lap(v, m, ss=(3, 8, 24, 80, 240)):   # điền chỗ m = 0 bằng trung bình lân cận, từ hẹp ra rộng
