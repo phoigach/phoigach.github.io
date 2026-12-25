@@ -1089,7 +1089,7 @@ function dung() {
   function hoiPK(cau) { var c = bo(cau); if (/(mau|khe|chua|duong|doi) ron|ron (bao nhieu (ly|mm|li)|may (ly|mm|li))/.test(c) && !/\b(bot|keo|gia|mua|bao|kg|groutex)\b(?! nhieu)/.test(c)) return false; return (/\bkeo\b|cha ron|\bron\b|groutex|gach kinh|\b950\d\d\b/.test(c) || /\bngoi\b|\btitan\b|\balpha\b|\b(titan|alpha) ?\d/.test(c) && /\bgia\b|tien|bang gia|niem yet|hinh|\banh\b|quy cach|kich thuoc|mau gi|mau nao|may mau|bao nhieu mau/.test(c) && !soCan(cau)) && !/\b\d{4,6}[a-z]{3,}\d{3}\b/.test(c); }
   // Ngói (giá niêm yết từ app Linh 23/12/2026): lọc theo dòng TITAN/ALPHA, mã màu, tên màu, loại viên (lợp, rìa, nóc, chạc...)
   var LOAI_NGOI = [[/chan cuoi ria/, 'chặn cuối rìa'], [/chan cuoi noc/, 'chặn cuối nóc'], [/chac ba|cbk|cby/, 'chạc ba'], [/chu t\b|chac t\b/, 'chữ T'], [/chac tu/, 'chạc tư'], [/\bnoc\b/, 'nóc có gờ'], [/\bria\b/, 'Ngói rìa'], [/\blop\b/, 'lợp']];
-  function locNgoi(c, ds) {
+  function locGiaNgoi(c, ds) { // tên khác locNgoi (lọc tồn kho) ở trên: trùng tên thì mọi câu hỏi tồn kho ngói đều báo lỗi
     if (/xi mang/.test(c)) return [];
     var r = ds.filter(function (x) { return x.loai === 'ngoi'; }), m = c.match(/\b(titan|alpha) ?0*(\d{1,3})\b/);
     if (m) { var ma = m[1].toUpperCase() + ('00' + m[2]).slice(-3); r = r.filter(function (x) { return x.ten.indexOf(ma) >= 0; }); }
@@ -1102,7 +1102,7 @@ function dung() {
   }
   function locPK(cau, ds) {
     var c = bo(cau), l = [];
-    if (/\bngoi\b|\btitan\b|\balpha\b|\b(titan|alpha) ?\d/.test(c) && !/\bkeo\b|cha ron|gach kinh/.test(c)) return locNgoi(c, ds);
+    if (/\bngoi\b|\btitan\b|\balpha\b|\b(titan|alpha) ?\d/.test(c) && !/\bkeo\b|cha ron|gach kinh/.test(c)) return locGiaNgoi(c, ds);
     if (/\bkeo\b/.test(c)) l.push('keo'); if (/cha ron|\bron\b|groutex/.test(c)) l.push('ron'); if (/gach kinh|\b950\d\d\b/.test(c)) l.push('kinh');
     var r = ds.filter(function (x) { return x.loai !== 'ngoi' && (!l.length || l.indexOf(x.loai) >= 0); });
     var ten = [[/\b(tuong|wall|op)\b/, 'WALL'], [/\b(san|nen|floor|lat)\b/, 'FLOOR'], [/\bpro\b|cao cap|moi be mat/, 'PRO'], [/super|sieu ben|ho boi/, 'SUPER'], [/\b1 ?kg\b/, '1kg'], [/\b5 ?kg\b/, '5kg']];

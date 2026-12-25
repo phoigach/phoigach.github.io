@@ -13,6 +13,7 @@ const GOC = path.resolve(__dirname, '..');
     if (k.lenh === 'dsHD') return { ok: true, hd: [['Câu hỏi', 'Từ khoá', 'Trả lời', 'Hiện đầu (X)'], ['Xưởng mở cửa mấy giờ?', 'may gio mo cua', 'Mở từ 7 giờ 30.', 'X']] };
     if (k.keHoach) return { ok: true, kh: [] };
     if (k.sale) return { ok: true, sale: null };
+    if (k.q && k.q.includes('NTMNLL')) return { ok: true, at: new Date().toISOString(), dong: [['1100', 'Dota', '10006497', 'NTM NLL, ALPHA002, AA', 'TG05', 'L01', 'VIE', 2500], ['1100', 'Dota', '10006498', 'NTM NLL, ALPHA003, AA', 'TG05', 'L02', 'VIE', 40], ['1100', 'Dota', '10006700', 'NTM NRK, ALPHA002, AA', 'TG05', 'L03', 'VIE', 900], ['1100', 'Dota', '10006400', 'NTM NLL, TITAN003, AA', 'TG05', 'L04', 'VIE', 1800]] };
     if (k.q) return { ok: true, at: new Date().toISOString(), dong: BA.slice(0, 2).filter(g => k.q.includes(String(g.sap))).map((g, i) => ['2300', 'Dota', String(g.sap), 'POR 300x600, ' + g.ma + ', AA', 'TG01', 'L01', 'TH', g === BA[0] ? 900 : 5]) };
     return { ok: true, ten: 'Kiểm tra', quyen: 'quan-ly' };
   };
@@ -84,6 +85,15 @@ const GOC = path.resolve(__dirname, '..');
   for (const [ten, link] of [['Link 360° phòng khách', 'khach-sangam.html#khach.sangam.'], ['Link 360° nhà mẫu', 'm12-sangam.html#m12.sangam.'], ['Link 360° nhà vườn', 'm16-sangam.html#m16.sangam.']]) await viec(ten, async () => {
     const p = await mo(ten, { viewport: { width: 800, height: 420 } }, false); await p.goto(may.url + 'xem/' + link + '3060DATANLA002_thang_0_cung.6060VICTORIA005_thang_0_cung'); await coHinh(p, '#x360 canvas');
     if (process.env.CHUP) { await p.waitForTimeout(9000); await p.screenshot({ path: path.join(process.env.CHUP, link.split('-')[0] + '.png') }); }
+    await p.context().close();
+  });
+  await viec('Bé bot trả lời tồn kho ngói', async () => {
+    const p = await mo('Tồn kho ngói', mt, true); await p.goto(may.url); await xong(p); await p.waitForSelector('#tl-nut'); await p.evaluate(() => document.getElementById('tl-nut').click());
+    const hoi = async cau => { const n = await p.evaluate(() => document.getElementById('tl-ds').innerText.length); await p.fill('#tl-o', cau); await p.press('#tl-o', 'Enter'); await p.waitForFunction(([n, c]) => { const t = document.getElementById('tl-ds').innerText.slice(n); return t.length > c.length + 20 && !/Đợi mình/.test(t); }, [n, cau]); await p.waitForTimeout(800); const t = await p.evaluate(n => document.getElementById('tl-ds').innerText.slice(n), n); can(!/chưa xem được kho|is not/.test(t), cau + ': ' + t); if (process.env.CHUP) console.log(t); return t; };
+    let t = await hoi('ngói lợp alpha nào còn hàng'); can(/ALPHA002/.test(t) && !/TITAN|rìa/.test(t), 'lọc sai ngói lợp ALPHA: ' + t);
+    t = await hoi('ngói TITAN003 còn hàng không'); can(/1\.800/.test(t), 'không thấy tồn TITAN003: ' + t);
+    t = await hoi('ngói tráng men nào còn hàng'); can(/TITAN003/.test(t) && /ALPHA002/.test(t), 'thiếu ngói tráng men: ' + t);
+    t = await hoi('giá ngói TITAN005'); can(/đ\/viên/.test(t), 'mất giá niêm yết ngói: ' + t);
     await p.context().close();
   });
   // Giá trên bảng gồm thuế 8%: tới hết 31/12/2026 giữ nguyên, từ 0 giờ 1/1/2027 (giờ Việt Nam) tự thành giá gồm 10%, kể cả khi app đang mở
