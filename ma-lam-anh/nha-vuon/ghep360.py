@@ -9,7 +9,7 @@ la = (.5 - (np.arange(Hs) + .5) / Hs) * np.pi; v = np.cos(la)[:, None] * h; Y = 
 nang = np.percentile(Y[h], 85) / .45; K = .92 / nang; print('độ sáng nắng', nang, 'nhân', K)   # tường trắng ngoài nắng gần chạm trắng, không cháy
 def len_mau(x):  # lên màu ngoài trời: vai sáng dịu, tươi màu nhẹ, vùng bóng nhấc sáng cho rõ lá cây
     y = x @ np.array([.2126, .7152, .0722], np.float32); g = np.power(np.maximum(y * K, 1e-4) / .5, -.17).clip(.8, 2.1)[..., None]; z = x * g; m = z @ np.array([.2126, .7152, .0722], np.float32); return sac(np.maximum(m[..., None] + (z - m[..., None]) * 1.14, 0), K)
-C = len_mau(do[..., :3] / np.maximum(A, .02)[..., None]).astype(np.float32); w = np.where(A < .10, 0, A).astype(np.float32)
+C = len_mau(tuoi_la(do[..., :3] / np.maximum(A, .02)[..., None])).astype(np.float32); w = np.where(A < .10, 0, A).astype(np.float32)
 def dien(D, w):  # màu dưới chỗ trong suốt lấy từ đồ vật lân cận, mép không viền đen
     L = []; a = D * w[..., None]
     while min(a.shape[:2]) > 4: L.append((a, w)); a = cv2.pyrDown(a); w = cv2.pyrDown(w)
