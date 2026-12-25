@@ -1,5 +1,6 @@
 # ghep.py <thư mục khung> <từ> <đến> <bước> <ra> [--yaw]: chỉ xoay máy; giải góc từng khung, tiêu cự, méo; ghép ra ảnh toàn cảnh
-import cv2,numpy as np,sys,json
+import cv2,numpy as np,sys,json,os
+F0,F1,MEO=float(os.environ.get('F0',842)),float(os.environ.get('F1',844)),float(os.environ.get('MEO',.041))   # khoảng tiêu cự (điểm), độ méo
 from scipy.optimize import least_squares
 from scipy.sparse import lil_matrix
 d,a,b,st,ra=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]
@@ -31,13 +32,13 @@ for i,j,p,q in PR:
     for t in (i,j):
         if t: sp[s,2+3*(t-1):5+3*(t-1)]=1
     o+=3*len(p)
-x0=np.zeros(2+3*(n-1)); x0[0]=.843; x0[1]=.041
+x0=np.zeros(2+3*(n-1)); x0[0]=(F0+F1)/2000; x0[1]=MEO
 # góc đầu: từ độ dời ngang giữa các cặp liền nhau
 yaw=0; ini=[0]
 for i in range(n-1):
     q=[t for t in PR if t[0]==i and t[1]==i+1]; dx=np.median(q[0][2][:,0]-q[0][3][:,0]) if q else 0; yaw+=dx/800; ini.append(yaw)
 for i in range(1,n): x0[2+3*(i-1)+1]=ini[i]
-s=least_squares(res,x0,jac_sparsity=sp,loss='soft_l1',f_scale=2,x_scale="jac",max_nfev=40,bounds=(np.r_[.842,.040,np.full(3*(n-1),-9)],np.r_[.844,.042,np.full(3*(n-1),9)])); f,k1=s.x[0]*1000,s.x[1]
+s=least_squares(res,x0,jac_sparsity=sp,loss='soft_l1',f_scale=2,x_scale="jac",max_nfev=40,bounds=(np.r_[F0/1000,MEO-.001,np.full(3*(n-1),-9)],np.r_[F1/1000,MEO+.001,np.full(3*(n-1),9)])); f,k1=s.x[0]*1000,s.x[1]
 R=[rot(w) for w in np.concatenate([[0,0,0],s.x[2:]]).reshape(-1,3)]; e=res(s.x).reshape(-1,3); print('f',f,'k1',k1,'fov',2*np.degrees(np.arctan(W/2/f)),'sai (px) giữa',np.median(np.linalg.norm(e,axis=1)))
 # trục đứng: hướng xuống của máy sao cho trục x các khung nằm ngang
 X=np.array([r_[:,0] for r_ in R]); u,sv,vt=np.linalg.svd(X); up=vt[2]; up*=np.sign(up[1]) or 1  # y ảnh = xuống

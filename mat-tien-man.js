@@ -26,7 +26,7 @@ var HINH_KIEU = {
   mot: '<rect width="36" height="24" fill="#d9d6cf"/><path d="M0 8h36M0 16h36M12 0v24M24 0v24" stroke="#a9a59c" stroke-width=".8"/>',
   goc: '<rect width="36" height="24" fill="#d9d6cf"/><path d="M0 0h36v24H0z" fill="none" stroke="#55585d" stroke-width="5"/><path d="M12 8h12v8H12z" fill="#55585d"/>' };
 function coSan(c) { return !!MatTien.matSan(c); }
-function kieuCua(c) { return coSan(c) && S.kieu[c.id] || 'goc'; }
+function kieuCua(c) { return coSan(c) && (S.kieu[c.id] || c.kieu0) || 'goc'; }
 function hai(c) { var k = kieuCua(c); return k === 'ngang' || k === 'sole'; }
 function khoaM2(c) { var k = kieuCua(c); return c.id + (k === 'goc' ? '' : '~' + k); }
 function tenVung(v) { var t = dsCanh().TEN[v] || v, s = canh && MatTien.matSan(canh); return s && hai(canh) && v === s.vung ? t + ' · gạch nhạt' : t; }
