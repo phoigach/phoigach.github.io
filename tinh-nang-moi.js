@@ -12,6 +12,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 185, ten: 'Ba sân vườn 360° như thật', chu: 'Ghép từ video công trình của Vĩ Bùi. Đổi mã gạch sân, chọn lát so le hay một mã, khách xoay xem khắp sân.',
+    hinh: ['phong-cach-lon/mau-m17.webp', 'phong-cach-lon/mau-m19.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Ba mẫu mới nằm đầu Thư viện' }, { bam: '#tv-ds [data-ap="mt/m17"]', loi: 'Bấm đây để đổi gạch sân này' }] },
   { ban: 178, dau: 2, ten: 'Gửi link 360° cho khách', chu: 'Phối xong, gửi khách một đường link. Khách mở trên điện thoại là xoay xem khắp phòng, có nhạc nhẹ, không cần cài app hay đăng nhập.',
     hinh: ['gioi-thieu/link-360.webp'], nut: 'Xem nút gửi link', thu: [{ bam: '#nut-360', loi: 'Vào xem 360° trước nha' }, { bam: '#x360 .x-link', loi: 'Bấm nút này để gửi link cho khách', chi: 1 }] },
   { ban: 178, dau: 3, ten: 'Bé bot trả lời giúp bạn', chu: 'Hỏi giá, tồn kho, lịch nhập hàng hay cách dùng app, gõ chữ hoặc nói đều được. Bé còn soạn sẵn hình gạch để gửi khách.',
