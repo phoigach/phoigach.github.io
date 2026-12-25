@@ -183,7 +183,8 @@
  .cao-cap #b2 .cach b{font-size:14px;left:10px;right:10px;bottom:9px;line-height:1.2}
  .cao-cap #b2 .mo-cach{display:none}
 }
-@media(min-width:1100px) and (max-width:1299px){.cao-cap #b3 #phong button{padding:0 12px}}
+@media(min-width:1100px) and (max-width:1499px){.cao-cap #b3 #phong{gap:0}.cao-cap #b3 #phong button{padding:0 8px}}
+@media(min-width:1100px) and (max-width:1359px){.cao-cap #b3 #phong{gap:0}.cao-cap #b3 #phong button{padding:0 6px;flex:0 1 auto;min-width:0;text-align:center}.cao-cap #b3 #phong button>span:last-child{font-size:12px;line-height:1.25;white-space:normal}} /* màn hẹp: chữ xuống hai dòng, không tràn */
 @media(min-width:1100px) and (max-width:1240px){#at-ma{top:92px}}
 @media(min-width:1100px){.cao-cap #bao{top:120px}}
 /* Điện thoại: bộ gạch đã chọn thu thành 2 ô nhỏ sát dưới hình, danh sách gạch lên gần hình; bấm "Chi tiết" để xem đủ */

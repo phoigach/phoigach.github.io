@@ -251,6 +251,7 @@
 @media(min-width:1600px){.cao-cap main{grid-template-columns:240px minmax(0,1fr) 440px}.cao-cap .luoi{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1100px){.cao-cap #che-do button{width:62px;white-space:nowrap}}
 .cao-cap .mo-cach{text-align:left}
+.cao-cap .cach .cach-360{position:absolute;right:8px;top:8px;z-index:2;padding:3px 8px;border-radius:999px;background:rgba(18,18,18,.72);color:#fff;font-size:11px;line-height:1.3}
 /* ---- Hướng B: phòng trưng bày sáng (nền đá kem, nhiều khoảng trắng) ---- */
 .cao-cap.sang{--nen:#F3F0EA;--the:#FFFFFF;--the-2:#F1EDE6;--o:rgba(0,0,0,.04);--chu:#1E1D1B;--mo:#7D776E;--vang:#A9844C;--vang-sang:#8E6C38;--ke:rgba(0,0,0,.07);--ke-2:rgba(0,0,0,.14);--toi:#fff;--nhat:rgba(169,132,76,.12)}
 .cao-cap.sang,.cao-cap.sang body{background:#F3F0EA}

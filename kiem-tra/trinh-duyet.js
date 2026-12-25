@@ -172,6 +172,23 @@ const GOC = path.resolve(__dirname, '..');
     await p.click('#mt-ds [data-c=m01]'); await p.waitForTimeout(300); can(!(await p.$('#mt-vung [data-v=ngoi]')), 'nhà không có mái ngói vẫn hiện ô ngói');
     await p.context().close();
   });
+  // Nhà vệ sinh gỗ trên thanh chọn phòng; phòng tắm có thêm nhà vệ sinh gỗ và nhỏ ở Phong cách (Yến 25/12/2026)
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': nhà vệ sinh gỗ ở thanh chọn phòng và Phong cách', async () => {
+    const p = await mo('Nhà vệ sinh gỗ', kho, true); await p.goto(may.url); await xong(p);
+    const bam = s => p.evaluate(s => document.querySelector(s).click(), s), mo360 = async ten360 => { await p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san); const t = await p.innerText('#x360 b'); can(t.startsWith(ten360), 'mở nhầm phòng: ' + t); }, dong = async () => { await p.evaluate(() => Xem360.dang().dong()); await p.waitForSelector('#x360', { state: 'detached' }); }, ma = () => p.evaluate(() => [PG.BO.tam.nen.g.ma, PG.BO.tam.duoi.g.ma].join());
+    can(await p.evaluate(() => { const n = document.querySelector('#phong [data-p=tam]').previousElementSibling; return n.dataset.wc === 'vs' && n.lastElementChild.firstChild.textContent === 'Nhà vệ sinh'; }), 'thanh chọn phòng không có Nhà vệ sinh ngay trước Phòng tắm');
+    if (kho === mt) for (const w of [1100, 1200, 1300, 1366, 1440, 1536]) { await p.setViewportSize({ width: w, height: 768 }); const k = await p.evaluate(() => { const o = document.querySelector('#b3').getBoundingClientRect(), n = [...document.querySelectorAll('#phong button')].map(x => x.getBoundingClientRect()).filter(x => x.width); return [n[0].left - o.left, o.right - n[n.length - 1].right, Math.max(...n.map(x => x.top)) - Math.min(...n.map(x => x.top))].map(Math.round); }); can(k[0] >= 0 && k[1] >= 0 && k[2] === 0, 'thanh chọn phòng tràn ở màn rộng ' + w + ': ' + k); if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'thanh-' + w + '.png'), clip: { x: 0, y: 0, width: w, height: 120 } }); } await p.setViewportSize(kho.viewport);
+    can(!(await p.$('#ds-cach [data-wc]')), 'phòng khách mà Phong cách lại có nhà vệ sinh');
+    if (process.env.CHUP) { if (kho === dt) await p.click('#buoc-dt [data-b="3"]'); await p.waitForTimeout(800); await p.screenshot({ path: path.join(process.env.CHUP, 'wc-thanh-' + kho.viewport.width + '.png') }); }
+    await bam('#phong [data-wc=vs]'); await mo360('Nhà vệ sinh tủ gỗ'); can(await ma() === '3060NOBLE005-H+,3060NOBLE003-H+', 'sai bộ gạch mẫu: ' + await ma()); await dong();
+    can(await p.evaluate(() => [...document.querySelectorAll('#ds-cach [data-wc]')].map(x => x.dataset.wc).join()) === 'vs,wc', 'Phong cách của phòng tắm thiếu nhà vệ sinh gỗ hoặc nhỏ');
+    if (process.env.CHUP) { await p.click(kho === dt ? '#buoc-dt [data-b="2"]' : 'text="Phong cách"'); await p.waitForTimeout(1200); await p.screenshot({ path: path.join(process.env.CHUP, 'wc-cach-' + kho.viewport.width + '.png') }); }
+    await bam('#ds-cach [data-wc=wc]'); await mo360('WC nhỏ'); await dong(); await bam('#ds-cach [data-wc=vs]'); await mo360('Nhà vệ sinh tủ gỗ'); await dong();
+    // Đang phối dở phòng tắm: vào nhà vệ sinh gỗ từ thanh chọn phòng thì giữ nguyên gạch
+    await bam('#ds-cach [data-st=luxury]'); await p.waitForTimeout(300); await xong(p); await p.evaluate(() => { localStorage.setItem('pg_ghim', JSON.stringify({ nen: '3060DATANLA002' })); }); await p.reload(); await xong(p); await bam('#phong [data-p=bep]'); await p.waitForTimeout(300); await xong(p); await bam('#phong [data-p=tam]'); await p.waitForTimeout(300); await xong(p);
+    const truoc = await ma(); can(truoc.startsWith('3060DATANLA002'), 'phòng tắm không giữ gạch nền đã chọn: ' + truoc); await bam('#phong [data-wc=vs]'); await mo360('Nhà vệ sinh tủ gỗ'); can(await ma() === truoc, 'mất gạch đang phối: ' + truoc + ' thành ' + await ma());
+    await p.context().close();
+  });
   // Giới thiệu tính năng mới (25/12/2026): hiện một lần cho mỗi tài khoản, đi hết các mục, dùng thử dẫn tới đúng chỗ, lần sau không hiện lại
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': giới thiệu tính năng mới', async () => {
     const p = await mo('Giới thiệu', Object.assign({ gioiThieu: 1 }, kho), true), chup = async s => { if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'gt-' + s + '-' + kho.viewport.width + '.png') }); };
