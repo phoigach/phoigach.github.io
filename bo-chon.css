@@ -266,6 +266,7 @@
 @media(max-width:620px){.x-tren{right:max(14px,env(safe-area-inset-right));flex-wrap:wrap;gap:8px}.x-link{min-height:40px;padding:0 13px;font-size:13px}#x360.chi-xem .x-tab{flex-wrap:wrap}#x360.chi-xem .x-vung{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}#x360.chi-xem .x-vung button{width:100%;min-width:0}.x-mo-app{margin:2px auto 0}}
 .x-tin{position:absolute;left:50%;top:74px;transform:translateX(-50%);margin:0;max-width:calc(100% - 28px);width:max-content;text-align:center;font-size:14px;line-height:1.4;background:rgba(15,16,18,.8);padding:8px 16px;border-radius:16px;pointer-events:none}
 .x-tin[hidden]{display:none}
+.x-lai{pointer-events:auto;margin-left:8px;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:#d9b678;color:#17181b;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
 .x-duoi{flex:none;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#17181b}
 .x-tab{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
 .x-tab [data-v]{display:flex;align-items:center;gap:9px;min-height:48px;min-width:0;padding:5px 14px 5px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.2);color:#e8e4dc;font-size:13px;font-weight:600;text-align:left}
