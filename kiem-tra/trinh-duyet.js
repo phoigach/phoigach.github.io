@@ -116,6 +116,12 @@ const GOC = path.resolve(__dirname, '..');
     can(co, 'không tạo được link kèm ảnh'); await p.context().close();
   });
   // Nhạc trong link gửi khách (24/12/2026): im tới khi khách chạm, chạm thì phát thật, tắt được và máy nhớ; trong app không có nhạc
+  await viec('Link sân vườn: khách vào được nhà rồi quay ra', async () => {
+    const p = await mo('Link sân vườn', dt, false), san = ma => p.waitForFunction(m => { const d = window.Xem360 && Xem360.dang(); return d && d.x && d.x.san && d.x.P.ma.startsWith(m); }, ma);
+    await p.goto(may.url + 'xem/m16-sangam.html#m16.sangam.3060DATANLA002_thang_1_cung.1020ROCK014_thang_1_cung.goc!san~3060DATANLA002!cot~1020ROCK014'); await san('m16');
+    await p.locator('.x-vao', { hasText: 'Đi vào nhà' }).click(); await san('khach'); can(await p.locator('.x-mo-app').count() === 1, 'mất nút mở app'); await p.locator('.x-ra-o').click(); await san('m16');
+    await p.locator('.x-diem').click(); await san('m16-anh3'); await p.context().close();
+  });
   await viec('Link 360°: nhạc nhẹ', async () => {
     const p = await mo('Nhạc link', dt, false), kt = () => p.evaluate(() => ({ phat: document.querySelector('.x-nhac').getAttribute('aria-pressed'), nho: localStorage.getItem('pg_nhac'), n: document.querySelectorAll('.x-nhac').length }));
     await p.addInitScript(() => { const A = AudioContext, g = A.prototype.createGain; A.prototype.createGain = function () { const n = g.call(this), a = this.createAnalyser(); n.connect(a); window.doTo = () => { const m = new Float32Array(a.fftSize); a.getFloatTimeDomainData(m); return Math.max(...m.map(Math.abs)); }; return n; }; });
@@ -142,6 +148,8 @@ const GOC = path.resolve(__dirname, '..');
   // Thư viện (25/12/2026): mở ra ở mục Mới nhất, mọi mẫu của mọi mục có đủ ảnh nhỏ, ảnh lớn; bấm mẫu thì mở đúng chỗ
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': Thư viện đủ mẫu, đủ ảnh', async () => {
     const p = await mo('Thư viện', kho, true); await p.goto(may.url); await xong(p); const moTV = async m => { await p.evaluate(() => document.getElementById('xem-tv').click()); if (m) await p.evaluate(m => document.querySelector('#tv-phong [data-p=' + m + ']').click(), m); await p.waitForSelector('#tv-ds [data-ap]'); };
+    // Nhà vệ sinh trong Thư viện: hiện hình ở trang Phối gạch trước, không vào thẳng 360° (Yến 25/12/2026)
+    const trongTrang = async k => { await p.waitForFunction(k => PG.bv.phong === k && PG.bv.lop && PG.bv.lop[0], k); await xong(p); can(!(await p.$('#x360')), 'bấm mẫu ' + k + ' trong Thư viện mà vào thẳng 360°'); };
     await moTV(); const dau = await p.evaluate(() => [document.querySelector('#tv-phong [aria-selected=true]').dataset.p, document.querySelectorAll('#tv-ds .tv-the').length, PG.thuVien.nhat.length].join()); can(/^nhat,(\d+),\1$/.test(dau), 'mục Mới nhất không mở đầu tiên hoặc có mẫu không tìm thấy: ' + dau);
     if (process.env.CHUP) { await p.waitForTimeout(1200); await p.screenshot({ path: path.join(process.env.CHUP, 'tv-' + kho.viewport.width + '.png') }); }
     const thieu = await p.evaluate(async () => { const R = []; for (const n of PG.thuVien.muc) { const ds = PG.thuVien.mau(n); if (!ds.length) R.push('mục ' + n + ' trống'); for (const m of ds) for (const u of [m.nho, m.lon]) if (!(await fetch(u, { method: 'HEAD' })).ok) R.push(u); for (const m of ds) if (m.gach.some(x => !DS_GACH.some(g => g.ma.indexOf(x[1]) === 0))) R.push(n + '/' + m.k + ' ghi mã gạch không có'); } return R; }); can(!thieu.length, 'thiếu: ' + thieu.join(', '));
@@ -150,11 +158,11 @@ const GOC = path.resolve(__dirname, '..');
     await p.evaluate(() => document.querySelector('#d-cach .dong').click());
     await moTV('mt'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=m12]').click()); await p.waitForSelector('#mt-ds [data-c=m12][aria-pressed=true]'); await p.evaluate(() => MatTienMan.dong());
     await moTV('duan'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=nhago]').click()); await p.waitForSelector('#d-da[open] #da-mau [data-p=nhago][aria-pressed=true]'); await p.evaluate(() => document.getElementById('d-da').close());
-    await moTV('wc'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=wc]').click()); await p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san);
+    await moTV('wc'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=wc]').click()); await trongTrang('wc'); await p.evaluate(() => document.getElementById('nut-360').click()); await p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san);
     can(await p.evaluate(() => /WC nhỏ/.test(document.querySelector('#x360 b').innerText)), 'bấm WC nhỏ nhưng mở phòng khác');
-    await p.evaluate(() => Xem360.dang().dong()); await moTV('wc'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=vs]').click()); await p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san);
+    await p.evaluate(() => Xem360.dang().dong()); await moTV('wc'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=vs]').click()); await trongTrang('vs'); await p.evaluate(() => document.getElementById('nut-360').click()); await p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san);
     const vs = await p.evaluate(() => [document.querySelector('#x360 b').innerText, PG.BO.tam.nen.g.ma, PG.BO.tam.duoi.g.ma, PG.BO.tam.dai.g.ma].join()); can(/^Nhà vệ sinh tủ gỗ[^,]*,3060NOBLE005-H\+,3060NOBLE003-H\+,3060NOBLE005-H\+$/.test(vs), 'nhà vệ sinh tủ gỗ mở sai phòng hoặc sai gạch: ' + vs);
-    await p.evaluate(() => Xem360.dang().dong()); await moTV('wc'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=wc]').click()); await p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san);
+    await p.evaluate(() => Xem360.dang().dong()); await moTV('wc'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=wc]').click()); await trongTrang('wc'); await p.evaluate(() => document.getElementById('nut-360').click()); await p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san);
     if (kho === mt) { const [r] = await Promise.all([p.waitForRequest(/workers\.dev\/up/, { timeout: 60000 }), p.evaluate(() => document.querySelector('.x-link').click())]), k = JSON.parse(r.postData()); can(/^wc\.sangam\./.test(k.h) && k.p === 'tam', 'link gửi từ WC nhỏ không mở WC nhỏ: ' + k.h); }
     await p.context().close();
   });
@@ -172,6 +180,15 @@ const GOC = path.resolve(__dirname, '..');
     await p.click('#mt-ds [data-c=m01]'); await p.waitForTimeout(300); can(!(await p.$('#mt-vung [data-v=ngoi]')), 'nhà không có mái ngói vẫn hiện ô ngói');
     await p.context().close();
   });
+  // Mạng đứng hoặc hỏng giữa chừng: màn 360° hiện ảnh phòng, báo rõ, bấm "Thử lại" là mở được (Yến 25/12/2026 gặp màn đen chờ mãi)
+  for (const [ten, kieu] of [['đứng', 'treo'], ['mất', 'hong']]) await viec('Máy tính: 360° khi mạng ' + ten + ' thì có nút Thử lại', async () => {
+    const p = await mo('Mạng ' + ten, mt, true); let chan = true; await p.context().route(/phong-360\/vs-tugo360-|anh-gach\/(?!nho).*3060NOBLE005/, q => !chan || kieu === 'treo' && /[?&]l=/.test(q.request().url()) ? q.fallback() : kieu === 'treo' ? undefined : q.abort());
+    await p.goto(may.url); await xong(p); await p.evaluate(() => document.querySelector('#phong [data-wc=vs]').click()); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('nut-360').click());
+    await p.waitForSelector('#x360 .x-lai', { state: 'visible', timeout: 25000 }); can(await p.evaluate(() => /mau-vs-nho/.test(document.querySelector('#x360 .x-hinh').style.background) && !Xem360.dang().x.san), 'chờ mạng mà không hiện ảnh phòng');
+    if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'thu-lai-' + kieu + '.png') });
+    if (kieu === 'hong') chan = false; await p.click('#x360 .x-lai'); await p.waitForFunction(() => Xem360.dang().x.san); await p.waitForTimeout(700); can(await p.evaluate(() => !document.querySelector('#x360 .x-lai') && document.querySelector('#x360 canvas').style.opacity === '1'), 'mở được phòng mà nút Thử lại hoặc ảnh chờ còn nằm đó');
+    await p.context().close();
+  });
   // Nhà vệ sinh gỗ trên thanh chọn phòng; phòng tắm có thêm nhà vệ sinh gỗ và nhỏ ở Phong cách (Yến 25/12/2026)
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': nhà vệ sinh gỗ ở thanh chọn phòng và Phong cách', async () => {
     const p = await mo('Nhà vệ sinh gỗ', kho, true); await p.goto(may.url); await xong(p);
@@ -180,13 +197,17 @@ const GOC = path.resolve(__dirname, '..');
     if (kho === mt) for (const [w, ls] of [[1100, 0], [1200, 0], [1300, 0], [1366, 0], [1366, .6], [1440, 0], [1440, .6], [1536, 0]]) { /* ls: giả lập máy có phông chữ rộng hơn */ await p.setViewportSize({ width: w, height: 768 }); await p.evaluate(x => { document.querySelectorAll('#phong button').forEach(b => { b.style.letterSpacing = x + 'px'; }); }, ls); const k = await p.evaluate(() => { const o = document.querySelector('#b3').getBoundingClientRect(), n = [...document.querySelectorAll('#phong button')].map(x => x.getBoundingClientRect()).filter(x => x.width); return [n[0].left - o.left, o.right - n[n.length - 1].right, Math.max(...n.map(x => x.top)) - Math.min(...n.map(x => x.top))].map(Math.round); }); can(k[0] >= 0 && k[1] >= 0 && k[2] === 0, 'thanh chọn phòng tràn ở màn rộng ' + w + ': ' + k); if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'thanh-' + w + '-' + ls + '.png'), clip: { x: 0, y: 0, width: w, height: 120 } }); } if (kho === mt) { await p.setViewportSize(kho.viewport); await p.evaluate(() => { document.querySelectorAll('#phong button').forEach(b => { b.style.letterSpacing = ''; }); }); }
     can(!(await p.$('#ds-cach [data-wc]')), 'phòng khách mà Phong cách lại có nhà vệ sinh');
     if (process.env.CHUP) { if (kho === dt) await p.click('#buoc-dt [data-b="3"]'); await p.waitForTimeout(800); await p.screenshot({ path: path.join(process.env.CHUP, 'wc-thanh-' + kho.viewport.width + '.png') }); }
-    await bam('#phong [data-wc=vs]'); await mo360('Nhà vệ sinh tủ gỗ'); can(await ma() === '3060NOBLE005-H+,3060NOBLE003-H+', 'sai bộ gạch mẫu: ' + await ma()); await dong();
+    // Bấm vào là hiện hình ngay trong trang Phối gạch, không nhảy sang 360°; nút 360° mở đúng mẫu đang xem (Yến 25/12/2026)
+    const hien = async (k, ten) => { await p.waitForTimeout(300); await xong(p); const o = await p.evaluate(() => { const c = document.querySelector('#cv'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let t = 0, s = 0, n = 0; for (let i = 0; i < d.length; i += 404) { t += d[i]; s += d[i] * d[i]; n++; } return { phong: PG.bv.phong, lop: !!(PG.bv.lop && PG.bv.lop[0] && PG.bv.lop[1] && PG.bv.lop[2]), lechMau: Math.sqrt(s / n - (t / n) ** 2), mo: !!document.querySelector('#x360'), thanh: [...document.querySelectorAll('#phong [aria-selected=true]')].map(x => x.dataset.wc || x.dataset.p).join(), the: [...document.querySelectorAll('#ds-cach [aria-pressed=true]')].map(x => x.dataset.wc || x.dataset.st).join() }; }); can(o.phong === k && o.lop && o.lechMau > 8 && !o.mo, ten + ' chưa hiện hình trong trang Phối gạch: ' + JSON.stringify(o)); can(o.thanh === (k === 'tam' ? 'tam' : 'vs') && (k === 'tam' || o.the === k), ten + ' sáng sai mục: ' + JSON.stringify(o)); };
+    await bam('#phong [data-wc=vs]'); await hien('vs', 'Nhà vệ sinh gỗ'); can(await ma() === '3060NOBLE005-H+,3060NOBLE003-H+', 'sai bộ gạch mẫu: ' + await ma());
     can(await p.evaluate(() => [...document.querySelectorAll('#ds-cach [data-wc]')].map(x => x.dataset.wc).join()) === 'vs,wc', 'Phong cách của phòng tắm thiếu nhà vệ sinh gỗ hoặc nhỏ');
     if (process.env.CHUP) { await p.click(kho === dt ? '#buoc-dt [data-b="2"]' : 'text="Phong cách"'); await p.waitForTimeout(1200); await p.screenshot({ path: path.join(process.env.CHUP, 'wc-cach-' + kho.viewport.width + '.png') }); }
-    await bam('#ds-cach [data-wc=wc]'); await mo360('WC nhỏ'); await dong(); await bam('#ds-cach [data-wc=vs]'); await mo360('Nhà vệ sinh tủ gỗ'); await dong();
+    await bam('#nut-360'); await mo360('Nhà vệ sinh tủ gỗ'); await dong(); await bam('#ds-cach [data-wc=wc]'); await hien('wc', 'Nhà vệ sinh nhỏ'); await bam('#nut-360'); await mo360('WC nhỏ'); await dong();
+    await p.reload(); await xong(p); await hien('wc', 'Nhà vệ sinh nhỏ sau khi mở lại app'); await bam('#phong [data-p=tam]'); await hien('tam', 'Phòng tắm');
     // Đang phối dở phòng tắm: vào nhà vệ sinh gỗ từ thanh chọn phòng thì giữ nguyên gạch
-    await bam('#ds-cach [data-st=luxury]'); await p.waitForTimeout(300); await xong(p); await p.evaluate(() => { localStorage.setItem('pg_ghim', JSON.stringify({ nen: '3060DATANLA002' })); }); await p.reload(); await xong(p); await bam('#phong [data-p=bep]'); await p.waitForTimeout(300); await xong(p); await bam('#phong [data-p=tam]'); await p.waitForTimeout(300); await xong(p);
-    const truoc = await ma(); can(truoc.startsWith('3060DATANLA002'), 'phòng tắm không giữ gạch nền đã chọn: ' + truoc); await bam('#phong [data-wc=vs]'); await mo360('Nhà vệ sinh tủ gỗ'); can(await ma() === truoc, 'mất gạch đang phối: ' + truoc + ' thành ' + await ma());
+    await bam('#ds-cach [data-st=luxury]'); await hien('tam', 'Phòng tắm luxury'); await p.evaluate(() => { localStorage.setItem('pg_ghim', JSON.stringify({ nen: '3060DATANLA002' })); }); await p.reload(); await xong(p); await bam('#phong [data-p=bep]'); await p.waitForTimeout(300); await xong(p); await bam('#phong [data-p=tam]'); await p.waitForTimeout(300); await xong(p);
+    const truoc = await ma(); can(truoc.startsWith('3060DATANLA002'), 'phòng tắm không giữ gạch nền đã chọn: ' + truoc); await bam('#phong [data-wc=vs]'); await hien('vs', 'Nhà vệ sinh gỗ'); can(await ma() === truoc, 'mất gạch đang phối: ' + truoc + ' thành ' + await ma());
+    await bam('#nut-lai'); await hien('vs', 'Nhà vệ sinh gỗ sau khi Đặt lại'); can(await ma() === '3060NOBLE005-H+,3060NOBLE003-H+', 'Đặt lại không về bộ gạch mẫu: ' + await ma());
     await p.context().close();
   });
   // Giới thiệu tính năng mới (25/12/2026): hiện một lần cho mỗi tài khoản, đi hết các mục, dùng thử dẫn tới đúng chỗ, lần sau không hiện lại

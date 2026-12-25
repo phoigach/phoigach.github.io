@@ -7,15 +7,19 @@
 // Điện thoại: mặt lát và số mẫu lấy mẫu nhỏ hơn để vẽ nhanh
 var NHE = (self.matchMedia && matchMedia('(pointer: coarse)').matches) || (self.innerWidth || 1200) < 1000;
 var KT_MAT = NHE ? 1024 : 2048, MAU_TOI_DA = NHE ? 4 : 8;
-var khoAnh = {};
+var khoAnh = {}, dangCho = {}, lanTai = 0;
 function taiAnh(url) {
   if (!khoAnh[url]) khoAnh[url] = new Promise(function (ok) {
-    var i = new Image(); i.crossOrigin = 'anonymous';
-    i.onload = function () { ok(i); };
-    i.onerror = function () { delete khoAnh[url]; ok(null); };
+    var i = new Image(); i.crossOrigin = 'anonymous'; dangCho[url] = ok;
+    i.onload = function () { delete dangCho[url]; ok(i); };
+    i.onerror = function () { delete dangCho[url]; delete khoAnh[url]; ok(null); };
     i.src = url;
   });
   return khoAnh[url];
+}
+// Mạng đứng giữa chừng: xin lại những ảnh còn chờ (thêm ?l= để trình duyệt không nối vào lượt đang đứng), lượt nào về trước thì dùng
+function taiLai() {
+  lanTai++; Object.keys(dangCho).forEach(function (url) { var ok = dangCho[url], i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { delete dangCho[url]; ok(i); }; i.src = url + (url.indexOf('?') < 0 ? '?l=' : '&l=') + lanTai; });
 }
 function taiGach(g) { return Promise.all(g.anh.map(taiAnh)).then(function (a) { return a.filter(Boolean); }); }
 // Ảnh nét (anh-gach-hd/, cùng tên tệp) chỉ tải khi xem 360° cần soi kỹ. g.hd: mỗi ký tự ứng với một face, 1 là có ảnh nét; face nào chưa có thì dùng ảnh thường
@@ -102,6 +106,18 @@ function lat(c, s, o, g, anh, opt, tuDay, ronMin) {
 /* ================= 2. CÁC PHÒNG ================= */
 // vung(): trả về danh sách ô lát trên từng mặt. Mặt: san (x, z), sau (tường trong), trai, phai.
 // lech = hạ khung hình xuống mà không cúi máy, nhờ vậy cạnh tường luôn thẳng đứng
+function huongNhin(c, y) { return [c[0] + Math.sin(y), c[1], c[2] - Math.cos(y)]; }
+// Nền và ba mặt tường của phòng tắm, nhà vệ sinh: tường dưới, viền, tường trên (mm)
+function oTam(B, W, H, D) {
+  var r = [{ v: 'nen', m: 'san', x: 0, y: 0, w: W, h: D }], day = 1200, cv = B.vien ? (B.vien.ngang ? B.vien.g.rong : B.vien.g.dai) : 0;
+  if (B.duoi && B.duoi.g) { var hg = B.duoi.ngang ? B.duoi.g.rong : B.duoi.g.dai; day = Math.max(1, Math.round(1200 / hg)) * hg; }
+  [['sau', W], ['trai', D], ['phai', D]].forEach(function (t) {
+    r.push({ v: 'duoi', m: t[0], x: 0, y: H - day, w: t[1], h: day });
+    if (cv) r.push({ v: 'vien', m: t[0], x: 0, y: H - day - cv, w: t[1], h: cv });
+    r.push({ v: 'tren', m: t[0], x: 0, y: 0, w: t[1], h: H - day - cv });
+  });
+  return r;
+}
 var PHONG = {
   khach: {
     ten: 'Phòng khách', R: [5.6, 2.8, 5.6], cam: [2.8, 1.35, 5.4], nhin: [2.8, 1.35, 0], goc: 74, lech: 0.16, tuong: [0.93, 0.925, 0.91],
@@ -118,23 +134,26 @@ var PHONG = {
   tam: {
     ten: 'Phòng tắm', R: [2.8, 2.6, 3.2], cam: [1.4, 1.35, 3.1], nhin: [1.4, 1.35, 0], goc: 80, lech: 0.12, tuong: [0.95, 0.95, 0.94],
     o: function (B) {
-      var r = [{ v: 'nen', m: 'san', x: 0, y: 0, w: 2800, h: 3200 }], H = 2600;
-      var day = 1200, cv = B.vien ? (B.vien.ngang ? B.vien.g.rong : B.vien.g.dai) : 0;
-      if (B.duoi && B.duoi.g) { var hg = B.duoi.ngang ? B.duoi.g.rong : B.duoi.g.dai; day = Math.max(1, Math.round(1200 / hg)) * hg; }
-      [['sau', 2800], ['trai', 3200], ['phai', 3200]].forEach(function (t) {
-        r.push({ v: 'duoi', m: t[0], x: 0, y: H - day, w: t[1], h: day });
-        if (cv) r.push({ v: 'vien', m: t[0], x: 0, y: H - day - cv, w: t[1], h: cv });
-        r.push({ v: 'tren', m: t[0], x: 0, y: 0, w: t[1], h: H - day - cv });
-      });
-      if (B.nhan) { r.push({ v: 'nhan', m: 'sau', x: 1850, y: 0, w: 950, h: H }); r.push({ v: 'nhan', m: 'phai', x: 0, y: 0, w: 1200, h: H }); }
-      else { r.push({ v: 'nhan', m: 'sau', x: 1850, y: 0, w: 950, h: H, an: 1 }); r.push({ v: 'nhan', m: 'phai', x: 0, y: 0, w: 1200, h: H, an: 1 }); }
+      var r = oTam(B, 2800, 2600, 3200), an = B.nhan ? 0 : 1;
+      r.push({ v: 'nhan', m: 'sau', x: 1850, y: 0, w: 950, h: 2600, an: an }, { v: 'nhan', m: 'phai', x: 0, y: 0, w: 1200, h: 2600, an: an });
       return r;
     }
+  },
+  // Hai mẫu nhà vệ sinh, dùng chung gạch với phòng tắm. Ảnh cắt từ ảnh 360° (ma-lam-anh/nha-ve-sinh/goc.py), máy quay đứng đúng chỗ xem 360°.
+  // vach: tường không nằm trên vỏ hộp phòng [trục, vị trí, từ, đến]; guong: mặt gương trên tường trái [x, z từ, đến, y từ, đến], gạch trong gương là đúng mã đang chọn (cùng số với xem-360.js)
+  vs: {
+    ten: 'Nhà vệ sinh gỗ', R: [1.84, 2.6, 2.95], cam: [1.17, 1.28, 2.6], nhin: huongNhin([1.17, 1.28, 2.6], -0.36), goc: 88, lech: 0.12, tuong: [0.95, 0.95, 0.94],
+    vach: [[2, 0.8, 0, 0.24], [0, 0.24, 0, 0.8]], guong: [0.15, 0.815, 2.935, 1.385, 2.27], o: function (B) { return oTam(B, 1840, 2600, 2950); }
+  },
+  wc: {
+    ten: 'Nhà vệ sinh nhỏ', R: [1.4, 2.6, 2.2], cam: [0.7, 1.45, 1.15], nhin: huongNhin([0.7, 1.45, 1.15], 0), goc: 112, lech: 0.5, tuong: [0.95, 0.95, 0.94],
+    o: function (B) { return oTam(B, 1400, 2600, 2200); }
   }
 };
 // Dải viền: phủ dải gạch đậm lên tường chính của từng phòng (dai-vien.js)
-var VUNG_DAI = { khach: ['nhan'], ngu: ['nhan'], bep: ['duoi'], tam: ['duoi', 'tren'] };
+var VUNG_DAI = { khach: ['nhan'], ngu: ['nhan'], bep: ['duoi'], tam: ['duoi', 'tren'], vs: ['duoi', 'tren'], wc: ['duoi', 'tren'] };
 Object.keys(PHONG).forEach(function (p) { var o0 = PHONG[p].o; PHONG[p].o = function (B, cach) { var r = o0(B, cach); return B && B.dai && window.DaiVien ? DaiVien.phu2d(r, B, PHONG[p].R[1] * 1000, VUNG_DAI[p]) : r; }; });
+var TUONG_DUOI = { tam: 1, bep: 1, vs: 1, wc: 1 }; // phòng ốp tường theo hai phần dưới, trên
 var MAT = ['san', 'sau', 'trai', 'phai'];
 function coMat(P, m) { var R = P.R; return m === 'san' ? [R[0], R[2]] : m === 'sau' ? [R[0], R[1]] : [R[2], R[1]]; }
 
@@ -264,8 +283,9 @@ BoVe.prototype.ve = function (W, H, dan) {
   if (this.px && !this.px.can) this.px.can = canMau(this.px[0], this.px[1], this.px[2], W, H, mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), this.phong === 'khach' && this.cach === 'sangam' ? [1.6, 4] : null);
   var px = this.px, CAN = px && px.can, S = px && px[0], Ph = px && px[1], D = px && px[2], im = x.createImageData(W, H), out = im.data;
   var q = mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), r = q.r, u = q.u, f = q.f, F = q.F, c = q.c, R = q.R, M = MAT.map(function (m) { return this.mat[m]; }, this);
-  var B = this.B || {}, b0 = doMen(B.nen), b1 = doMen(this.phong === 'tam' || this.phong === 'bep' ? B.tren || B.duoi : B.nhan), laySoi = function (b) { if (!px || !b) return null; var k = 's' + b; return px[k] || (px[k] = hinhSoi(L[1], W, H, b)); }, So0 = laySoi(b0), So1 = laySoi(b1);
-  var st = 2 / W, ax = [r[0] * st, r[1] * st, r[2] * st], ay = [-u[0] * st, -u[1] * st, -u[2] * st];
+  var B = this.B || {}, b0 = doMen(B.nen), b1 = doMen(TUONG_DUOI[this.phong] ? B.tren || B.duoi : B.nhan), laySoi = function (b) { if (!px || !b) return null; var k = 's' + b; return px[k] || (px[k] = hinhSoi(L[1], W, H, b)); }, So0 = laySoi(b0), So1 = laySoi(b1);
+  var GU = PHONG[this.phong].guong, VA = PHONG[this.phong].vach, c0 = c, cG = GU && [2 * GU[0] - c[0], c[1], c[2]];
+  var st = 2 / W, ax = [r[0] * st, r[1] * st, r[2] * st], ay = [-u[0] * st, -u[1] * st, -u[2] * st], ax0 = ax[0], ay0 = ay[0];
   // trục ngang, trục dọc của từng mặt lát: [chiều u, chiều v, trục vuông góc]
   var TR = [[0, 2, 1], [0, 1, 2], [2, 1, 0], [2, 1, 0]];
   var dong = function (j0, j1) { for (var j = j0, o = j0 * W * 4; j < j1; j++) for (var i = 0; i < W; i++, o += 4) {
@@ -274,8 +294,11 @@ BoVe.prototype.ve = function (W, H, dan) {
       var a = (i + 0.5) * st - 1, b = (H / 2 - j - 0.5) * st - q.le;
       var dx = r[0] * a + u[0] * b + f[0] * F, dy = r[1] * a + u[1] * b + f[1] * F, dz = r[2] * a + u[2] * b + f[2] * F;
       dx = dx || 1e-9; dy = dy || 1e-9; dz = dz || -1e-9; // tia nhìn song song với tường, sàn thì tránh chia cho 0
+      // tia gặp gương: coi như nhìn từ chỗ đứng đối xứng qua gương
+      var tG = 0; if (GU) { c = c0; ax[0] = ax0; ay[0] = ay0; if (dx < 0) { var g0 = (GU[0] - c[0]) / dx, gz = c[2] + dz * g0, gy = c[1] + dy * g0; if (gz > GU[1] && gz < GU[2] && gy > GU[3] && gy < GU[4]) { tG = g0; c = cG; dx = -dx; ax[0] = -ax0; ay[0] = -ay0; } } }
       var tx = dx > 0 ? (R[0] - c[0]) / dx : -c[0] / dx, ty = dy > 0 ? (R[1] - c[1]) / dy : -c[1] / dy, tz = dz > 0 ? (R[2] - c[2]) / dz : -c[2] / dz, t, id;
       if (tx < ty && tx < tz) { t = tx; id = dx > 0 ? 3 : 2; } else if (ty < tz) { t = ty; id = dy > 0 ? 4 : 0; } else { t = tz; id = dz > 0 ? 5 : 1; }
+      if (VA) for (var iv = 0; iv < VA.length; iv++) { var z0 = VA[iv], tr2 = z0[0], qv = (z0[1] - c[tr2]) / (tr2 ? dz : dx), av = tr2 ? c[0] + dx * qv : c[2] + dz * qv; if (qv > tG && qv < t && av >= z0[2] && av <= z0[3]) { t = qv; id = tr2 ? 1 : dx > 0 ? 3 : 2; } }
       if (id < 4) {
         var T = TR[id], d = [dx, dy, dz], n = T[2], mm = M[id], m0 = mm[0], su = m0.w / R[T[0]], sv = m0.h / R[T[1]];
         var U = (c[T[0]] + d[T[0]] * t) * su, V = (c[T[1]] + d[T[1]] * t) * sv; if (id === 2) { U = m0.w - U; su = -su; } if (id) { V = m0.h - V; sv = -sv; }
@@ -326,5 +349,5 @@ BoVe.prototype.cham = function (x, y) {
   return kq;
 };
 
-window.VePhong = { NHE: NHE, BoVe: BoVe, GOC: GOC, mayQuay: mayQuay, PHONG: PHONG, lat: lat, taiGach: taiGach, taiNet: taiNet, taiTruoc: taiTruoc };
+window.VePhong = { NHE: NHE, BoVe: BoVe, GOC: GOC, mayQuay: mayQuay, PHONG: PHONG, lat: lat, taiGach: taiGach, taiNet: taiNet, taiTruoc: taiTruoc, taiLai: taiLai };
 })();
