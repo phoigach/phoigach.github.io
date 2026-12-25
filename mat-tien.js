@@ -42,15 +42,17 @@ function mauRon(g) { return 'rgb(' + (g.rgb || [200, 200, 200]).map(function (v)
 
 // Lát gạch g lên ngữ cảnh c (đơn vị mm, đã scale), phủ hình chữ nhật [x0,y0,x1,y1]. ngang: viên chữ nhật nằm ngang.
 // lech: true = hàng lẻ dịch nửa viên; số f = hàng thứ i dịch i×f viên (so le bậc thang)
-function lat(c, g, anh, x0, y0, x1, y1, ngang, ron, lech) {
+// chi(i, j): chỉ vẽ những viên này, kèm ron quanh viên (gạch đậm nằm trên cùng lưới với gạch nhạt)
+function lat(c, g, anh, x0, y0, x1, y1, ngang, ron, lech, chi) {
   var a = Math.max(g.rong, g.dai), b = Math.min(g.rong, g.dai), w = ngang ? a : b, h = ngang ? b : a;
   ron = ron == null ? 2 : ron;
-  c.fillStyle = mauRon(g); c.fillRect(x0, y0, x1 - x0, y1 - y0);
-  if (!anh.length) return;
+  c.fillStyle = mauRon(g); if (!chi) c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  if (!anh.length && !chi) return;
   var i0 = Math.floor(y0 / h) - 1, i1 = Math.ceil(y1 / h) + 1;
   for (var i = i0; i < i1; i++) {
     var dx = typeof lech === 'number' ? i * lech * w : lech && (i & 1) ? w / 2 : 0, j0 = Math.floor((x0 - dx) / w) - 1, j1 = Math.ceil((x1 - dx) / w) + 1;
     for (var j = j0; j < j1; j++) {
+      if (chi) { if (!chi(i, j)) continue; c.fillRect(j * w + dx, i * h, w, h); if (!anh.length) continue; }
       var im = anh[Math.floor(bam(i, j) * anh.length) % anh.length], x = j * w + dx, y = i * h;
       var xoay = (im.width > im.height) !== (w > h) && Math.abs(w - h) > 1;
       c.save(); c.beginPath(); c.rect(x + ron / 2, y + ron / 2, w - ron, h - ron); c.clip();
@@ -140,7 +142,7 @@ function veMat(m, chon, anhVung, kieu) {
   var u0 = Math.max(pv[0], -20000), v0 = Math.max(pv[1], -20000), u1 = Math.min(pv[2], 40000), v1 = Math.min(pv[3], 40000);
   var dai = Math.max(u1 - u0, v1 - v0), tl = Math.min(0.5, 3600 / dai); // px trên mm của tấm lát tạm
   var tw = Math.max(2, Math.ceil((u1 - u0) * tl)), th = Math.max(2, Math.ceil((v1 - v0) * tl));
-  var t = document.createElement('canvas'); t.width = tw; t.height = th; var x = t.getContext('2d');
+  var t = document.createElement('canvas'); t.width = tw; t.height = th; var x = t.getContext('2d', { willReadFrequently: true });
   x.scale(tl, tl); x.translate(-u0, -v0);
   phuMat(x, m, chon, anhVung, kieuMat(m, kieu), u0, v0, u1, v1);
   return { d: x.getImageData(0, 0, tw, th).data, tw: tw, th: th, u0: u0, v0: v0, tl: tl, hn: hn };
@@ -151,7 +153,11 @@ function phuMat(x, m, chon, anhVung, k, u0, v0, u1, v1) {
   var gv = chon[m.vung]; if (gv) lat(x, gv, anhVung[m.vung], u0, v0, u1, v1, ng, 2, lech);
   // gạch đậm: caro từng viên (ngang, caro của ảnh), so le bậc thang, hoặc caro sọc theo m.oCaro; cùng lưới viên với gạch chính
   var vd = hai(k) ? 'dam' : k === 'goc' ? m.caro : null, gc = vd && chon[vd];
-  if (gv && gc) {
+  // hai gạch cùng khổ thì vẽ thẳng từng viên đậm; cắt theo cả nghìn ô một lúc làm Chrome 161 đứng hình ở sân rộng
+  if (gv && gc && hai(k) && Math.max(gv.rong, gv.dai) === Math.max(gc.rong, gc.dai) && Math.min(gv.rong, gv.dai) === Math.min(gc.rong, gc.dai)) {
+    x.save(); x.beginPath(); x.rect(u0, v0, u1 - u0, v1 - v0); x.clip();
+    lat(x, gc, anhVung[vd], u0, v0, u1, v1, ng, 2, lech, function (i, j) { return k === 'sole' ? j & 1 : (i + j) & 1; }); x.restore();
+  } else if (gv && gc) {
     x.save(); x.beginPath(); oDam(m, k, gv, u0, v0, u1, v1).forEach(function (o) { x.rect(o[0], o[1], o[2], o[3]); });
     x.clip(); lat(x, gc, anhVung[vd], u0, v0, u1, v1, ng, 2, lech); x.restore();
   }
