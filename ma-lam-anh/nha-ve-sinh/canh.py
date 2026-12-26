@@ -91,8 +91,7 @@ def xoay(ho,tam_,m,n=64,ten='xoay'):  # khối tròn xoay, ho = [(bán kính, ca
 tam(1,0,(0,W),(0,D)); tam(2,0,(0,W),(0,H),lo=[(*CS,*CSY)]); tam(0,W,(0,D),(0,H)); tam(0,0,(ZP,D),(0,H))
 CUA=(.80,1.62,2.12); tam(2,D,(0,W),(0,H),lo=[(CUA[0]-.0,CUA[1],-.01,CUA[2])]); tam(2,ZP,(0,XP),(0,H)); tam(0,XP,(0,ZP),(0,H),lo=[(*HK[0],*HK[1])])
 tam(1,H,(0,W),(0,D),'son')
-# chân tường trắng
-for x,z in (((0,XP+.011),(ZP,ZP+.011)),((XP,XP+.011),(0,ZP)),((XP,W),(0,.011)),((W-.011,W),(0,D)),((0,CUA[0]-.06),(D-.011,D))): hop(x,(0,.075),z,'chan',.003)
+# tường ốp gạch xuống sát nền (27/12/2026: bỏ nẹp chân tường trắng, trông xám và không phải gạch)
 # hộc âm trong trụ
 hz,hy=HK; hop((.06,.075),hy,hz,'ke',0); hop((.06,XP+.004),(hy[0]-.012,hy[0]-.0003),(hz[0]-.012,hz[1]+.012),'ke'); hop((.06,XP+.004),(hy[1]+.0003,hy[1]+.012),(hz[0]-.012,hz[1]+.012),'ke'); hop((.06,XP+.004),hy,(hz[0]-.012,hz[0]),'ke'); hop((.06,XP+.004),hy,(hz[1],hz[1]+.012),'ke')
 for y in (1.36,1.68): hop((.07,XP-.004),(y,y+.012),hz,'ke')

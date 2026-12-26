@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 214, ten: 'Nhà mái Thái dựng mới', chu: 'Sân rộng, mái ngói, chọn được gạch cổng, chân rào, tam cấp, tường, vỉa hè',
+    hinh: ['phong-cach-lon/mau-m16g.webp'], nut: 'Vào xem nhà', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m16"]' }, { bam: '#mt-360', loi: 'Bấm 360° để đứng ngắm xung quanh nha', chi: 1 }] },
   { ban: 213, ten: 'Sân tường vàng, giàn gỗ dựng mới', chu: 'Cả sân, giàn gỗ, cây và nhà dựng lại từ đầu, rõ từng lá, từng thanh gỗ. Chọn được gạch cho sân, lối đi, bậc, cột giàn, tường cuối lối và bồn cây.',
     hinh: ['phong-cach-lon/mau-m18b.webp'], nut: 'Vào xem nhà', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m18"]' }, { bam: '#mt-360', loi: 'Bấm 360° để đứng ngắm xung quanh nha', chi: 1 }] },
   { ban: 211, ten: 'Nhà mái ngói xanh dựng mới', chu: 'Nhìn thẳng chính diện, thấy rõ nhà và mái ngói. Chọn được gạch cho cả hàng cột rào, chân rào, tam cấp, chân trụ, tường và nền sân, đổi được màu ngói.',

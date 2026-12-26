@@ -216,19 +216,21 @@ hop((-PX - .53, PX + .53), (PY - .12, .003), (ZE - .072, ZE - .01), 'trang', 0) 
 
 # ---------- mái ngói: từng viên ngói sóng 30 x 34 cm (phần lộ), gối nhau ----------
 TAN = math.tan(math.radians(31)); OV = .75; EX, EY0, EY1 = NX + OV, -OV, NY + OV; B, L_ = .30, .345
+PHANG = os.environ.get('NGOI') == 'phang'   # ngói phẳng ALPHA: tấm phẳng, mép bo xuống, hàng so le nửa viên
 def song(u):  # mặt cắt một viên: sóng lớn + rãnh
+    if PHANG: u = max(0, min(1, u)); return .013 - .010 * max(0, 1 - min(u, 1 - u) / .03) ** 2
     u %= 1; return .036 * math.sin(math.pi * min(1, u / .62)) ** 1.15 if u < .62 else .007 * math.sin(math.pi * (u - .62) / .38) ** 2 * 1.4
 def maiNgoi(ten, goc, U, D, rong, dai, cat):
     """goc: điểm diềm mái, U dọc diềm, D dốc lên (đơn vị). rong=(u0,u1), dai = chiều dốc"""
     goc, U, D = Vector(goc), Vector(U).normalized(), Vector(D).normalized(); N = U.cross(D); r = random.Random(len(ten) + int(rong[1] * 100)); nu, V, Fa = 14, [], []
     for j in range(math.ceil(dai / L_)):
-        for i in range(math.floor(rong[0] / B), math.ceil(rong[1] / B)):
-            k = len(V); dz = r.gauss(0, .0012); du = r.gauss(0, .001); gx = r.gauss(0, .0015)
+        for i in range(math.floor(rong[0] / B) - PHANG, math.ceil(rong[1] / B)):
+            k = len(V); dz = r.gauss(0, .0012); du = r.gauss(0, .001) + (.5 * B * (j % 2) if PHANG else 0); gx = r.gauss(0, .0015)
             for e, (v, h) in enumerate(((-.012, -.006), (-.012, .014), (-.006, .022), (L_ * .5, .013), (L_ + .02, .002))):
-                for a in range(nu + 1): V.append(goc + U * ((i + a / nu) * B + du) + D * (j * L_ + v) + N * (song(a / nu) + h + dz + (a / nu - .5) * gx + .004 * (1 - a / nu)))
+                for a in range(nu + 1): t = a / nu if not PHANG else (0, .008, .02, .035, .1, .25, .4, .6, .75, .9, .965, .98, .992, .997, 1)[a]; V.append(goc + U * ((i + (t if not PHANG else .004 + .992 * t)) * B + du) + D * (j * L_ + v) + N * (song(t) + h + dz + (a / nu - .5) * gx + .004 * (1 - a / nu)))
             for e in range(4): Fa += [(k + e * (nu + 1) + a, k + e * (nu + 1) + a + 1, k + (e + 1) * (nu + 1) + a + 1, k + (e + 1) * (nu + 1) + a) for a in range(nu)]
     o = them(ten, [tuple(p) for p in V], Fa, 'ngoi', True)
-    for co, no in cat: phang(o, co, no)
+    for co, no in list(cat) + ([(goc + U * math.floor(rong[0] / B) * B, -U), (goc + U * math.ceil(rong[1] / B) * B, U)] if PHANG else []): phang(o, co, no)
     o.modifiers.new('s', 'EDGE_SPLIT').split_angle = .9
     q = o.modifiers.new('d', 'SOLIDIFY'); q.thickness = .006; q.offset = -1
 def upNoc(ten, a, b, r0=.115):  # ngói úp nóc / úp hông: các khum gối nhau

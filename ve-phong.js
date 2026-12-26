@@ -180,13 +180,14 @@ function thuNho(c, viec, xong) {
 }
 // Phòng theo phong cách (nội thất riêng): phong/<phòng>-<phong cách>-<góc>-<lớp>.webp. Chưa có thì dùng phòng gốc.
 // DOI_TEP: ảnh dựng lại thì đặt tên tệp mới, máy khách không bị dính ảnh cũ đã lưu
+var TEP_MOI = {}; // phòng gốc dựng lại, ảnh nét gấp đôi (2400 x 1800)
 var THIEU = {}, DOI_TEP = { 'khach-sangam': 'khach-sangam2', 'bep-sangam': 'bep-sangam2' };
 // DO_MOI: góc có cảnh ngoài cửa sổ mới, chỉ lớp đồ đạc đổi (tệp -do2), ánh sáng và phản chiếu dùng lại để khách khỏi tải thêm
 var DO_MOI = { 'bep-heritage-giua': 1, 'bep-heritage-trai': 1, 'bep-indochine-giua': 1, 'bep-indochine-trai': 1, 'bep-luxury-giua': 1, 'bep-luxury-trai': 1, 'bep-marblekim-giua': 1, 'bep-marblekim-trai': 1, 'bep-modern-giua': 1, 'bep-modern-trai': 1, 'bep-scandinavian-giua': 1, 'bep-scandinavian-trai': 1, 'bep-tancodien-giua': 1, 'bep-tancodien-trai': 1, 'khach-heritage-giua': 1, 'khach-heritage-phai': 1, 'khach-indochine-giua': 1, 'khach-indochine-phai': 1, 'khach-luxury-giua': 1, 'khach-luxury-phai': 1, 'khach-marblekim-giua': 1, 'khach-marblekim-phai': 1, 'khach-modern-giua': 1, 'khach-modern-phai': 1, 'khach-scandinavian-giua': 1, 'khach-scandinavian-phai': 1, 'khach-tancodien-giua': 1, 'khach-tancodien-phai': 1, 'ngu-heritage-giua': 1, 'ngu-heritage-phai': 1, 'ngu-indochine-giua': 1, 'ngu-indochine-phai': 1, 'ngu-luxury-giua': 1, 'ngu-luxury-phai': 1, 'ngu-marblekim-giua': 1, 'ngu-marblekim-phai': 1, 'ngu-modern-giua': 1, 'ngu-modern-phai': 1, 'ngu-sangam-giua': 1, 'ngu-sangam-phai': 1, 'ngu-scandinavian-giua': 1, 'ngu-scandinavian-phai': 1, 'ngu-tancodien-giua': 1, 'ngu-tancodien-phai': 1, 'tam-sangam-giua': 1, 'tam-sangam-phai': 1, 'tam-sangam-trai': 1 };
 function taiLop(ma, goc, cach) {
   var lop = function (ten) { return Promise.all(['sang', 'phan', 'do'].map(function (t) { var d = ten + '-' + TEN_GOC[goc]; return taiAnh('phong/' + d + '-' + t + (t === 'do' && DO_MOI[d] ? '2' : '') + '.webp'); })); };
-  var k = ma + '-' + cach + '-' + goc; if (!cach || THIEU[k]) return lop(ma);
-  return lop(DOI_TEP[ma + '-' + cach] || ma + '-' + cach).then(function (L) { if (L[0] && L[1] && L[2]) return L; THIEU[k] = 1; return lop(ma); });
+  var k = ma + '-' + cach + '-' + goc; if (!cach || THIEU[k]) return lop(TEP_MOI[ma] || ma);
+  return lop(DOI_TEP[ma + '-' + cach] || ma + '-' + cach).then(function (L) { if (L[0] && L[1] && L[2]) return L; THIEU[k] = 1; return lop(TEP_MOI[ma] || ma); });
 }
 // Tải sẵn (và giải nén sẵn) ảnh phòng, ảnh mặt gạch mà khách có thể bấm tới
 function taiTruoc(ma, goc, cach, ds) {

@@ -11,7 +11,7 @@ def duong_():   # vỉa hè lát gạch, bó vỉa, mặt đường, vỉa hè b
     for i in range(60): dat(R.choice(['xoai', 'sao']), -56 + i * 1.9, -19 + R.uniform(-3, 2), -.3, R.uniform(1.1, 1.6))
     for i in range(110): dat(R.choice(['bui', 'buiNhat', 'trang', 'giay', 'caoLa']), -52 + i * .95, -10.8 + R.uniform(-.3, .3), .1, R.uniform(.9, 1.5))
     for i in range(80): dat(R.choice(['bui', 'caoLa', 'buiNhat']), -52 + i * 1.3, -15.2 + R.uniform(-.6, .6), -.2, R.uniform(1.8, 2.8))
-def via(XL, XR): hop((XL - 2.5, XR + 2.5), (YV, YW + 1.5), (-.3, -.006), 'da', 0); app('via', 1, .0, XL - 2.5, XR + 2.5, YV, YW + .02); [hop(p, (YV, YW + 1.5), (-.3, -.002), 'da', 0) for p in ((-60, XL - 2.5), (XR + 2.5, 60))]
+def via(XL, XR): hop((XL - 2.5, XR + 2.5), (YV, YW + 1.5), (-.3, -.006), 'da', 0); app('via', 1, .003, XL - 2.5, XR + 2.5, YV, YW + .02); [hop(p, (YV, YW + 1.5), (-.3, -.002), 'da', 0) for p in ((-60, XL - 2.5), (XR + 2.5, 60))]
 def bao(x0, x1, z, m='son', y0=YW, sau=14): [hop(p, (y0, YW + sau), (-.1, z), m, .004) for p in ((x0, x0 + .2), (x1 - .2, x1))]; hop((x0, x1), (YW + sau, YW + sau + .2), (-.1, z), m, 0); hop((x0, x1), (y0 + 1.6, YW + sau), (z - .2, z), 'da', 0)
 def tran(x0, x1, y0, y1, z, m='goX', den_=3):   # trần hiên, z = mặt dưới
     if m == 'goX': n = max(1, round((y1 - y0) / .12)); [hop((x0, x1), (y0 + i * (y1 - y0) / n, y0 + (i + 1) * (y1 - y0) / n - .006), (z, z + .025), 'goX', .003) for i in range(n)]; hop((x0, x1), (y0, y1), (z + .025, z + .03), 'toi', 0)
@@ -29,8 +29,10 @@ def tret(x0, x1, z0, z1, D, vT, y, n=4, tm='son', yF=YW, nha=True, go_=False):  
         q = (D[0] + D[1]) / 2; cua(D[0], q - .92, lo[2], lo[3], y, 1, 0, False); cua(q + .92, D[1], lo[2], lo[3], y, 1, 0, False)
         for s in (-1, 1): hop(sorted((q + s * .92, q + s * .006)), (y + .02, y + .08), (z0 + .02, lo[3] - .01), 'goZ', .006); hop((q + s * .10 - .018, q + s * .10 + .018), (y - .05, y - .02), (z0 + .55, z0 + 1.95), 'den', .008); [hop((q + s * .10 - .012, q + s * .10 + .012), (y - .03, y + .03), (z0 + z, z0 + z + .03), 'den', 0) for z in (.65, 1.80)]; [hop(sorted((q + s * (.92 - i * .152), q + s * (.92 - i * .152 - .145))), (y + .008, y + .024), (z0 + .04, lo[3] - .03), 'goZ', .004) for i in range(6)]
 def nan(x0, x1, y0, y1, z0, z1, n, m='lam', doc=True, day=.05): [hop((x - day / 2, x + day / 2), (y0, y1), (z0, z1), m, .004) for x in np.linspace(x0, x1, n)] if doc else [hop((x0, x1), (y0, y1), (z - day / 2, z + day / 2), m, .004) for z in np.linspace(z0, z1, n)]
-def thac(x, y, z, n=9, r=.32):   # cây rủ mép ban công
-    for i in range(n): o = dat(R.choice(['buiNhat', 'bui']), x + R.uniform(-r, r), y + R.uniform(-.06, .05), z - R.uniform(0, .5), R.uniform(.28, .46)); o.rotation_euler = (R.uniform(1.7, 2.5), R.uniform(-.3, .3), R.uniform(-.3, .3)); o.scale = (.36, .36, .75)
+def thac(x, y, z, n=9, r=.32):   # cây rủ mép ban công: từng sợi dây leo buông xuống
+    for i in range(n * 2):
+        a, d, L = x + R.uniform(-r, r), y + R.uniform(-.05, .06), R.uniform(.25, .95) * (1 - .3 * abs(i % 5 - 2) / 2); k = max(3, int(L / .085)); w = R.uniform(-.06, .06)
+        for q in range(k): o = dat('buiNhat' if i % 3 else 'bui', a + w * q / k + R.uniform(-.015, .015), d - .05 * math.sin(min(1, q / 3) * 1.57), z + .02 - q * .085, R.uniform(.13, .20) * (1 - .35 * q / k)); o.rotation_euler = (R.uniform(1.6, 2.6), R.uniform(-.4, .4), R.uniform(-.8, .8))
 def hangXom(x0, x1, y, zs, m, k):   # nhà hàng xóm sơn trơn: cửa cuốn, cửa sổ, ban công sắt
     bao(x0, x1, zs[-1] + .5, m, y); w = x1 - x0; tuong(x0 + .19, x1 - .19, -.1, zs[0], y + .3, ((x0 + .5, x1 - .5, 0, 2.7),), m)
     if k % 2: [hop((x0 + .5, x1 - .5), (y + .40, y + .43), (.02 + i * .1, .115 + i * .1), 'cuon', .008) for i in range(27)]
@@ -47,6 +49,8 @@ def pho(XL, XR):
             m, zs, w, dy = ds[(i * 2 + (s > 0) * 3 + i // 3) % 6]; a, b = sorted((x, x + s * w)); hangXom(a, b, YW + dy, zs, m, i + (s > 0)); x += s * (w + .03)
     for x, k, t in ((XL - 1.9, 'sao', .92), (XR + 2.1, 'sao', .88), (XL - 9.5, 'hoaVang', 1), (XR + 10, 'hoaHong', 1), (XL - 18, 'sao', 1), (XR + 19, 'xoai', .9)):
         dat(k, x, YV + 1.0, -.02, t); [hop(p, q, (-.05, .05), 'da', .01) for p, q in (((x - .55, x + .55), (YV + .45, YV + .53)), ((x - .55, x + .55), (YV + 1.47, YV + 1.55)), ((x - .55, x - .47), (YV + .45, YV + 1.55)), ((x + .47, x + .55), (YV + .45, YV + 1.55)))]; hop((x - .48, x + .48), (YV + .52, YV + 1.48), (-.05, .012), 'dat', 0); [dat('la_thap', x + R.uniform(-.35, .35), YV + 1 + R.uniform(-.35, .35), .01, .8) for _ in range(7)]
+    for s in (-1, 1):   # cuối phố: hàng cây khép tầm nhìn
+        for i in range(26): dat(R.choice(['xoai', 'sao', 'hoaVang']), s * (58 + R.uniform(-3, 5)), -20 + i * 1.7, -.3, R.uniform(1.2, 1.9)); dat(R.choice(['caoLa', 'bui']), s * (55 + R.uniform(-1, 1)), -20 + i * 1.7, -.2, R.uniform(2, 3))
     for i in range(46): dat(R.choice(['xoai', 'sao']), -50 + i * 2.2, YW + 19 + R.uniform(-2, 3), -.3, R.uniform(1.5, 2.1))
 def bonG(x0, x1, y0, y1, h, cay, t, z=0): bon(x0, x1, y0, y1, h, (('chan', 't'), ('chan', 'p' if x1 < 0 else 'g')), z); xm = (x0 + x1) / 2; ym = (y0 + y1) / 2; dat(cay, xm, ym, z + h, t); [dat(R.choice(['trang', 'lanY', 'bui', 'hoa_cam', 'hoa_hong']), xm + R.uniform(-.4, .4) * (x1 - x0), ym - R.uniform(0, .3) * (y1 - y0), z + h, R.uniform(.4, .6)) for _ in range(5)]
 cayCo(); duong_()

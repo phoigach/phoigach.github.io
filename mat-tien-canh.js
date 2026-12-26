@@ -3,10 +3,10 @@
 // [x0,y0,x1,y1] là hình chữ nhật. tru: chỗ che (cửa, đèn, chậu). cay: tự chừa lá cây, hoa. phu.a: hoa văn vẽ trên ảnh (đa giác đầu là ngoài, sau là lỗ).
 (function () {
 'use strict';
-var TEN = { tuong: 'Ốp tường mặt tiền', nhan: 'Ốp điểm nhấn', bac: 'Bậc tam cấp', san: 'Nền sân', vien: 'Khung viền sân', tam: 'Ô giữa sân', cot: 'Trụ cổng', via: 'Sân trước, vỉa hè', dam: 'Gạch đậm phối', chan: 'Thành bậc, chân tường' };
+var TEN = { tuong: 'Ốp tường mặt tiền', nhan: 'Ốp điểm nhấn', bac: 'Bậc tam cấp', san: 'Nền sân', vien: 'Khung viền sân', khung: 'Khung viền sân', tam: 'Ô giữa sân', cot: 'Trụ cổng', via: 'Sân trước, vỉa hè', dam: 'Gạch đậm phối', chan: 'Thành bậc, chân tường' };
 var GACH = {
   trangVan: '60120NILE001-H+', xamVan: '60120NILE003-H+', kem: '60120STONE003-FP-H+', nau: '60120LANGBIANG003FP-H+', den: '60120LANGBIANG007FP-H+',
-  terrazzo: '6060VICTORIA005', terrazzoXam: '6060VICTORIA007', denNen: '6060VICTORIA008', xamNen: '6060TRANGAN004-FP', kemNen: '6060VAMCOTAY004', xamNhat: '6060CATANIA003-FP-H+', gach: '1020ROCK014',
+  terrazzo: '6060VICTORIA005', terrazzoXam: '6060VICTORIA007', denNen: '6060VICTORIA008', xamNen: '3060GECKO011', kemNen: '6060VAMCOTAY004', xamNhat: '6060HONKHOAI013', gach: '1020ROCK014', gachDo: '1020ROCK012',
   nhatDai: '3060HOANGLIENSON006', damDai: '3060DATANLA002', namDai: '3060HOANGLIENSON001'
 };
 function C(id, ten, loai, w, h, mmpx, mac, mat) { var c = { id: id, ten: ten, loai: loai, anh: 'mat-tien/' + id + '.jpg', w: w, h: h, mmpx: mmpx, mac: mac, mat: mat }; if (mat.some(function (m) { return m.na; })) c.na = 'mat-tien/' + id + '-na.png'; return c; }
@@ -39,7 +39,7 @@ window.CANH_MT = [
   { vung: 'tuong', na: 200, q: [[553.1, 337.2], [819.6, 345.0], [820.3, 645.6], [543.9, 647.3]], kt: [3900, 4450], poly: [[[553.1, 337.2], [819.6, 345.0], [820.3, 645.6], [543.9, 647.3]]], phanChieu: 0.35 },
   { vung: 'tuong', na: 210, q: [[860.7, 346.2], [1405.7, 362.1], [1426.3, 644.6], [862.9, 648.3]], kt: [8400, 4250], poly: [[[860.7, 346.2], [1405.7, 362.1], [1426.3, 644.6], [862.9, 648.3]]], phanChieu: 0.35 },
   { vung: 'chan', na: 220, q: [[877.2, 653.1], [1504.2, 648.6], [1509.0, 707.7], [877.8, 717.0]], kt: [8450, 770], poly: [[[877.2, 653.1], [1504.2, 648.6], [1509.0, 707.7], [877.8, 717.0]]], phanChieu: 0.35 }
- ]), { anh: 'mat-tien/m17f.jpg', na: 'mat-tien/m17f-na.png', nho: 'm17f', sang: 'mat-tien/m17f-sang.jpg', ngoi: 'mat-tien/m17f-ngoi.png', ngoiGoc: '#7d3a3c', kieuMo: 'sole', mo: 'Sân vườn 360°, chọn gạch sân, tam cấp, chân tường, tường' }),
+ ]), { anh: 'mat-tien/m17f.jpg', na: 'mat-tien/m17f-na.png', nho: 'm17f', sang: 'mat-tien/m17f-sang.jpg', ngoi: 'mat-tien/m17g-ngoi.png', ngoiGoc: '#7d3a3c', kieuMo: 'sole', mo: 'Sân vườn 360°, chọn gạch sân, tam cấp, chân tường, tường' }),
  // m19: dựng Blender 26/12/2026 (ma-lam-anh/nha-rao-trang/), mặt lấy từ phang.py
  Object.assign(C('m19', 'Nhà vườn mái ngói xanh, rào trắng', 'ca2', 1600, 1000, 8, { san: GACH.nhatDai, dam: GACH.damDai, bac: GACH.xamVan, chan: GACH.gach, cot: GACH.gach, tuong: GACH.kem }, [
   { vung: 'san', na: 6, q: [[355.5, 639.7], [1244.5, 639.7], [7837.2, 1558.9], [-6237.2, 1558.9]], kt: [21600, 20300], poly: [[[355.5, 639.7], [1244.5, 639.7], [7837.2, 1558.9], [-6237.2, 1558.9]]], dt: 540, phanChieu: 0.35 },
@@ -74,7 +74,7 @@ window.CANH_MT = [
   { vung: 'cot', na: 180, q: [[1483.4, 542.8], [1507.4, 542.8], [1513.9, 636.7], [1489.7, 636.7]], kt: [380, 1470], poly: [[[1483.4, 542.8], [1507.4, 542.8], [1513.9, 636.7], [1489.7, 636.7]]], phanChieu: 0.35 },
   { vung: 'chan', na: 186, q: [[348.4, 618.1], [1251.6, 618.1], [1252.5, 639.7], [347.5, 639.7]], kt: [22000, 520], poly: [[[348.4, 618.1], [1251.6, 618.1], [1252.5, 639.7], [347.5, 639.7]]], phanChieu: 0.35 },
   { vung: 'cot', na: 192, q: [[343.4, 555.2], [1256.6, 555.2], [1259.3, 615.6], [340.7, 615.6]], kt: [22380, 1470], poly: [[[343.4, 555.2], [1256.6, 555.2], [1259.3, 615.6], [340.7, 615.6]]], dt: 2.8, phanChieu: 0.35 }
- ]), { anh: 'mat-tien/m19e.jpg', na: 'mat-tien/m19e-na.png', nho: 'm19e', sang: 'mat-tien/m19e-sang.jpg', ngoi: 'mat-tien/m19e-ngoi.png', ngoiGoc: '#2f4a86', kieuMo: 'sole', tenV: { chan: 'Chân rào, thành bậc', cot: 'Cột rào, chân trụ' }, mo: 'Sân vườn 360°, chọn gạch sân, tam cấp, chân rào, cột rào, tường và màu ngói' }),
+ ]), { anh: 'mat-tien/m19e.jpg', na: 'mat-tien/m19e-na.png', nho: 'm19e', sang: 'mat-tien/m19e-sang.jpg', ngoi: 'mat-tien/m19f-ngoi.png', ngoiGoc: '#2f4a86', kieuMo: 'sole', tenV: { chan: 'Chân rào, thành bậc', cot: 'Cột rào, chân trụ' }, mo: 'Sân vườn 360°, chọn gạch sân, tam cấp, chân rào, cột rào, tường và màu ngói' }),
  // m18: cắt từ vòng 360° của video sân tường vàng, phía sau người đứng dựng thêm mặt nhà kính và mái hiên
  // m18: dựng Blender 27/12/2026 (ma-lam-anh/san-gian-go/), mặt lấy từ phang.py
  Object.assign(C('m18', 'Sân tường vàng, giàn gỗ', 'ca2', 1600, 1000, 8, { san: GACH.nhatDai, dam: GACH.namDai, via: GACH.xamNen, bac: GACH.xamVan, cot: GACH.gach, nhan: GACH.trangVan, chan: GACH.gach, tuong: GACH.kem }, [
@@ -108,23 +108,27 @@ window.CANH_MT = [
   { vung: 'chan', na: 168, q: [[980.4, 624.5], [2586.2, 872.6], [2599.6, 1002.8], [980.8, 655.0]], kt: [10000, 420], poly: [[[980.4, 624.5], [2586.2, 872.6], [2599.6, 1002.8], [980.8, 655.0]]], phanChieu: 0.35 },
   { vung: 'tuong', na: 250, q: [[-20, -9], [-10, -9], [-10, -5], [-20, -5]], kt: [15800, 3050], dt: 26, poly: [[[-20, -9], [-10, -9], [-10, -5], [-20, -5]]], phanChieu: 0.35 }
  ]), { anh: 'mat-tien/m18e.jpg', na: 'mat-tien/m18e-na.png', nho: 'm18e', sang: 'mat-tien/m18e-sang.jpg', kieuMo: 'sole', tenV: { via: 'Lối đi dưới giàn', bac: 'Bậc, viền lối đi', cot: 'Cột giàn gỗ', nhan: 'Tường cuối lối đi', chan: 'Chân tường, bồn cây' }, mo: 'Sân vườn 360°, chọn gạch sân, lối đi, bậc, cột giàn và tường' }),
- // m16: nhà vườn mái Thái dựng Blender 25/12/2026 (ma-lam-anh/nha-vuon/, bảng mặt do anh-phang.py in ra). Mặt nạ từng mặt lấy ở ảnh vùng (kênh đỏ = na)
- // kieuMo: Yến chọn mở sân lên là thấy sẵn kiểu so le bậc thang hai màu; thảm giữa sân chỉ có ở kiểu "Theo ảnh gốc"
- Object.assign(C('m16', 'Nhà vườn mái Thái, sân rộng', 'ca2', 1606, 979, 8, { san: GACH.kemNen, tam: GACH.denNen, bac: GACH.den, cot: GACH.gach }, [
-  { vung: 'san', na: 12, q: [[256.9, 597.2], [1349.1, 597.2], [2873.6, 986.5], [-1267.6, 986.5]], kt: [17200, 15500], poly: [[[256.9, 597.2], [1349.1, 597.2], [2873.6, 986.5], [-1267.6, 986.5]]], phu: [{ vung: 'tam', r: [[6500, 4300, 10700, 7900]] }], phanChieu: 0.35 },
-  { vung: 'bac', na: 24, q: [[653.7, 568.8], [952.3, 568.8], [972.0, 583.5], [634.0, 583.5]], kt: [4700, 2450], poly: [[[653.7, 568.8], [952.3, 568.8], [972.0, 583.5], [634.0, 583.5]]], phanChieu: 0.35 },
-  { vung: 'bac', na: 36, q: [[610.6, 594.0], [995.4, 594.0], [999.1, 596.7], [606.9, 596.7]], kt: [5360, 360], poly: [[[610.6, 594.0], [995.4, 594.0], [999.1, 596.7], [606.9, 596.7]]], phanChieu: 0.35 },
-  { vung: 'bac', na: 48, q: [[583.1, 607.4], [1022.9, 607.4], [1027.3, 610.4], [578.7, 610.4]], kt: [6020, 360], poly: [[[583.1, 607.4], [1022.9, 607.4], [1027.3, 610.4], [578.7, 610.4]]], phanChieu: 0.35 },
-  { vung: 'bac', na: 60, q: [[636.0, 585.0], [970.0, 585.0], [970.0, 594.2], [636.0, 594.2]], kt: [4650, 128], poly: [[[636.0, 585.0], [970.0, 585.0], [970.0, 594.2], [636.0, 594.2]]], phanChieu: 0.35 },
-  { vung: 'bac', na: 72, q: [[608.9, 598.2], [997.1, 598.2], [997.1, 607.6], [608.9, 607.6]], kt: [5310, 128], poly: [[[608.9, 598.2], [997.1, 598.2], [997.1, 607.6], [608.9, 607.6]]], phanChieu: 0.35 },
-  { vung: 'bac', na: 84, q: [[580.8, 612.0], [1025.2, 612.0], [1025.2, 621.5], [580.8, 621.5]], kt: [5970, 128], poly: [[[580.8, 612.0], [1025.2, 612.0], [1025.2, 621.5], [580.8, 621.5]]], phanChieu: 0.35 },
-  { vung: 'bac', na: 96, q: [[401.3, 569.6], [609.1, 569.6], [609.2, 597.5], [401.5, 597.5]], kt: [3270, 440], poly: [[[401.3, 569.6], [609.1, 569.6], [609.2, 597.5], [401.5, 597.5]]], phanChieu: 0.35 },
-  { vung: 'bac', na: 108, q: [[996.9, 569.6], [1204.7, 569.6], [1204.5, 597.5], [996.8, 597.5]], kt: [3270, 440], poly: [[[996.9, 569.6], [1204.7, 569.6], [1204.5, 597.5], [996.8, 597.5]]], phanChieu: 0.35 },
-  { vung: 'cot', na: 120, q: [[38.9, 444.0], [202.7, 444.0], [209.2, 1051.7], [47.2, 1051.7]], kt: [600, 2250], poly: [[[38.9, 444.0], [202.7, 444.0], [209.2, 1051.7], [47.2, 1051.7]]] },
-  { vung: 'cot', na: 132, q: [[1403.3, 444.0], [1567.1, 444.0], [1558.8, 1051.7], [1396.8, 1051.7]], kt: [600, 2250], poly: [[[1403.3, 444.0], [1567.1, 444.0], [1558.8, 1051.7], [1396.8, 1051.7]]] },
-  { vung: 'cot', na: 144, q: [[202.7, 444.0], [268.2, 445.5], [273.3, 987.5], [209.2, 1051.7]], kt: [600, 2250], poly: [[[202.7, 444.0], [268.2, 445.5], [273.3, 987.5], [209.2, 1051.7]]] },
-  { vung: 'cot', na: 156, q: [[1337.8, 445.5], [1403.3, 444.0], [1396.8, 1051.7], [1332.7, 987.5]], kt: [600, 2250], poly: [[[1337.8, 445.5], [1403.3, 444.0], [1396.8, 1051.7], [1332.7, 987.5]]] }
- ]), { kieuMo: 'sole', anh: 'mat-tien/m16d.jpg', na: 'mat-tien/m16d-na.png', nho: 'm16d', sang: 'mat-tien/m16d-sang.jpg', ngoi: 'mat-tien/m16d-ngoi.png' }),
+ // m16: dựng Blender 27/12/2026 (ma-lam-anh/nha-mai-thai/), mặt lấy từ phang.py. kieuMo: Yến chọn mở sân lên là thấy sẵn kiểu so le bậc thang hai màu
+ Object.assign(C('m16', 'Nhà vườn mái Thái, sân rộng', 'ca2', 1600, 1000, 8, { san: GACH.nhatDai, dam: GACH.damDai, bac: GACH.xamVan, cot: GACH.gach, chan: GACH.gach, via: GACH.xamNen, tuong: GACH.kem }, [
+  { vung: 'san', na: 10, q: [[272.9, 681.9], [1327.1, 681.9], [3992.6, 1148.6], [-2392.6, 1148.6]], kt: [17200, 14000], poly: [[[272.9, 681.9], [1327.1, 681.9], [3992.6, 1148.6], [-2392.6, 1148.6]]], dt: 210, phanChieu: 0.35 },
+  { vung: 'chan', na: 20, q: [[352.0, 665.2], [586.0, 665.2], [585.4, 696.9], [350.8, 696.9]], kt: [3290, 440], poly: [[[352.0, 665.2], [586.0, 665.2], [585.4, 696.9], [350.8, 696.9]]], phanChieu: 0.35 },
+  { vung: 'chan', na: 30, q: [[1014.0, 665.2], [1248.0, 665.2], [1249.2, 696.9], [1014.6, 696.9]], kt: [3290, 440], poly: [[[1014.0, 665.2], [1248.0, 665.2], [1249.2, 696.9], [1014.6, 696.9]]], phanChieu: 0.35 },
+  { vung: 'tuong', na: 40, q: [[368.7, 442.9], [1231.3, 442.9], [1239.5, 664.3], [360.5, 664.3]], kt: [12400, 3150], poly: [[[368.7, 442.9], [1231.3, 442.9], [1239.5, 664.3], [360.5, 664.3]]], phanChieu: 0.35 },
+  { vung: 'bac', na: 50, q: [[527.9, 712.1], [1072.1, 712.1], [1072.4, 725.8], [527.6, 725.8]], kt: [6020, 150], poly: [[[527.9, 712.1], [1072.1, 712.1], [1072.4, 725.8], [527.6, 725.8]]], phanChieu: 0.35 },
+  { vung: 'bac', na: 60, q: [[586.4, 685.8], [1013.6, 685.8], [1072.1, 712.1], [527.9, 712.1]], kt: [6020, 3110], poly: [[[586.4, 685.8], [1013.6, 685.8], [1072.1, 712.1], [527.9, 712.1]]], phanChieu: 0.35 },
+  { vung: 'bac', na: 70, q: [[564.9, 695.3], [1035.1, 695.3], [1035.4, 708.6], [564.6, 708.6]], kt: [5360, 150], poly: [[[564.9, 695.3], [1035.1, 695.3], [1035.4, 708.6], [564.6, 708.6]]], phanChieu: 0.35 },
+  { vung: 'bac', na: 80, q: [[610.0, 675.0], [990.0, 675.0], [1035.1, 695.3], [564.9, 695.3]], kt: [5360, 2780], poly: [[[610.0, 675.0], [990.0, 675.0], [1035.1, 695.3], [564.9, 695.3]]], phanChieu: 0.35 },
+  { vung: 'bac', na: 90, q: [[599.7, 679.4], [1000.3, 679.4], [1000.5, 692.4], [599.5, 692.4]], kt: [4700, 150], poly: [[[599.7, 679.4], [1000.3, 679.4], [1000.5, 692.4], [599.5, 692.4]]], phanChieu: 0.35 },
+  { vung: 'bac', na: 100, q: [[633.5, 664.3], [966.5, 664.3], [1000.3, 679.4], [599.7, 679.4]], kt: [4700, 2450], poly: [[[633.5, 664.3], [966.5, 664.3], [1000.3, 679.4], [599.7, 679.4]]], phanChieu: 0.35 },
+  { vung: 'chan', na: 110, q: [[-1886.6, 991.3], [308.9, 663.0], [308.4, 675.7], [-1902.4, 1063.1]], kt: [14700, 220], poly: [[[-1886.6, 991.3], [308.9, 663.0], [308.4, 675.7], [-1902.4, 1063.1]]], phanChieu: 0.35 },
+  { vung: 'cot', na: 120, q: [[-204.3, 319.5], [10.9, 319.5], [-47.3, 1169.5], [-278.4, 1169.5]], kt: [600, 2250], poly: [[[-204.3, 319.5], [10.9, 319.5], [-47.3, 1169.5], [-278.4, 1169.5]]], phanChieu: 0.35 },
+  { vung: 'cot', na: 130, q: [[-30.4, 366.3], [147.5, 366.3], [108.2, 1063.1], [-80.5, 1063.1]], kt: [600, 2250], poly: [[[-30.4, 366.3], [147.5, 366.3], [108.2, 1063.1], [-80.5, 1063.1]]], phanChieu: 0.35 },
+  { vung: 'cot', na: 140, q: [[10.9, 319.5], [147.5, 366.3], [108.2, 1063.1], [-47.3, 1169.5]], kt: [600, 2250], poly: [[[10.9, 319.5], [147.5, 366.3], [108.2, 1063.1], [-47.3, 1169.5]]], phanChieu: 0.35 },
+  { vung: 'chan', na: 150, q: [[1291.1, 663.0], [3486.6, 991.3], [3502.4, 1063.1], [1291.6, 675.7]], kt: [14700, 220], poly: [[[1291.1, 663.0], [3486.6, 991.3], [3502.4, 1063.1], [1291.6, 675.7]]], phanChieu: 0.35 },
+  { vung: 'cot', na: 160, q: [[1589.1, 319.5], [1804.3, 319.5], [1878.4, 1169.5], [1647.3, 1169.5]], kt: [600, 2250], poly: [[[1589.1, 319.5], [1804.3, 319.5], [1878.4, 1169.5], [1647.3, 1169.5]]], phanChieu: 0.35 },
+  { vung: 'cot', na: 170, q: [[1452.5, 366.3], [1630.4, 366.3], [1680.5, 1063.1], [1491.8, 1063.1]], kt: [600, 2250], poly: [[[1452.5, 366.3], [1630.4, 366.3], [1680.5, 1063.1], [1491.8, 1063.1]]], phanChieu: 0.35 },
+  { vung: 'cot', na: 180, q: [[1452.5, 366.3], [1589.1, 319.5], [1647.3, 1169.5], [1491.8, 1063.1]], kt: [600, 2250], poly: [[[1452.5, 366.3], [1589.1, 319.5], [1647.3, 1169.5], [1491.8, 1063.1]]], phanChieu: 0.35 }
+ ]), { anh: 'mat-tien/m16g.jpg', na: 'mat-tien/m16g-na.png', nho: 'm16g', sang: 'mat-tien/m16g-sang.jpg', ngoi: 'mat-tien/m16g-ngoi.png', ngoiGoc: '#7a2c26', kieuMo: 'sole', tenV: { chan: 'Tường rào thấp, chân tường', via: 'Vỉa hè' }, mo: 'Đứng ngoài cổng hay giữa sân 360°, chọn gạch sân, tam cấp, cổng, tường rào và màu ngói' }),
  // m04: chậu cây cắt theo dáng chậu, bậc tách mặt sảnh và hai cổ bậc như ảnh (Yến báo 24/12/2026)
  Object.assign(C('m04', 'Nhà cấp 4 mái thái, cột đá nâu', 'ca2', 1280, 720, 9, { tuong: GACH.kem, nhan: GACH.nau, bac: GACH.nau, san: GACH.xamNen }, [
   { vung: 'tuong', poly: [[222, 245, 695, 515], [765, 262, 1185, 515]], tru: [[334, 295, 626, 590], [849, 296, 1086, 534]], cay: true, cayMuot: 2, cayVung: [[222, 440, 235, 515], [655, 440, 695, 515], [765, 440, 800, 515]] },

@@ -8,7 +8,8 @@ if lop in ('do', 'phan'):
     if lop == 'phan': v.inputs['Roughness'].default_value = .02
     L.new(lp.outputs['Is Camera Ray'], x.inputs[0]); L.new(d.outputs[0], x.inputs[1]); L.new(v.outputs[0], x.inputs[2]); L.new(x.outputs[0], o.inputs[0])
 if lop == 'ngoi':
-    e = phat('ngoiMat', (1, 1, 1), 1)
+    e = phat('ngoiMat', (1, 1, 1), 1); e.cycles.emission_sampling = 'NONE'
+    q = e.node_tree; n_ = next(k for k in q.nodes if k.type == 'BSDF_PRINCIPLED'); q.links.new(nut(q.nodes, 'LightPath').outputs['Is Camera Ray'], n_.inputs['Emission Strength'])   # mái chỉ sáng với máy ảnh, không hắt lên trần hiên
     for me in bpy.data.meshes:
         for i, a in enumerate(me.materials):
             if a and a.name == 'ngoi': me.materials[i] = e
@@ -25,6 +26,7 @@ r.engine = 'CYCLES'; y = S.cycles; y.device = 'CPU'; y.samples = n; y.use_adapti
 y.use_denoising = lop != 'ngoi'; y.denoiser = 'OPENIMAGEDENOISE'; y.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; y.denoising_prefilter = 'ACCURATE'; r.film_transparent = lop == 'do'; r.use_persistent_data = False; y.debug_use_spatial_splits = False
 if lop == 'ngoi': y.max_bounces = 0
 r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGBA'; r.image_settings.color_depth = '16'; r.use_file_extension = False; S.view_settings.view_transform = 'Raw'
+if os.environ.get('VIEN'): x0, y0, x1, y1 = map(float, os.environ['VIEN'].split(',')); r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0, x1, 1 - y1, 1 - y0   # chỉ dựng một ô (phân số, tính từ góc trên trái)
 import OpenEXR
 for i, v in enumerate(NH):
     f_ = ra.replace('.npy', f'-{i}.npy') if len(NH) > 1 else ra

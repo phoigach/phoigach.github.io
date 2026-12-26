@@ -19,8 +19,8 @@ for i, (v, g, U, V) in enumerate(B):
 tuoi = lambda c: (lambda s: np.clip((s @ Y3)[..., None] + (s - (s @ Y3)[..., None]) * 1.16, 0, 1))(c + .55 * c * (1 - c) * (c - .42) * 2)   # tươi, đậm nhạt rõ như màn 360 độ
 la = do[..., 3] < .5; so[~la] = 0; hien = [i for i in range(1, len(bang) + 1) if (so == i).sum() > 6]; BUOC = 10 if len(hien) < 26 else 6; doi = np.zeros(len(bang) + 1, int); doi[hien] = np.arange(1, len(hien) + 1); so = doi[so]; bang = [(bang[i - 1][0], (e + 1) * BUOC, *bang[i - 1][2:]) for e, i in enumerate(hien)]   # chỉ đánh số mặt nhìn thấy
 print('gạch', la.mean(), 'thiếu mặt', (la & (so == 0)).mean()); Yl = sg[..., :3] @ Y3; K = .92 / (np.percentile(Yl[la], 85) / .45)
-luu = lambda a, p, **k: Image.fromarray(a).save(f'{ra}/{p}', **k); C = (tuoi(len_mau(anh[..., :3], K * 1.08)) * 255 + .5).clip(0, 255).astype('u1'); luu(C, ten + '.jpg', quality=93, subsampling=0); Image.fromarray(C).resize((216, 135), Image.LANCZOS).save(f'{ra}/nho/{ten}.jpg', quality=86)
+luu = lambda a, p, **k: Image.fromarray(a).save(f'{ra}/{p}', **k); C = (tuoi(len_mau(anh[..., :3], K * 1.08)) * 255 + .5).clip(0, 255).astype('u1'); luu(C, ten + '.jpg', quality=93, subsampling=0); Image.fromarray(C if W > H else C[H - W * 2 // 3 - H // 50:H - H // 50]).resize((216, 135 if W > H else 144), Image.LANCZOS).save(f'{ra}/nho/{ten}.jpg', quality=86)
 N = np.zeros((H, W, 3), 'u1'); N[..., 0] = so * BUOC; luu(N, ten + '-na.png', optimize=True); luu((135 * np.power(np.maximum(sg[..., :3] / np.percentile(Yl[la], 80), 0), 1 / 2.2)).clip(0, 200).astype('u1'), ten + '-sang.jpg', quality=90, subsampling=0)
-if ng is not None: luu((np.clip((ng[..., 1] - .35) / .6, 0, 1) * 255 + .5).astype('u1'), ten + '-ngoi.png', optimize=True)
+if ng is not None: luu((sachNgoi(ng[..., 1]) * 255 + .5).astype('u1'), ten + '-ngoi.png', optimize=True)
 for v, na, q, kt in bang:
     print("  { vung: '%s', na: %d, q: %s, kt: %s, poly: [%s], phanChieu: 0.35 }," % (v, na, json.dumps(q), json.dumps(kt), json.dumps(q)))

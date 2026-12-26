@@ -444,7 +444,13 @@ function toNgoi(canh, goc, O, hex) {
 }
 
 // canh: { anh, w, h, mat: [...] }, chon: { vung: gach }, kieu: kiểu lát nền sân (KIEU), bỏ trống = như ảnh gốc
-function ve(cv, canh, chon, kieu, ngoi) {
+function ve(cv, canh, chon, kieu, ngoi, phang) {
+  // ngói phẳng ALPHA: canh.ngoiA = [ảnh mái phẳng, mặt nạ, ô x0,y0,x1,y1 theo phần của ảnh]
+  if (ngoi && phang && canh.ngoiA && !canh._ngA) return Promise.all([taiAnh(canh.ngoiA[0]), taiAnh(canh.ngoiA[1])]).then(function (r) {
+    if (!r[0] || !r[1]) return ve(cv, canh, chon, kieu, ngoi);
+    var W = canh.w, H = canh.h, o = canh.ngoiA[2], lay = function (im) { var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'); x.drawImage(im, o[0] * W, o[1] * H, (o[2] - o[0]) * W, (o[3] - o[1]) * H); return x.getImageData(0, 0, W, H).data; };
+    canh._ngA = { w: W, h: H, a: lay(r[0]), _ngoi: lay(r[1]) }; return ve(cv, canh, chon, kieu, ngoi, phang);
+  });
   if (ngoi && canh.ngoi && !canh._ngoi) return taiAnh(canh.ngoi).then(function (i) { if (!i) throw new Error('ngoi'); var c = document.createElement('canvas'); c.width = canh.w; c.height = canh.h; var x = c.getContext('2d'); x.drawImage(i, 0, 0, canh.w, canh.h); canh._ngoi = x.getImageData(0, 0, canh.w, canh.h).data; return ve(cv, canh, chon, kieu, ngoi); });
   chuan(canh); var W = canh.w, H = canh.h, vungDung = {};
   vungCua(canh, kieu).forEach(function (v) { vungDung[v] = 1; });
@@ -455,7 +461,7 @@ function ve(cv, canh, chon, kieu, ngoi) {
     var anhVung = {}; vs.forEach(function (v, i) { anhVung[v] = r[i + 1]; });
     // chỉ nhớ 4 nhà xem gần nhất cho đỡ tốn bộ nhớ điện thoại
     GAN = [canh].concat(GAN.filter(function (c) { return c !== canh; }));
-    GAN.splice(4).forEach(function (c) { delete c._cb; c.mat.forEach(function (m) { delete m._cb; delete m._lop; }); });
+    GAN.splice(4).forEach(function (c) { delete c._cb; delete c._ngA; c.mat.forEach(function (m) { delete m._cb; delete m._lop; }); });
     var cb = chuanBi(canh, r[0]), out = new ImageData(new Uint8ClampedArray(cb.anh.data), W, H), O = out.data;
     // phu: độ phủ gạch 0..1 ở mép (trung bình 3×3 của vùng được lát), để mép nền sát chậu cây, cột không bị răng cưa
     var co = new Uint8Array(W * H), sg = canh._sg; canh.mat.forEach(function (m, j) { if (chon[m.vung]) for (var i = 0, a = m._cb.idx; i < a.length; i++) co[a[i]] = j + 1; });
@@ -477,7 +483,11 @@ function ve(cv, canh, chon, kieu, ngoi) {
     var gi = [], x, y; for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) { var p = y * W + x, a = co[p]; if (a && ((co[p + 1] && co[p + 1] !== a) || (co[p - 1] && co[p - 1] !== a) || (co[p + W] && co[p + W] !== a) || (co[p - W] && co[p - W] !== a))) gi.push(p); }
     var tb = new Uint8ClampedArray(gi.length * 3); gi.forEach(function (p, i) { for (var c = 0; c < 3; c++) { var q = p * 4 + c, w = W * 4; tb[i * 3 + c] = (O[q] * 4 + 2 * (O[q - 4] + O[q + 4] + O[q - w] + O[q + w]) + O[q - w - 4] + O[q - w + 4] + O[q + w - 4] + O[q + w + 4]) / 16; } });
     gi.forEach(function (p, i) { O[p * 4] = tb[i * 3]; O[p * 4 + 1] = tb[i * 3 + 1]; O[p * 4 + 2] = tb[i * 3 + 2]; });
-    if (ngoi && canh._ngoi) toNgoi(canh, cb.anh.data, O, ngoi);
+    var nA = ngoi && phang && canh._ngA; if (nA) { // đè mái phẳng lên ảnh rồi mới nhuộm men
+      if (!nA.goc) { nA.goc = new Uint8ClampedArray(cb.anh.data); for (var iA = 0, a4 = nA.a, g4 = nA.goc; iA < a4.length; iA += 4) { var t4 = a4[iA + 3] / 255; if (t4) for (var c4 = 0; c4 < 3; c4++) g4[iA + c4] = g4[iA + c4] * (1 - t4) + a4[iA + c4] * t4; } }
+      for (var iB = 0; iB < O.length; iB += 4) { var t5 = nA.a[iB + 3] / 255; if (t5) for (var c5 = 0; c5 < 3; c5++) O[iB + c5] = O[iB + c5] * (1 - t5) + nA.a[iB + c5] * t5; }
+      toNgoi(nA, nA.goc, O, ngoi);
+    } else if (ngoi && canh._ngoi) toNgoi(canh, cb.anh.data, O, ngoi);
     cv.width = W; cv.height = H; cv.getContext('2d').putImageData(out, 0, 0);
     return cv;
   });
