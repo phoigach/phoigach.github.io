@@ -316,3 +316,7 @@
 @media(max-width:1360px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #nut-tk span{display:none}}
 @media(min-width:1041px) and (max-width:1240px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu button{padding:8px 3px;font-size:12.5px}.cao-cap body>header:has(#nut-pgh:not([hidden])) .tron,.cao-cap body>header:has(#nut-pgh:not([hidden])) #chu-tk{width:34px;height:34px}}
 @media(max-width:1400px){.cao-cap body>header:has(#nut-pgh:not([hidden])) .logo span,.cao-cap body>header:has(#nut-bg:not([hidden])) .logo span{display:none}}
+
+/* Giao diện sáng: nút phụ trong hộp thoại (vd "1. Lưu ảnh phối") bị chữ trắng trên nền trắng; nút liên kết dài tràn khung trên điện thoại */
+.cao-cap.sang dialog .nut.phu{color:#1E1D1B;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.14) inset}
+.cao-cap dialog .lien{white-space:normal;text-align:left;max-width:100%}

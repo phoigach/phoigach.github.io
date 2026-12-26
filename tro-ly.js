@@ -48,7 +48,7 @@ var HOI_DAP = [
   { id: 3, hoi: 'Có những kiểu lát nào? Đổi màu ron ở đâu?', tu: ['kieu lat', 'xuong ca', 'so le', 'cheo', 'lat thang', 'ron', 'mau ron', 'mach', 'cach lat'],
     dap: 'Bấm "Kiểu lát & màu ron" ngay dưới danh sách gạch. App có 5 kiểu: Thẳng, So le 1/2, So le 1/3, Chéo 45° và Xương cá, cùng nhiều màu ron để thử.\nKiểu lát càng cầu kỳ thì hao hụt càng nhiều, app tự cộng vào khi tính tiền.', lien: [11, 10] },
   { id: 4, hoi: 'Xem phòng xoay 360° thế nào?', tu: ['360', 'xoay', '3d', 'toan canh', 'quay', 'goc nhin', 'xem phong'],
-    dap: 'Trên khung hình phòng, bấm nút 360°. Kéo ngón tay (hoặc chuột) để xoay nhìn quanh phòng, dùng hai ngón để phóng to thu nhỏ.\nTrong màn 360° có nút "Gửi link 360°" để gửi cho người khác xem cùng.', lien: [15, 5] },
+    dap: 'Trên khung hình phòng, bấm nút 360°. Kéo ngón tay (hoặc chuột) để xoay nhìn quanh phòng, dùng hai ngón để phóng to thu nhỏ.\nTrong màn 360° có nút "Gửi link 360°" để gửi cho người khác xem cùng.', lien: [15, 5], vd: 'xoay-360', vdKhach: 1 },
   { id: 5, hoi: 'Xem ảnh thực tế của mã gạch ở đâu?', tu: ['anh thuc te', 'anh that', 'cong trinh', 'hinh that', 'thuc te'],
     dap: 'Bấm nút "Ảnh thật của từng mã" trên khung hình phòng. Khi chọn gạch, bạn bật ô "Có ảnh thực tế" để chỉ hiện những mã đã có ảnh công trình thật.', lien: [17, 1] },
   { id: 6, hoi: 'Có những phòng nào để phối?', tu: ['phong khach', 'phong ngu', 'phong bep', 'bep', 'phong tam', 'nha tam', 've sinh', 'wc', 'khong gian', 'doi phong', 'mat tien', 'san vuon', 'san', 'loi di'],
@@ -60,7 +60,7 @@ var HOI_DAP = [
   { id: 9, hoi: 'Giá gạch trong app là giá gì?', tu: ['gia', 'gia bao nhieu', 'bao nhieu tien', 'gia ban', 'niem yet', 'chiet khau', 'giam gia', 're', 'mac'],
     dap: 'Giá trong app là giá bán lẻ niêm yết trên mỗi m², đã gồm thuế GTGT {thue}%, để tham khảo. Giá thực tế khi mua (chiết khấu, khuyến mãi, phí vận chuyển) bạn {lh} để được báo chính xác.\nMã ghi "Liên hệ" hoặc "Chưa có giá" là mã chưa có giá niêm yết.', lien: [10, 16] },
   { id: 10, hoi: 'Tính tiền, tính số m² thế nào?', tu: ['tinh tien', 'chi phi', 'tam tinh', 'du toan', 'dien tich', 'm2', 'met vuong', 'tong tien', 'tinh chi phi'],
-    dap: 'Mục "Tạm tính" và "Tính chi phí chi tiết" tự tính theo diện tích phòng mẫu. Bạn sửa lại số m² theo nhà mình ở ô số của từng vùng, tổng tiền đổi theo.\nTiền = m² cần mua (đã cộng hao hụt) × giá niêm yết/m². Bảng chi tiết có thêm số viên và số thùng để tham khảo khi đặt hàng.', lien: [11, 9, 12] },
+    dap: 'Mục "Tạm tính" và "Tính chi phí chi tiết" tự tính theo diện tích phòng mẫu. Bạn sửa lại số m² theo nhà mình ở ô số của từng vùng, tổng tiền đổi theo.\nTiền = m² cần mua (đã cộng hao hụt) × giá niêm yết/m². Bảng chi tiết có thêm số viên và số thùng để tham khảo khi đặt hàng.', lien: [11, 9, 12], vd: 'tinh-tien' },
   { id: 11, hoi: 'Hao hụt tính bao nhiêu %?', tu: ['hao hut', 'du', 'mua du', 'cong them', 'phan tram', 'du phong'],
     dap: 'App tự cộng hao hụt theo kiểu lát:\n• Thẳng: 5%\n• So le 1/2, So le 1/3: 7%\n• Chéo 45°: 10%\n• Xương cá: 12%\nĐây là mức tham khảo, thợ lát có thể khuyên mua dư thêm tuỳ mặt bằng nhà bạn.', lien: [10, 3] },
   { id: 12, hoi: 'Cần bao nhiêu viên, bao nhiêu thùng?', tu: ['so vien', 'bao nhieu vien', 'thung', 'hop', 'so luong', 'dat hang'],
@@ -70,7 +70,7 @@ var HOI_DAP = [
   { id: 14, hoi: 'Tải ảnh phối về máy thế nào?', tu: ['tai anh', 'luu anh', 'tai xuong', 'chup', 'hinh anh', 'download'],
     dap: 'Bấm "Tải ảnh xuống" (hoặc "Tải ảnh") ở phần bộ phối. Ảnh lưu vào máy, kèm danh sách mã gạch đã chọn.', lien: [15, 13] },
   { id: 15, hoi: 'Gửi bộ phối qua Zalo thế nào?', tu: ['zalo', 'gui', 'chia se', 'share', 'gui link', 'tu van', 'gui cho'],
-    dap: '• Muốn được tư vấn: bấm "Gửi Zalo tư vấn". App lưu ảnh phối và chép sẵn nội dung, Zalo mở ra thì bạn dán vào khung chat, đính kèm ảnh rồi gửi.\n• Gửi cho người nhà, bạn bè: bấm "Chia sẻ Zalo", chọn người nhận rồi làm tương tự.\n• Gửi phòng xoay 360°: mở 360° rồi bấm "Gửi link 360°".', lien: [16, 4] },
+    dap: '• Muốn được tư vấn: bấm "Gửi Zalo tư vấn". App lưu ảnh phối và chép sẵn nội dung, Zalo mở ra thì bạn dán vào khung chat, đính kèm ảnh rồi gửi.\n• Gửi cho người nhà, bạn bè: bấm "Chia sẻ Zalo", chọn người nhận rồi làm tương tự.\n• Gửi phòng xoay 360°: mở 360° rồi bấm "Gửi link 360°".', lien: [16, 4], vd: 'gui-zalo' },
   { id: 16, hoi: 'Mua gạch, liên hệ tư vấn ở đâu?', tu: ['mua', 'lien he', 'dai ly', 'cua hang', 'dia chi', 'so dien thoai', 'sdt', 'goi', 'tu van', 'giao hang', 'van chuyen', 'xem mau'],
     dap: 'Bạn {lh} để được tư vấn, báo giá và đặt hàng. Nên gửi kèm bộ phối (nút "Gửi Zalo tư vấn") để bên mình xem đúng mã bạn chọn.', zalo: 1, lien: [15, 9] },
   { id: 17, hoi: 'Màu trên màn hình có giống gạch thật không?', tu: ['mau', 'giong that', 'khac that', 'giong hinh', 'giong anh', 'gach that co giong', 'sai mau', 'chinh xac', 'mau thuc'],
@@ -78,7 +78,7 @@ var HOI_DAP = [
   { id: 18, hoi: 'Gạch nào hợp phòng tắm, sân vườn?', tu: ['chong tron', 'chong truot', 'tron', 'phong tam', 'nha tam', 'san vuon', 'ngoai troi', 'hop', 'nen chon', 'loai gach'],
     dap: 'App đã lọc sẵn cho an toàn:\n• Nền phòng tắm: chỉ gợi ý gạch men mờ hoặc chống trượt, không dùng men bóng.\n• Sân vườn, lối đi: gạch chống trượt hoặc gạch dành cho sân.\n• Tường: gạch ốp tường, không đưa gạch chỉ dùng để lát nền lên tường.\nCần tư vấn kỹ hơn, bạn {lh}.', lien: [6, 16] },
   { id: 19, hoi: 'Cài app vào điện thoại thế nào?', tu: ['cai app', 'cai dat', 'tai app', 'man hinh chinh', 'iphone', 'android', 'dien thoai', 'may tinh', 'icon'],
-    dap: '• Android (Chrome): bấm dấu ba chấm, chọn "Thêm vào màn hình chính".\n• iPhone (Safari): bấm nút Chia sẻ, chọn "Thêm vào MH chính".\n• Máy tính (Chrome, Edge): bấm biểu tượng cài đặt ở cuối thanh địa chỉ.\nHoặc bấm nút "Cài app" trên thanh menu.', lien: [20] },
+    dap: '• Android (Chrome): bấm dấu ba chấm, chọn "Thêm vào màn hình chính".\n• iPhone (Safari): bấm nút Chia sẻ, chọn "Thêm vào MH chính".\n• Máy tính (Chrome, Edge): bấm biểu tượng cài đặt ở cuối thanh địa chỉ.\nHoặc bấm nút "Cài app" trên thanh menu.', lien: [20], vd: 'cai-app', vdKhach: 1 },
   { id: 20, hoi: 'Không có mạng có dùng được không?', tu: ['mat mang', 'khong co mang', 'offline', 'wifi', '4g', 'app cham', 'cham qua', 'bi cham', 'chay cham', 'mo cham', 'load', 'tai lau', 'khong hien'],
     dap: 'Phần lớn app vẫn mở được khi mất mạng, gạch và ảnh đã xem rồi thì máy giữ lại. Ảnh chưa xem lần nào, màn 360° và gửi link thì cần có mạng.\nNếu app chậm hoặc hiện lỗi, bạn tắt hẳn app rồi mở lại để lấy bản mới nhất.', lien: [19] },
   { id: 21, hoi: 'Quên mật khẩu, xin tài khoản thế nào?', tu: ['mat khau', 'quen', 'tai khoan', 'dang nhap', 'dang ky', 'pass', 'doi mat khau', 'dang xuat', 'thoat'],
@@ -1242,7 +1242,7 @@ function dung() {
     setTimeout(function () {
       if (!chon && laChaoCuoi(cau)) { daNoiCuoi = true; tin(CHAO_CUOI); cuon(); return; }
       if (!chon && traMa(cau)) { cuon(); return; }
-      if (h) { tin(dapCua(h)); if (h.vd) video(h.vd); goi(h.lien || [], h.zalo); }
+      if (h) { tin(dapCua(h)); if (h.vd && (!laKhach() || h.vdKhach)) video(h.vd); /* video có hiện giá thì không chiếu cho tài khoản khách */ goi(h.lien || [], h.zalo); }
       else if (doanCo(cau).length) {
         var dc = doanCo(cau), w = document.createElement('div'); w.className = 'tl-goi';
         tin(dc.length === 1 ? 'Bạn muốn xem cỡ ' + tenCo(dc[0]) + ' phải không?' : 'Bạn muốn xem cỡ nào?');

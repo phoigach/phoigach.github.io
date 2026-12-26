@@ -72,3 +72,14 @@
  .cao-cap.co-dt #day .nut{min-height:48px}
  .cao-cap.co-dt .cong-tac{min-height:44px;font-size:14px}
 }
+
+/* Chi phí chi tiết trên điện thoại hẹp (360px): bảng vừa khung, mã gạch dài tự xuống dòng, không bị cắt cột Thành tiền */
+@media (max-width:480px){
+  #d-tien{padding-left:14px;padding-right:14px}
+  #d-tien table{width:100%}
+  #d-tien td small{overflow-wrap:anywhere}
+  #d-tien td:first-child{padding-right:6px}
+  #d-tien .m2{width:58px;padding:4px 6px}
+  #d-tien td:last-child,#d-tien th:last-child{white-space:nowrap}
+  #d-tien tr.tong b{font-size:17px}
+}
