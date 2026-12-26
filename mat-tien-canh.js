@@ -18,7 +18,7 @@ window.CANH_MT = [
  // m17: cắt từ vòng 360° ghép bằng video thật (ma-lam-anh/san-tiktok), chỉ nền sân đổi gạch
  Object.assign(C('m17', 'Nhà vườn sân rộng, mái ngói đỏ', 'ca2', 1600, 1000, 8, { san: GACH.nhatDai, dam: GACH.damDai }, [
   { vung: 'san', na: 12, q: [[-2862.7, 1043.7], [4462.7, 1043.7], [1109.6, 621.4], [490.4, 621.4]], kt: [24000, 24000], lap: 1, dt: 200, poly: [[[0, 621], [1600, 621], [1600, 1000], [0, 1000]]] }
- ]), { anh: 'mat-tien/m17c.jpg', na: 'mat-tien/m17c-na.png', nho: 'm17c', sang: 'mat-tien/m17c-sang.jpg', ngoi: 'mat-tien/m17c-ngoi.png', ngoiGoc: '#7d3a3c', kieuMo: 'sole', mo: 'Sân vườn 360°, chọn gạch nhạt và gạch đậm' }),
+ ]), { anh: 'mat-tien/m17d.jpg', na: 'mat-tien/m17d-na.png', nho: 'm17d', sang: 'mat-tien/m17d-sang.jpg', ngoi: 'mat-tien/m17d-ngoi.png', ngoiGoc: '#7d3a3c', kieuMo: 'sole', mo: 'Sân vườn 360°, chọn gạch nhạt và gạch đậm' }),
  // m19: cắt từ vòng 360° ghép bằng video thật, mặc định lát so le hai màu như trong video
  Object.assign(C('m19', 'Nhà vườn mái ngói xanh, rào trắng', 'ca2', 1600, 1000, 8, { san: GACH.nhatDai, dam: GACH.damDai }, [
   { vung: 'san', na: 12, q: [[-2956.1, 1104.2], [4556.1, 1104.2], [1103.3, 664.6], [496.7, 664.6]], kt: [24000, 24000], lap: 1, dt: 200, poly: [[[0, 665], [1600, 665], [1600, 1000], [0, 1000]]] }
