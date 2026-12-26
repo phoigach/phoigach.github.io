@@ -8,12 +8,13 @@ def nhieu(r,sh):   # nhiễu nhiều cỡ, giống mép tán lá
     n=sum(w*z/z.std() for w,z in ((w,cv2.GaussianBlur(r.normal(size=sh).astype(np.float32),(0,0),g)) for w,g in ((.75,11),(.5,4.5),(.3,2)))); return n/n.std()
 def khoilon(m,to=2500):   # bỏ các đốm lá rời
     b=(cv2.dilate((m>.35).astype(np.uint8),np.ones((5,5),np.uint8))); n,l,st,_=cv2.connectedComponentsWithStats(b); return cv2.GaussianBlur((st[:,4]>=to).astype(np.float32)[l]*b,(0,0),1.2)
-def lop(n,x0,x1,sx,sy,mep,dich,PW=8192,PH=4096,sang=1.,nt=(.45,.9),lat=False,bo=(),cong=0.,khong=2050,suong=0.,deu=0.,ria=()):
+def lop(n,x0,x1,sx,sy,mep,dich,PW=8192,PH=4096,sang=1.,nt=(.45,.9),lat=False,bo=(),cong=0.,khong=2050,suong=0.,deu=0.,ria=(),tuong=0):
     """Tách cây khỏi trời trong ảnh 360° chụp thật rồi đẩy ra xa: sx thu ngang, sy thu tan(góc cao).
     mep: đường chân cây trong nguồn [(x,y)]; dich(cột) -> tan góc cao của chân cây ở đích. bo: đa giác nguồn cần bỏ. Trả RGBA đã nhân alpha, linear"""
     a=nguon(n); W=a.shape[1]; xs=np.arange(x0,x1)%W; T0=200; c=np.clip(a[T0:2400][:,xs],0,60)
     m=np.median(c[...,1][1500:1850]); c=c/m*.2*sang; l=c@np.float32([.07,.72,.21]); bg=c[...,0]/(c[...,1]+1e-4); rg=c[...,2]/(c[...,1]+1e-4)
     tr=np.clip((l-nt[0])/(nt[1]-nt[0]),0,1)*np.clip((bg-.72)/.2,0,1)*np.clip((1.12-rg)/.06,0,1); tr=np.maximum(tr,np.clip((bg-1.08)/.14,0,1)*np.clip((l-.12)/.1,0,1)); tr[khong-T0:]=0
+    if tuong: t=np.clip((l-.42)/.25,0,1)*np.clip((bg-.42)/.15,0,1)*np.clip((1.35-rg)/.15,0,1); tr=np.maximum(tr,cv2.dilate(t,np.ones((3,3))))   # bỏ tường trắng sau khóm trúc
     A=(1-tr).astype(np.float32); t=(tr>.97).astype(np.float32); Sk=cv2.GaussianBlur(c*t[...,None],(0,0),25)/(cv2.GaussianBlur(t,(0,0),25)[...,None]+1e-3)
     F=np.minimum(np.clip(c-Sk*(1-A)[...,None],0,None),A[...,None]*2.5)
     Ca=cv2.GaussianBlur(F,(0,0),6)/(cv2.GaussianBlur(A,(0,0),6)[...,None]+1e-2); F=np.maximum(F,.55*Ca*A[...,None])   # viền lá không bị đen
