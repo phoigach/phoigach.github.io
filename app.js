@@ -6,15 +6,15 @@ function beThay(el) { var r = el.getBoundingClientRect(), t = document.elementsF
 // ids: id nút, hoặc danh sách id để thử lần lượt (nút nào đang hiện thì chỉ nút đó, ví dụ menu điện thoại).
 // Bấm vào bé, vào nút hoặc nút "Đã hiểu" là xong; tự ẩn sau 8 giây (lần sau mở app bé chỉ lại tới khi bấm).
 // Màn khác mở lên (Báo giá, Phiếu giao, 360°, bé trợ lý, hộp thoại) che nút đang chỉ thì bé ẩn ngay, không đè lên màn đó.
-function beChi(ids, khoa, loi) {
-  var el = [].concat(ids).map($).find(function (e) { return e && e.offsetParent && e.getBoundingClientRect().width; });
+function beChi(ids, khoa, loi, lau) {
+  var el = [].concat(ids).map($).find(function (e) { return e && (e.offsetParent || getComputedStyle(e).position === 'fixed') && e.getBoundingClientRect().width; });
   if (!el || document.querySelector('.be-chi') || !beThay(el)) return;
   var u = ''; try { u = JSON.parse(localStorage.getItem('pg_tk')).u || ''; } catch (e) {}
   var k = 'pg_chi_' + khoa + '_' + u; if (localStorage.getItem(k)) return;
   if (!$('be-chi-css')) { var st = document.createElement('style'); st.id = 'be-chi-css'; st.textContent =
     '.be-chi{position:fixed;left:0;top:0;width:0;height:0;z-index:9000;pointer-events:none}.be-chi img{position:absolute;width:36px;height:auto;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));animation:be-chi-nhun 1.6s ease-in-out infinite}'
     + '.be-chi p{position:absolute;margin:0;width:max-content;max-width:min(220px,70vw);padding:8px 12px;border-radius:14px;background:var(--vang,#D7B57B);color:#14161a;font:600 13.5px/1.4 inherit;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:auto}'
-    + '.be-chi p:before{content:"";position:absolute;top:-6px;left:var(--mui,24px);width:12px;height:12px;background:inherit;transform:rotate(45deg)}'
+    + '.be-chi p:before{content:"";position:absolute;top:-6px;left:var(--mui,24px);width:12px;height:12px;background:inherit;transform:rotate(45deg)}.be-chi p.duoi:before{top:auto;bottom:-6px}'
     + '.be-chi p button{display:block;margin:8px 0 0 auto;padding:4px 12px;border:0;border-radius:999px;background:#14161a;color:#F0D9A4;font:600 12px/1.4 inherit;cursor:pointer}'
     + '@keyframes be-chi-nhun{50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.be-chi img{animation:none}}';
     document.head.appendChild(st); }
@@ -26,9 +26,10 @@ function beChi(ids, khoa, loi) {
     var r = el.getBoundingClientRect(), img = d.firstChild; if (!r.width) return xong();
     img.style.left = Math.min(innerWidth - 40, r.right - 16) + 'px'; img.style.top = Math.max(0, r.top - 22) + 'px';
     var w = p.offsetWidth, x = Math.min(Math.max(8, r.left + r.width / 2 - 30), innerWidth - w - 8);
-    p.style.left = x + 'px'; p.style.top = (r.bottom + 10) + 'px'; p.style.setProperty('--mui', Math.max(10, Math.min(w - 22, r.left + r.width / 2 - x - 6)) + 'px');
+    var tren = r.bottom + 10 + p.offsetHeight > innerHeight - 8; // nút sát đáy (bé trợ lý): bong bóng lên trên, mũi chỉ xuống
+    p.style.left = x + 'px'; p.style.top = (tren ? Math.max(8, r.top - 34 - p.offsetHeight) : r.bottom + 10) + 'px'; p.classList.toggle('duoi', tren); p.style.setProperty('--mui', Math.max(10, Math.min(w - 22, r.left + r.width / 2 - x - 6)) + 'px');
   };
-  var hen = setTimeout(function () { xong(true); }, 8000), soi = setInterval(function () { if (!beThay(el)) xong(true); }, 250);
+  var hen = setTimeout(function () { xong(true); }, lau || 8000), soi = setInterval(function () { if (!beThay(el)) xong(true); }, 250);
   function xong(tam) { clearTimeout(hen); clearInterval(soi); if (!tam) localStorage.setItem(k, '1'); d.remove(); removeEventListener('resize', dat); removeEventListener('scroll', dat, true); el.removeEventListener('click', bam); }
   function bam() { xong(); }
   d.firstChild.onclick = function () { xong(); el.click(); }; ok.onclick = bam; el.addEventListener('click', bam);
@@ -1234,6 +1235,19 @@ function layGia() { return DuLieu.moi() ? Promise.resolve(true) : DuLieu.dangTai
 function thuGia() { var b = $('gia-cu').querySelector('button'); b.disabled = true; b.textContent = 'Đang lấy…'; return DuLieu.hoi().then(nhanGia).then(function (ok) { b.disabled = false; b.textContent = 'Lấy lại giá'; bao(ok ? 'Đã cập nhật giá mới.' : 'Vẫn chưa lấy được bảng giá. Kiểm tra mạng rồi thử lại.'); return ok; }); }
 // App đang mở lúc đổi mức thuế: lấy lại bảng giá để tính theo mức mới, không cần tắt mở app
 (function () { var con = DuLieu.mocThue() - Date.now(); if (con > 0 && con < 2e9) setTimeout(function () { DuLieu.hoi().then(nhanGia); }, con + 1000); })();
+// Bé bot báo thuế GTGT 10% từ 0h 1/1/2027 giờ Việt Nam (Yến 26/12/2026). Mỗi tài khoản bấm "Đã hiểu" là thôi; hiện đến hết 15/1/2027.
+(function () {
+  var moc = DuLieu.mocThue(), het = moc + 14 * 864e5, c = window.CAU_HINH && CAU_HINH.thue;
+  if (!c || !isFinite(moc) || Date.now() > het) return;
+  var loi = 'Từ hôm nay ' + c.tu.split('-').reverse().map(Number).join('/') + ' thuế GTGT tăng lên ' + c.moi + '%. App đã cập nhật giá theo thuế mới rồi nhé!';
+  function bao() { // màn khác đang che (giới thiệu, 360°, bong bóng khác) thì chờ rồi thử lại; mỗi lần mở app hiện một lần
+    if (Date.now() > het) return; beChi(['tl-nut'], 'thue-' + c.tu, loi, 30000);
+    var b = document.querySelector('.be-chi p'); if (!(b && b.textContent.indexOf(loi) === 0)) setTimeout(bao, 5000);
+  }
+  var con = moc - Date.now();
+  if (con <= 0) setTimeout(bao, 12000); // chờ bong bóng mục mới (8 giây) nếu có
+  else if (con < 2e9) setTimeout(bao, con + 3000);
+})();
 // Khách đại lý: đổi chữ ở những chỗ có sẵn trong index.html nói về giá, tiền
 function giaoDienKhach() {
   document.documentElement.classList.add('khach'); // index.html ẩn công tắc Tính tiền, ô giá, dòng giờ lấy giá
