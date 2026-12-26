@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 213, ten: 'Sân tường vàng, giàn gỗ dựng mới', chu: 'Cả sân, giàn gỗ, cây và nhà dựng lại từ đầu, rõ từng lá, từng thanh gỗ. Chọn được gạch cho sân, lối đi, bậc, cột giàn, tường cuối lối và bồn cây.',
+    hinh: ['phong-cach-lon/mau-m18b.webp'], nut: 'Vào xem nhà', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m18"]' }, { bam: '#mt-360', loi: 'Bấm 360° để đứng ngắm xung quanh nha', chi: 1 }] },
   { ban: 211, ten: 'Nhà mái ngói xanh dựng mới', chu: 'Nhìn thẳng chính diện, thấy rõ nhà và mái ngói. Chọn được gạch cho cả hàng cột rào, chân rào, tam cấp, chân trụ, tường và nền sân, đổi được màu ngói.',
     hinh: ['phong-cach-lon/mau-m19b.webp'], nut: 'Vào xem nhà', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m19"]' }, { bam: '#mt-360', loi: 'Bấm 360° để đứng giữa sân nha', chi: 1 }] },
   { ban: 206, ten: 'Nhà mái ngói đỏ dựng mới', chu: 'Cả nhà, vườn cây và bầu trời dựng lại từ đầu. Giờ chọn được gạch cho sân, tam cấp, thành bậc, chân tường và tường mặt tiền, đổi được cả màu ngói.',

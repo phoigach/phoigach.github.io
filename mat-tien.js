@@ -96,7 +96,7 @@ function lat(c, g, anh, x0, y0, x1, y1, ngang, ron, lech, chi) {
 // Mặt nền sân (có phối cảnh q) đổi được kiểu: ngang = caro 2 màu viên nằm ngang, sole = so le bậc thang 2 màu,
 // mot = 1 mã không phối, goc = như ảnh mẫu (khung viền, ô tâm, caro của ảnh). Kiểu ngang/sole dùng thêm vùng 'dam' (gạch đậm).
 var KIEU = ['ngang', 'sole', 'mot', 'goc'];
-function laSan(m) { return !!(m.q && (m.vung === 'san' || m.vung === 'via')); }
+function laSan(m) { return !!(m.q && (m.vung === 'san' || m.vung === 'via' && !m.rieng)); } // rieng: lối đi lát mã riêng, không theo kiểu lát của sân
 function matSan(canh) { return canh.mat.find(laSan) || null; }
 function kieuMat(m, kieu) { return laSan(m) && KIEU.indexOf(kieu) >= 0 ? kieu : 'goc'; }
 function hai(k) { return k === 'ngang' || k === 'sole'; }
