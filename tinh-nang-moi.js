@@ -12,8 +12,8 @@
 (function () {
 'use strict';
 var DS = [
-  { ban: 192, ten: 'Indochine Heritage, nội thất mới', chu: 'Bốn phòng Đông Dương xưa được dựng lại: vải, gỗ, mây rõ từng chi tiết khi xem 360°. Modern, Luxury, Marble ánh kim cũng đã có nội thất mới.',
-    hinh: ['phong-cach-lon/mau-khach-heritage.webp', 'phong-cach-lon/mau-khach-modern.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
+  { ban: 197, ten: 'Indochine, nội thất mới', chu: 'Bốn phòng nội thất Đông Dương dựng lại: nệm, gối rõ từng sợi vải, mặt gỗ rõ vân.',
+    hinh: ['phong-cach-lon/mau-khach-indochine.webp', 'phong-cach-lon/mau-khach-heritage.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 187, ten: 'Ba sân vườn 360° như thật', chu: 'Như đang đứng giữa sân: xoay một vòng, đổi gạch ngay trước mắt khách. Hai nhà mái ngói đổi được cả màu ngói.',
     hinh: ['phong-cach-lon/mau-m17.webp', 'phong-cach-lon/mau-m19.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Ba mẫu mới nằm đầu Thư viện' }, { bam: '#tv-ds [data-ap="mt/m17"]', loi: 'Bấm đây để đổi gạch sân này' }] },
   { ban: 186, ten: 'Mặt tiền, sân vườn thật hơn', chu: '15 mẫu nhà có nắng, bóng cây, đường ron và sắc độ từng viên như sân lát thật, cả hình thường lẫn 360°.',
