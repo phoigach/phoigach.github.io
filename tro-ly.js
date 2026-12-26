@@ -42,7 +42,7 @@ function hoiCam(cau) {
 }
 var HOI_DAP = [
   { id: 1, hoi: 'Bắt đầu phối gạch thế nào?', tu: ['bat dau', 'cach phoi', 'phoi gach', 'huong dan', 'su dung', 'dung app', 'lam sao', 'cach dung'],
-    dap: 'Bạn làm 3 bước ở mục Phối gạch:\n1. Chọn mã gạch (nên chọn mã có ảnh thực tế).\n2. Chọn phong cách thiết kế, hoặc bỏ qua.\n3. Chọn không gian: phòng khách, phòng ngủ, bếp, phòng tắm hay mặt tiền & sân vườn.\nSau đó chạm vào nền hoặc tường trên hình phòng để đổi gạch cho chỗ đó.', lien: [2, 3, 5] },
+    dap: 'Bạn làm 3 bước ở mục Phối gạch:\n1. Chọn mã gạch (nên chọn mã có ảnh thực tế).\n2. Chọn phong cách thiết kế, hoặc bỏ qua.\n3. Chọn không gian: phòng khách, phòng ngủ, bếp, phòng tắm hay mặt tiền & sân vườn.\nSau đó chạm vào nền hoặc tường trên hình phòng để đổi gạch cho chỗ đó.', lien: [2, 3, 5], vd: 'phoi-gach' },
   { id: 2, hoi: 'Đổi gạch nền, gạch tường thế nào?', tu: ['doi gach', 'gach nen', 'gach tuong', 'thay gach', 'cham', 'chon vung', 'op tuong', 'lat nen', 'vien', 'chi'],
     dap: 'Chạm thẳng vào nền hoặc tường trên hình phòng, app sẽ chọn vùng đó. Rồi bấm một mã gạch trong danh sách là vùng đó đổi theo ngay.\nPhần "Bộ gạch bạn đã chọn" ghi lại mã của từng vùng.', lien: [3, 6, 8] },
   { id: 3, hoi: 'Có những kiểu lát nào? Đổi màu ron ở đâu?', tu: ['kieu lat', 'xuong ca', 'so le', 'cheo', 'lat thang', 'ron', 'mau ron', 'mach', 'cach lat'],
@@ -614,6 +614,7 @@ var css = '#tl-nut{position:fixed;--cao:22px;right:24px;bottom:16px;z-index:45;w
   + '.tl-ban{align-self:flex-end;background:var(--vang-2,#C29A5B);color:#10201A;border-bottom-right-radius:4px}'
   + '.tl-the .tl-sale{display:block;color:#ff9d7a}'
   + '.tl-goi{display:flex;flex-wrap:wrap;gap:6px}'
+  + '.tl-vd{position:relative;align-self:flex-start;width:min(240px,72%);padding:0;border:1px solid var(--ke,rgba(215,181,123,.4));border-radius:14px;overflow:hidden;background:#000;cursor:pointer}.tl-vd img{display:block;width:100%;height:auto}.tl-vd span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 14px;border-radius:999px;background:rgba(20,22,26,.85);color:#F0D9A4;font:600 13.5px/1.3 inherit;white-space:nowrap}.tl-vd.dang{cursor:default}'
   + '.tl-goi button{background:none;border:1px solid var(--ke-2,#c29a5b);color:var(--vang-sang,#F0D9A4);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;text-align:left}'
   + '.tl-goi button.tl-zalo{margin:0;background:var(--zalo,#0068FF);color:#fff;border-color:transparent;font-weight:600}.tl-goi button:disabled{opacity:.5}'
   + '.tl-the .tl-ts{background:transparent;color:var(--vang-sang,#F0D9A4);border:1px solid var(--ke,rgba(215,181,123,.45))}'
@@ -640,6 +641,13 @@ function dung() {
   var ds = k.querySelector('#tl-ds'), o = k.querySelector('#tl-o'), daChao = false, giong = null;
 
   function tin(chu, ai) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = ai ? chu : chu.replace(/\{lh\}/g, lienHe()).replace(/\{thue\}/g, DuLieu.mucThue()); ds.appendChild(p); if (!ai && giong) giong.doc(p.textContent); return p; }
+  // Video hướng dẫn quay trên app (Yến 27/12/2026): hiện ảnh bìa nhẹ, bấm mới tải video (ảnh động WebP, không tiếng)
+  function video(ten) {
+    var w = document.createElement('button'); w.type = 'button'; w.className = 'tl-vd'; w.setAttribute('aria-label', 'Xem video hướng dẫn');
+    w.innerHTML = '<img src="huong-dan/' + ten + '-bia.webp" alt="" loading="lazy"><span>▶ Xem video hướng dẫn</span>';
+    w.onclick = function () { if (w.classList.contains('dang')) return; w.classList.add('dang'); var im = w.querySelector('img'); w.querySelector('span').textContent = 'Đang mở…'; var v = new Image(); v.onload = function () { im.src = v.src; w.querySelector('span').remove(); }; v.src = 'huong-dan/' + ten + '.webp'; };
+    ds.appendChild(w); return w;
+  }
   function goi(ids, zalo) {
     var w = document.createElement('div'); w.className = 'tl-goi';
     var n = zalo && nvTk();
@@ -1234,7 +1242,7 @@ function dung() {
     setTimeout(function () {
       if (!chon && laChaoCuoi(cau)) { daNoiCuoi = true; tin(CHAO_CUOI); cuon(); return; }
       if (!chon && traMa(cau)) { cuon(); return; }
-      if (h) { tin(dapCua(h)); goi(h.lien || [], h.zalo); }
+      if (h) { tin(dapCua(h)); if (h.vd) video(h.vd); goi(h.lien || [], h.zalo); }
       else if (doanCo(cau).length) {
         var dc = doanCo(cau), w = document.createElement('div'); w.className = 'tl-goi';
         tin(dc.length === 1 ? 'Bạn muốn xem cỡ ' + tenCo(dc[0]) + ' phải không?' : 'Bạn muốn xem cỡ nào?');
