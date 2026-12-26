@@ -83,7 +83,7 @@ const GOC = path.resolve(__dirname, '..');
     });
     await p.context().close();
   }
-  for (const [ten, link] of [['Link 360° phòng khách', 'khach-sangam.html#khach.sangam.'], ['Link 360° nhà mẫu', 'm12-sangam.html#m12.sangam.'], ['Link 360° nhà vườn', 'm16-sangam.html#m16.sangam.']]) await viec(ten, async () => {
+  for (const [ten, link] of [['Link 360° phòng khách', 'khach-sangam.html#khach.sangam.'], ['Link 360° nhà mẫu', 'm12-sangam.html#m12.sangam.'], ['Link 360° nhà vườn', 'm16-sangam.html#m16.sangam.'], ['Link 360° sân mái ngói đỏ', 'm17-sangam.html#m17.sangam.'], ['Link 360° sân tường vàng', 'm18-sangam.html#m18.sangam.'], ['Link 360° sân mái ngói xanh', 'm19-sangam.html#m19.sangam.']]) await viec(ten, async () => {
     const p = await mo(ten, { viewport: { width: 800, height: 420 } }, false); await p.goto(may.url + 'xem/' + link + '3060DATANLA002_thang_0_cung.6060VICTORIA005_thang_0_cung'); await coHinh(p, '#x360 canvas');
     if (process.env.CHUP) { await p.waitForTimeout(9000); await p.screenshot({ path: path.join(process.env.CHUP, link.split('-')[0] + '.png') }); }
     await p.context().close();
@@ -170,7 +170,7 @@ const GOC = path.resolve(__dirname, '..');
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': chọn ngói trong khung Vùng gạch', async () => {
     const p = await mo('Chọn ngói', kho, true); await p.goto(may.url); await xong(p); await p.evaluate(() => document.querySelector('#phong [data-mt]').click()); await p.waitForSelector('#mt-ds [data-c]');
     const ve = () => p.waitForFunction(() => document.querySelector('#mt .mt-dang').hidden && document.getElementById('mt-cv').dataset.xong), hinh = () => p.evaluate(() => document.getElementById('mt-cv').toDataURL('image/jpeg', 0.5));
-    for (const id of ['m16', 'm04']) {
+    for (const id of ['m16', 'm04', 'm17', 'm19']) {
       await p.click('#mt-ds [data-c=' + id + ']'); await p.waitForTimeout(300); await ve(); const truoc = await hinh();
       await p.click('#mt-vung [data-v=ngoi]'); await p.waitForSelector('#mt-ngoi [data-n]:nth-child(4)'); can(!(await p.isVisible('#mt-gach')), 'chọn ngói mà mẫu gạch vẫn hiện');
       const mau = await p.$eval('#mt-ngoi [data-n]:nth-child(4) b', x => x.innerText); await p.click('#mt-ngoi [data-n]:nth-child(4)'); await p.waitForTimeout(300); await ve();
@@ -227,7 +227,7 @@ const GOC = path.resolve(__dirname, '..');
     // Máy đã xem tới bản 177: chỉ hiện các mục mới hơn bản 177, không hiện lại Tạo Dự Án Riêng (Yến: mỗi máy một lần thôi)
     await p.evaluate(() => localStorage.setItem('pg_moi_kiemtra', '177')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); can(await p.locator('#gt .gt-cham i').count() === Math.min(5, [...require('fs').readFileSync(path.join(GOC, 'tinh-nang-moi.js'), 'utf8').matchAll(/\{ ban: (\d+)/g)].filter(m => +m[1] > 177).length) && /link 360/.test(await p.innerText('#gt h3')), 'máy đã xem tới bản 177 mà không chỉ hiện các mục mới hơn');
     // Từng nút dùng thử còn lại phải mở đúng màn
-    for (const [muc, ten, man] of [[1, 'Tạo Dự Án Riêng', '#d-da[open]'], [2, 'Gửi link 360° cho khách', '#x360 .x-link'], [3, 'Bé bot trả lời giúp bạn', '#tl-khung'], [4, 'Mặt tiền, sân vườn thật hơn', '#mt #mt-360'], [5, 'Sân vườn 360° mới', '#x360 .x-link']]) {
+    for (const [muc, ten, man] of [[1, 'Tạo Dự Án Riêng', '#d-da[open]'], [2, 'Gửi link 360° cho khách', '#x360 .x-link'], [3, 'Bé bot trả lời giúp bạn', '#tl-khung'], [4, 'Ba sân vườn 360° như thật', '#mt-ds [data-c=m17][aria-pressed=true]'], [5, 'Mặt tiền, sân vườn thật hơn', '#mt #mt-360']]) {
       await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); for (let i = 1; i < muc; i++) await p.click('#gt .gt-tiep');
       can(await p.innerText('#gt h3') === ten, 'mục ' + muc + ' không phải ' + ten); await p.click('#gt .gt-thu'); if (muc === 1) { await p.waitForSelector('#gt-chi'); await p.waitForTimeout(500); await chup('chi'); } await p.waitForSelector(man, { state: 'visible' }); if (/^Nhà vệ sinh/.test(ten)) can(/Nhà vệ sinh/.test(await p.innerText('#x360 b')), 'mục nhà vệ sinh mở phòng khác'); if (ten === 'Sân vườn 360° mới') can(/Nhà vườn/.test(await p.innerText('#x360 b')), 'mục sân vườn mở cảnh khác'); if (muc === 2) { await p.waitForFunction(() => { const a = document.getElementById('gt-chi'), b = document.querySelector('#x360 .x-link'); if (!a || !b) return false; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return Math.abs(x.left + 5 - y.left) < 3 && Math.abs(x.top + 5 - y.top) < 3; }); await chup('link'); }
     }

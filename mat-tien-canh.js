@@ -7,7 +7,7 @@ var TEN = { tuong: 'Ốp tường mặt tiền', nhan: 'Ốp điểm nhấn', ba
 var GACH = {
   trangVan: '60120NILE001-H+', xamVan: '60120NILE003-H+', kem: '60120STONE003-FP-H+', nau: '60120LANGBIANG003FP-H+', den: '60120LANGBIANG007FP-H+',
   terrazzo: '6060VICTORIA005', terrazzoXam: '6060VICTORIA007', denNen: '6060VICTORIA008', xamNen: '6060TRANGAN004-FP', kemNen: '6060VAMCOTAY004', xamNhat: '6060CATANIA003-FP-H+', gach: '1020ROCK014',
-  nhatDai: '3060HOANGLIENSON006', damDai: '3060DATANLA002'
+  nhatDai: '3060HOANGLIENSON006', damDai: '3060DATANLA002', namDai: '3060HOANGLIENSON001'
 };
 function C(id, ten, loai, w, h, mmpx, mac, mat) { var c = { id: id, ten: ten, loai: loai, anh: 'mat-tien/' + id + '.jpg', w: w, h: h, mmpx: mmpx, mac: mac, mat: mat }; if (mat.some(function (m) { return m.na; })) c.na = 'mat-tien/' + id + '-na.png'; return c; }
 
@@ -15,6 +15,18 @@ function C(id, ten, loai, w, h, mmpx, mac, mat) { var c = { id: id, ten: ten, lo
 var CHAU_M04 = [[[122, 545], [134, 545], [135, 518], [163, 518], [164, 545], [176, 545], [175, 568], [170, 600], [163, 606], [137, 606], [129, 602], [122, 568]], [[707, 545], [719, 545], [719, 520], [742, 520], [743, 545], [757, 545], [756, 568], [752, 602], [748, 606], [718, 606], [712, 600], [708, 568]]];
 // Thứ tự trong hàng chọn nhà: hai nhà mái Thái đứng đầu (Yến 24/12/2026)
 window.CANH_MT = [
+ // m17: cắt từ vòng 360° ghép bằng video thật (ma-lam-anh/san-tiktok), chỉ nền sân đổi gạch
+ Object.assign(C('m17', 'Nhà vườn sân rộng, mái ngói đỏ', 'ca2', 1600, 1000, 8, { san: GACH.nhatDai, dam: GACH.damDai }, [
+  { vung: 'san', na: 12, q: [[-2862.7, 1043.7], [4462.7, 1043.7], [1109.6, 621.4], [490.4, 621.4]], kt: [24000, 24000], lap: 1, dt: 200, poly: [[[0, 621], [1600, 621], [1600, 1000], [0, 1000]]] }
+ ]), { anh: 'mat-tien/m17b.jpg', na: 'mat-tien/m17b-na.png', nho: 'm17b', sang: 'mat-tien/m17b-sang.jpg', ngoi: 'mat-tien/m17b-ngoi.png', ngoiGoc: '#7d3a3c', kieuMo: 'sole', mo: 'Sân vườn 360°, chọn gạch nhạt và gạch đậm' }),
+ // m19: cắt từ vòng 360° ghép bằng video thật, mặc định lát so le hai màu như trong video
+ Object.assign(C('m19', 'Nhà vườn mái ngói xanh, rào trắng', 'ca2', 1600, 1000, 8, { san: GACH.nhatDai, dam: GACH.damDai }, [
+  { vung: 'san', na: 12, q: [[-2956.1, 1104.2], [4556.1, 1104.2], [1103.3, 664.6], [496.7, 664.6]], kt: [24000, 24000], lap: 1, dt: 200, poly: [[[0, 665], [1600, 665], [1600, 1000], [0, 1000]]] }
+ ]), { anh: 'mat-tien/m19b.jpg', na: 'mat-tien/m19b-na.png', nho: 'm19b', sang: 'mat-tien/m19b-sang.jpg', ngoi: 'mat-tien/m19b-ngoi.png', ngoiGoc: '#2f4a86', ngoiM: 0.1, /* mái trong bóng râm: màu ngói mới cũng phải tối theo */ kieuMo: 'sole', mo: 'Sân vườn 360°, chọn gạch nhạt và gạch đậm' }),
+ // m18: cắt từ vòng 360° của video sân tường vàng, phía sau người đứng dựng thêm mặt nhà kính và mái hiên
+ Object.assign(C('m18', 'Sân tường vàng, giàn gỗ', 'ca2', 1600, 1000, 8, { san: GACH.nhatDai, dam: GACH.namDai }, [
+  { vung: 'san', na: 12, q: [[-5074.5, 1102.7], [6674.5, 1102.7], [1217.8, 412.2], [382.2, 412.2]], kt: [24000, 24000], lap: 1, dt: 160, poly: [[[0, 412], [1600, 412], [1600, 1000], [0, 1000]]] }
+ ]), { sang: 'mat-tien/m18-sang.jpg', kieuMo: 'sole', mo: 'Sân vườn 360°, chọn gạch nhạt và gạch đậm' }),
  // m16: nhà vườn mái Thái dựng Blender 25/12/2026 (ma-lam-anh/nha-vuon/, bảng mặt do anh-phang.py in ra). Mặt nạ từng mặt lấy ở ảnh vùng (kênh đỏ = na)
  // kieuMo: Yến chọn mở sân lên là thấy sẵn kiểu so le bậc thang hai màu; thảm giữa sân chỉ có ở kiểu "Theo ảnh gốc"
  Object.assign(C('m16', 'Nhà vườn mái Thái, sân rộng', 'ca2', 1606, 979, 8, { san: GACH.kemNen, tam: GACH.denNen, bac: GACH.den, cot: GACH.gach }, [
