@@ -6,6 +6,7 @@
 //   hinh  1 hoặc 2 ảnh ngang (2 ảnh thì quét qua lại để so);  luot: 1 = ảnh rất ngang, lướt từ trái sang phải
 //   nut   chữ trên nút dùng thử;  thu  các bước bé bot dẫn tới đúng chỗ: { bam: 'css của nút', loi: 'lời bé nói', dt: 1 = chỉ trên điện thoại, chi: 1 = chỉ cho thấy, không bấm giúp }
 //   dau   1, 2, 3 = luôn đứng đầu theo thứ tự này, dù có mục mới hơn (Yến 25/12/2026: Tạo Dự Án Riêng, link 360°, bé bot); vẫn chỉ hiện với tài khoản chưa xem mục đó
+//   nv    1 = không giới thiệu với tài khoản khách đại lý (tính năng họ không có)
 //   khi   css phải có trên trang thì mới giới thiệu (tính năng chỉ dành cho nhân viên hoặc quản lý)
 // Sửa lỗi nhỏ, thêm ảnh, thêm mã gạch thì không cần thêm mục. Mục cũ quá vài tháng thì xoá cho gọn.
 // Xem thử lại lúc nào cũng được: mở app với #gioi-thieu ở cuối địa chỉ.
@@ -22,7 +23,7 @@ var DS = [
     hinh: ['phong-cach-lon/mau-m16.webp'], nut: 'Vào xem sân', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m16"]' }, { bam: '#mt-360', loi: 'Bấm Xem 360° rồi vào sân nha' }] },
   { ban: 178, dau: 2, ten: 'Gửi link 360° cho khách', chu: 'Phối xong, gửi khách một đường link. Khách mở trên điện thoại là xoay xem khắp phòng, có nhạc nhẹ, không cần cài app hay đăng nhập.',
     hinh: ['gioi-thieu/link-360.webp'], nut: 'Xem nút gửi link', thu: [{ bam: '#nut-360', loi: 'Vào xem 360° trước nha' }, { bam: '#x360 .x-link', loi: 'Bấm nút này để gửi link cho khách', chi: 1 }] },
-  { ban: 178, dau: 3, ten: 'Bé bot trả lời giúp bạn', chu: 'Hỏi giá, tồn kho, lịch nhập hàng hay cách dùng app, gõ chữ hoặc nói đều được. Bé còn soạn sẵn hình gạch để gửi khách.',
+  { ban: 178, nv: 1, dau: 3, ten: 'Bé bot trả lời giúp bạn', chu: 'Hỏi giá, tồn kho, lịch nhập hàng hay cách dùng app, gõ chữ hoặc nói đều được. Bé còn soạn sẵn hình gạch để gửi khách.',
     hinh: ['gioi-thieu/be-bot.webp'], nut: 'Hỏi bé bot', thu: [{ bam: '#tl-nut', loi: 'Bé bot ở đây nha' }] },
   { ban: 177, ten: 'Nhà vệ sinh tủ gỗ 360°', chu: 'Mẫu nhà vệ sinh mới: tủ gỗ, chậu đá, vòi sen. Đổi mã nào thì gạch trong gương đổi theo mã đó.',
     hinh: ['gioi-thieu/ve-sinh-1.webp', 'gioi-thieu/ve-sinh-2.webp'], nut: 'Xem nhà vệ sinh', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện' }, { bam: '#tv-ds [data-ap="wc/vs"]', loi: 'Bấm đây để phối gạch cho phòng này' }, { bam: '#nut-360', loi: 'Rồi vào xem 360° nha' }] },
@@ -46,7 +47,7 @@ function tk() { try { return JSON.parse(localStorage.getItem('pg_tk')) || {}; } 
 function khoa() { return 'pg_moi_' + String(tk().u || '').toLowerCase(); }
 function daXem() { try { return +localStorage.getItem(khoa()) || 0; } catch (e) { return 0; } }
 function nhoXem() { try { localStorage.setItem(khoa(), String(Math.max(daXem(), DS[0].ban))); } catch (e) {} }
-function chuaXem() { var n = XEM_THU ? 0 : daXem(); return DS.filter(function (m) { return m.ban > n && (!m.khi || document.querySelector(m.khi)); }).sort(function (a, b) { return (a.dau || 99) - (b.dau || 99); }).slice(0, TOI_DA); }
+function chuaXem() { var n = XEM_THU ? 0 : daXem(); return DS.filter(function (m) { return m.ban > n && !(m.nv && DangNhap.khach()) && (!m.khi || document.querySelector(m.khi)); }).sort(function (a, b) { return (a.dau || 99) - (b.dau || 99); }).slice(0, TOI_DA); }
 function hien(e) { return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }
 
 function kieu() {

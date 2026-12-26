@@ -248,6 +248,28 @@ const GOC = path.resolve(__dirname, '..');
     await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); await p.keyboard.press('Escape'); await p.waitForSelector('#gt', { state: 'detached' });
     can(await p.evaluate(() => +localStorage.getItem('pg_moi_kiemtra') > 0), 'bỏ qua mà không nhớ'); await p.context().close();
   });
+  // Tài khoản khách đại lý (tên đăng nhập bắt đầu bằng "daily"): chỉ phối gạch. Máy chủ giả vẫn trả giá và quyền quản lý, app phải tự bỏ hết
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': khách đại lý không thấy giá, tồn kho, báo giá, phiếu giao', async () => {
+    const p = await mo('Khách đại lý', kho, false), dau = daGui.length, chup = async n => { if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'daily-' + kho.viewport.width + '-' + n + '.png') }); };
+    await p.addInitScript(() => { if (!localStorage.getItem('pg_tk')) localStorage.setItem('pg_tk', JSON.stringify({ u: 'đại lý thử', h: 'x', ten: 'Đại lý', quyen: '', sheet: 1, han: Date.now() + 864e5 })); localStorage.setItem('pg_moi_đại lý thử', '99999'); localStorage.setItem('pg_tinhTien', 'true'); });
+    // chữ đang hiện trên màn, không tính phần ẩn
+    const GIA = /\d ?(đ(?![a-zà-ỹ])|k\/m)|niêm yết|Giá: liên hệ|Chưa có giá|Tạm tính|chi phí|tính tiền|thành tiền/i, sach = async o => { const t = await p.evaluate(() => document.body.innerText), m = GIA.exec(t); can(!m, o + ' còn thấy giá "' + (m && m[0]) + '": ' + (m && t.replace(/\n/g, ' ').slice(Math.max(0, m.index - 40), m.index + 40))); };
+    await p.goto(may.url); await xong(p); await p.waitForTimeout(800);
+    can(await p.evaluate(() => ['nut-bg', 'nut-pgh', 'nut-tk', 'bat-tien'].every(i => !document.getElementById(i).getClientRects().length)), 'còn nút Báo giá, Phiếu giao, Thống kê hoặc Tính tiền');
+    can(await p.evaluate(() => DS_GACH.length > 100 && DS_GACH.every(g => !g.gia) && !/300000/.test(localStorage.getItem('pg_gia') || '')), 'giá còn trong máy khách');
+    await chup('phoi'); await sach('Màn phối gạch');
+    if (kho === dt) for (const b of '1234') { await p.evaluate(b => document.querySelector('#buoc-dt [data-b="' + b + '"]').click(), b); await sach('Bước ' + b); } else for (const b of ['pc', 'bp', 'cp', 'vl']) { await p.evaluate(b => { const e = document.querySelector('#tab-cc [data-t="' + b + '"]'); e.click(); }, b); await sach('Thẻ ' + b); if (b === 'cp') await chup('sl'); }
+    await p.evaluate(() => document.getElementById('nut-ct').click()); await p.waitForSelector('#d-tien[open]'); can(/viên/.test(await p.innerText('#bang')), 'mất số viên'); await sach('Số lượng gạch'); await chup('soluong'); await p.evaluate(() => document.getElementById('d-tien').close());
+    await p.evaluate(() => document.getElementById('tl-nut').click());
+    const hoi = async cau => { const n = await p.evaluate(() => document.getElementById('tl-ds').children.length); await p.fill('#tl-o', cau); await p.press('#tl-o', 'Enter'); await p.waitForFunction(n => document.getElementById('tl-ds').children.length > n + 1, n); await p.waitForTimeout(500); return p.evaluate(n => [...document.getElementById('tl-ds').children].slice(n + 1).map(e => e.innerText).join('\n'), n); };
+    for (const c of [BA[0].ma + ' còn hàng không', 'giá ' + BA[0].ma, '6060 sale', 'tồn kho 6060', 'ngói lợp ALPHA002 còn hàng không', 'giá keo wall', 'tính tiền thế nào', 'lập báo giá', 'gửi hết hình 6060 còn hàng qua zalo', BA[0].ma + ' khi nào có hàng', 'chiết khấu bao nhiêu']) { const t = await hoi(c); can(/không có thông tin giá và tồn kho/.test(t), 'bé bot không từ chối "' + c + '": ' + t.slice(0, 200)); can(!/\d (thùng|đ)|\d đ\//.test(t), 'bé bot lộ số: ' + t); }
+    for (const [c, co] of [[BA[0].ma, BA[0].ma.replace(/-.*$/, '')], ['ngói TITAN005', 'TITAN005'], ['keo dán gạch', 'GECKO'], ['cần bao nhiêu thùng', 'Tính số lượng gạch'], ['cần 50 m2 ' + BA[0].ma, BA[0].ma.replace(/-.*$/, '')], ['thông số ' + BA[0].ma, 'Thông số|thông số'], ['xoay 360 thế nào', '360']]) { const t = await hoi(c); can(new RegExp(co).test(t), 'bé bot không trả lời "' + c + '": ' + t.slice(0, 200)); can(!GIA.test(t), 'bé bot lộ giá ở "' + c + '": ' + t.slice(0, 300)); }
+    await chup('bebot'); await p.evaluate(() => document.getElementById('tl-dong').click());
+    can(!daGui.slice(dau).some(k => k.q || k.sale || k.keHoach), 'app vẫn hỏi máy chủ tồn kho, sale');
+    await p.evaluate(() => document.querySelector('#phong [data-mt]').click()); await p.waitForSelector('#mt-tien table'); await p.waitForTimeout(500);
+    can(await p.evaluate(() => document.getElementById('mt-bg').hidden), 'mặt tiền còn nút Báo giá'); const m = await p.evaluate(() => document.getElementById('mt').innerText); can(!GIA.test(m), 'mặt tiền còn thấy giá: ' + GIA.exec(m)); await chup('mattien');
+    await p.context().close();
+  });
   // App cũ và app mới đều lấy tệp từ máy kiểm tra, trình duyệt vẫn thấy đúng hai địa chỉ thật
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': link cũ hỏng thì mời chuyển sang app mới, dữ liệu đi theo', async () => {
     const CU = 'https://phoigach.github.io/', MOI = 'https://phoigach.pages.dev/', p = await mo('Chuyển app', kho, false), c = p.context();

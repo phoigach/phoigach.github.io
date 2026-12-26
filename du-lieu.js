@@ -44,12 +44,14 @@ function hoi() {
     if (!k || !k.ma || !k.ma.length) return null; NV = k.nv || []; return k.ma.map(function (r) { return r.map(String); });
   });
   var goi = may.then(function (h) { return h || thang(); }).catch(function () { return null; });
-  dangTai = Promise.race([goi, het]).then(function (t) { dangTai = null; TT.mat = !t; return t; });
+  dangTai = Promise.race([goi, het]).then(function (t) { dangTai = null; TT.mat = !t; return khongGia(t); });
   return dangTai;
 }
+// Khách đại lý: bỏ cột giá ngay khi nhận, giá không lưu vào máy và không tới màn nào
+function khongGia(t) { if (t && window.DangNhap && DangNhap.khach()) t.forEach(function (r, i) { if (i) r[1] = ''; }); return t; }
 function ghiLuc(t) { TT.luc = Date.now(); try { localStorage.setItem('pg_gia', JSON.stringify({ ma: t, nv: NV, luc: TT.luc })); localStorage.removeItem('pg_sheet'); } catch (e) {} }
 // Mở app: trả ngay bản lưu trên máy (hoặc null khi máy chưa có) để vẽ phòng liền, không chờ mạng. Bảng giá tải phía sau, xong thì gọi xong(dòng hoặc null)
-function moDau(xong) { var cu = luuCu(); TT.luc = cu.luc; TT.may = !!cu.t; hoi().then(xong); return cu.t; }
+function moDau(xong) { var cu = luuCu(); TT.luc = cu.luc; TT.may = !!cu.t; hoi().then(xong); return khongGia(cu.t); }
 // Ngày số liệu tồn kho: { sap, tep, len }, hoặc null khi không hỏi được
 function ngaySap() {
   return Promise.race([hoiTk('ngaySap'), new Promise(function (ok) { setTimeout(function () { ok(null); }, 8000); })]).then(function (k) { return k && k.sap ? k : null; });
