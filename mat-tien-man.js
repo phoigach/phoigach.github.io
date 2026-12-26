@@ -144,7 +144,7 @@ function xem360() {
   O.xem360(nen, tuong, function (v, g) { if (v !== 'nen' && v !== 'tuong') { if (vungCua(canh).indexOf(v) < 0) return; vung = v; return datGach(g.ma); } if (v !== 'nen' && !z.tuong) return; vung = v === 'nen' ? z.nen : z.tuong; datGach(g.ma); }, /nhà phố/i.test(canh.ten) && !/sân/i.test(canh.ten) ? 'pho' : 'san', canh.id, phoi360(canh));
 }
 // 360° riêng của nhà mẫu: vẽ mặt gạch theo đúng cách đang phối (kiểu lát, mọi vùng), và đoạn link ghi lại cách phối đó
-function luuBst(anhNho) { var ch = chonCua(canh); return O.luu(JSON.parse(JSON.stringify(luuPhoi())), canh.ten, vungCua(canh).filter(function (v) { return ch[v]; }).map(function (v) { return ch[v].ma; }).filter(function (m, i, a) { return a.indexOf(m) === i; }), anhNho || anh(640).toDataURL('image/jpeg', 0.8)); }
+function luuBst(anhNho, tu) { var ch = chonCua(canh); return O.luu(JSON.parse(JSON.stringify(luuPhoi())), canh.ten, vungCua(canh).filter(function (v) { return ch[v]; }).map(function (v) { return ch[v].ma; }).filter(function (m, i, a) { return a.indexOf(m) === i; }), anhNho || anh(480).toDataURL('image/jpeg', 0.8), tu); }
 function phoi360(c) {
   return { luu: O.luu && luuBst, ve: function (loai, P, s) { return MatTien.ve360(c, chonCua(c), kieuCua(c), P, loai, s); }, gach: function (v) { return chonCua(c)[v]; }, nhan: function (loai, P) { var ch = chonCua(c), z = vung360() || {}, chinh = loai === 'nen' ? z.nen : z.tuong; return MatTien.kemMat(c, kieuCua(c), ch, loai, P).filter(function (v) { return v !== chinh && ch[v] && ch[v].ma !== (ch[chinh] || {}).ma; }).map(function (v) { return [tenVung(v), ch[v].ma]; }); }, ngoi: ngoiCua(c) ? { hex: ngoiCua(c).hex, ten: ngoiCua(c).ten, to: MatTien.toNgoi } : null,
     // Gạch lát ngoài nền sân chính và tường (gạch đậm phối, thảm, bậc...), để câu gửi khách ghi đủ mã
@@ -180,6 +180,7 @@ function anh(w) {
 }
 function taiAnh() {
   if (!$('.mt-dang').hidden) return O.bao('Đang phối, chờ chút rồi bấm lại.');
+  if (O.luu) luuBst(null, 1);
   anh(1600).toBlob(function (b) {
     var f = new File([b], 'phoi-' + canh.id + '.jpg', { type: 'image/jpeg' });
     if (navigator.canShare && /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: canh.ten }).catch(function () {});
@@ -252,7 +253,7 @@ function dung() {
   $('#mt-tai').onclick = taiAnh;
   $('#mt-360').onclick = xem360;
   $('#mt-luu').onclick = function () { if (!$('.mt-dang').hidden) return O.bao('Đang phối, chờ chút rồi bấm lại.'); O.bao(luuBst()); };
-  $('#mt-link').onclick = function () { O.guiLink(moTa() + '. Bấm link để xem:', link()); };
+  $('#mt-link').onclick = function () { if (O.luu && $('.mt-dang').hidden) luuBst(null, 1); O.guiLink(moTa() + '. Bấm link để xem:', link()); };
   $('#mt-bg').onclick = baoGia;
   // Giữ nút để so với ảnh gốc
   var goc = $('.mt-goc'), cu = null;

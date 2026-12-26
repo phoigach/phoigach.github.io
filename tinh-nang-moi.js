@@ -13,7 +13,7 @@
 (function () {
 'use strict';
 var DS = [
-  { ban: 200, ten: 'Lưu mẫu ngay trên hình', chu: 'Ưng bộ nào bấm Lưu bộ đó, ngay trên hình phối, trong màn 360° và ở Mặt tiền, sân vườn. Mở lại trong Bộ sưu tập của bạn.',
+  { ban: 203, ten: 'Bộ sưu tập của bạn', chu: 'Ưng bộ nào bấm Lưu bộ đó, ngay trên hình phối, trong màn 360° và ở Mặt tiền, sân vườn. Bấm Lưu, Tải ảnh hay Gửi link 360° đều cất vào Bộ sưu tập của bạn trên menu.',
     hinh: ['gioi-thieu/nut-luu.webp'], nut: 'Chỉ mình nút Lưu', thu: [{ bam: '#nut-luu-hinh', loi: 'Bấm trái tim này để lưu bộ đang xem', chi: 1 }, { bam: '#nut-360', loi: 'Trong 360° cũng có nút Lưu nha' }, { bam: '#x360 .x-luu', loi: 'Lưu đúng góc đang nhìn nè', chi: 1 }] },
   { ban: 197, ten: 'Indochine, nội thất mới', chu: 'Bốn phòng nội thất Đông Dương dựng lại: nệm, gối rõ từng sợi vải, mặt gỗ rõ vân.',
     hinh: ['phong-cach-lon/mau-khach-indochine.webp', 'phong-cach-lon/mau-khach-heritage.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },

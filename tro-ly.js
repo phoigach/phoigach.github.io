@@ -56,7 +56,7 @@ var HOI_DAP = [
   { id: 7, hoi: 'Phối theo phong cách có sẵn được không?', tu: ['phong cach', 'thu vien', 'mau co san', 'indochine', 'scandinavian', 'luxury', 'modern', 'tan co dien', 'bo phoi goi y', 'goi y'],
     dap: 'Được. Vào mục Thư viện, chọn phòng rồi chọn phong cách (Modern, Scandinavian, Indochine, Luxury, Tân cổ điển...), bấm "Phối gạch theo mẫu này" là app mở ngay bộ gạch đó.\nỞ mục Phối gạch cũng có phần "Bộ phối gợi ý" để thử nhanh.', lien: [1, 18] },
   { id: 8, hoi: 'Tìm một mã gạch cụ thể thế nào?', tu: ['tim ma', 'tim gach', 'ma gach', 'tra ma', 'kiem ma', 'san pham', 'tim nhanh'],
-    dap: 'Vào mục Sản phẩm hoặc dùng ô "Tìm nhanh mã gạch", gõ mã (ví dụ vài số đầu của mã) là ra. Bấm "Xem thêm mẫu" để mở thêm danh sách gạch.', lien: [2, 5] },
+    dap: 'Bấm hình kính lúp ở đầu trang, hoặc dùng ô "Tìm nhanh mã gạch", gõ mã (ví dụ vài số đầu của mã) là ra. Bấm "Xem thêm mẫu" để mở thêm danh sách gạch.', lien: [2, 5] },
   { id: 9, hoi: 'Giá gạch trong app là giá gì?', tu: ['gia', 'gia bao nhieu', 'bao nhieu tien', 'gia ban', 'niem yet', 'chiet khau', 'giam gia', 're', 'mac'],
     dap: 'Giá trong app là giá bán lẻ niêm yết trên mỗi m², đã gồm thuế GTGT {thue}%, để tham khảo. Giá thực tế khi mua (chiết khấu, khuyến mãi, phí vận chuyển) bạn {lh} để được báo chính xác.\nMã ghi "Liên hệ" hoặc "Chưa có giá" là mã chưa có giá niêm yết.', lien: [10, 16] },
   { id: 10, hoi: 'Tính tiền, tính số m² thế nào?', tu: ['tinh tien', 'chi phi', 'tam tinh', 'du toan', 'dien tich', 'm2', 'met vuong', 'tong tien', 'tinh chi phi'],
