@@ -1,5 +1,5 @@
 # lop.py <ảnh ghép> <nền .npy> <cấu hình> <mã> <thư mục ra>
-import cv2,numpy as np,sys,importlib; from PIL import Image
+import cv2,numpy as np,sys,os,importlib; from PIL import Image
 a=cv2.imread(sys.argv[1]); M=np.load(sys.argv[2]); CF=importlib.import_module(sys.argv[3]); ma,ra=sys.argv[4:6]; PH,PW=a.shape[:2]; S=PW/360; q=PW/4096
 yaw=(np.arange(PW)+.5)/S-180; el=(PH/2-(np.arange(PH)+.5))/S; line=np.interp(yaw,*zip(*CF.CHAN)).astype(np.float32); duoi=el[:,None]<line[None]
 f=a.astype(np.int16); B,G,R=f[...,0],f[...,1],f[...,2]; n=lambda k:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(k*q)|1,)*2)
@@ -17,6 +17,8 @@ for v in (0,1):
 # mép chậu: làm trơn đường viền trong ô TRON (độ): (kinh 0, kinh 1, vĩ 0, vĩ 1, độ mượt)
 for x0,x1,e0,e1,g in getattr(CF,'TRON',[]):
     k=cv2.GaussianBlur(floor.astype(np.float32),(0,0),g*S)>.46; o=np.ix_((el>e0)&(el<e1),(yaw>x0)&(yaw<x1)); floor[o]=k[o]
+if os.environ.get('GHINEN'): np.save(os.environ['GHINEN'],floor.astype(np.float32)); sys.exit()   # chỉ lấy mặt nạ sân đã làm sạch
+if getattr(CF,'NENXONG',0): floor=(M>0).astype(np.uint8)   # mặt nạ đưa vào đã xong (ghep17.py), không tách lại theo màu
 fm=cv2.dilate(floor,n(2.4)); al=1-cv2.GaussianBlur(fm.astype(np.float32),(0,0),.8*q)   # ăn vào vật 1 điểm, mép mềm
 def dien(im,w):
     x=im.astype(np.float32)*w[...,None]; L=[]
@@ -42,6 +44,8 @@ xa=np.clip((-e-34)/16,0,1)[:,None]; r=r*(1-xa)+(.0+np.average(r[H*70//100:H*72//
 if getattr(CF,'BONG',None):   # ánh sáng vẽ theo bóng nắng thật trong video, chỗ khác nắng đều
     r=np.ones((H,W),np.float32); r*=1-.22*np.exp(-np.maximum(np.interp((np.arange(W)+.5)/W*360-180,yaw,line)[None]-e[:,None],0)/1.1)
     for p,v,g in CF.BONG: z=np.zeros((H*2,W*2),np.float32); cv2.fillPoly(z,[np.int32([((x+180)/360*W*2,(90-y)/180*H*2) for x,y in p])],1); z=cv2.resize(cv2.GaussianBlur(z,(0,0),g*W*2/360),(W,H),interpolation=cv2.INTER_AREA); r*=1-z*(1-v)
+if len(sys.argv)>6:   # bóng đổ của đồ vật dựng lại (bong.npy): giữ nét, không làm mờ theo ánh sáng sân
+    z=np.load(sys.argv[6]); W,H=z.shape[1],z.shape[0]; r=cv2.resize(r.astype(np.float32),(W,H),interpolation=cv2.INTER_LINEAR)*z
 s=np.clip(getattr(CF,"SANG",.52)*r**(1/1.0),0.02,1); s8=np.clip(s*255,0,255).astype(np.uint8); ghi('sang-san',np.dstack([s8]*3+[np.full_like(s8,255)]),90)
 # phản chiếu: soi gương toàn cảnh quanh chân từng vật
 W,H=2048,1024; p=cv2.resize(a,(W,H),interpolation=cv2.INTER_AREA); x,y=np.meshgrid(np.arange(W,dtype=np.float32),np.arange(H,dtype=np.float32)); ln=cv2.GaussianBlur(np.interp((np.arange(W)+.5)/W*360-180,yaw,line)[None].astype(np.float32),(0,0),6)[0]; e2=-(e[:,None])+2*ln[None]*.9; my=(.5-e2/180)*H-.5; r=cv2.remap(p,x,my.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); r=np.where((e[:,None]<0)[...,None],r,p); ghi('phan',cv2.GaussianBlur(r,(0,0),1.2)[...,::-1].copy(),82)

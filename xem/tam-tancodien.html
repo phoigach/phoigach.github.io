@@ -31,6 +31,16 @@ button,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <link rel="stylesheet" href="bo-chon.css">
 </head>
 <body>
+<script>
+// Link gói trong "0_" (goiMayChu trong app.js): mở gói, nhà vệ sinh thì xem ngay trang này, mẫu khác thì sang trang của mẫu
+(function () {
+  var g = /^#[a-z]+\.[a-z]+\.0_([\w-]+)$/.exec(location.hash), h, m; if (!g) return;
+  try { h = atob(g[1].replace(/-/g, '+').replace(/_/g, '/')); } catch (e) { return; }
+  m = /^([a-z]+\d*)\.([a-z]+)\.[\w.~!%'()*-]+$/.exec(h); if (!m) return;
+  if (/^(vs|wc|tam)$/.test(m[1])) return history.replaceState(null, '', location.pathname + location.search + '#' + h);
+  document.documentElement.style.visibility = 'hidden'; location.replace('xem/' + m[1] + '-' + m[2] + '.html' + location.search + '#' + h);
+})();
+</script>
 <p id="loi">Đang mở phòng 360°…</p>
 <script src="ve-phong.js"></script>
 <script src="dai-vien.js"></script><script src="xem-360.js"></script>

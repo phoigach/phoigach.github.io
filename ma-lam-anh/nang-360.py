@@ -41,7 +41,9 @@ def lam(ma, P, goc, ds):
         n, An = nguon(goc, MUON[k][0], ds)
         if MUON[k][1]: n, An = n[:, ::-1], An[:, ::-1]
     else: n, An = t0, Ag
-    dung_duoc = binary_erosion(An < .5, iterations=9) & (la < -.12); tn = lap(n, dung_duoc)
+    dung_duoc = binary_erosion(An < .5, iterations=9) & (la < -.12)
+    bac3 = (abs(lo) < 1.3) & (la > -.66) if k in ('m04', 'm11', 'm13') else np.zeros_like(ho)   # nắng mượn của m03: bỏ bóng loang của bậc tam cấp bên đó, không thì thành vệt tròn trên nền (Yến báo 26/12/2026)
+    tn = lap(n, dung_duoc & ~bac3); q = np.clip(mo(bac3, 14), 0, 1); tn = tn * (1 - q) + mo(tn, 26) * q
     tn = np.clip(tn, 0, 1); bongCay = tn
     # sát chân tường, chậu, bồn: ít trời rọi tới nên tối dần, hai lớp rộng và hẹp
     vat = np.where(la > -1.2, A, 0) * 1.0; khuat = np.clip(mo(np.maximum(vat, ~nen & (la > -.9)), 5) * 1.5 - .25, 0, 1) * .30 + np.clip(mo(np.maximum(vat, ~nen & (la > -.9)), 26) * 1.3 - .2, 0, 1) * .20

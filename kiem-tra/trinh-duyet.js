@@ -17,10 +17,13 @@ const GOC = path.resolve(__dirname, '..');
     if (k.q) return { ok: true, at: new Date().toISOString(), dong: BA.slice(0, 2).filter(g => k.q.includes(String(g.sap))).map((g, i) => ['2300', 'Dota', String(g.sap), 'POR 300x600, ' + g.ma + ', AA', 'TG01', 'L01', 'TH', g === BA[0] ? 900 : 5]) };
     return { ok: true, ten: 'Kiểm tra', quyen: 'quan-ly' };
   };
+  // Máy chủ link 360° thật chỉ nhận các phòng này, phần sau dấu # bắt đầu bằng đúng phòng, phong cách (thử trên máy chủ thật 26/12/2026)
+  let goiLink = null;
+  const nhanLink = t => { if (!t) return true; const k = JSON.parse(t); goiLink = k; return /^(khach|ngu|bep|tam|san|pho|m0\d|m1[0-6])$/.test(k.p) && k.h.startsWith(k.p + '.' + k.c + '.') && /^[\w.~!-]+$/.test(k.h); };
   const mo = async (ten, kho, dangNhap) => {
     const c = await b.newContext(Object.assign({ serviceWorkers: 'block' }, kho, { gioiThieu: undefined }));
     // Mọi địa chỉ ngoài app: trả lời giả, không gọi ra mạng
-    await c.route(u => !u.href.startsWith(may.url), r => /script\.google/.test(r.request().url()) ? r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify(traLoi(r.request().postData())) }) : /workers\.dev\/up/.test(r.request().url()) ? r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, contentType: 'application/json', body: '{"id":"THU"}' }) : (/docs\.google/.test(r.request().url()) && loi.push(ten + ': app còn đọc thẳng Google Sheet, khoá chia sẻ là hỏng'), r.abort()));
+    await c.route(u => !u.href.startsWith(may.url), r => /script\.google/.test(r.request().url()) ? r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify(traLoi(r.request().postData())) }) : /workers\.dev\/up/.test(r.request().url()) ? r.fulfill({ status: nhanLink(r.request().postData()) ? 200 : 400, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, contentType: 'application/json', body: '{"id":"THU"}' }) : (/docs\.google/.test(r.request().url()) && loi.push(ten + ': app còn đọc thẳng Google Sheet, khoá chia sẻ là hỏng'), r.abort()));
     if (dangNhap) await c.addInitScript(() => localStorage.setItem('pg_tk', JSON.stringify({ u: 'kiemtra', h: 'x', ten: 'Kiểm tra', quyen: 'quan-ly', sheet: 1, han: Date.now() + 864e5 })));
     // Màn giới thiệu tính năng mới có việc kiểm tra riêng, các việc khác coi như đã xem
     if (!kho.gioiThieu) await c.addInitScript(() => localStorage.setItem('pg_moi_kiemtra', '99999'));
@@ -116,6 +119,17 @@ const GOC = path.resolve(__dirname, '..');
     let co = false; for (let i = 0; i < 8 && !co; i++) { await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('.x-link').click()); await p.waitForTimeout(1500); co = await p.evaluate(() => /workers\.dev\/x\/THU/.test((document.querySelector('#hop-link textarea') || {}).value || '')); }
     can(co, 'không tạo được link kèm ảnh'); await p.context().close();
   });
+  // Mẫu mới (dự án riêng, nhà vệ sinh, sân m17 trở đi) cũng phải ra link kèm ảnh góc đang xem, mở link ra đúng mẫu (Yến 26/12/2026: gửi Zalo không kèm hình)
+  for (const [k, mo360, dung] of [
+    ['dự án riêng', async p => { await p.evaluate(() => document.getElementById('nut-da').click()); await p.click('#da-mau [data-p=canho]'); await p.fill('#da-ten', 'Chị Lan'); await p.click('#da-tao'); }, /\/xem\/canho-sangam\.html#canho\..*~Ch/],
+    ['nhà vệ sinh', async p => { await p.evaluate(() => document.querySelector('#phong [data-wc=vs]').click()); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('nut-360').click()); }, /\/xem\/tam-[a-z]+\.html#vs\./],
+    ['sân m17', async p => { await p.evaluate(() => document.querySelector('#phong [data-mt]').click()); await p.click('#mt-ds [data-c=m17]'); await p.waitForFunction(() => document.querySelector('.mt-dang').hidden); await p.evaluate(() => document.getElementById('mt-360').click()); }, /\/xem\/m17-sangam\.html#m17\./]
+  ]) await viec('Gửi link 360° kèm ảnh: ' + k, async () => {
+    const p = await mo('Gửi link ' + k, { viewport: { width: 800, height: 420 } }, true); await p.goto(may.url); await xong(p); await mo360(p); await p.waitForSelector('#x360 .x-link', { state: 'attached' });
+    await p.evaluate(() => document.querySelector('#x360 .x-link').click()); await p.waitForSelector('#hop-link textarea');
+    can(/workers\.dev\/x\/THU/.test(await p.inputValue('#hop-link textarea')), 'máy chủ không nhận, link không kèm ảnh'); can(await p.evaluate(() => { const i = document.querySelector('#hop-link img'); return i && i.naturalWidth === 1200; }), 'hộp link không hiện ảnh'); can(await p.innerText('#hop-link b') === (k === 'dự án riêng' ? 'Link dự án Chị Lan' : 'Link xem 360° đã sẵn sàng'), 'tên trên hộp link sai');
+    const q = await mo('Mở link ' + k, dt, false); await q.goto(may.url + 'xem/' + goiLink.p + '-' + goiLink.c + '.html#' + goiLink.h); await q.waitForURL(dung); await q.waitForSelector('#x360 canvas'); await q.context().close(); await p.context().close();
+  });
   // Nhạc trong link gửi khách (24/12/2026): im tới khi khách chạm, chạm thì phát thật, tắt được và máy nhớ; trong app không có nhạc
   await viec('Link sân vườn: khách vào được nhà rồi quay ra', async () => {
     const p = await mo('Link sân vườn', dt, false), san = ma => p.waitForFunction(m => { const d = window.Xem360 && Xem360.dang(); return d && d.x && d.x.san && d.x.P.ma.startsWith(m); }, ma);
@@ -164,7 +178,7 @@ const GOC = path.resolve(__dirname, '..');
     await p.evaluate(() => Xem360.dang().dong()); await moTV('wc'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=vs]').click()); await trongTrang('vs'); await p.evaluate(() => document.getElementById('nut-360').click()); await p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san);
     const vs = await p.evaluate(() => [document.querySelector('#x360 b').innerText, PG.BO.tam.nen.g.ma, PG.BO.tam.duoi.g.ma, PG.BO.tam.dai.g.ma].join()); can(/^Nhà vệ sinh tủ gỗ[^,]*,3060NOBLE005-H\+,3060NOBLE003-H\+,3060NOBLE005-H\+$/.test(vs), 'nhà vệ sinh tủ gỗ mở sai phòng hoặc sai gạch: ' + vs);
     await p.evaluate(() => Xem360.dang().dong()); await moTV('wc'); await p.evaluate(() => document.querySelector('#tv-ds [data-ap=wc]').click()); await trongTrang('wc'); await p.evaluate(() => document.getElementById('nut-360').click()); await p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san);
-    if (kho === mt) { const [r] = await Promise.all([p.waitForRequest(/workers\.dev\/up/, { timeout: 60000 }), p.evaluate(() => document.querySelector('.x-link').click())]), k = JSON.parse(r.postData()); can(/^wc\.sangam\./.test(k.h) && k.p === 'tam', 'link gửi từ WC nhỏ không mở WC nhỏ: ' + k.h); }
+    if (kho === mt) { const [r] = await Promise.all([p.waitForRequest(/workers\.dev\/up/, { timeout: 60000 }), p.evaluate(() => document.querySelector('.x-link').click())]), k = JSON.parse(r.postData()); h = Buffer.from((k.h.split('.0_')[1] || ''), 'base64url').toString(); can(/^wc\.sangam\./.test(h) && k.p === 'tam', 'link gửi từ WC nhỏ không mở WC nhỏ: ' + k.h); }
     await p.context().close();
   });
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': chọn ngói trong khung Vùng gạch', async () => {
