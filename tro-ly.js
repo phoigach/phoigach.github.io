@@ -1362,7 +1362,7 @@ function Giong(k, o, hoi) {
   var mic = k.querySelector('#tl-mic'), loa = k.querySelector('#tl-loa'), tts = window.speechSynthesis, Nhan = window.SpeechRecognition || window.webkitSpeechRecognition;
   var bat = localStorage.getItem('pg_tl_doc') === '1', lanNay = false, viet = null, nghe = null;
   // Giọng bé: ưu tiên giọng nữ tiếng Việt (Google, HoaiMy, Linh), tránh giọng nam (An, NamMinh)
-  function diem(x) { return /hoaimy|linh|google/i.test(x.name) ? 2 : /\ban\b|namminh|male/i.test(x.name) ? 0 : 1; }
+  function diem(x) { return /hoaimy.*(natural|online)/i.test(x.name) ? 3 : /hoaimy|linh|google/i.test(x.name) ? 2 : /\ban\b|namminh|male/i.test(x.name) ? 0 : 1; }
   function chonGiong() { var v = tts && tts.getVoices() || []; viet = v.filter(function (x) { return /^vi/i.test(String(x.lang).replace('_', '-')); }).sort(function (a, b) { return diem(b) - diem(a); })[0] || null; }
   loa.hidden = !tts; // máy chưa báo giọng tiếng Việt vẫn thử đọc bằng lang vi-VN
   if (tts) { chonGiong(); if (tts.addEventListener) tts.addEventListener('voiceschanged', chonGiong); else tts.onvoiceschanged = chonGiong; }
@@ -1404,7 +1404,8 @@ function Giong(k, o, hoi) {
       .replace(/(\d+)\s*%/g, '$1 phần trăm').replace(/[•·→|*#]/g, ', ').replace(/\(\s*/g, ', ').replace(/\s*\)/g, ', ').replace(/https?:\/\/\S+/g, '');
     var dong = t.split(/\n+/).map(function (d) { return d.replace(/\s*,\s*(,\s*)+/g, ', ').replace(/^[\s,.:]+|[\s,:]+$/g, ''); }).filter(Boolean), ra = '';
     for (var i = 0; i < dong.length; i++) { if (ra.length + dong[i].length > 320 && ra) { ra += '. Chi tiết mình để trên màn hình nha.'; break; } ra += (ra ? '. ' : '') + dong[i]; }
-    return ra.replace(/\s*,\s*(,\s*)+/g, ', ').replace(/\s+/g, ' ');
+    ra = ra.replace(/\s*,\s*(,\s*)+/g, ', ').replace(/\s+/g, ' ').replace(/nhé(?=[\s.!?,]|$)/g, 'nha');
+    return /^(dạ|chào|xin chào)(?=[\s,.!]|$)/i.test(ra) ? ra : 'Dạ, ' + ra; // lời kiểu con gái miền Tây: mở đầu "Dạ", cuối câu "nha"
   }
   // Android cắt câu dài và hay kẹt hàng đợi: chia từng đoạn ngắn, gọi resume trước khi đọc. Không đọc được thì báo một lần cách cài giọng.
   var daNoi = false;
@@ -1416,7 +1417,7 @@ function Giong(k, o, hoi) {
     doan.forEach(function (x) { if (d && (d + x).length > 180) { gom.push(d); d = x; } else d += x; }); if (d) gom.push(d);
     try { tts.resume(); } catch (e) {}
     gom.forEach(function (x) {
-      var u = new SpeechSynthesisUtterance(x.trim()); u.lang = viet ? viet.lang : 'vi-VN'; if (viet) u.voice = viet; u.rate = 1.05; u.pitch = 1.5;
+      var u = new SpeechSynthesisUtterance(x.trim()); u.lang = viet ? viet.lang : 'vi-VN'; if (viet) u.voice = viet; u.rate = 0.95; u.pitch = 1.2; // chậm rãi, cao vừa cho ngọt (giọng cao quá nghe chói, Yến 26/12/2026)
       u.onstart = function () { daNoi = true; };
       tts.speak(u);
     });
