@@ -1,0 +1,1 @@
+P=/home/user/ve/bin/python; cd /home/user/w; $P ghep18.py 8192 ${N:-n18.png} ghep-m18-8192.png 1 ${B:-b18.png} && $P lam18.py ghep-m18-8192.png && $P lop.py ghep-m18-8192.png nen-m18.npy m18 m18-anh1 /home/user/phoigach.github.io/phong-360 && cd /home/user/phoigach.github.io && PYTHONPATH=/home/user/w $P /home/user/w/phang.py /home/user/w/ghep-m18-8192.png m18 m18 phong-360
