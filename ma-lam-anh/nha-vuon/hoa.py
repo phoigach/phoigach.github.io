@@ -33,8 +33,8 @@ def vo(g):   # điểm lá nằm ở vỏ ngoài tán: chia hướng nhìn từ 
     if g.name in VO: return VO[g.name]
     n = len(g.data.vertices); P = np.empty(n * 3, 'f'); g.data.vertices.foreach_get('co', P); P = P.reshape(-1, 3); z0, z1 = P[:, 2].min(), P[:, 2].max(); P = P[P[:, 2] > z0 + (z1 - z0) * .30]; tam = np.array([*np.median(P[:, :2], 0), P[:, 2].min() * .6 + P[:, 2].max() * .4]); D = P - tam; d = np.linalg.norm(D, axis=1) + 1e-6
     q = (np.floor((np.arctan2(D[:, 1], D[:, 0]) / np.pi + 1) * 26).astype(int) * 40 + np.floor((D[:, 2] / d + 1) * 13).astype(int)); s = np.lexsort((-d, q)); _, dau = np.unique(q[s], return_index=True); i = s[dau]; VO[g.name] = (P[i], D[i] / d[i][:, None]); return VO[g.name]
-def ra_hoa(o, k, so, tl=1.0, duoi=-1):   # gắn so chùm lên cây o (đã đặt); duoi: bỏ các hướng chúc xuống hơn mức này
+def ra_hoa(o, k, so, tl=1.0, duoi=-1, nho=-.04):   # gắn so chùm lên cây o (đã đặt); duoi: bỏ các hướng chúc xuống hơn mức này; nho: nhô ra khỏi lá
     P, D = vo(o); J = [i for i in range(len(P)) if D[i][2] > duoi]; bpy.context.view_layer.update(); W = o.matrix_world
     for _ in range(so):
         i = Rh.choice(J); h = (W.to_3x3() @ Vector(D[i])).normalized(); p = W @ Vector(P[i]) + Vector([Rh.gauss(0, .05) for _ in range(3)]); h = (h + Vector((0, 0, .35)) + Vector([Rh.gauss(0, .25) for _ in range(3)])).normalized()
-        c = bpy.data.objects.new('hoa', Rh.choice(CHUM[k])); S.collection.objects.link(c); c.location = p - h * .04 * tl; q = h.to_track_quat('Z', 'Y'); c.rotation_mode = 'QUATERNION'; c.rotation_quaternion = q; s = tl * Rh.uniform(.75, 1.2); c.scale = (s, s, s)
+        c = bpy.data.objects.new('hoa', Rh.choice(CHUM[k])); S.collection.objects.link(c); c.location = p + h * nho * tl; q = h.to_track_quat('Z', 'Y'); c.rotation_mode = 'QUATERNION'; c.rotation_quaternion = q; s = tl * Rh.uniform(.75, 1.2); c.scale = (s, s, s)

@@ -284,11 +284,11 @@ Xem.prototype.toMai = function (im) {
 };
 // Bảng hiệu ứng 512x256: đỏ = quầng sáng quanh đèn và cửa sổ, lục = tán cây (lay nhẹ), lam = mặt nước ngoài cửa (gợn)
 Xem.prototype.hieuUng = function (d, W, H) {
-  var n = W * H, sg = new Float32Array(n), cay = new Float32Array(n), nuoc = new Float32Array(n), i, j, k, tong = 0, ngoaiCua = /^(khach|ngu)-/.test(this.P.ma) && !this.P.laNgoai;
+  var n = W * H, sg = new Float32Array(n), cay = new Float32Array(n), nuoc = new Float32Array(n), i, j, k, tong = 0, ngoaiCua = /^(khach|ngu)-/.test(this.P.ma) && !this.P.laNgoai, troi = ANH360(this.P) || this.P.laNgoai; // ngoài trời cây chiếm cả khung hình, lay ảnh là tán lá nhòe, song rào và khung cửa cong theo nên để yên
   for (j = 0; j < H; j++) for (i = 0; i < W; i++) {
     k = j * W + i; var o = k * 4, r = d[o], g = d[o + 1], b = d[o + 2], a = d[o + 3] / 255, l = Math.max(r, g, b) / 255 * a, la = 0.5 - (j + 0.5) / H;
     sg[k] = Math.pow(Math.max(0, (l - 0.86) / 0.14), 1.5);
-    if (a > 0.3 && la > -0.3 && g > r * 1.06 && g > b * 1.12 && g > 14) { cay[k] = a; tong++; }
+    if (!troi && a > 0.3 && la > -0.3 && g > r * 1.06 && g > b * 1.12 && g > 14) { cay[k] = a; tong++; }
     if (ngoaiCua && a > 0.98 && la < -0.004 && la > -0.075 && Math.abs((i + 0.5) / W - 0.75) < 0.17 && b > r * 0.92 && l > 0.16 && (l < 0.66 || (b > r * 1.08 && l < 0.92))) nuoc[k] = 1;
   }
   // mặt nước chỉ gợn ở chỗ thoáng: lùi vào 2 điểm quanh khung cửa, rèm, bàn ghế, không thì cạnh khung bị răng cưa
