@@ -1375,8 +1375,31 @@ function Giong(k, o, hoi) {
   var ds = k.querySelector('#tl-ds'), daBao = false;
   function bao(t) { if (daBao) return; daBao = true; var p = document.createElement('div'); p.className = 'tl-tin tl-bot'; p.textContent = t; ds.appendChild(p); ds.scrollTop = ds.scrollHeight; }
   // Viết lại cho dễ nghe: đơn vị đọc thành chữ, bỏ ký hiệu; câu dài chỉ đọc phần đầu.
+  // Đọc tên mã gạch và nhà máy cho đúng (Yến 26/12/2026). Chữ trên màn hình giữ nguyên, chỉ đổi lúc đọc.
+  // Tên bộ sưu tập có dấu lấy theo dongtamshop.com; tên viết theo cách đọc (Datanla, Pongour, Fansipan).
+  var TEN_DOC = { BANYAN: 'Ban-y-an', BINHTHUAN: 'Bình Thuận', DATANLA: 'Đa Tan La', DONGVAN: 'Đồng Văn', FANSIPAN: 'Phan Xi Păng', HAIVAN: 'Hải Vân',
+    HOABINH: 'Hòa Bình', HOANGLIENSON: 'Hoàng Liên Sơn', HONKHOAI: 'Hòn Khoai', LANGBIANG: 'Lang Biang', LYSON: 'Lý Sơn', PHUQUY: 'Phú Quý',
+    PONGOUR: 'Pông Gua', SAPA: 'Sa Pa', THIENTHACH: 'Thiên Thạch', THUTHIEM: 'Thủ Thiêm', TRANGAN: 'Tràng An', TRUONGSON: 'Trường Sơn',
+    VAMCODONG: 'Vàm Cỏ Đông', VAMCOTAY: 'Vàm Cỏ Tây', YALY: 'Ya Ly', HOANGSA: 'Hoàng Sa', TAMDAO: 'Tam Đảo', THACHDONG: 'Thạch Động',
+    TIENSA: 'Tiên Sa', TRUONGTHACH: 'Trường Thạch' };
+  function docKho(t) {
+    return t.replace(/\b(?:nhà máy\s+|NM\s+)?(?:Dota|DOTA|Đô Ta)(?:\s*\(TG04\))?/g, 'nhà máy Đô Ta').replace(/\b(?:nhà máy\s+|NM\s+)?BMP(?:\s*\(TG03\))?/g, 'nhà máy B M P')
+      .replace(/(?:nhà máy\s+|NM\s+|MN\s+)?Miền Trung(?:\s*\(TG02\))?/g, 'nhà máy Miền Trung').replace(/(?:nhà máy\s+)?ĐTMT\b/g, 'nhà máy Miền Trung')
+      .replace(/\s*\(TG05\)/g, '').replace(/\bTG04\b/g, 'nhà máy Đô Ta').replace(/\bTG03\b/g, 'nhà máy B M P').replace(/\bTG02\b/g, 'nhà máy Miền Trung')
+      .replace(/nhà máy\s+nhà máy/g, 'nhà máy');
+  }
+  function docCo(c) { // 3060 -> 30 60, 60120 -> 60 120, 100100 -> 100 100
+    var n = c.length, i = n === 4 ? 2 : n === 6 ? 3 : n === 5 ? (c[0] === '1' ? 3 : 2) : 0;
+    return i ? c.slice(0, i) + ' ' + c.slice(i) : c;
+  }
+  function docMa(t) {
+    return t.replace(/\b(?:DTD)?(\d{3,6})([A-Za-z]{2,})(\d{2,3})(?:-[A-Za-z0-9]+\+?)*\+?/g, function (m, co, ten, so) {
+      var T = ten.toUpperCase(), goi = TEN_DOC[T] || (!/[AEIOUY]/.test(T) || /^(MNDA|CLG|DTD)$/.test(T) ? T.split('').join(' ') : T.charAt(0) + T.slice(1).toLowerCase());
+      return docCo(co) + ' ' + goi + ' ' + so.split('').join(' ');
+    });
+  }
   function deNghe(t) {
-    t = String(t).replace(/đ\/m²/g, ' đồng một mét vuông').replace(/đ\/thùng/g, ' đồng một thùng').replace(/m²/g, ' mét vuông').replace(/(\d)\s*[×x]\s*(\d)/g, '$1 nhân $2')
+    t = docMa(docKho(String(t))).replace(/đ\/m²/g, ' đồng một mét vuông').replace(/đ\/thùng/g, ' đồng một thùng').replace(/m²/g, ' mét vuông').replace(/(\d)\s*[×x]\s*(\d)/g, '$1 nhân $2')
       .replace(/(\d+)\s*%/g, '$1 phần trăm').replace(/[•·→|*#]/g, ', ').replace(/\(\s*/g, ', ').replace(/\s*\)/g, ', ').replace(/https?:\/\/\S+/g, '');
     var dong = t.split(/\n+/).map(function (d) { return d.replace(/\s*,\s*(,\s*)+/g, ', ').replace(/^[\s,.:]+|[\s,:]+$/g, ''); }).filter(Boolean), ra = '';
     for (var i = 0; i < dong.length; i++) { if (ra.length + dong[i].length > 320 && ra) { ra += '. Chi tiết mình để trên màn hình nha.'; break; } ra += (ra ? '. ' : '') + dong[i]; }
