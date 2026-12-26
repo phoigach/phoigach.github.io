@@ -18,8 +18,9 @@ def tach(E,S,PH):
     # phần dưới (chậu, cỏ): lấp kín trong đường bao
     yy=np.arange(H)[:,None]; kin=(yy>Y(-14.5)); nen=(abs(R-G)<20)&(abs(G-B)<22)&(R+G+B>270); nen=cv2.morphologyEx(cv2.morphologyEx(nen.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((int(9*q)|1,)*2)),cv2.MORPH_OPEN,np.ones((int(7*q)|1,)*2))>0; n=np.where(kin&(k>0),~nen,n).astype(np.uint8)
     ct,lab,st,_=cv2.connectedComponentsWithStats(n); g=[i for i in range(1,ct) if st[i,4]>60*q*q]; n=np.isin(lab,g).astype(np.float32); return im,cv2.GaussianBlur(n,(0,0),.7*q),(x0,y0)
-def lat(im,a,S):   # lật và kéo lệch nhẹ để hai nửa cây không giống hệt nhau
+def lat(im,a,S):   # nửa phải: lật rồi thu thấp, rũ xuống và xoay từng cụm lá để cây không đối xứng
     im=im[:,::-1].astype(np.float32); a=a[:,::-1]; H,W=a.shape; W2=int(W*1.1); X,Y=np.meshgrid(np.arange(W2,dtype=np.float32),np.arange(H,dtype=np.float32)); t=X/W2; e=26-Y/S
-    k=np.clip(t*3,0,1); mx=X/1.1+k*S*.5*np.sin(e*.21+.6); my=Y+k*S*(1.6*t+.5*np.sin(X/S*.5+e*.12)); f=lambda z:cv2.remap(z,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); r=f(a); r[mx>W-2]=0; return f(im),np.clip(r,0,1)
+    k=np.clip(t*5,0,1); k=k*k*(3-2*k); tr=np.clip((e+17)/6,0,1)    # phần chậu dưới giữ nguyên
+    my=Y-tr*k*S*(3.2+3.4*t+1.1*np.sin(X/S*.62+e*.16)); mx=X/1.1*(1+tr*.10*np.clip((e-2)/8,0,1))+tr*k*S*(.9*np.sin(e*.37+.6)+.35*np.sin(X/S*1.1+e*.5)); f=lambda z:cv2.remap(z,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); r=f(a); r[(mx>W-2)|(my<1)]=0; g=(1-.13*tr*k*np.clip(.5+.5*np.sin(X/S*.8+e*.3),0,1))[...,None]; return f(im)*g,np.clip(r,0,1)
 if __name__=='__main__':
     E=cv2.imread('E.png'); im,a,_=tach(E,4096/360,2048); z=a[...,None]; o=im*z+np.uint8([200,120,60])*(1-z); cv2.imwrite('t.jpg',cv2.resize(np.hstack([im,o]).astype(np.uint8),None,fx=2.5,fy=2.5))
