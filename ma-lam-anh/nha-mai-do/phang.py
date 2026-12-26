@@ -16,9 +16,10 @@ for i, (v, g, U, V) in enumerate(B):
     if abs(n @ (g - may)) < 1e-6: continue
     t = ((g - may) @ n) / (D @ n); P = may + D * t[..., None] - g; a = P @ U / (U @ U); b = P @ V / (V @ V); e = .012; o = (t > 0) & (t < gan) & (a > -e) & (a < 1 + e) & (b > -e) & (b < 1 + e) if i else (t > 0) & (t < 40) & (D[..., 2] < 0)
     gan = np.where(o, t, gan); so[o] = len(bang) + 1; bang.append((v, (len(bang) + 1) * 10, [chieu(g + V), chieu(g + U + V), chieu(g + U), chieu(g)], [round(np.linalg.norm(U) * 1000), round(np.linalg.norm(V) * 1000)]))
+tuoi = lambda c: (lambda s: np.clip((s @ Y3)[..., None] + (s - (s @ Y3)[..., None]) * 1.16, 0, 1))(c + .55 * c * (1 - c) * (c - .42) * 2)   # tươi, đậm nhạt rõ như màn 360 độ
 la = do[..., 3] < .5; so[~la] = 0; print('gạch', la.mean(), 'thiếu mặt', (la & (so == 0)).mean()); Yl = sg[..., :3] @ Y3; K = .92 / (np.percentile(Yl[la], 85) / .45)
-luu = lambda a, p, **k: Image.fromarray(a).save(f'{ra}/{p}', **k); C = (len_mau(anh[..., :3], K) * 255 + .5).clip(0, 255).astype('u1'); luu(C, ten + '.jpg', quality=93, subsampling=0); Image.fromarray(C).resize((216, 135), Image.LANCZOS).save(f'{ra}/nho/{ten}.jpg', quality=86)
-N = np.zeros((H, W, 3), 'u1'); N[..., 0] = so * 10; luu(N, ten + '-na.png', optimize=True); luu((128 * np.power(np.maximum(sg[..., :3] / np.percentile(Yl[la], 80), 0), 1 / 2.2)).clip(0, 200).astype('u1'), ten + '-sang.jpg', quality=90, subsampling=0); luu((np.clip((ng[..., 1] - .35) / .6, 0, 1) * 255 + .5).astype('u1'), ten + '-ngoi.png', optimize=True)
+luu = lambda a, p, **k: Image.fromarray(a).save(f'{ra}/{p}', **k); C = (tuoi(len_mau(anh[..., :3], K * 1.08)) * 255 + .5).clip(0, 255).astype('u1'); luu(C, ten + '.jpg', quality=93, subsampling=0); Image.fromarray(C).resize((216, 135), Image.LANCZOS).save(f'{ra}/nho/{ten}.jpg', quality=86)
+N = np.zeros((H, W, 3), 'u1'); N[..., 0] = so * 10; luu(N, ten + '-na.png', optimize=True); luu((135 * np.power(np.maximum(sg[..., :3] / np.percentile(Yl[la], 80), 0), 1 / 2.2)).clip(0, 200).astype('u1'), ten + '-sang.jpg', quality=90, subsampling=0); luu((np.clip((ng[..., 1] - .35) / .6, 0, 1) * 255 + .5).astype('u1'), ten + '-ngoi.png', optimize=True)
 thay = {int(k) for k in np.unique(so)}
 for v, na, q, kt in bang:
     if na // 10 in thay: print("  { vung: '%s', na: %d, q: %s, kt: %s, poly: [%s], phanChieu: 0.35 }," % (v, na, json.dumps(q), json.dumps(kt), json.dumps(q)))
