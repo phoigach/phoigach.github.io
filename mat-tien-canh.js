@@ -43,7 +43,7 @@ window.CANH_MT = [
   { vung: 'cot', na: 132, q: [[1403.3, 444.0], [1567.1, 444.0], [1558.8, 1051.7], [1396.8, 1051.7]], kt: [600, 2250], poly: [[[1403.3, 444.0], [1567.1, 444.0], [1558.8, 1051.7], [1396.8, 1051.7]]] },
   { vung: 'cot', na: 144, q: [[202.7, 444.0], [268.2, 445.5], [273.3, 987.5], [209.2, 1051.7]], kt: [600, 2250], poly: [[[202.7, 444.0], [268.2, 445.5], [273.3, 987.5], [209.2, 1051.7]]] },
   { vung: 'cot', na: 156, q: [[1337.8, 445.5], [1403.3, 444.0], [1396.8, 1051.7], [1332.7, 987.5]], kt: [600, 2250], poly: [[[1337.8, 445.5], [1403.3, 444.0], [1396.8, 1051.7], [1332.7, 987.5]]] }
- ]), { kieuMo: 'sole', anh: 'mat-tien/m16c.jpg', na: 'mat-tien/m16c-na.png', nho: 'm16c', sang: 'mat-tien/m16c-sang.jpg', ngoi: 'mat-tien/m16c-ngoi.png' }),
+ ]), { kieuMo: 'sole', anh: 'mat-tien/m16d.jpg', na: 'mat-tien/m16d-na.png', nho: 'm16d', sang: 'mat-tien/m16d-sang.jpg', ngoi: 'mat-tien/m16d-ngoi.png' }),
  // m04: chậu cây cắt theo dáng chậu, bậc tách mặt sảnh và hai cổ bậc như ảnh (Yến báo 24/12/2026)
  Object.assign(C('m04', 'Nhà cấp 4 mái thái, cột đá nâu', 'ca2', 1280, 720, 9, { tuong: GACH.kem, nhan: GACH.nau, bac: GACH.nau, san: GACH.xamNen }, [
   { vung: 'tuong', poly: [[222, 245, 695, 515], [765, 262, 1185, 515]], tru: [[334, 295, 626, 590], [849, 296, 1086, 534]], cay: true, cayMuot: 2, cayVung: [[222, 440, 235, 515], [655, 440, 695, 515], [765, 440, 800, 515]] },
