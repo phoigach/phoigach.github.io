@@ -47,8 +47,9 @@ class Luoi:   # gom nhiều phần thành một lưới
         for m in s.chat: me.materials.append(m)
         me.polygons.foreach_set('material_index', M.astype('i')); me.polygons.foreach_set('use_smooth', np.ones(len(F), bool)); me.uv_layers.new(name='UVMap').uv.foreach_set('vector', U[F.ravel()].astype('f').ravel()); c = me.color_attributes.new('mau', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', np.c_[C, np.ones(len(C))].astype('f').ravel()); me.update(calc_edges=True); KC[ten] = me; print('cây', ten, len(F), flush=True); return me
 def ong(L, A, B, ra, rb, da, db, m, k=8):   # nhiều đoạn ống cùng lúc
+    ref = np.where(np.abs(dv(da + db)[:, 2:3]) > .8, [1., 0, 0], [0, 0, 1.])   # hai đầu ống dùng chung một hướng chuẩn, ống không bị xoắn thắt eo
     def vong(P, r, d):
-        ref = np.where(np.abs(d[:, 2:3]) > .9, [1., 0, 0], [0, 0, 1.]); u = dv(np.cross(d, ref)); w = np.cross(d, u); g = np.arange(k) * 2 * np.pi / k; return P[:, None] + (u[:, None] * np.cos(g)[None, :, None] + w[:, None] * np.sin(g)[None, :, None]) * r[:, None, None]
+        u = dv(np.cross(d, ref)); w = np.cross(d, u); g = np.arange(k) * 2 * np.pi / k; return P[:, None] + (u[:, None] * np.cos(g)[None, :, None] + w[:, None] * np.sin(g)[None, :, None]) * r[:, None, None]
     n = len(A); V = np.concatenate((vong(A, ra, da), vong(B, rb, db)), 1); q = np.array([(j, (j + 1) % k, k + (j + 1) % k, k + j) for j in range(k)]); L.them(V, q[None] + (np.arange(n) * 2 * k)[:, None, None], (0, 0, 0), m)
 def khung(goc, dich, buoc=.22, vong=.25, xoan=.05):   # nối từng cụm lá về cành gần nhất: ra bộ cành tự nhiên
     P = np.zeros((len(goc) + len(dich) * 60, 3)); P[:len(goc)] = goc; ch = list(range(-1, len(goc) - 1)); L = np.zeros(len(P)); L[1:len(goc)] = np.cumsum(np.linalg.norm(np.diff(goc, axis=0), axis=1)); n = len(goc); cuoi = []; dau = np.zeros(len(P), bool); dau[:max(1, int(len(goc) * .55))] = True

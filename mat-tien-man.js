@@ -29,7 +29,7 @@ function coSan(c) { return !!MatTien.matSan(c); }
 function kieuCua(c) { return coSan(c) && (S.kieu[c.id] || c.kieuMo) || 'goc'; }
 function hai(c) { var k = kieuCua(c); return k === 'ngang' || k === 'sole'; }
 function khoaM2(c) { var k = kieuCua(c); return c.id + (k === 'goc' ? '' : '~' + k); }
-function tenVung(v) { var t = dsCanh().TEN[v] || v, s = canh && MatTien.matSan(canh); return s && hai(canh) && v === s.vung ? t + ' · gạch nhạt' : t; }
+function tenVung(v) { var t = canh && canh.tenV && canh.tenV[v] || dsCanh().TEN[v] || v, s = canh && MatTien.matSan(canh); return s && hai(canh) && v === s.vung ? t + ' · gạch nhạt' : t; }
 function vungCua(c) { return MatTien.vungCua(c, kieuCua(c)); }
 // Gạch mặc định từng vùng: kiểu 2 màu chưa chọn thì lấy cặp viên chữ nhật nhạt/đậm cho thấy rõ kiểu
 function macDinh(c, v) {
