@@ -676,7 +676,7 @@ var NHOM_TV = { nhat: { ten: 'Mới nhất', hinh: '<path d="M12 3.5l2.6 5.4 5.9
 function tenTV(p) { return NHOM_TV[p] ? NHOM_TV[p].ten : tenPhong(p); }
 // Các mẫu của mục đang xem: ảnh nhỏ, ảnh lớn, gạch đang lát trong ảnh, việc làm khi bấm nút
 function mauTV(p) {
-  p = p || thuVien; var dong = function (ds) { return ds.filter(function (x) { return x[1]; }); }, anh = function (k) { return 'phong-cach-lon/mau-' + k; };
+  p = p || thuVien; var dong = function (ds) { return ds.filter(function (x) { return x[1]; }); }, anh = function (k) { return 'phong-cach-lon/mau-' + ({ m17: 'm17b' }[k] || k); }; // ảnh làm lại thì đặt tên mới, máy khách khỏi giữ ảnh cũ
   var mau = function (k, ten, mo, gach, nut, ap) { return { k: k, ten: ten, mo: mo, gach: dong(gach), nho: anh(k) + '-nho.webp', lon: anh(k) + '.webp', nut: nut, ap: function () { if ($('d-cach').open) $('d-cach').close(); ap(); } }; };
   var phong2 = function (st, r) { var b = BO_CACH[st][r]; return [['Nền', b.nen], ['Gạch ốp tường', b[TUONG_CHINH[r]]]]; };
   if (p === 'nhat') return MOI_NHAT.map(function (x) { var i = x.indexOf('/'), m = mauTV(x.slice(0, i)).find(function (m) { return m.k === x.slice(i + 1); }); return m && Object.assign(m, { k: x }); }).filter(Boolean);
