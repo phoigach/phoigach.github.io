@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 211, ten: 'Nhà mái ngói xanh dựng mới', chu: 'Nhìn thẳng chính diện, thấy rõ nhà và mái ngói. Chọn được gạch cho cả hàng cột rào, chân rào, tam cấp, chân trụ, tường và nền sân, đổi được màu ngói.',
+    hinh: ['phong-cach-lon/mau-m19b.webp'], nut: 'Vào xem nhà', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m19"]' }, { bam: '#mt-360', loi: 'Bấm 360° để đứng giữa sân nha', chi: 1 }] },
   { ban: 206, ten: 'Nhà mái ngói đỏ dựng mới', chu: 'Cả nhà, vườn cây và bầu trời dựng lại từ đầu. Giờ chọn được gạch cho sân, tam cấp, thành bậc, chân tường và tường mặt tiền, đổi được cả màu ngói.',
     hinh: ['phong-cach-lon/mau-m17c.webp'], nut: 'Vào xem nhà', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m17"]' }, { bam: '#mt-360', loi: 'Bấm 360° để đứng giữa sân nha', chi: 1 }] },
   { ban: 203, ten: 'Bộ sưu tập của bạn', chu: 'Ưng bộ nào bấm Lưu bộ đó, ngay trên hình phối, trong màn 360° và ở Mặt tiền, sân vườn. Bấm Lưu, Tải ảnh hay Gửi link 360° đều cất vào Bộ sưu tập của bạn trên menu.',
@@ -20,7 +22,7 @@ var DS = [
   { ban: 197, ten: 'Indochine, nội thất mới', chu: 'Bốn phòng nội thất Đông Dương dựng lại: nệm, gối rõ từng sợi vải, mặt gỗ rõ vân.',
     hinh: ['phong-cach-lon/mau-khach-indochine.webp', 'phong-cach-lon/mau-khach-heritage.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 187, ten: 'Ba sân vườn 360° như thật', chu: 'Như đang đứng giữa sân: xoay một vòng, đổi gạch ngay trước mắt khách. Hai nhà mái ngói đổi được cả màu ngói.',
-    hinh: ['phong-cach-lon/mau-m17c.webp', 'phong-cach-lon/mau-m19.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Ba mẫu mới nằm đầu Thư viện' }, { bam: '#tv-ds [data-ap="mt/m17"]', loi: 'Bấm đây để đổi gạch sân này' }] },
+    hinh: ['phong-cach-lon/mau-m17c.webp', 'phong-cach-lon/mau-m19b.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Ba mẫu mới nằm đầu Thư viện' }, { bam: '#tv-ds [data-ap="mt/m17"]', loi: 'Bấm đây để đổi gạch sân này' }] },
   { ban: 186, ten: 'Mặt tiền, sân vườn thật hơn', chu: '15 mẫu nhà có nắng, bóng cây, đường ron và sắc độ từng viên như sân lát thật, cả hình thường lẫn 360°.',
     hinh: ['gioi-thieu/nang-1.webp', 'gioi-thieu/nang-2.webp'], nut: 'Xem mặt tiền', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m10"]' }, { bam: '#mt-360', loi: 'Vào xem 360° nha', chi: 1 }] },
   { ban: 185, ten: 'Sân vườn 360° mới', chu: 'Nhà vườn mái Thái được dựng lại từ đầu: từng viên gạch, viên ngói, bậc tam cấp và cây xanh. Đứng ngoài cổng hay vào giữa sân đều xoay xem được.',
