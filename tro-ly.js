@@ -1381,7 +1381,8 @@ function Giong(k, o, hoi) {
     HOABINH: 'Hòa Bình', HOANGLIENSON: 'Hoàng Liên Sơn', HONKHOAI: 'Hòn Khoai', LANGBIANG: 'Lang Biang', LYSON: 'Lý Sơn', PHUQUY: 'Phú Quý',
     PONGOUR: 'Pông Gua', SAPA: 'Sa Pa', THIENTHACH: 'Thiên Thạch', THUTHIEM: 'Thủ Thiêm', TRANGAN: 'Tràng An', TRUONGSON: 'Trường Sơn',
     VAMCODONG: 'Vàm Cỏ Đông', VAMCOTAY: 'Vàm Cỏ Tây', YALY: 'Ya Ly', HOANGSA: 'Hoàng Sa', TAMDAO: 'Tam Đảo', THACHDONG: 'Thạch Động',
-    TIENSA: 'Tiên Sa', TRUONGTHACH: 'Trường Thạch' };
+    TIENSA: 'Tiên Sa', TRUONGTHACH: 'Trường Thạch',
+    HOAMY: 'Hoa Mỹ', BINHAN: 'Bình An', DAM: 'dự án M' }; // ba tên cuối Yến chốt 26/12/2026
   function docKho(t) {
     return t.replace(/\b(?:nhà máy\s+|NM\s+)?(?:Dota|DOTA|Đô Ta)(?:\s*\(TG04\))?/g, 'nhà máy Đô Ta').replace(/\b(?:nhà máy\s+|NM\s+)?BMP(?:\s*\(TG03\))?/g, 'nhà máy B M P')
       .replace(/(?:nhà máy\s+|NM\s+|MN\s+)?Miền Trung(?:\s*\(TG02\))?/g, 'nhà máy Miền Trung').replace(/(?:nhà máy\s+)?ĐTMT\b/g, 'nhà máy Miền Trung')
