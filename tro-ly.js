@@ -1382,7 +1382,7 @@ function Giong(k, o, hoi) {
     PONGOUR: 'Pông Gua', SAPA: 'Sa Pa', THIENTHACH: 'Thiên Thạch', THUTHIEM: 'Thủ Thiêm', TRANGAN: 'Tràng An', TRUONGSON: 'Trường Sơn',
     VAMCODONG: 'Vàm Cỏ Đông', VAMCOTAY: 'Vàm Cỏ Tây', YALY: 'Ya Ly', HOANGSA: 'Hoàng Sa', TAMDAO: 'Tam Đảo', THACHDONG: 'Thạch Động',
     TIENSA: 'Tiên Sa', TRUONGTHACH: 'Trường Thạch',
-    HOAMY: 'Hoa Mỹ', BINHAN: 'Bình An', DAM: 'dự án M' }; // ba tên cuối Yến chốt 26/12/2026
+    HOAMY: 'Hoa Mỹ', NAPOLEON: 'Na pô lê ông', BINHAN: 'Bình An', DAM: 'dự án M' }; // ba tên cuối Yến chốt 26/12/2026
   function docKho(t) {
     return t.replace(/\b(?:nhà máy\s+|NM\s+)?(?:Dota|DOTA|Đô Ta)(?:\s*\(TG04\))?/g, 'nhà máy Đô Ta').replace(/\b(?:nhà máy\s+|NM\s+)?BMP(?:\s*\(TG03\))?/g, 'nhà máy B M P')
       .replace(/(?:nhà máy\s+|NM\s+|MN\s+)?Miền Trung(?:\s*\(TG02\))?/g, 'nhà máy Miền Trung').replace(/(?:nhà máy\s+)?ĐTMT\b/g, 'nhà máy Miền Trung')
@@ -1399,13 +1399,24 @@ function Giong(k, o, hoi) {
       return docCo(co) + ' ' + goi + ' ' + so.split('').join(' ');
     });
   }
+  // Đọc gọn câu tồn kho (Yến 26/12/2026): mã, số thùng, lô (chữ số thứ 2-3), tại nhà máy / kho. Bỏ tổng, mã kho, ngoặc; danh sách dài đọc 3 dòng đầu.
+  var KHO_DOC = /(tại|•|,)\s+(Cần Thơ|Long An|Đồng Tháp|Tân Kiên|Bình Dương|Đồng Nai|Quảng Nam|Bình Định|Nha Trang|Daklak)(?=[\s,.:]|$)/g;
+  function gonDoc(t) {
+    if (/^(Đọc bảng tồn kho lúc|Hỏi riêng một mã)/.test(t)) return '';
+    t = t.replace(/\s*\((tổng|khoảng|có lô từ)[^)]*\)/g, '').replace(/\.?\s*Lô ưu tiên của từng mã:/g, ':').replace(/\s*·\s*(điều chuyển[^,\n]*|đi tàu theo lịch|\d+ ngày)/g, '')
+      .replace(/\blô (\d)(\d\d)\d{4,}/g, 'lô $2').replace(/\s*·?\s*lô \(trống\)/g, '').replace(/(^|[\s•])\d{4}(?:-TG\d\d)?\s+(?=[A-ZĐ])/gm, '$1')
+      .replace(/ · /g, ', ').replace(/^• ([^:\n]+): /gm, '• $1, ').replace(/ tại /g, ', tại ').replace(KHO_DOC, '$1 kho $2').replace(/^… còn.*$/gm, '');
+    var n = 0, ra = [];
+    t.split('\n').forEach(function (d) { if (/^\s*•/.test(d)) { n++; if (n === 4) ra.push('Còn các mã khác bạn xem trên màn hình nha.'); if (n > 3) return; } ra.push(d); });
+    return ra.join('\n');
+  }
   function deNghe(t) {
-    t = docMa(docKho(String(t))).replace(/đ\/m²/g, ' đồng một mét vuông').replace(/đ\/thùng/g, ' đồng một thùng').replace(/m²/g, ' mét vuông').replace(/(\d)\s*[×x]\s*(\d)/g, '$1 nhân $2')
+    t = docMa(docKho(gonDoc(String(t)))).replace(/đ\/m²/g, ' đồng một mét vuông').replace(/đ\/thùng/g, ' đồng một thùng').replace(/m²/g, ' mét vuông').replace(/(\d)\s*[×x]\s*(\d)/g, '$1 nhân $2')
       .replace(/(\d+)\s*%/g, '$1 phần trăm').replace(/[•·→|*#]/g, ', ').replace(/\(\s*/g, ', ').replace(/\s*\)/g, ', ').replace(/https?:\/\/\S+/g, '');
     var dong = t.split(/\n+/).map(function (d) { return d.replace(/\s*,\s*(,\s*)+/g, ', ').replace(/^[\s,.:]+|[\s,:]+$/g, ''); }).filter(Boolean), ra = '';
     for (var i = 0; i < dong.length; i++) { if (ra.length + dong[i].length > 320 && ra) { ra += '. Chi tiết mình để trên màn hình nha.'; break; } ra += (ra ? '. ' : '') + dong[i]; }
     ra = ra.replace(/\s*,\s*(,\s*)+/g, ', ').replace(/\s+/g, ' ').replace(/nhé(?=[\s.!?,]|$)/g, 'nha');
-    return /^(dạ|chào|xin chào)(?=[\s,.!]|$)/i.test(ra) ? ra : 'Dạ, ' + ra; // lời kiểu con gái miền Tây: mở đầu "Dạ", cuối câu "nha"
+    return !ra || /^(dạ|chào|xin chào)(?=[\s,.!]|$)/i.test(ra) ? ra : 'Dạ, ' + ra; // lời kiểu con gái miền Tây: mở đầu "Dạ", cuối câu "nha"
   }
   // Android cắt câu dài và hay kẹt hàng đợi: chia từng đoạn ngắn, gọi resume trước khi đọc. Không đọc được thì báo một lần cách cài giọng.
   var daNoi = false;
