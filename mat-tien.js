@@ -47,7 +47,7 @@ function mauRon(g) { return 'rgb(' + (g.rgb || [200, 200, 200]).map(function (v)
 var THAT = false;
 function lat(c, g, anh, x0, y0, x1, y1, ngang, ron, lech, chi) {
   var a = Math.max(g.rong, g.dai), b = Math.min(g.rong, g.dai), w = ngang ? a : b, h = ngang ? b : a;
-  ron = ron == null ? 2 : ron; if (THAT) ron = Math.min(4, Math.min(a, b) / 40);
+  ron = ron == null ? 2 : ron; if (THAT) ron = Math.min(Math.max(4, 1.5 / (c.getTransform ? c.getTransform().a : 1)), Math.min(a, b) / 40);
   c.fillStyle = THAT ? 'rgb(' + (g.rgb || [200, 200, 200]).map(function (v) { return Math.round(v * 0.5 + 14); }).join(',') + ')' : mauRon(g); if (!chi) c.fillRect(x0, y0, x1 - x0, y1 - y0);
   if (!anh.length && !chi) return;
   var i0 = Math.floor(y0 / h) - 1, i1 = Math.ceil(y1 / h) + 1;
@@ -62,7 +62,7 @@ function lat(c, g, anh, x0, y0, x1, y1, ngang, ron, lech, chi) {
       else c.drawImage(im, x, y, w, h);
       if (THAT && h > 80) {
         if (xoay) { c.rotate(-Math.PI / 2); c.translate(-x - w / 2, -y - h / 2); }
-        var le = bam(i + 91, j + 37) - 0.5, r2 = ron / 2; c.fillStyle = le > 0 ? 'rgba(255,255,255,' + le * 0.1 + ')' : 'rgba(0,0,0,' + -le * 0.11 + ')'; c.fillRect(x, y, w, h);
+        var le = bam(i + 91, j + 37) - 0.5, r2 = ron / 2; c.fillStyle = le > 0 ? 'rgba(255,255,255,' + le * 0.13 + ')' : 'rgba(0,0,0,' + -le * 0.15 + ')'; c.fillRect(x, y, w, h);
         c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(x, y + r2, w, 2.5); c.fillRect(x + r2, y, 2.5, h); c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(x, y + h - r2 - 2.5, w, 2.5); c.fillRect(x + w - r2 - 2.5, y, 2.5, h);
       }
       c.restore();
