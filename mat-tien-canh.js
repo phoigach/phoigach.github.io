@@ -3,7 +3,7 @@
 // [x0,y0,x1,y1] là hình chữ nhật. tru: chỗ che (cửa, đèn, chậu). cay: tự chừa lá cây, hoa. phu.a: hoa văn vẽ trên ảnh (đa giác đầu là ngoài, sau là lỗ).
 (function () {
 'use strict';
-var TEN = { tuong: 'Ốp tường mặt tiền', nhan: 'Ốp điểm nhấn', bac: 'Bậc tam cấp', san: 'Nền sân', vien: 'Khung viền sân', tam: 'Ô giữa sân', cot: 'Trụ cổng', via: 'Sân trước, vỉa hè', dam: 'Gạch đậm phối' };
+var TEN = { tuong: 'Ốp tường mặt tiền', nhan: 'Ốp điểm nhấn', bac: 'Bậc tam cấp', san: 'Nền sân', vien: 'Khung viền sân', tam: 'Ô giữa sân', cot: 'Trụ cổng', via: 'Sân trước, vỉa hè', dam: 'Gạch đậm phối', chan: 'Thành bậc, chân tường' };
 var GACH = {
   trangVan: '60120NILE001-H+', xamVan: '60120NILE003-H+', kem: '60120STONE003-FP-H+', nau: '60120LANGBIANG003FP-H+', den: '60120LANGBIANG007FP-H+',
   terrazzo: '6060VICTORIA005', terrazzoXam: '6060VICTORIA007', denNen: '6060VICTORIA008', xamNen: '6060TRANGAN004-FP', kemNen: '6060VAMCOTAY004', xamNhat: '6060CATANIA003-FP-H+', gach: '1020ROCK014',

@@ -302,10 +302,13 @@
 #x360 .x-nhans{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #x360 .x-nhan{position:absolute;transform:translate(-22px,-50%);display:flex;align-items:center;gap:8px;padding:0 14px 0 0;height:40px;border:0;border-radius:20px;background:rgba(28,28,30,.72);color:#fff;font:600 14px/1 system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #x360 .x-nhan[hidden]{display:none}
+#x360 .x-nhan:has(small){text-align:left;height:auto;min-height:40px;padding:6px 14px 6px 0}
+#x360 .x-nhan small{display:block;margin-top:5px;font:500 12px/1.15 system-ui,sans-serif;letter-spacing:0;opacity:.95}
+#x360 .x-nhan small b{font-weight:600;color:#f1d9a6}
 #x360 .x-nhan i{width:40px;height:40px;border-radius:50%;background:#1c1c1e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9b46a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1'/%3E%3Cpath d='M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:0 0 0 2px rgba(217,180,106,.55)}
 #x360 .x-nhan:hover,#x360 .x-nhan:focus-visible{background:rgba(180,140,60,.85)}
 #x360.chi-xem .x-nhan{cursor:default}
-@media (max-width:600px){#x360 .x-nhan{height:32px;font-size:12px;transform:translate(-18px,-50%)}#x360 .x-nhan i{width:32px;height:32px;background-size:16px}}
+@media (max-width:600px){#x360 .x-nhan{height:32px;font-size:12px;transform:translate(-18px,-50%)}#x360 .x-nhan i{width:32px;height:32px;background-size:16px}#x360 .x-nhan:has(small){min-height:32px;padding:5px 11px 5px 0}#x360 .x-nhan small{font-size:11px;margin-top:3px}}
 /* Chuyển phòng trong 360° */
 #x360 .x-phong{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;max-width:calc(100% - 24px);z-index:2}
 #x360 .x-phong button{position:relative;width:104px;height:62px;min-width:0;border-radius:12px;border:2px solid rgba(255,255,255,.55);background:#333 center/cover;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.35)}

@@ -1029,7 +1029,7 @@ function moMatTien(lai) {
             chon: function (v, g) { chon(v, g); return dat(g, v === 'nen' ? 'nen' : 'tuong', null); }, dong: function () {},
             // "Đi vào nhà": từ sân mở cửa vào phòng khách 360° (gạch đang phối của phòng khách), rồi đi tiếp các phòng
             gachNha: function () { var k = CACH.khach || 'sangam', b = BO.khach || {}, m = BO_CACH.sangam.khach; return { cach: k, gach: [(b.nen || {}).g || tim(m.nen), (b.nhan || {}).g || tim(m.nhan)].filter(Boolean) }; },
-            vaoNha: function (xong) { phong = 'khach'; WCX = ''; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; mo360({ xong: xong, tour: 1, raNgoai: function (xong) { var b = document.getElementById('mt-360'); if (!b) { xong(); throw 0; } xongRa = xong; b.click(); } }); }, ve360: rieng && phoi ? phoi.ve : null, ngoi: rieng && phoi ? phoi.ngoi : null, gachV: rieng && phoi ? phoi.gach : null });
+            vaoNha: function (xong) { phong = 'khach'; WCX = ''; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; mo360({ xong: xong, tour: 1, raNgoai: function (xong) { var b = document.getElementById('mt-360'); if (!b) { xong(); throw 0; } xongRa = xong; b.click(); } }); }, ve360: rieng && phoi ? phoi.ve : null, ngoi: rieng && phoi ? phoi.ngoi : null, gachV: rieng && phoi ? phoi.gach : null, nhanV: rieng && phoi ? phoi.nhan : null });
         }).catch(function () { bao('Chưa mở được xem 360°. Kiểm tra mạng rồi thử lại.'); });
       } });
   }).catch(function () { bao('Chưa mở được phần mặt tiền. Kiểm tra mạng rồi thử lại.'); });

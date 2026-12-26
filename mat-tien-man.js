@@ -137,7 +137,7 @@ function veTien() {
   }).join('') + '</tbody>' + (O.khach ? '' : '<tfoot><tr><td colspan="4">Tổng tạm tính</td><td>' + tien(b.tong) + '</td></tr></tfoot>') + '</table><p class="mt-ghi">Diện tích ước theo ảnh mẫu, bạn sửa lại theo nhà thật. Đã cộng ' + (O.hao || 5) + '% hao hụt' + (O.khach ? '' : ', giá bán lẻ niêm yết để tham khảo') + '.</p>';
 }
 // 360°: sân trước nhà dựng 3D, lát nền sân (vùng nền chính) và tường mặt tiền theo gạch đang chọn
-function vung360() { var s = MatTien.matSan(canh), v = vungCua(canh), t = v.indexOf('tuong') >= 0 ? 'tuong' : v.indexOf('nhan') >= 0 ? 'nhan' : v.indexOf('cot') >= 0 ? 'cot' : ''; return s && O.xem360 ? { nen: s.vung, tuong: t } : null; }
+function vung360() { var s = MatTien.matSan(canh), v = vungCua(canh), t = v.indexOf('tuong') >= 0 ? 'tuong' : v.indexOf('nhan') >= 0 ? 'nhan' : v.indexOf('cot') >= 0 ? 'cot' : v.indexOf('chan') >= 0 ? 'chan' : ''; return s && O.xem360 ? { nen: s.vung, tuong: t } : null; }
 function xem360() {
   var z = vung360(), ch = chonCua(canh); if (!z) return;
   var nen = ch[z.nen] || O.theo[macDinh(canh, z.nen)], tuong = z.tuong ? ch[z.tuong] || O.theo[macDinh(canh, z.tuong)] : O.theo[dsCanh().find(function (c) { return c.mac.tuong; }).mac.tuong]; if (!nen || !tuong) return O.bao('Chọn gạch nền sân và tường mặt tiền trước đã.');
@@ -145,7 +145,7 @@ function xem360() {
 }
 // 360° riêng của nhà mẫu: vẽ mặt gạch theo đúng cách đang phối (kiểu lát, mọi vùng), và đoạn link ghi lại cách phối đó
 function phoi360(c) {
-  return { ve: function (loai, P, s) { return MatTien.ve360(c, chonCua(c), kieuCua(c), P, loai, s); }, gach: function (v) { return chonCua(c)[v]; }, ngoi: ngoiCua(c) ? { hex: ngoiCua(c).hex, ten: ngoiCua(c).ten, to: MatTien.toNgoi } : null,
+  return { ve: function (loai, P, s) { return MatTien.ve360(c, chonCua(c), kieuCua(c), P, loai, s); }, gach: function (v) { return chonCua(c)[v]; }, nhan: function (loai, P) { var ch = chonCua(c), z = vung360() || {}, chinh = loai === 'nen' ? z.nen : z.tuong; return MatTien.kemMat(c, kieuCua(c), ch, loai, P).filter(function (v) { return v !== chinh && ch[v] && ch[v].ma !== (ch[chinh] || {}).ma; }).map(function (v) { return [tenVung(v), ch[v].ma]; }); }, ngoi: ngoiCua(c) ? { hex: ngoiCua(c).hex, ten: ngoiCua(c).ten, to: MatTien.toNgoi } : null,
     // Gạch lát ngoài nền sân chính và tường (gạch đậm phối, thảm, bậc...), để câu gửi khách ghi đủ mã
     coTuong: function () { return !!(vung360() || {}).tuong; },
     kem: function () { var z = vung360() || {}, ch = chonCua(c); return vungCua(c).filter(function (v) { return v !== z.nen && v !== z.tuong && ch[v]; }).map(function (v) { return [tenVung(v), ch[v]]; }).concat(ngoiCua(c) ? [['Ngói lợp', { ma: ngoiCua(c).ten.replace('Ngói lợp ', '') }]] : []); },
