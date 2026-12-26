@@ -48,13 +48,17 @@ function taiGach(g, net) {
   });
   daRo.push({ k: k, p: p }); if (daRo.length > (net ? 10 : 24)) daRo.shift(); p.then(function (a) { if (!a.length) daRo = daRo.filter(function (r) { return r.p !== p; }); }, function () { daRo = daRo.filter(function (r) { return r.p !== p; }); }); return p;
 }
-function bam(i, j) { var h = (Math.imul(i * 73856093 ^ j * 19349663, 2654435761) >>> 0); return h / 4294967296; }
+// HAT: số riêng của từng bậc tam cấp, để mỗi bậc lấy viên khác nhau, vân không lặp y hệt từ bậc này sang bậc kia (Yến 26/12/2026)
+var HAT = 0;
+function bam(i, j) { var h = (Math.imul((i + HAT) * 73856093 ^ j * 19349663, 2654435761) >>> 0); return h / 4294967296; }
 // Mặt vân của viên (i, j): n ảnh mặt, mỗi ảnh xoay được 180 độ như thợ lát thật. Ô chẵn chọn tự do, ô lẻ tránh trùng bốn viên kề bên, nên không có hai viên sát nhau cùng một mặt (Yến 26/12/2026)
 function matVien(i, j, n) {
   var tu = function (a, b) { return Math.floor(bam(a, b) * n) % n; }; if (n < 2) return 0; if (!((i + j) & 1)) return tu(i, j);
   var k = [tu(i, j - 1), tu(i, j + 1), tu(i - 1, j), tu(i + 1, j)], c = [], it = 9, r; for (r = 0; r < n; r++) { var d = 0; k.forEach(function (q, z) { if (q === r) d += z < 2 ? 1 : 1.01; }); c.push(d); it = Math.min(it, d); }
   var ok = c.map(function (d, r) { return d === it ? r : -1; }).filter(function (r) { return r >= 0; }); return ok[Math.floor(bam(i + 7, j + 3) * ok.length) % ok.length];
 }
+// Mặt bậc thấp hơn viên gạch là một dải cắt từ viên: trả về chỗ cắt (mm tính từ mép viên), mỗi bậc một chỗ, không cắt trúng ron
+function choCat(so, cao, g, ngang) { var h = ngang ? Math.min(g.rong, g.dai) : Math.max(g.rong, g.dai), du = h - cao; return du > 4 ? Math.round((so * 0.618034 % 1) * du) : 0; }
 function mauRon(g) { return 'rgb(' + (g.rgb || [200, 200, 200]).map(function (v) { return Math.round(v * 0.72); }).join(',') + ')'; }
 
 // Lát gạch g lên ngữ cảnh c (đơn vị mm, đã scale), phủ hình chữ nhật [x0,y0,x1,y1]. ngang: viên chữ nhật nằm ngang.
@@ -182,7 +186,8 @@ function veMat(m, chon, anhVung, kieu) {
   var tw = Math.max(2, Math.ceil((u1 - u0) * tl)), th = Math.max(2, Math.ceil((v1 - v0) * tl));
   var t = document.createElement('canvas'); t.width = tw; t.height = th; var x = t.getContext('2d', { willReadFrequently: true });
   x.scale(tl, tl); x.translate(-u0, -v0);
-  THAT = m.that; try { phuMat(x, m, chon, anhVung, kieuMat(m, kieu), u0, v0, u1, v1); } finally { THAT = false; }
+  var gb = m.vung === 'bac' && m.na ? chon.bac : null, ct = gb ? choCat(m.na / 10, m.kt[1], gb, m.ngang !== false) : 0; if (gb) { HAT = m.na * 3; x.translate(0, -ct); }
+  THAT = m.that; try { phuMat(x, m, chon, anhVung, kieuMat(m, kieu), u0, v0 + ct, u1, v1 + ct); } finally { THAT = false; HAT = 0; }
   return { d: x.getImageData(0, 0, tw, th).data, tw: tw, th: th, u0: u0, v0: v0, tl: tl, hn: hn };
 }
 // Lát mặt m (đơn vị mm trên mặt phẳng) lên ngữ cảnh x: gạch chính, gạch đậm theo kiểu lát, rồi các vùng phụ (khung viền, ô giữa)
@@ -266,7 +271,8 @@ function ve360(canh, chon, kieu, P, loai, s) {
       var g = chon[q.v], md = canh.mat.find(function (z) { return z.vung === q.r[0]; }) || {}, gk = q.r[7] || P.gk || 1, keo = q.r[8] || 1, a0 = q.r[1] === 3 ? q.r[3] * 1000 * gk * keo : 0, wm = (q.r[4] - q.r[3]) * 1000 * gk * keo, hm = (q.r[6] - q.r[5]) * 1000 * gk; if (!g) return;
       x.save(); x.translate(q.x, q.y); x.beginPath(); x.rect(0, 0, q.w, q.h); x.clip(); x.scale(q.w / wm, q.h / hm);
       var ng = md.ngang !== false, h = ng ? Math.min(g.rong, g.dai) : Math.max(g.rong, g.dai);
-      if (q.r[1] === 1) lat(x, g, anh[q.v], 0, 0, wm, hm, ng, 2, 0); else { x.translate(-a0, hm % h); lat(x, g, anh[q.v], a0, -h, a0 + wm, hm, ng, 2, 0); } // các mảng cùng tường nối đúng một lưới ron
+      if (P.muot && q.r[0] === 'bac') { var ct = choCat(q.i + 1, hm, g, ng); HAT = (q.i + 1) * 31; x.translate(0, -ct); lat(x, g, anh[q.v], 0, ct, wm, ct + hm, ng, 2, 0); HAT = 0; } // mỗi bậc một viên, một dải cắt riêng
+      else if (q.r[1] === 1) lat(x, g, anh[q.v], 0, 0, wm, hm, ng, 2, 0); else { x.translate(-a0, hm % h); lat(x, g, anh[q.v], a0, -h, a0 + wm, hm, ng, 2, 0); } // các mảng cùng tường nối đúng một lưới ron
       x.restore(); q.t = [q.x / rong, q.y / c.height, q.w / rong, q.h / c.height]; q.g = g;
     });
     return { c: c, mat: o.filter(function (q) { return q.t; }).map(function (q) { return { r: q.r, t: q.t, g: q.g }; }) };
