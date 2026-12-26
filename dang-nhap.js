@@ -47,6 +47,13 @@ function cho() {
     };
   });
 }
+// Tài khoản khách hàng đại lý (Yến 26/12/2026): chỉ phối gạch, không thấy giá, tồn kho, báo giá, phiếu giao.
+// Nhận ra bằng tên đăng nhập bắt đầu bằng "daily" (không tính dấu, khoảng trắng: "Đại lý Minh" cũng được), hoặc máy chủ trả quyen = 'khach'.
+// Không truyền tk thì xét người đang đăng nhập trên máy.
+function laKhach(tk) {
+  if (!tk) try { tk = JSON.parse(localStorage.getItem(KHOA)); } catch (e) {}
+  return !!tk && (tk.quyen === 'khach' || /^daily/.test(String(tk.u || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s]/g, '').replace(/đ/g, 'd')));
+}
 function thoat() { try { localStorage.removeItem(KHOA); localStorage.removeItem('pg_cc'); localStorage.removeItem('pg_gia'); localStorage.removeItem('pg_sheet'); } catch (e) {} location.reload(); }
-window.DangNhap = { cho: cho, thoat: thoat, bam: bam };
+window.DangNhap = { cho: cho, thoat: thoat, bam: bam, khach: laKhach };
 })();

@@ -65,13 +65,13 @@ var CACH = {}, TRUOC = {};
 var KIEU = { thang: 'Thẳng', sole2: 'So le 1/2', sole3: 'So le 1/3', cheo: 'Chéo 45°', xuongca: 'Xương cá' };
 var HAO = { thang: CAU_HINH.haoHut, sole2: CAU_HINH.haoHut + 2, sole3: CAU_HINH.haoHut + 2, cheo: CAU_HINH.haoHut + 5, xuongca: CAU_HINH.haoHut + 7 };
 var TEN_RON = { cung: 'Cùng màu', trang: 'Trắng', xam: 'Xám', den: 'Đen' };
-var DS = [], THEO = {}, MA_AN = {}, MA_THIEU = {}, BO_HANG = [], ANH = {}, TK = null, cheDo = 'phong', dsAnh = [], iAnh = 0, chiAnh = false, bv, phong = 'khach', vung = 'nen', vong = 0, hien = 9, goi = [], loai = 'tat', goiChon = 0, tinhTien = false;
+var DS = [], THEO = {}, MA_AN = {}, MA_THIEU = {}, BO_HANG = [], ANH = {}, TK = null, cheDo = 'phong', dsAnh = [], iAnh = 0, chiAnh = false, bv, phong = 'khach', vung = 'nen', vong = 0, hien = 9, goi = [], loai = 'tat', goiChon = 0, tinhTien = false, KHACH = false; // KHACH: tài khoản khách đại lý (DangNhap.khach), không hiện giá, báo giá, phiếu giao
 var BO = { khach: {}, ngu: {}, bep: {}, tam: {}, vuon: {} }, M2 = { khach: {}, ngu: {}, bep: {}, tam: {}, vuon: {} };
 
 /* ---------- tiện ích ---------- */
 function tien(n) { return Math.round(n).toLocaleString('vi-VN') + ' đ'; }
-function giaNgan(g) { return g.gia ? Math.round(g.gia / 1000).toLocaleString('vi-VN') + 'k/m²' : g.shop ? 'Chưa có giá' : 'Liên hệ'; }
-function giaM2(g) { return g.gia ? tien(g.gia) + '/m²' : g.shop ? 'Chưa có giá' : 'Giá: liên hệ'; }
+function giaNgan(g) { return KHACH ? '' : g.gia ? Math.round(g.gia / 1000).toLocaleString('vi-VN') + 'k/m²' : g.shop ? 'Chưa có giá' : 'Liên hệ'; }
+function giaM2(g) { return KHACH ? '' : g.gia ? tien(g.gia) + '/m²' : g.shop ? 'Chưa có giá' : 'Giá: liên hệ'; }
 function tenPhong(p) { return window.SAN_360 && SAN_360[p] ? SAN_360[p].ten : p === 'vuon' ? 'Sân vườn' : p === 'san' ? 'Sân trước nhà' : p === 'pho' ? 'Mặt tiền nhà phố' : VePhong.PHONG[p].ten; }
 function laNgoai(p) { return p === 'san' || p === 'pho' || !!(window.SAN_360 && SAN_360[p]); }
 function anhCua(g) { return ANH[g.ma] || []; }
@@ -459,7 +459,7 @@ function veChon() {
   if (!b) h = '<div class="ten"><div><b>' + t + '</b><p>' + (vung === 'tren' ? 'Đang dùng tiếp gạch tường dưới. Chọn mẫu khác bên dưới nếu muốn.' : 'Chưa có gạch. Chọn một mẫu bên dưới.') + '</p></div></div>';
   else {
     var g = b.g, kd = kieuDuoc(g, vung);
-    h = '<div class="ten"><div><b>' + t + ': ' + esc(g.ma) + '</b><p>' + cm(g) + ' cm, ' + chuMen(g) + (g.tinhNang === 'KHÁNG_KHUẨN' ? ', kháng khuẩn' : g.tinhNang === 'CHỐNG_TRƯỢT' ? ', chống trượt' : '') + '. ' + giaM2(g) + (anhCua(g).length ? ' · ' + anhCua(g).length + ' ảnh thực tế' : '') + '</p></div>' + (vung !== 'nen' && vung !== 'duoi' ? '<button class="bo" data-k="bo">Bỏ ra</button>' : '') + '</div>';
+    h = '<div class="ten"><div><b>' + t + ': ' + esc(g.ma) + '</b><p>' + cm(g) + ' cm, ' + chuMen(g) + (g.tinhNang === 'KHÁNG_KHUẨN' ? ', kháng khuẩn' : g.tinhNang === 'CHỐNG_TRƯỢT' ? ', chống trượt' : '') + (KHACH ? '' : '. ' + giaM2(g)) + (anhCua(g).length ? ' · ' + anhCua(g).length + ' ảnh thực tế' : '') + '</p></div>' + (vung !== 'nen' && vung !== 'duoi' ? '<button class="bo" data-k="bo">Bỏ ra</button>' : '') + '</div>';
     var cl = KieuLat.cach(g, kd, vung === 'nen'); if (cl.length > 1) h += '<div class="kl-hang" role="group" aria-label="Kiểu lát">' + cl.map(function (c) { return '<button data-k="lat" data-x="' + c.kieu + '|' + (c.ngang ? 1 : 0) + '" aria-pressed="' + KieuLat.dang(b, c) + '">' + KieuLat.hinh(g, c.kieu, c.ngang) + '<b>' + c.ten + '</b><small>' + c.phu + '</small></button>'; }).join('') + '</div>';
     h += '<div class="hang"><span class="nhan">Màu ron</span>' + chips('ron', Object.keys(TEN_RON), TEN_RON, b.ron) + '</div>';
   }
@@ -513,7 +513,7 @@ function phongKhac(ds) {
   var h = ds.map(function (g) {
     var o = hopO(g), ph = {}; o.forEach(function (x) { if (!ph[x[0]]) ph[x[0]] = x; });
     var nut = Object.keys(ph).map(function (p) { var x = ph[p]; return '<button class="chip" data-g="' + esc(g.ma) + '" data-p="' + p + '" data-v="' + x[1] + '">' + tenPhong(p) + ' · ' + x[2].toLowerCase() + ' ›</button>'; }).join('');
-    return '<div class="tt-dong"><span class="o" style="background-color:rgb(' + g.rgb + ');background-image:url(' + g.anh[0] + ')"></span><div><b>' + esc(g.ma) + '</b><small>' + cm(g) + ' cm · ' + (chuMen(g) || '') + ' · ' + giaM2(g) + '</small><div class="hang">' + (nut || '<small>Gạch đặc thù, chưa có phòng mẫu phù hợp.</small>') + '</div></div></div>';
+    return '<div class="tt-dong"><span class="o" style="background-color:rgb(' + g.rgb + ');background-image:url(' + g.anh[0] + ')"></span><div><b>' + esc(g.ma) + '</b><small>' + cm(g) + ' cm · ' + (chuMen(g) || '') + (KHACH ? '' : ' · ' + giaM2(g)) + '</small><div class="hang">' + (nut || '<small>Gạch đặc thù, chưa có phòng mẫu phù hợp.</small>') + '</div></div></div>';
   }).join('');
   return h ? '<div class="khac-phong"><p>Không dùng cho ' + tenPhong(phong).toLowerCase() + ', bấm để mở ở phòng khác:</p>' + h + '</div>' : '';
 }
@@ -576,14 +576,14 @@ function veGoi(moi) {
 function veBang() {
   var t = tinh(phong), link = BO_HANG.filter(function (x) { var c = t.hang.map(function (h) { return h.b.g.ma; }); return x.ma.filter(function (m) { return c.indexOf(m) >= 0; }).length > 1; });
   var o = function (g) { return '<span class="o" style="background-color:rgb(' + g.rgb + ');background-image:url(' + g.anh[0] + ')"></span>'; };
-  $('bang').innerHTML = '<table><tr><th>Vùng</th><th>m²</th><th>Thành tiền</th></tr>' + t.hang.map(function (h) {
-    return '<tr><td><b>' + h.ten + '</b><small>' + esc(h.b.g.ma) + ' · ' + giaM2(h.b.g) + '</small><small>' + 'Cần ' + so(h.mua) + ' m² (gồm hao hụt ' + HAO[h.b.kieu] + '%)</small><small>' + h.vien.toLocaleString('vi-VN') + ' viên' + (h.thung ? ', khoảng ' + h.thung + ' thùng' : '') + '</small></td><td><input class="m2" type="number" min="0" step="0.1" inputmode="decimal" data-v="' + h.v + '" value="' + h.m2 + '" aria-label="Diện tích ' + h.ten + '"></td><td>' + (h.lienHe ? giaNgan(h.b.g) : tien(h.tien)) + '</td></tr>';
-  }).join('') + '<tr class="tong"><td colspan="2"><b>Tạm tính</b></td><td><b id="tong2">' + tien(t.tong) + '</b></td></tr></table>' + (t.hang.some(function (h) { return h.lienHe; }) ? '<p class="ghi">Mẫu ghi "Liên hệ" hoặc "Chưa có giá" là chưa có giá niêm yết, chưa cộng vào tạm tính.</p>' : '') + link.map(function (x) { return '<p class="ghi"><a href="' + esc(x.anh) + '" target="_blank" rel="noopener">Xem ảnh hãng phối ' + esc(x.ma.join(' và ')) + '</a></p>'; }).join('');
+  $('bang').innerHTML = '<table><tr><th>Vùng</th><th>m²</th>' + (KHACH ? '' : '<th>Thành tiền</th>') + '</tr>' + t.hang.map(function (h) {
+    return '<tr><td><b>' + h.ten + '</b><small>' + esc(h.b.g.ma) + (KHACH ? '' : ' · ' + giaM2(h.b.g)) + '</small><small>' + 'Cần ' + so(h.mua) + ' m² (gồm hao hụt ' + HAO[h.b.kieu] + '%)</small><small>' + h.vien.toLocaleString('vi-VN') + ' viên' + (h.thung ? ', khoảng ' + h.thung + ' thùng' : '') + '</small></td><td><input class="m2" type="number" min="0" step="0.1" inputmode="decimal" data-v="' + h.v + '" value="' + h.m2 + '" aria-label="Diện tích ' + h.ten + '"></td>' + (KHACH ? '' : '<td>' + (h.lienHe ? giaNgan(h.b.g) : tien(h.tien)) + '</td>') + '</tr>';
+  }).join('') + (KHACH ? '' : '<tr class="tong"><td colspan="2"><b>Tạm tính</b></td><td><b id="tong2">' + tien(t.tong) + '</b></td></tr>') + '</table>' + (!KHACH && t.hang.some(function (h) { return h.lienHe; }) ? '<p class="ghi">Mẫu ghi "Liên hệ" hoặc "Chưa có giá" là chưa có giá niêm yết, chưa cộng vào tạm tính.</p>' : '') + link.map(function (x) { return '<p class="ghi"><a href="' + esc(x.anh) + '" target="_blank" rel="noopener">Xem ảnh hãng phối ' + esc(x.ma.join(' và ')) + '</a></p>'; }).join('');
   // Ô chi phí ngắn: tắt tính tiền thì chỉ hiện tên gạch và giá niêm yết/m²
-  $('bat-tien').checked = tinhTien; $('tien-ten').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1M12 11h1M16 11h0M8 15h1M12 15h1M8 18h1M12 18h1M16 15v3"/></svg>' + (tinhTien ? 'Ước tính chi phí' : 'Giá niêm yết');
+  $('bat-tien').checked = tinhTien; $('tien-ten').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1M12 11h1M16 11h0M8 15h1M12 15h1M8 18h1M12 18h1M16 15v3"/></svg>' + (KHACH ? 'Gạch đang phối' : tinhTien ? 'Ước tính chi phí' : 'Giá niêm yết');
   $('tien-ct').innerHTML = tinhTien
     ? '<ul class="gia-ds bat">' + t.hang.map(function (h) { return '<li>' + o(h.b.g) + '<div><small>' + h.ten + ' · hao hụt ' + HAO[h.b.kieu] + '%</small><b>' + esc(h.b.g.ma) + '</b></div><input class="m2" type="number" min="0" step="0.1" inputmode="decimal" data-v="' + h.v + '" value="' + h.m2 + '" aria-label="Diện tích ' + h.ten + ' (m²)"><em>' + (h.lienHe ? giaNgan(h.b.g) : tien(h.tien)) + '</em></li>'; }).join('') + '</ul><div class="tong-dong"><span>Tổng tạm tính</span><b>' + tien(t.tong) + '</b></div><p class="ghi">Ô số là diện tích (m²), sửa theo nhà mình. Bấm "Tính chi phí chi tiết" để xem số viên, số thùng.</p>'
-    : '<ul class="gia-ds">' + t.hang.map(function (h) { return '<li>' + o(h.b.g) + '<div><small>' + h.ten + '</small><b>' + esc(h.b.g.ma) + '</b><small>' + cm(h.b.g) + ' cm · ' + (chuMen(h.b.g) || '') + '</small></div><em>' + (h.b.g.gia ? tien(h.b.g.gia) + '<small>/m²</small>' : giaNgan(h.b.g)) + '</em></li>'; }).join('') + '</ul><p class="ghi">Giá bán lẻ niêm yết theo m². Bật "Tính tiền" để nhập diện tích và xem tổng.</p>';
+    : '<ul class="gia-ds">' + t.hang.map(function (h) { return '<li>' + o(h.b.g) + '<div><small>' + h.ten + '</small><b>' + esc(h.b.g.ma) + '</b><small>' + cm(h.b.g) + ' cm · ' + (chuMen(h.b.g) || '') + '</small></div>' + (KHACH ? '' : '<em>' + (h.b.g.gia ? tien(h.b.g.gia) + '<small>/m²</small>' : giaNgan(h.b.g)) + '</em>') + '</li>'; }).join('') + '</ul><p class="ghi">' + (KHACH ? 'Bấm "Tính số lượng gạch" để nhập diện tích, xem số viên và số thùng.' : 'Giá bán lẻ niêm yết theo m². Bật "Tính tiền" để nhập diện tích và xem tổng.') + '</p>';
   $('tong').textContent = tien(t.tong); $('day-p').hidden = !tinhTien;
 }
 function veThich() {
@@ -767,7 +767,7 @@ function veTimNhanh() {
     var nut = day.map(function (x) { return '<button class="chip" data-g="' + esc(g.ma) + '" data-p="' + x[0] + '" data-v="' + x[1] + '">' + x[2] + '</button>'; }).join('');
     var ph = {}; khac.forEach(function (x) { if (!ph[x[0]]) ph[x[0]] = x; });
     nut += Object.keys(ph).map(function (p) { var x = ph[p]; return '<button class="chip phu-chip" data-g="' + esc(g.ma) + '" data-p="' + p + '" data-v="' + x[1] + '">' + tenPhong(p) + ' ›</button>'; }).join('');
-    return '<div class="tt-dong"><span class="o" style="background-color:rgb(' + g.rgb + ');background-image:url(' + g.anh[0] + ')"></span><div><b>' + esc(g.ma) + (anhCua(g).length ? ' <span class="tt-anh">' + ICON_ANH + anhCua(g).length + '</span>' : '') + '</b><small>' + cm(g) + ' cm · ' + (chuMen(g) || '') + ' · ' + giaM2(g) + '</small><div class="hang">' + (nut || '<small>Không dùng cho phòng trong app (gạch hồ bơi, đặc thù).</small>') + '</div></div></div>';
+    return '<div class="tt-dong"><span class="o" style="background-color:rgb(' + g.rgb + ');background-image:url(' + g.anh[0] + ')"></span><div><b>' + esc(g.ma) + (anhCua(g).length ? ' <span class="tt-anh">' + ICON_ANH + anhCua(g).length + '</span>' : '') + '</b><small>' + cm(g) + ' cm · ' + (chuMen(g) || '') + (KHACH ? '' : ' · ' + giaM2(g)) + '</small><div class="hang">' + (nut || '<small>Không dùng cho phòng trong app (gạch hồ bơi, đặc thù).</small>') + '</div></div></div>';
   }).join('') : '<p class="ghi">Không tìm thấy mẫu nào. Thử gõ ít ký tự hơn.</p>';
 }
 function moTimNhanh() { $('d-tim').showModal(); $('tt-o').value = ''; veTimNhanh(); setTimeout(function () { $('tt-o').focus(); }, 30); }
@@ -780,7 +780,7 @@ function phu(x, im, X, Y, W, H) { var w = im.naturalWidth || im.width, h = im.na
 function tinNhan(chung) {
   var t = tinh(phong), k = chung ? '' : [$('k-ten').value.trim(), $('k-sdt').value.trim()].filter(Boolean).join(', '), g = chung ? '' : $('k-ghi').value.trim();
   return 'BỘ PHỐI GẠCH: ' + tenDay(phong) + '\n' + (k ? 'Khách: ' + k + '\n' : '') + t.hang.map(function (h) {
-    if (!tinhTien) return h.ten + ': ' + h.b.g.ma + ' (' + cm(h.b.g) + ' cm, ' + (chuMen(h.b.g) || '') + '), giá niêm yết ' + giaM2(h.b.g);
+    if (!tinhTien) return h.ten + ': ' + h.b.g.ma + ' (' + cm(h.b.g) + ' cm, ' + (chuMen(h.b.g) || '') + ')' + (KHACH ? '' : ', giá niêm yết ' + giaM2(h.b.g));
     return h.ten + ': ' + h.b.g.ma + ' (' + cm(h.b.g) + ' cm), ' + so(h.m2) + ' m², ' + 'cần ' + so(h.mua) + ' m², ' + h.vien + ' viên' + (h.thung ? ' (~' + h.thung + ' thùng)' : '') + ', lát ' + KIEU[h.b.kieu].toLowerCase() + ', ron ' + TEN_RON[h.b.ron].toLowerCase();
   }).join('\n') + (tinhTien ? '\nTạm tính theo giá bán lẻ niêm yết: ' + tien(t.tong) : '') + (g ? '\nGhi chú: ' + g : '') + (TK && !chung ? '\nNgười tư vấn: ' + TK.ten : '') + (/^https/.test(location.protocol) ? '\nXem lại: ' + lienKet() : '');
 }
@@ -804,7 +804,7 @@ function taoAnh() {
     });
     var y = H - 84; x.fillStyle = '#2A241B'; x.fillRect(0, y, W, 84);
     chu('600 28px', '#EBD7AE', tinhTien ? 'Tạm tính ' + tien(t.tong) : 'Phối Gạch · gạch Đồng Tâm', 40, y + 53);
-    chu('400 20px', '#D8D0C2', 'Giá bán lẻ niêm yết, màu thật xem tại đại lý', W - 40, y + 51, true);
+    chu('400 20px', '#D8D0C2', KHACH ? 'Màu thật xem tại đại lý' : 'Giá bán lẻ niêm yết, màu thật xem tại đại lý', W - 40, y + 51, true);
     return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.92); });
   });
 }
@@ -830,7 +830,7 @@ function chepCu(s) {
 function veLuu() {
   var d = nho('luu') || []; veBst(d); $('so-luu').textContent = d.length || '';
   $('ds-luu').innerHTML = d.map(function (x, i) {
-    return '<div><img src="' + x.anh + '" alt=""><p><b>' + (x.p === 'tam' && WC_TV[x.w] ? WC_TV[x.w].ngan : VUNG[x.p] ? tenPhong(x.p) : '') + '</b><br>' + Object.keys(x.b).map(function (v) { return esc(x.b[v][0]); }).join(', ') + (x.tong ? '<br>' + tien(x.tong) : '') + '</p><div class="hang"><button class="chip" data-mo="' + i + '">Mở lại</button><button class="bo" data-xoa="' + i + '">Xoá</button></div></div>';
+    return '<div><img src="' + x.anh + '" alt=""><p><b>' + (x.p === 'tam' && WC_TV[x.w] ? WC_TV[x.w].ngan : VUNG[x.p] ? tenPhong(x.p) : '') + '</b><br>' + Object.keys(x.b).map(function (v) { return esc(x.b[v][0]); }).join(', ') + (x.tong && !KHACH ? '<br>' + tien(x.tong) : '') + '</p><div class="hang"><button class="chip" data-mo="' + i + '">Mở lại</button><button class="bo" data-xoa="' + i + '">Xoá</button></div></div>';
   }).join('') || '<p style="grid-column:1/-1">Chưa có bộ nào. Bấm Lưu để giữ bộ đang xem, lưu hai bộ trở lên để so sánh cạnh nhau.</p>';
 }
 
@@ -973,7 +973,7 @@ function chupTheoMa(mas) {
   phong = p; BO[p] = B; M2[p] = {}; cheDo = 'phong'; vung = 'nen';
   return doi(true).then(function () { return anhPhoi(); }).then(function (a) { var kq = a ? { anh: a, phoi: { p: p, b: nen1(B), c: CACH[p] || '', w: hinhLaWC(p) ? WCX : '', m2: {} } } : null; return tra().then(function () { return kq; }); }, function (e) { tra(); throw e; });
 }
-function coBaoGia() { return !!TK && (TK.quyen === 'quan-ly' || !!nvBG(TK)); }
+function coBaoGia() { return !!TK && !KHACH && (TK.quyen === 'quan-ly' || !!nvBG(TK)); }
 // Vùng khách đã tự chọn gạch: nền và tường chính theo GHIM, vùng khác theo CHON_PHU. Gạch có sẵn của phong cách mẫu thì không tính
 var CHON_PHU = {};
 function chonPhu(p, v, g) { if (!loaiGhim(p, v)) CHON_PHU[p + v] = g ? g.ma : ''; }
@@ -1012,7 +1012,7 @@ function napJS(ds) { return ds.reduce(function (p, u) { return p.then(function (
 var xongRa = null; // "Ra mặt tiền" từ phòng khách 360°: lớp chuyển cảnh chờ mặt tiền hiện xong mới tắt
 function moMatTien(lai) {
   napJS(['mat-tien.js', 'mat-tien-canh.js', 'mat-tien-man.js']).then(function () {
-    MatTienMan.mo({ demPhoi: function (g) { demPhoi(g, 'mat-tien'); }, ds: DS, theo: THEO, tenSP: tenSP, hao: CAU_HINH.haoHut, bao: bao, mo: lai && lai.id ? lai : null, xem: lai && lai.xem, baoGia: coBaoGia() ? moBaoGia : null,
+    MatTienMan.mo({ demPhoi: function (g) { demPhoi(g, 'mat-tien'); }, ds: DS, theo: THEO, tenSP: tenSP, hao: CAU_HINH.haoHut, bao: bao, mo: lai && lai.id ? lai : null, xem: lai && lai.xem, khach: KHACH, baoGia: coBaoGia() ? moBaoGia : null,
       guiLink: function (chu, l) {
         if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share) return navigator.share({ title: 'Mặt tiền & sân vườn · Phối Gạch Đồng Tâm', text: chu + '\n' + l }).catch(function (e) { if (e && e.name !== 'AbortError') chep(chu + '\n' + l).then(function () { bao('Đã chép link, dán vào Zalo gửi khách'); }); });
         hopLink(chu + '\n' + l, false, 'Link xem mặt tiền đã sẵn sàng'); chep(chu + '\n' + l).catch(function () {});
@@ -1142,7 +1142,7 @@ function gan() {
   var doiM2 = function (e) { if (!e.target.dataset.v) return; var n = parseFloat(e.target.value); if (n >= 0) M2[phong][e.target.dataset.v] = n; else delete M2[phong][e.target.dataset.v]; veBang(); ghiTam(); };
   $('bang').onchange = doiM2; $('tien-ct').onchange = doiM2;
   $('bat-tien').onchange = function () { tinhTien = this.checked; nho('tinhTien', tinhTien); veBang(); };
-  $('nut-ct').onclick = function () { if (!tinhTien) { tinhTien = true; nho('tinhTien', true); veBang(); } $('d-tien').showModal(); };
+  $('nut-ct').onclick = function () { if (!tinhTien && !KHACH) { tinhTien = true; nho('tinhTien', true); veBang(); } $('d-tien').showModal(); };
   $('m-tien').onclick = $('nut-ct').onclick;
   $('m-tv').onclick = function () { moThuVien(); };
   $('m-sp').onclick = moTimNhanh;
@@ -1218,7 +1218,7 @@ function apSheet(t) {
   return true;
 }
 // Dải báo giá cũ dưới thanh đầu trang; giá mới thì ẩn đi. Màn Báo giá, Phiếu giao nghe sự kiện pg-gia để tự cập nhật
-function veGiaCu() { nvSdt(); var k = DuLieu.tinhTrang(), e = $('gia-cu'); e.hidden = !k.cu || k.cho; e.querySelector('span').textContent = k.chu; $('gia-luc').textContent = k.chu; window.dispatchEvent(new Event('pg-gia')); }
+function veGiaCu() { nvSdt(); var k = DuLieu.tinhTrang(), e = $('gia-cu'); e.hidden = KHACH || !k.cu || k.cho; e.querySelector('span').textContent = k.chu; $('gia-luc').textContent = k.chu; window.dispatchEvent(new Event('pg-gia')); }
 function nhanGia(t) {
   if (t && apSheet(t)) { DuLieu.nhanMoi(t); THICH = (nho('thich') || []).filter(function (m) { return THEO[m]; }); if (bv) { veLoc(); veGach(); veDay(); veBang(); veThich(); veDaChon(); } veGiaCu(); return true; }
   veGiaCu(); return false;
@@ -1227,12 +1227,21 @@ function layGia() { return DuLieu.moi() ? Promise.resolve(true) : DuLieu.dangTai
 function thuGia() { var b = $('gia-cu').querySelector('button'); b.disabled = true; b.textContent = 'Đang lấy…'; return DuLieu.hoi().then(nhanGia).then(function (ok) { b.disabled = false; b.textContent = 'Lấy lại giá'; bao(ok ? 'Đã cập nhật giá mới.' : 'Vẫn chưa lấy được bảng giá. Kiểm tra mạng rồi thử lại.'); return ok; }); }
 // App đang mở lúc đổi mức thuế: lấy lại bảng giá để tính theo mức mới, không cần tắt mở app
 (function () { var con = DuLieu.mocThue() - Date.now(); if (con > 0 && con < 2e9) setTimeout(function () { DuLieu.hoi().then(nhanGia); }, con + 1000); })();
+// Khách đại lý: đổi chữ ở những chỗ có sẵn trong index.html nói về giá, tiền
+function giaoDienKhach() {
+  document.documentElement.classList.add('khach'); // index.html ẩn công tắc Tính tiền, ô giá, dòng giờ lấy giá
+  document.querySelector('#tab-cc [data-t="cp"]').textContent = 'Số lượng';
+  [].forEach.call($('nut-ct').childNodes, function (n) { if (n.nodeType === 3 && n.nodeValue.trim()) n.nodeValue = 'Tính số lượng gạch'; });
+  $('m-tien').querySelector('span').textContent = 'Tính số lượng';
+  $('d-tien').querySelector('h2').textContent = 'Số lượng gạch';
+  $('gia-luc').nextElementSibling.textContent = 'Diện tích đang theo phòng mẫu, bạn sửa lại theo nhà mình. Số viên, số thùng đã cộng hao hụt. Màu trên màn hình có thể khác gạch thật, nên xem mẫu tại đại lý.';
+}
 var SHEET_TRE = null; // bảng giá về trong lúc app còn đang dựng
 DangNhap.cho().then(function (tk) {
-  TK = tk; var cc = true; /* giao diện cao cấp cho mọi tài khoản */ document.documentElement.classList.toggle('cao-cap', cc); try { localStorage.setItem('pg_cc', cc ? '1' : ''); } catch (e) {}
+  TK = tk; KHACH = DangNhap.khach(tk); if (KHACH) giaoDienKhach(); var cc = true; /* giao diện cao cấp cho mọi tài khoản */ document.documentElement.classList.toggle('cao-cap', cc); try { localStorage.setItem('pg_cc', cc ? '1' : ''); } catch (e) {}
   var sg = null; try { sg = localStorage.getItem('pg_sang'); } catch (e) {} document.documentElement.classList.toggle('sang', cc && sg !== '0');
-  $('nut-tk').hidden = tk.quyen !== 'quan-ly'; ThongKe.bat(tk);
-  $('nut-pgh').hidden = $('nut-bg').hidden = !(tk.quyen === 'quan-ly' || nvBG(tk));
+  $('nut-tk').hidden = KHACH || tk.quyen !== 'quan-ly'; ThongKe.bat(tk);
+  $('nut-pgh').hidden = $('nut-bg').hidden = !coBaoGia();
   $('chu-tk').textContent = (tk.ten || tk.u).trim().split(/\s+/).pop().charAt(0).toUpperCase(); $('chu-tk').title = tk.ten || tk.u;
   return Promise.all([lay('gach.json'), lay('anh-phoi.json').catch(function () { return { bo: [], them: [] }; }), DuLieu.moDau(function (t) { SHEET_TRE = [t]; if (bv) nhanGia(t); })]); // bản lưu trên máy có ngay, bảng giá mới về sau
 }).then(function (r) {
@@ -1241,7 +1250,7 @@ DangNhap.cho().then(function (tk) {
   BO_HANG = d.boHang || [];
   if (!apSheet(r[2])) { DS = GOC; DS.forEach(function (g) { THEO[g.ma] = g; }); window.DS_GACH = DS; }
   (a.bo || []).forEach(function (b) { ANH[b.ma] = b.anh; });
-  THICH = (nho('thich') || []).filter(function (m) { return THEO[m]; }); tinhTien = !!nho('tinhTien');
+  THICH = (nho('thich') || []).filter(function (m) { return THEO[m]; }); tinhTien = !KHACH && !!nho('tinhTien');
   var cu = nho('dang'), lk = null;
   Object.keys(MAC_DINH).forEach(function (p) {
     var o = {}; Object.keys(MAC_DINH[p]).forEach(function (v) { var g = tim(MAC_DINH[p][v]); if (g) o[v] = dat(g, v, null); });

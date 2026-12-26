@@ -61,7 +61,7 @@ function veNgoi() {
   if (!NGOI) { var c0 = canh; layNgoi().then(function () { if (canh === c0) { veNgoi(); veVung(); if (S.ngoi[canh.id]) ve(); } }, function () { $('#mt-ngoi-ghi').textContent = 'Chưa tải được danh sách ngói, kiểm tra mạng rồi mở lại.'; }); return; }
   var g = ngoiCua(canh);
   $('#mt-ngoi').innerHTML = '<button data-n="" aria-pressed="' + !g + '"><i' + (canh.ngoiGoc ? ' style="background:' + canh.ngoiGoc + '"' : '') + '></i><b>Như ảnh gốc</b></button>' + NGOI.map(function (x) { return '<button data-n="' + x.ma + '" aria-pressed="' + (x === g) + '"><i style="background:' + x.hex + '"></i><b>' + esc(x.ten.replace('Ngói lợp ', '')) + '</b><small>' + esc(x.mau) + '</small></button>'; }).join('');
-  $('#mt-ngoi-ghi').textContent = (g ? g.ten + ' · ' + g.mau + ' · ' + g.qc.split(' · ')[0] + ' · ' + tien(g.le) + '/viên (giá niêm yết). ' : '') + 'Màu ngói trên hình là gần đúng, nên xem viên mẫu thật trước khi chốt.';
+  $('#mt-ngoi-ghi').textContent = (g ? g.ten + ' · ' + g.mau + ' · ' + g.qc.split(' · ')[0] + (O.khach ? '' : ' · ' + tien(g.le) + '/viên (giá niêm yết)') + '. ' : '') + 'Màu ngói trên hình là gần đúng, nên xem viên mẫu thật trước khi chốt.';
 }
 
 /* ---------- vẽ ---------- */
@@ -132,9 +132,9 @@ function veGach() {
 }
 function veTien() {
   var b = bang();
-  $('#mt-tien').innerHTML = '<table><thead><tr><th>Vùng</th><th>Mã gạch</th><th>m² vùng</th><th>Thùng</th><th>Tạm tính</th></tr></thead><tbody>' + b.hang.map(function (h) {
-    return '<tr><td>' + esc(tenVung(h.v)) + '</td><td>' + esc(h.g.ma) + '</td><td><input data-m2="' + h.v + '" type="number" min="0" step="0.1" inputmode="decimal" value="' + Math.round(h.m2 * 10) / 10 + '" aria-label="Diện tích ' + esc(tenVung(h.v)) + '"></td><td>' + (h.thung || '–') + '</td><td>' + (h.g.gia ? tien(h.tien) : 'Liên hệ') + '</td></tr>';
-  }).join('') + '</tbody><tfoot><tr><td colspan="4">Tổng tạm tính</td><td>' + tien(b.tong) + '</td></tr></tfoot></table><p class="mt-ghi">Diện tích ước theo ảnh mẫu, bạn sửa lại theo nhà thật. Đã cộng ' + (O.hao || 5) + '% hao hụt, giá bán lẻ niêm yết để tham khảo.</p>';
+  $('#mt-tien').innerHTML = '<table><thead><tr><th>Vùng</th><th>Mã gạch</th><th>m² vùng</th><th>Thùng</th>' + (O.khach ? '' : '<th>Tạm tính</th>') + '</tr></thead><tbody>' + b.hang.map(function (h) {
+    return '<tr><td>' + esc(tenVung(h.v)) + '</td><td>' + esc(h.g.ma) + '</td><td><input data-m2="' + h.v + '" type="number" min="0" step="0.1" inputmode="decimal" value="' + Math.round(h.m2 * 10) / 10 + '" aria-label="Diện tích ' + esc(tenVung(h.v)) + '"></td><td>' + (h.thung || '–') + '</td>' + (O.khach ? '' : '<td>' + (h.g.gia ? tien(h.tien) : 'Liên hệ') + '</td>') + '</tr>';
+  }).join('') + '</tbody>' + (O.khach ? '' : '<tfoot><tr><td colspan="4">Tổng tạm tính</td><td>' + tien(b.tong) + '</td></tr></tfoot>') + '</table><p class="mt-ghi">Diện tích ước theo ảnh mẫu, bạn sửa lại theo nhà thật. Đã cộng ' + (O.hao || 5) + '% hao hụt' + (O.khach ? '' : ', giá bán lẻ niêm yết để tham khảo') + '.</p>';
 }
 // 360°: sân trước nhà dựng 3D, lát nền sân (vùng nền chính) và tường mặt tiền theo gạch đang chọn
 function vung360() { var s = MatTien.matSan(canh), v = vungCua(canh), t = v.indexOf('tuong') >= 0 ? 'tuong' : v.indexOf('nhan') >= 0 ? 'nhan' : v.indexOf('cot') >= 0 ? 'cot' : ''; return s && O.xem360 ? { nen: s.vung, tuong: t } : null; }
@@ -237,7 +237,7 @@ function dung() {
     '<div class="mt-ben"><section class="mt-the"><h3>Vùng gạch</h3><div id="mt-vung"></div></section>' +
     '<section class="mt-the" id="mt-ngoi-the" hidden><h3>Ngói lợp</h3><div id="mt-ngoi" role="group" aria-label="Chọn ngói lợp"></div><p class="mt-ghi" id="mt-ngoi-ghi"></p></section><section class="mt-the" id="mt-gach-the"><h3 id="mt-gach-ten">Gạch</h3><input class="mt-tim" type="search" placeholder="Tìm mã, khổ (60x120), màu, vân…" aria-label="Tìm gạch"><div id="mt-gach"></div><button id="mt-them">Xem thêm mẫu</button></section>' +
     '<section class="mt-the" id="mt-kieu-the"><h3>Kiểu lát sân</h3><div id="mt-kieu" role="group" aria-label="Kiểu lát sân"></div><p class="mt-ghi" id="mt-kieu-ghi"></p></section>' +
-    '<section class="mt-the"><h3>Tạm tính</h3><div id="mt-tien"></div></section></div></div>';
+    '<section class="mt-the"><h3 id="mt-tien-ten">Tạm tính</h3><div id="mt-tien"></div></section></div></div>';
   document.body.appendChild(el);
   $('.mt-x').onclick = dong;
   $('#mt-ds').onclick = function (e) { var b = e.target.closest('[data-c]'); if (b) chonCanh(b.dataset.c); };
@@ -266,7 +266,7 @@ function mo(o) {
   O = o; dung(); el.hidden = false; document.documentElement.style.overflow = 'hidden';
   if (o.mo && o.mo.id) { S.chon[o.mo.id] = o.mo.chon || {}; S.kieu[o.mo.id] = o.mo.kieu || 'goc'; S.m2[o.mo.id + (o.mo.kieu && o.mo.kieu !== 'goc' ? '~' + o.mo.kieu : '')] = o.mo.m2 || {}; S.ngoi[o.mo.id] = o.mo.ngoi || ''; S.id = o.mo.id; ghi(S); }
   if (o.xem) S.id = o.xem; // mở từ Thư viện: đúng nhà vừa bấm, giữ gạch đã chọn trước đó của nhà này
-  $('#mt-bg').hidden = !o.baoGia;
+  $('#mt-bg').hidden = !o.baoGia; if (o.khach) $('#mt-tien-ten').textContent = 'Số lượng gạch';
   chonCanh(S.id || dsCanh()[0].id);
 }
 window.MatTienMan = { mo: mo, dong: dong };

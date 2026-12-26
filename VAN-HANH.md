@@ -7,11 +7,18 @@ Trang này để người khác (hoặc Yến sau này) giữ app chạy đượ
 | Việc | Làm ở đâu | Ghi chú |
 | --- | --- | --- |
 | Thêm, khoá tài khoản; quyền báo giá; số Zalo nhân viên | Sheet tài khoản riêng của Yến | Gõ dòng mới là xong, khách đăng nhập lại là có |
+| Tạo tài khoản khách đại lý | Sheet tài khoản, trang `TaiKhoan` | Tên đăng nhập bắt đầu bằng `daily` (ví dụ `dailyminh`), cột Quản lý để trống. Xem mục dưới |
 | Đổi giá niêm yết, thêm mã gạch, ẩn mã | Sheet mã gạch, trang `MaGach` | Ghi X ở cột "Ẩn khỏi app" để ẩn. Mã mới chưa có ảnh sẽ hiện ô màu trơn |
 | Thêm câu hỏi cho bé bot | Sheet mã gạch, trang `HoiDap` | Cột: Câu hỏi, Từ khoá, Trả lời, Hiện đầu (X) |
 | Xem câu bé bot chưa hiểu | Sheet sale, trang `CauChuaHieu` | Mỗi tuần xem một lần, thêm câu trả lời vào `HoiDap`, ghi X ở cột cuối |
 | Bảng sale tháng mới | Sheet sale, dán đè trang đầu | Trang `Quyen`: ai xem giá C2, khách lẻ hay cả hai |
 | Tồn kho | File "Thông tin tồn kho" | Bé và màn Báo giá đọc lại sau tối đa 10 phút |
+
+## Tài khoản khách đại lý
+
+Tài khoản có tên đăng nhập bắt đầu bằng `daily` (không tính dấu và khoảng trắng) chỉ phối gạch: chọn gạch, xem 360°, Thư viện, dự án riêng, mặt tiền, lưu mẫu, gửi link, tính số viên và số thùng. App ẩn Báo giá, Phiếu giao, Thống kê, mọi chỗ ghi giá; bé bot không trả lời giá, sale, tồn kho, lịch nhập kho. Mỗi đại lý nên có một tài khoản riêng để khoá riêng được (ghi x ở cột Khoá).
+
+Nhân viên thì đừng đặt tên đăng nhập bắt đầu bằng `daily`. Mã nhận ra khách đại lý: `laKhach` trong `dang-nhap.js`.
 
 ## Thuế GTGT 10% từ 1/1/2027
 

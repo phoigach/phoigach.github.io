@@ -19,6 +19,27 @@ function nvTk() {
   return x ? { ten: x.ten || '', so: String(x.sdt).replace(/\D/g, '') } : null;
 }
 function lienHe() { var n = nvTk(); return n ? 'nhắn Zalo ' + n.so + (n.ten ? ' (' + n.ten + ')' : '') : 'liên hệ nhân viên tư vấn đã cấp tài khoản cho bạn'; }
+// Tài khoản khách đại lý (DangNhap.khach): bé không trả lời giá, sale, tồn kho, lịch nhập kho, báo giá (Yến 26/12/2026)
+function laKhach() { return !!(window.DangNhap && DangNhap.khach()); }
+var KHACH_BO = [9, 22, 26, 27, 28]; // câu soạn sẵn không dành cho khách đại lý
+var KHACH_DAP = { // câu trả lời nói về tiền thì khách đại lý nhận bản này
+  3: 'Bấm "Kiểu lát & màu ron" ngay dưới danh sách gạch. App có 5 kiểu: Thẳng, So le 1/2, So le 1/3, Chéo 45° và Xương cá, cùng nhiều màu ron để thử.\nKiểu lát càng cầu kỳ thì hao hụt càng nhiều, app tự cộng vào số viên, số thùng.',
+  10: 'Bấm "Tính số lượng gạch". Bạn sửa số m² theo nhà mình ở ô số của từng vùng, app tự cộng hao hụt rồi tính ra số viên, số thùng.',
+  12: 'Bấm "Tính số lượng gạch". Mỗi vùng có số viên và số thùng ước tính (đã cộng hao hụt). Sửa diện tích theo nhà mình là số viên, số thùng đổi theo.',
+  16: 'Bạn {lh} để được tư vấn và đặt hàng. Nên gửi kèm bộ phối (nút "Gửi Zalo tư vấn") để bên mình xem đúng mã bạn chọn.',
+  33: 'Diện tích tường = chu vi phòng × chiều cao ốp − diện tích cửa.\nVí dụ phòng tắm 2 × 3 m, ốp cao 2,4 m, cửa 0,8 × 2,1 m: (2 + 3) × 2 × 2,4 − 1,68 = 22,32 m².\nBạn nhập số này vào ô m² tường ở "Tính số lượng gạch", app tự cộng hao hụt.'
+};
+var KHACH_HOI = { 10: 'Tính số m², số lượng gạch thế nào?' };
+// Câu Yến thêm trên Sheet (id từ 1000) mà nhắc tới giá, kho thì khách đại lý cũng không thấy
+function choXem(h) { return !laKhach() || (h.id < 1000 ? KHACH_BO.indexOf(h.id) < 0 : !/giá|tồn kho|còn hàng|sale|khuyến mãi|chiết khấu|phiếu giao/i.test((h.hoi + ' ' + h.dap).normalize('NFC'))); }
+function dapCua(h) { return laKhach() && h.id < 1000 && KHACH_DAP[h.id] || h.dap; }
+function hoiCua(h) { return laKhach() && KHACH_HOI[h.id] || h.hoi; }
+// Câu hỏi giá, sale, kho của khách đại lý. Chữ dễ nhầm (khó, khô, lỗ, giá đỡ...) chỉ tính khi đi kèm mã hoặc cỡ gạch
+function hoiCam(cau) {
+  var c = bo(cau), c1 = dungNghia(cau), ma = /\d{4}|\b(ngoi|titan|alpha|keo|ron)\b/.test(c);
+  return hoiSale(cau) || / (gia|chiet khau|niem yet|bao gia|phieu giao) /.test(c1) && !/ (gia do|danh gia|gia dinh|gia vi) /.test(c1) || /bao nhieu tien|tinh tien|thanh tien|tong tien|may tien/.test(c)
+    || /con hang|ton kho|het hang|co hang|xem hang|giu hang|ke hoach san xuat|lich nhap|nhap kho|\bve hang|ra hang/.test(c) || ma && hoiTon(cau);
+}
 var HOI_DAP = [
   { id: 1, hoi: 'Bắt đầu phối gạch thế nào?', tu: ['bat dau', 'cach phoi', 'phoi gach', 'huong dan', 'su dung', 'dung app', 'lam sao', 'cach dung'],
     dap: 'Bạn làm 3 bước ở mục Phối gạch:\n1. Chọn mã gạch (nên chọn mã có ảnh thực tế).\n2. Chọn phong cách thiết kế, hoặc bỏ qua.\n3. Chọn không gian: phòng khách, phòng ngủ, bếp, phòng tắm hay mặt tiền & sân vườn.\nSau đó chạm vào nền hoặc tường trên hình phòng để đổi gạch cho chỗ đó.', lien: [2, 3, 5] },
@@ -91,7 +112,7 @@ var HOI_DAP = [
 ];
 var GOI_Y_DAU = [1, 4, 10, 15, 24, 26, 19]; // 26: kế hoạch sản xuất (Yến 24/12/2026)
 // Yến bỏ câu 16 (mua gạch, liên hệ) khỏi gợi ý đầu, thay bằng thông số kỹ thuật (23/12/2026)
-function goiDau() { return THEM.map(function (h) { return h.id; }).concat(GOI_Y_DAU).slice(0, 9); }
+function goiDau() { return THEM.map(function (h) { return h.id; }).concat(GOI_Y_DAU).filter(function (id) { var h = lay(id); return h && choXem(h); }).slice(0, 9); }
 
 function bo(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
 // Chữ lấy từ câu hỏi mẫu (h.y) chỉ để cộng điểm. Một mình chữ chung chung như "không" thì chưa đủ để trả lời, không thì hỏi "hôm nay trời có mưa không" bé cũng đáp chuyện mất mạng.
@@ -144,6 +165,7 @@ function napSheet() {
 function tim(cau) {
   var c = ' ' + bo(cau) + ' ', c1 = dungNghia(cau), tot = null, max = 0;
   HOI_DAP.forEach(function (h) {
+    if (!choXem(h)) return;
     var d = 0, chac = false, rieng = 0;
     h.k.concat(h.y).forEach(function (k, i) {
       if ((k.indexOf(' ') < 0 ? c1 : c).indexOf(' ' + k + ' ') >= 0) { d += k.split(' ').length * 3 + k.length / 10; if (i < h.k.length) chac = true; else if (!CHU_CHUNG.test(' ' + k + ' ')) rieng++; }
@@ -289,6 +311,7 @@ function chuNgaySap(k) {
   return 'Hàng khả dụng, ' + (k.sap.tep ? 'xuất SAP' : 'bảng tồn kho cập nhật') + ' lúc ' + hai(d.getHours()) + ':' + hai(d.getMinutes()) + ' ngày ' + hai(d.getDate()) + '/' + hai(d.getMonth() + 1) + '/' + d.getFullYear() + '.' + (n >= 2 ? ' Số liệu đã ' + n + ' ngày làm việc chưa cập nhật, bạn hỏi lại kho trước khi hứa giao.' : '');
 }
 function goiKho(gui) {
+  if (laKhach() && !gui.chuaHieu) return Promise.reject(new Error('KHACH')); // chặn cuối: khách đại lý không bao giờ hỏi kho, sale
   var url = window.CAU_HINH && CAU_HINH.tonKho, s = null;
   try { s = JSON.parse(localStorage.getItem('pg_tk')); } catch (e) {}
   if (!url) return Promise.reject(new Error('CHUA_NOI'));
@@ -352,6 +375,7 @@ function luuTon(key, k) {
 }
 // Mở khung hỏi đáp là đánh thức máy chủ và lấy sẵn sale + cỡ hay hỏi, để lúc gõ xong câu hỏi đã có dữ liệu.
 function hamNong() {
+  if (laKhach()) return;
   var s = null; try { s = JSON.parse(localStorage.getItem('pg_tk')); } catch (e) {}
   if (!s || !s.u || !window.CAU_HINH || !CAU_HINH.tonKho) return;
   laySale().catch(function () {}); layTon(['6060']).catch(function () {}); layKH().catch(function () {});
@@ -620,11 +644,11 @@ function dung() {
     var w = document.createElement('div'); w.className = 'tl-goi';
     var n = zalo && nvTk();
     if (n) { var a = document.createElement('a'); a.href = 'https://zalo.me/' + n.so; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Nhắn Zalo ' + n.so; w.appendChild(a); }
-    ids.forEach(function (id) { var h = lay(id); if (!h) return; var b = document.createElement('button'); b.type = 'button'; b.textContent = h.hoi; b.onclick = function () { hoi(h.hoi, h); }; w.appendChild(b); });
+    ids.forEach(function (id) { var h = lay(id); if (!h || !choXem(h)) return; var b = document.createElement('button'); b.type = 'button'; b.textContent = hoiCua(h); b.onclick = function () { hoi(hoiCua(h), h); }; w.appendChild(b); });
     ds.appendChild(w);
   }
   function dongTin(g) { return [Math.round(g.rong / 10) + '×' + Math.round(g.dai / 10) + ' cm', g.mau && dep(g.mau), g.van && dep(g.van), g.men && 'Men ' + dep(g.men).toLowerCase()].filter(Boolean).join(' · '); }
-  function giaTin(g) { return g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : g.shop ? 'Chưa có giá' : 'Giá: liên hệ'; }
+  function giaTin(g) { return laKhach() ? '' : g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : g.shop ? 'Chưa có giá' : 'Giá: liên hệ'; }
   function the(g) {
     var d = document.createElement('div'); d.className = 'tl-the';
     var a = (g.anh || [])[0];
@@ -685,7 +709,7 @@ function dung() {
       var aw = anh ? Math.round(anh.naturalWidth * k) : 0, ah = anh ? Math.round(anh.naturalHeight * k) : 0;
       kieu(48); var mt = ngat(dong, W - LE * 2);
       var yAnh = 54, yChu = anh ? yAnh + ah + 54 : 0; // hình chỉ có ảnh gạch + mã + thông số + giá (Yến bỏ logo, địa chỉ web, tư vấn)
-      var H = yChu + 120 + 87 + mt.length * 67 + 16 + 67;
+      var H = yChu + 120 + 87 + mt.length * 67 + (giaTin(g) ? 16 + 67 : 0);
       c.width = W; c.height = H; // đổi cỡ thì canvas quên kiểu chữ, nên đặt lại ở từng dòng
       x.fillStyle = '#0E1B17'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
       if (anh) { net(x); x.fillStyle = '#25292B'; x.fillRect(0, 0, W, ah + yAnh * 2); x.drawImage(anh, Math.round((W - aw) / 2), yAnh, aw, ah); }
@@ -765,11 +789,16 @@ function dung() {
     if (!r.co) {
       if (!be && !hoiTon(cau) && !/\b(het|tat ca|toan bo)\b/.test(c)) return false;
       tin('Bạn muốn gửi hình cỡ nào? Gửi theo từng cỡ để khách dễ xem.');
-      var w = hangNut(); ['6060', '3060', '4080', '8080', '60120', '100'].forEach(function (co) { nutBam(w, tenCo(co).replace(/ \(.*/, '') + chuBe, function () { hoi('Gửi hình ' + (co === '100' ? '1 mét' : co) + chuBe + ' còn hàng qua Zalo'); }, 1); });
+      var w = hangNut(); ['6060', '3060', '4080', '8080', '60120', '100'].forEach(function (co) { nutBam(w, tenCo(co).replace(/ \(.*/, '') + chuBe, function () { hoi('Gửi hình ' + (co === '100' ? '1 mét' : co) + chuBe + (laKhach() ? '' : ' còn hàng') + ' qua Zalo'); }, 1); });
       return true;
     }
     if (bm.nhac) tin(bm.nhac);
     var ten = 'cỡ ' + tenCo(r.co) + chuBe, tep = 'gach-' + r.co + (be ? '-' + bo(be) : ''), can = soCan(cau), cho = tin('Đợi mình xem kho chút nha…');
+    if (laKhach()) { // không tra kho: gửi hình mọi mã app có của cỡ này
+      cho.remove(); var lm = dsGach().filter(function (g) { return g.ma.indexOf(r.co) === 0 && (!be || MEN[g.men] === be); });
+      if (lm.length) chuanBi(soAnh ? lm.slice(0, soAnh) : lm, ten, tep); else tin('Trong app chưa có mẫu ' + ten + '.');
+      cuon(); return true;
+    }
     var sl = hoiSale(cau);
     if (sl) ten += ' đang sale';
     Promise.all([layTon([r.co === '100' ? '1000X1000' : r.co]), sl ? laySale() : null]).then(function (kq) {
@@ -826,7 +855,7 @@ function dung() {
     function chu(t, co, dam, mau, X, Y, rong) { do { x.font = dam + ' ' + co + 'px ' + font; co -= 1; } while (x.measureText(t).width > rong && co > 14); x.fillStyle = mau; x.fillText(t, X, Y); }
     x.fillStyle = '#0E1B17'; x.fillRect(0, 0, c.width, c.height); net(x);
     return (document.fonts && document.fonts.ready || Promise.resolve()).then(function () {
-      chu(tua, 66, 700, '#F0D9A4', LE, 102, W - LE * 2 - 315); x.textAlign = 'right'; chu('Giá niêm yết', 42, 400, '#EEE6D3', W - LE, 99, 300); x.textAlign = 'left';
+      chu(tua, 66, 700, '#F0D9A4', LE, 102, W - LE * 2 - 315); x.textAlign = 'right'; chu(laKhach() ? '' : 'Giá niêm yết', 42, 400, '#EEE6D3', W - LE, 99, 300); x.textAlign = 'left';
       taiTruoc(nhom.slice(0, 6));
       return nhom.reduce(function (p, g, i) {
         return p.then(function () { taiTruoc(nhom.slice(i + 6, i + 7)); return anhGui(g).then(taiAnh); }).then(function (a) {
@@ -836,7 +865,7 @@ function dung() {
           else chu('Chưa tải được hình', 36, 400, '#EEE6D3', X + 60, Y + O / 2, O - 90);
           chu(goc(g), 48, 700, '#F0D9A4', X, Y + O + 57, O);
           chu([Math.round(g.rong / 10) + '×' + Math.round(g.dai / 10) + ' cm', g.men && 'Men ' + dep(g.men).toLowerCase()].filter(Boolean).join(' · '), 38, 400, '#EEE6D3', X, Y + O + 111, O);
-          chu(g.gia ? Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : g.shop ? 'Chưa có giá' : 'Giá: liên hệ', 42, 700, '#D7B57B', X, Y + O + 165, O);
+          chu(laKhach() ? '' : g.gia ? Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : g.shop ? 'Chưa có giá' : 'Giá: liên hệ', 42, 700, '#D7B57B', X, Y + O + 165, O);
           moi();
         });
       }, Promise.resolve());
@@ -995,15 +1024,16 @@ function dung() {
     d.appendChild(t); ds.appendChild(d);
   }
   function traMa(cau) {
+    if (laKhach() && hoiCam(cau)) { tin('Tài khoản đại lý của bạn dùng để phối gạch, nên mình không có thông tin giá và tồn kho. Bạn {lh} để hỏi nhé.\nMình giúp được: tìm mã, gửi hình gạch, thông số kỹ thuật, cách phối và tính số lượng.'); goi([1, 8, 24, 12], 1); return true; }
     if (guiNhieu(cau)) return true;
     if (hoiPhoi(cau) && !hoiTon(cau)) { var rp = timMa(cau); if (rp.ma.length) { traPhoi(rp.ma[0]); return true; } }
     if (hoiPK(cau) && !hoiTon(cau)) { traPK(cau); return true; }
     if (hoiTS(cau) && !hoiTon(cau)) { traTS(cau); return true; }
-    if (hoiNgoi(cau)) { traNgoi(cau); return true; }
+    if (hoiNgoi(cau)) { if (laKhach()) traPK(cau); else traNgoi(cau); return true; }
     if (hoiSale(cau)) { traSale(cau); return true; }
     var r = timMa(cau);
     if (!r.ma.length && !r.co && !r.khong && beMat(cau).be && hoiTon(cau)) { traTon(cau, r, true); return true; }
-    if ((r.ma.length || r.co || r.khong) && (hoiTon(cau) || (r.ma.length || r.co) && soCan(cau) && !/gia|tien|tinh|hinh|anh/.test(bo(cau)))) { traTon(cau, r); return true; }
+    if (!laKhach() && (r.ma.length || r.co || r.khong) && (hoiTon(cau) || (r.ma.length || r.co) && soCan(cau) && !/gia|tien|tinh|hinh|anh/.test(bo(cau)))) { traTon(cau, r); return true; }
     if (r.ma.length) {
       var n = r.ma.length;
       tin(n === 1 ? 'Đây là mã ' + r.ma[0].ma.replace(/-.*$/, '') + ' nè:' : 'Mình tìm được ' + n + ' mã:');
@@ -1012,12 +1042,12 @@ function dung() {
       return true;
     }
     // Mã chưa có trong app nhưng có trong kế hoạch sản xuất: hỏi gì cũng báo tồn kho và lịch nhập
-    if (r.khong && r.khong.some(function (t) { return KH_MA[maERP(t).toLowerCase().replace(/-.*$/, '')]; })) { traTon(cau, r); return true; }
+    if (!laKhach() && r.khong && r.khong.some(function (t) { return KH_MA[maERP(t).toLowerCase().replace(/-.*$/, '')]; })) { traTon(cau, r); return true; }
     if (r.khong) { tin('Mình chưa có mã ' + r.khong.join(', ') + ' trong app. Bạn xem lại mã, hoặc gõ phần đầu của mã (ví dụ 4080SNOW) để mình tìm gần đúng.'); goi([8], 1); return true; }
     if (r.co) {
       var ds2 = dsGach().filter(function (g) { return g.ma.indexOf(r.co) === 0 && (!beMat(cau).be || MEN[g.men] === beMat(cau).be); });
-      if (!ds2.length) { tin('Trong app chưa có mẫu cỡ ' + tenCo(r.co) + '. Muốn xem kho, bạn gõ "cỡ ' + tenCo(r.co) + ' còn hàng không".'); return true; }
-      tin('App có ' + ds2.length + ' mã ' + r.co + (beMat(cau).be ? ' ' + beMat(cau).be : '') + '. Bấm vào mã để xem hình và giá:');
+      if (!ds2.length) { tin('Trong app chưa có mẫu cỡ ' + tenCo(r.co) + '.' + (laKhach() ? '' : ' Muốn xem kho, bạn gõ "cỡ ' + tenCo(r.co) + ' còn hàng không".')); return true; }
+      tin('App có ' + ds2.length + ' mã ' + r.co + (beMat(cau).be ? ' ' + beMat(cau).be : '') + '. Bấm vào mã để xem hình' + (laKhach() ? '' : ' và giá') + ':');
       var w = document.createElement('div'); w.className = 'tl-goi';
       ds2.slice(0, 30).forEach(function (g) { var b = document.createElement('button'); b.type = 'button'; b.textContent = g.ma.replace(/-.*$/, ''); b.onclick = function () { hoi('Cho mình hình ' + b.textContent); }; w.appendChild(b); });
       ds.appendChild(w); return true;
@@ -1113,12 +1143,13 @@ function dung() {
   function traPK(cau) {
     layPK().then(function (k) {
       var r = locPK(cau, k.sp.map(function (x) { return Object.assign({}, x, { le: DuLieu.theoThue(x.le, k.thue) }); })); // k.thue: mức thuế đã nằm trong giá của tệp
+      if (laKhach() && !r.length) { tin('Mình chưa có hình loại ngói đó. App có ngói tráng men TITAN và ALPHA, bạn ghi giúp mình dòng và màu, ví dụ: ngói TITAN005, ngói ALPHA xanh lá.'); cuon(); return; }
       if (!r.length && /xi mang/.test(bo(cau))) { tin('Bảng giá niêm yết mình có hiện chỉ có ngói tráng men TITAN và ALPHA. Ngói xi măng thì bạn hỏi "ngói xi măng còn hàng không" để mình xem tồn kho, giá thì liên hệ {lh} nha.'); cuon(); return; }
       if (!r.length) { tin('Mình chưa thấy mã ngói đó. Bạn ghi giúp mình dòng (TITAN hay ALPHA) và màu, ví dụ: ngói TITAN005, ngói ALPHA xanh lá.'); cuon(); return; }
       if (r[0].loai === 'ngoi' && r.length > 9) { tomNgoi(r); cuon(); return; }
       tin(r.length === 1 ? 'Đây nè:' : 'Có ' + r.length + ' mã:');
       r.slice(0, 9).forEach(thePK);
-      tin('Giá trên là giá niêm yết, đã gồm thuế GTGT {thue}%' + (r[0].loai === 'ngoi' ? ', tính theo viên.' : '.'));
+      if (!laKhach()) tin('Giá trên là giá niêm yết, đã gồm thuế GTGT {thue}%' + (r[0].loai === 'ngoi' ? ', tính theo viên.' : '.'));
       cuon();
     }).catch(function () { tin('Mình chưa mở được bảng keo, ron, gạch kính. Bạn thử lại sau nha.'); cuon(); });
   }
@@ -1126,8 +1157,8 @@ function dung() {
   function tomNgoi(r) {
     var nhom = {}, thu = [];
     r.forEach(function (x) { var k = x.ten.replace(/\s*(TITAN|ALPHA)\s?\d+.*$/, '') + ' ' + (/TITAN/.test(x.ten) ? 'TITAN' : 'ALPHA'); if (!nhom[k]) { nhom[k] = { le: x.le, qc: x.qc, mau: [] }; thu.push(k); } nhom[k].mau.push((x.ten.match(/(TITAN|ALPHA)\s?\d+/) || [''])[0].replace(/\s/g, '') + (x.mau ? ' ' + x.mau.toLowerCase() : '')); });
-    tin('Giá niêm yết ngói Đồng Tâm (tính theo viên):\n' + thu.map(function (k) { var n = nhom[k]; return '• ' + k + ': ' + Math.round(n.le).toLocaleString('vi-VN') + ' đ/viên (' + n.qc + ')\n   Màu: ' + n.mau.join(', '); }).join('\n'));
-    tin('Bạn ghi mã màu (ví dụ ' + ((r[0].ten.match(/(TITAN|ALPHA)\s?\d+/) || ['TITAN005'])[0].replace(/\s/g, '')) + ') hoặc tên màu, mình gửi hình và thẻ giá để chuyển Zalo cho khách nha.');
+    tin((laKhach() ? 'Các loại ngói Đồng Tâm:\n' : 'Giá niêm yết ngói Đồng Tâm (tính theo viên):\n') + thu.map(function (k) { var n = nhom[k]; return '• ' + k + (laKhach() ? '' : ': ' + Math.round(n.le).toLocaleString('vi-VN') + ' đ/viên') + ' (' + n.qc + ')\n   Màu: ' + n.mau.join(', '); }).join('\n'));
+    tin('Bạn ghi mã màu (ví dụ ' + ((r[0].ten.match(/(TITAN|ALPHA)\s?\d+/) || ['TITAN005'])[0].replace(/\s/g, '')) + ') hoặc tên màu, mình gửi ' + (laKhach() ? 'thẻ ngói' : 'hình và thẻ giá để chuyển Zalo cho khách') + ' nha.');
   }
   function dvPK(x) { return /thung/i.test(bo(x.dv)) ? 'thùng' : x.dv || 'bao'; }
   function thePK(x) {
@@ -1136,7 +1167,7 @@ function dung() {
     var t = document.createElement('div'), dong = [x.qc, x.mau ? 'Màu ' + x.mau.toLowerCase() : '', x.dv && x.dv !== 'bao' && x.loai !== 'ngoi' ? x.dv : '', 'SAP ' + x.ma].filter(Boolean).join(' · ');
     t.innerHTML = '<b></b><br><span></span><em></em>';
     t.querySelector('b').textContent = x.ten; t.querySelector('span').textContent = dong;
-    t.querySelector('em').textContent = 'Giá niêm yết: ' + Math.round(x.le).toLocaleString('vi-VN') + ' đ/' + dvPK(x);
+    t.querySelector('em').textContent = laKhach() ? '' : 'Giá niêm yết: ' + Math.round(x.le).toLocaleString('vi-VN') + ' đ/' + dvPK(x);
     var san = { b: null, cho: null }; san.cho = hinhPK(x, dong).then(function (b) { san.b = b; return b; }); san.cho.catch(function () {});
     nutBam(t, 'Gửi qua Zalo', function () { guiZalo({ ma: x.ma, tep: bo(x.ten).replace(/ /g, '-') }, san); });
     d.appendChild(t); ds.appendChild(d);
@@ -1146,12 +1177,12 @@ function dung() {
       var anh = r[0], W = 1200, LE = 70, font = getComputedStyle(document.body).fontFamily || 'sans-serif', c = document.createElement('canvas'), g = c.getContext('2d');
       function kieu(co, dam) { g.font = (dam || 400) + ' ' + co + 'px ' + font; }
       var k = anh ? Math.min((W - 2 * LE) / anh.naturalWidth, 900 / anh.naturalHeight) : 0, aw = anh ? anh.naturalWidth * k : 0, ah = anh ? anh.naturalHeight * k : 0, y0 = anh ? ah + 100 : 0;
-      c.width = W; c.height = y0 + 300;
+      c.width = W; c.height = y0 + (laKhach() ? 220 : 300);
       g.fillStyle = '#0E1B17'; g.fillRect(0, 0, W, c.height);
       if (anh) { net(g); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, y0); g.drawImage(anh, (W - aw) / 2, 50, aw, ah); }
       var y = y0 + 100; g.fillStyle = '#F0D9A4'; kieu(64, 700); g.fillText(x.ten, LE, y, W - 2 * LE);
       y += 70; g.fillStyle = '#EEE6D3'; kieu(42); g.fillText(dong, LE, y, W - 2 * LE);
-      y += 80; g.fillStyle = '#D7B57B'; kieu(54, 700); g.fillText('Giá niêm yết: ' + Math.round(x.le).toLocaleString('vi-VN') + ' đ/' + dvPK(x), LE, y, W - 2 * LE);
+      if (!laKhach()) y += 80, g.fillStyle = '#D7B57B', kieu(54, 700), g.fillText('Giá niêm yết: ' + Math.round(x.le).toLocaleString('vi-VN') + ' đ/' + dvPK(x), LE, y, W - 2 * LE);
       return new Promise(function (ok, loi) { c.toBlob(function (b) { c.width = 1; b ? ok(b) : loi(new Error('PNG')); }, 'image/png'); });
     });
   }
@@ -1198,19 +1229,19 @@ function dung() {
   function hoi(cau, h, daIn) {
     if (!daIn) { if (giong) giong.im(); tin(cau, true); }
     // Mã chưa có trong app (vd 3060BINHAN001): đợi đọc xong kế hoạch sản xuất (tối đa 5 giây) để phần sửa lỗi gõ không đổi thành mã khác
-    if (!h && !KH_XONG && maLa(cau)) { Promise.race([layKH().catch(function () {}), new Promise(function (r) { setTimeout(r, 5000); })]).then(function () { KH_XONG = 1; hoi(cau, h, true); }); return; }
+    if (!h && !laKhach() && !KH_XONG && maLa(cau)) { Promise.race([layKH().catch(function () {}), new Promise(function (r) { setTimeout(r, 5000); })]).then(function () { KH_XONG = 1; hoi(cau, h, true); }); return; }
     var chon = !!h, cauGoc = cau; daHoi = true; daNoiCuoi = false; if (!chon) cau = suaGo(cau); h = h || tim(cau);
     setTimeout(function () {
       if (!chon && laChaoCuoi(cau)) { daNoiCuoi = true; tin(CHAO_CUOI); cuon(); return; }
       if (!chon && traMa(cau)) { cuon(); return; }
-      if (h) { tin(h.dap); goi(h.lien || [], h.zalo); }
+      if (h) { tin(dapCua(h)); goi(h.lien || [], h.zalo); }
       else if (doanCo(cau).length) {
         var dc = doanCo(cau), w = document.createElement('div'); w.className = 'tl-goi';
         tin(dc.length === 1 ? 'Bạn muốn xem cỡ ' + tenCo(dc[0]) + ' phải không?' : 'Bạn muốn xem cỡ nào?');
-        dc.forEach(function (c) { var b = document.createElement('button'), t = 'Cỡ ' + tenCo(c) + ' còn hàng không?'; b.type = 'button'; b.textContent = t; b.onclick = function () { hoi(t); }; w.appendChild(b); });
+        dc.forEach(function (c) { var b = document.createElement('button'), t = laKhach() ? 'Mã cỡ ' + tenCo(c).replace('×', 'x') : 'Cỡ ' + tenCo(c) + ' còn hàng không?'; b.type = 'button'; b.textContent = t; b.onclick = function () { hoi(t); }; w.appendChild(b); });
         ds.appendChild(w);
       }
-      else { ghiChuaHieu(cauGoc); tin('Mình chưa có sẵn câu trả lời cho câu này. Bạn thử gõ ngắn hơn (ví dụ "tính tiền", "360", "zalo"), hoặc ' + lienHe() + ' để được tư vấn trực tiếp.'); goi(goiDau().slice(0, 4), 1); }
+      else { ghiChuaHieu(cauGoc); tin('Mình chưa có sẵn câu trả lời cho câu này. Bạn thử gõ ngắn hơn (ví dụ ' + (laKhach() ? '"số thùng"' : '"tính tiền"') + ', "360", "zalo"), hoặc ' + lienHe() + ' để được tư vấn trực tiếp.'); goi(goiDau().slice(0, 4), 1); }
       cuon();
     }, 30);
     cuon();
