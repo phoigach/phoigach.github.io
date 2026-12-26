@@ -11,6 +11,15 @@ def het(a, *o): a[o[1]:o[3], o[0]:o[2], 3] = 0
 def cot(a, x0, x1, y0, y1, yn, yt=None):   # vẽ lại mảng kẻ dọc (cửa sắt, cột): lấy màu hàng yn, chuyển dần từ hàng yt cho khỏi lộ chỗ nối
     f = a.astype(np.float32); m = f[yn:yn + 8, x0:x1, :3].mean(0)[None]; t = f[yt:yt + 5, x0:x1, :3].mean(0)[None] if yt else m; q = np.linspace(0, 1, y1 - y0)[:, None, None]
     a[y0:y1, x0:x1, :3] = (t * (1 - q) + m * q + np.random.default_rng(3).normal(0, 1.2, (y1 - y0, x1 - x0, 1))).clip(0, 255); a[y0:y1, x0:x1, 3] = 255
+def cong(a, xt, tren, duoi_, canh, nan):   # vẽ lại cửa sắt nan đứng: x hai đầu, y mép trên và mép dưới hai đầu, chỗ chia cánh (0..1), số nan; giữ mảng sáng tối của ảnh cũ
+    x0, x1 = xt; q = 3; w = (x1 - x0) * q; X = (np.arange(w) + .5) / q; u = X / (x1 - x0); y0, y1 = min(tren), max(duoi_); h = (y1 - y0) * q; Y = ((np.arange(h) + .5) / q + y0)[:, None]
+    yt, yd = tren[0] + (tren[1] - tren[0]) * u, duoi_[0] + (duoi_[1] - duoi_[0]) * u; f = (u * nan) % 1; v = Y * 0 + 1
+    sat = np.interp(f, [0, .06, .16, .34, .46, .5], [.62, 1.12, 1.18, .98, .74, .5]); khe = np.interp(f, [.5, .56, .8, .97, 1], [.18, .27, .32, .29, .45]); l = np.where(f < .5, sat, khe)
+    l = np.repeat(l[None], h, 0) * (1 + .06 * np.cos((Y - y0) / (y1 - y0) * 5)); d = np.min([np.abs(u - c) for c in canh], 0) * (x1 - x0); l = np.where(d[None] < 9, np.interp(d, [0, 1, 1.8, 6, 9], [.25, .3, 1.02, 1.0, .72])[None], l)
+    for e in (Y - yt[None], yd[None] - Y): l = np.where(e < 15, np.interp(e, [0, 2, 11, 15], [.8, 1.12, .98, .6]), l)
+    l = l.reshape(y1 - y0, q, x1 - x0, q).mean((1, 3)); o = ((Y >= yt[None]) & (Y <= yd[None])).astype(np.float32).reshape(y1 - y0, q, x1 - x0, q).mean((1, 3))[..., None]
+    z = a[y0:y1, x0:x1].astype(np.float32); g = np.asarray(Image.fromarray(a[y0:y1, x0:x1, :3]).convert('L').filter(ImageFilter.GaussianBlur(45))).astype(np.float32); g = np.clip(g / g.mean(), .8, 1.2); m = (l * g)[..., None] * np.array([158, 168, 181]) + np.random.default_rng(1).normal(0, 1.5, (y1 - y0, x1 - x0, 1))
+    a[y0:y1, x0:x1, :3] = (z[..., :3] * (1 - o) + m * o).clip(0, 255); a[y0:y1, x0:x1, 3] = np.maximum(z[..., 3], o[..., 0] * 255)
 def duoi(a, x0, x1, y0, dy0, dy1):   # xoá phần dưới đường chéo chân tường
     for x in range(x0, x1): a[int(dy0 + (dy1 - dy0) * (x - x0) / (x1 - x0)):y0, x, 3] = 0
 def dan(a, ten, xg, day, rong, che=None, sang=1.0, vang=0.0, chau=1.0, sau=0, hep=1.0):   # sang, vang: độ sáng, ngả nắng của lá; chau: độ sáng của chậu; hep: bóp ngang cho chỗ ảnh bị kéo rộng khi nhìn
@@ -30,10 +39,10 @@ def loc(a, o, dk):   # trong ô, bỏ các điểm ảnh thoả điều kiện m
     s = np.s_[o[1]:o[3], o[0]:o[2]]; v = a[s].astype(np.int16); m = Image.fromarray((dk(v[..., 0], v[..., 1], v[..., 2]) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(.8)); a[s][..., 3] = np.minimum(a[s][..., 3], 255 - np.asarray(m))
 def m01(a):
     # sau bồn trái: cửa sắt, gờ chân cửa và mảng tường be; sau chậu phải: cột trắng
-    goc = a.copy(); cot(a, 1436, 1762, 1572, 1900, 1558, 1564)
-    for x in range(1436, 1656): y = int(1700 + .147 * (x - 1400)); a[y:y + 120, x] = goc[y - 32:y + 88, x - 220]
-    duoi(a, 1380, 1762, 2130, 1770, 1826); het(a, 1762, 1400, 2075, 2130); cot(a, 3448, 3562, 1262, 1640, 1640, 1250); het(a, 3165, 1262, 3448, 1930)
-    dan(a, 'bon', 1872, 2090, 440, che=(1200, 2084), sang=1.15, vang=.12, chau=.8); dan(a, 'cao', 3340, 1915, 500, sang=1.15, vang=.1, chau=.97)
+    go = np.array([214, 206, 197]); cot(a, 1436, 1762, 1572, 1900, 1558, 1564); a[1660:1900, 1230:1656, :3] = np.clip(go + np.random.default_rng(2).normal(0, 1.5, (240, 426, 1)), 0, 255); a[1660:1900, 1436:1762, 3] = 255
+    cong(a, (1142, 1656), (1119, 1102), (1683, 1758), (0, .2, .46, .73, 1), 38); cong(a, (3664, 4290), (1062, 1116), (1800, 1592), (0, .25, .56, .78, 1), 44)
+    duoi(a, 1140, 1380, 1960, 1735, 1770); duoi(a, 1380, 1762, 2130, 1770, 1826); het(a, 1762, 1400, 2075, 2130); cot(a, 3448, 3562, 1262, 1640, 1640, 1250); het(a, 3165, 1262, 3448, 1930)
+    dan(a, 'vuong', 1880, 2086, 480, sang=1.15, vang=.12, chau=.8); dan(a, 'cao', 3340, 1915, 500, sang=1.15, vang=.1, chau=.97)
 def m02(a):
     goc = a.copy(); cot(a, 1808, 1935, 1200, 1530, 1534, 1192); a[1482:1496, 1808:1840] = goc[1482:1496, 1770:1802]; het(a, 1935, 1185, 2200, 1960); duoi(a, 1860, 1935, 1960, 1843, 1846)
     # nội thất sau kính: bộ cửa cùng kiểu của nhà phố gỗ, soi gương
