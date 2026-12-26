@@ -389,7 +389,7 @@ function congHop(A, R, W, H) {
 // Phối ngói: canh.ngoi = ảnh mặt nạ mái (trắng = ngói). Giữ nguyên bóng nắng và sóng ngói của ảnh gốc, chỉ thay màu men theo mã màu hex
 function toNgoi(canh, goc, O, hex) {
   var W = canh.w, H = canh.h, n = canh._ngoi, i, q, l = canh._ngL, li = new Float32Array(256); for (i = 0; i < 256; i++) li[i] = Math.pow(i / 255, 2.2);
-  if (!l) { l = canh._ngL = new Float32Array(W * H); var d = []; for (i = 0; i < W * H; i++) { q = i * 4; if (!n[q]) continue; l[i] = li[goc[q]] * 0.2126 + li[goc[q + 1]] * 0.7152 + li[goc[q + 2]] * 0.0722; if (n[q] > 230) d.push(l[i]); } d.sort(function (a, b) { return a - b; }); canh._ngM = d[d.length >> 1] || 0.2; }
+  if (!l) { l = canh._ngL = new Float32Array(W * H); var d = []; for (i = 0; i < W * H; i++) { q = i * 4; if (!n[q]) continue; l[i] = li[goc[q]] * 0.2126 + li[goc[q + 1]] * 0.7152 + li[goc[q + 2]] * 0.0722; if (n[q] > 230) d.push(l[i]); } d.sort(function (a, b) { return a - b; }); canh._ngM = Math.max(d[d.length >> 1] || 0.2, canh.ngoiM || 0); }
   var c = [1, 3, 5].map(function (k) { return li[parseInt(hex.substr(k, 2), 16)]; }), y = (c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722) * 1.1, tb = (c[0] + c[1] + c[2]) / 3, g = 1.1 - 0.35 * Math.max(0, Math.min(1, (tb - 0.3) / 0.4));
   for (i = 0; i < W * H; i++) { q = i * 4; if (!n[q]) continue; var a = n[q] / 255, s = Math.pow(Math.min(4, l[i] / canh._ngM), 0.9); s = s / (1 + y * 0.55 * s) * (1 + y * 0.35);
     for (var k = 0; k < 3; k++) O[q + k] = 255 * Math.pow(Math.min(1, li[goc[q + k]] * (1 - a) + (c[k] * s * g + 0.012 * s) * a), 1 / 2.2); }

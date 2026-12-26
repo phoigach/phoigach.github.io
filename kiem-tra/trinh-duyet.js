@@ -170,7 +170,7 @@ const GOC = path.resolve(__dirname, '..');
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': chọn ngói trong khung Vùng gạch', async () => {
     const p = await mo('Chọn ngói', kho, true); await p.goto(may.url); await xong(p); await p.evaluate(() => document.querySelector('#phong [data-mt]').click()); await p.waitForSelector('#mt-ds [data-c]');
     const ve = () => p.waitForFunction(() => document.querySelector('#mt .mt-dang').hidden && document.getElementById('mt-cv').dataset.xong), hinh = () => p.evaluate(() => document.getElementById('mt-cv').toDataURL('image/jpeg', 0.5));
-    for (const id of ['m16', 'm04']) {
+    for (const id of ['m16', 'm04', 'm17', 'm19']) {
       await p.click('#mt-ds [data-c=' + id + ']'); await p.waitForTimeout(300); await ve(); const truoc = await hinh();
       await p.click('#mt-vung [data-v=ngoi]'); await p.waitForSelector('#mt-ngoi [data-n]:nth-child(4)'); can(!(await p.isVisible('#mt-gach')), 'chọn ngói mà mẫu gạch vẫn hiện');
       const mau = await p.$eval('#mt-ngoi [data-n]:nth-child(4) b', x => x.innerText); await p.click('#mt-ngoi [data-n]:nth-child(4)'); await p.waitForTimeout(300); await ve();
