@@ -12,14 +12,14 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 192, ten: 'Indochine Heritage, nội thất mới', chu: 'Bốn phòng Đông Dương xưa được dựng lại: vải, gỗ, mây rõ từng chi tiết khi xem 360°. Modern, Luxury, Marble ánh kim cũng đã có nội thất mới.',
+    hinh: ['phong-cach-lon/mau-khach-heritage.webp', 'phong-cach-lon/mau-khach-modern.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 187, ten: 'Ba sân vườn 360° như thật', chu: 'Ghép từ video của Vĩ Bùi. Đổi mã gạch sân, kiểu lát, màu ngói hai nhà mái ngói, khách xoay xem khắp sân.',
     hinh: ['phong-cach-lon/mau-m17.webp', 'phong-cach-lon/mau-m19.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Ba mẫu mới nằm đầu Thư viện' }, { bam: '#tv-ds [data-ap="mt/m17"]', loi: 'Bấm đây để đổi gạch sân này' }] },
   { ban: 186, ten: 'Mặt tiền, sân vườn thật hơn', chu: '15 mẫu nhà có nắng, bóng cây, đường ron và sắc độ từng viên như sân lát thật, cả hình thường lẫn 360°.',
     hinh: ['gioi-thieu/nang-1.webp', 'gioi-thieu/nang-2.webp'], nut: 'Xem mặt tiền', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m10"]' }, { bam: '#mt-360', loi: 'Vào xem 360° nha', chi: 1 }] },
   { ban: 185, ten: 'Sân vườn 360° mới', chu: 'Nhà vườn mái Thái được dựng lại từ đầu: từng viên gạch, viên ngói, bậc tam cấp và cây xanh. Đứng ngoài cổng hay vào giữa sân đều xoay xem được.',
     hinh: ['phong-cach-lon/mau-m16.webp'], nut: 'Vào xem sân', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m16"]' }, { bam: '#mt-360', loi: 'Bấm Xem 360° rồi vào sân nha' }] },
-  { ban: 184, ten: 'Modern, nội thất mới', chu: 'Bốn phòng Modern được dựng lại: vải, gỗ, đá rõ từng chi tiết khi xem 360°. Luxury và Marble ánh kim cũng đã có nội thất mới.',
-    hinh: ['phong-cach-lon/mau-khach-modern.webp', 'phong-cach-lon/mau-khach-luxury.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 178, dau: 2, ten: 'Gửi link 360° cho khách', chu: 'Phối xong, gửi khách một đường link. Khách mở trên điện thoại là xoay xem khắp phòng, có nhạc nhẹ, không cần cài app hay đăng nhập.',
     hinh: ['gioi-thieu/link-360.webp'], nut: 'Xem nút gửi link', thu: [{ bam: '#nut-360', loi: 'Vào xem 360° trước nha' }, { bam: '#x360 .x-link', loi: 'Bấm nút này để gửi link cho khách', chi: 1 }] },
   { ban: 178, dau: 3, ten: 'Bé bot trả lời giúp bạn', chu: 'Hỏi giá, tồn kho, lịch nhập hàng hay cách dùng app, gõ chữ hoặc nói đều được. Bé còn soạn sẵn hình gạch để gửi khách.',
