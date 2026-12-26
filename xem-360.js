@@ -334,7 +334,7 @@ Xem.prototype.tai = function () {
 };
 // Mái ngói đổi màu theo mẫu đang chọn (o.ngoi = { hex, to: MatTien.toNgoi }). Mặt nạ mái phong-360/<mã>-ngoi.png, chỉ tô phần có mái rồi đè lên lớp đồ đạc
 var MAI_360 = { 'm16-net3': 1, 'm16-net3s': 1, 'm19-net1': 2, 'm17-net1': 2, 'm19-anh2': 1, 'm04-anh3': 1, 'm16-net2': 1, 'm16-net2s': 1 };
-var MAI_PHANG = {}; // ô mái ngói phẳng trong ảnh 360°: x0, y0, x1, y1 (phần của ảnh), in ra từ ghep_phang.py
+var MAI_PHANG = { 'm19-net1': [0.40871, 0.35779, 0.59129, 0.45731], 'm17-net1': [0.44061, 0.32524, 0.62905, 0.45731], 'm16-net3s': [0.35403, 0.20024, 0.64597, 0.4469], 'm16-net3': [0.41913, 0.37081, 0.58087, 0.47684]}; // ô mái ngói phẳng trong ảnh 360°: x0, y0, x1, y1 (phần của ảnh), in ra từ ghep_phang.py
 Xem.prototype.taiMai = function (ma) {
   var self = this; if (!this.ngoi || !MAI_360[ma]) return []; this.mai = this.mai || {}; if (this.mai[ma]) return []; var oA = this.ngoi.phang && MAI_PHANG[ma];
   // ngói phẳng ALPHA: thay hẳn ô mái bằng ảnh dựng đúng hình viên phẳng, không tải được thì dùng mái ngói sóng
