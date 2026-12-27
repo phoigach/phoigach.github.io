@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 244, ten: 'Hai nhà vệ sinh thật hơn', chu: 'Nhà vệ sinh nhỏ dựng mới: tủ chậu gỗ, gương, vòi sen, kệ, khăn. Mở ra thấy trọn phòng, gương soi đúng mã gạch đang chọn.',
+    hinh: ['phong-cach-lon/mau-wc.webp', 'phong-cach-lon/mau-vs.webp'], nut: 'Xem nhà vệ sinh', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }, { bam: '#tv-ds [data-ap="wc/wc"]', loi: 'Bấm đây để phối gạch cho phòng này' }] },
   { ban: 236, ten: 'Tân cổ điển, Scandinavian nội thất mới', chu: 'Tám phòng dựng lại: sofa, nệm, khăn rõ sợi vải, mặt gỗ, mặt đá rõ vân. Vậy là đủ 8 phong cách có nội thất mới.',
     hinh: ['phong-cach-lon/mau-khach-tancodien.webp', 'phong-cach-lon/mau-khach-scandinavian.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 235, ten: '360° nhà mặt tiền thẳng và thật hơn, thêm tường nhà sân giàn gỗ', chu: 'Xoay hướng nào mặt đường, mái, tường cũng thẳng, lá cây rõ. Mảng tường nâu ở sân giàn gỗ giờ chọn được gạch Đồng Tâm',

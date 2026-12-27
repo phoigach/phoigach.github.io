@@ -17,14 +17,16 @@ def dien(D, w):   # màu chỗ trống lấy từ lân cận
 u8 = lambda a: (a * 255 + .5).clip(0, 255).astype('u1')
 def ghi(p, a, q, **z): p = f'{goc}/{p}.webp'; Image.fromarray(a).save(p, quality=q, method=6, **z); print(os.path.basename(p), a.shape, os.path.getsize(p) // 1024, 'KB', flush=True)
 def lopDo(h):
-    do, T = doc('do' + h) * can, np.clip(doc('mo' + h)[..., 1], 0, 1); A = 1 - T; gu = (A < .09) & (A > .05); C = sac(do / np.maximum(A, .02)[..., None], .80); C[A < .12] = 0; w = np.where(A < .12, 0, A).astype('f4')
+    do, T = doc('do' + h) * can, np.clip(doc('mo' + h)[..., 1], 0, 1); A = 1 - T; gu = (A < .09) & (A > .05); C = sac(do / np.maximum(A, .02)[..., None], K); C[A < .12] = 0; w = np.where(A < .12, 0, A).astype('f4')
     C = np.where((A < .12)[..., None], dien(C, w), C); C = np.where(gu[..., None], 0, C); a8 = u8(A); a8[A < .02] = 0; return np.dstack([u8(C), a8]), T
 def gach(a, T):   # chỉ giữ phần thấy gạch (kể cả thấy qua gương, .93), còn lại lấp từ gạch kế bên
     H, W = a.shape[:2]; t = co(T, W, H)[..., 0]; return dien(a, np.where((t > .985) | (abs(t - .93) < .004), 1, 0).astype('f4'))
 def nho(o, W, H): f = o.astype('f4'); q = f[..., 3:] / 255; g = co(np.dstack([f[..., :3] * q, f[..., 3]]), W, H); al = g[..., 3:] / 255; return np.dstack([np.where(al > .004, g[..., :3] / np.maximum(al, .004), co(f[..., :3], W, H)), g[..., 3:]]).clip(0, 255).astype('u1')
 sg = doc('sang'); T0 = np.clip(doc('mo')[..., 1], 0, 1); Hs, Ws = sg.shape[:2]; h = co(T0, Ws, Hs)[..., 0] > .99; v = np.cos((.5 - (np.arange(Hs) + .5) / Hs) * np.pi)[:, None] * h; m = (sg * v[..., None]).sum((0, 1)) / v.sum() / np.array([.56, .55, .535]); can = ((m[1] / m) ** .75).astype('f4'); print('cân trắng', can)
 y0 = float(np.exp((np.log(np.maximum(sg @ Y3, 1e-3)) * v).sum() / v.sum()))
-def sang(a, T): a = gach(a, T); r = np.maximum(a @ Y3, 1e-3) / y0; return sac(a * np.where(r < 1, r ** .42, r ** -.45)[..., None].astype('f4'), .8)
+K = float(os.environ.get('SANGDO') or np.clip(.315 / y0, .8, 1.05)); BONG = 1.15   # đồ vật sáng ngang gạch đang lát (gạch trong app giữ đúng màu viên); BONG lớn thì bóng dưới tủ, gầm bồn cầu đậm hơn
+print('sáng gạch', round(y0, 3), 'đồ vật x', round(K, 2))
+def sang(a, T): a = gach(a, T); r = np.maximum(a @ Y3, 1e-3) / y0; return sac(a * np.where(r < 1, r ** BONG, r ** -.45)[..., None].astype('f4'), .8)
 o, T = lopDo(''); P = 'phong-360/' + ma; ghi(P + '-do', o, 88, alpha_quality=100); W = min(3072, o.shape[1]); ghi(P + '-do-nho', nho(o, W, W // 2), 83, alpha_quality=95)
 s = u8(sang(sg, T)); ghi(P + '-sang2', s, 90); ghi(P + '-sang', np.asarray(Image.fromarray(s).resize((2048, 1024), Image.BOX)), 88)
 p = u8(sac(gach(doc('phan'), T), .8)); ghi(P + '-phan2', p, 86); ghi(P + '-phan2-nho', np.asarray(Image.fromarray(p).resize((1536, 768), Image.BOX)), 82)
