@@ -14,22 +14,26 @@ self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(
 // (mạng trả lời "không đổi" thì gần như không tốn dung lượng); ảnh trên web đã được sửa thì lưu bản mới, lần xem sau khách thấy ảnh mới.
 // Giữ tối đa `toiDa` ảnh, quá thì bỏ ảnh lưu lâu nhất để máy khách (nhất là điện thoại) không bị đầy.
 var NGAY_HOI_LAI = 864e5, DANG_HOI = {};
+// Đếm lại kho ảnh rất tốn (phải mở hết các ảnh đã lưu), nên dọn ở ảnh đầu tiên rồi cứ 40 ảnh một lần
+var DA_LUU = {};
 function luuMoi(c, req, m, toiDa) {
-  return c.put(req, m).then(function () { return c.keys(); }).then(function (k) {
+  return c.put(req, m).then(function () { var n = DA_LUU[toiDa] = (DA_LUU[toiDa] || 0) + 1; return n % 40 !== 1 ? [] : c.keys(); }).then(function (k) {
     if (k.length > toiDa) return Promise.all(k.slice(0, k.length - toiDa).map(function (x) { return c.delete(x); }));
   }).catch(function () {});
 }
+// Bỏ phần sau dấu ? rồi tìm đúng địa chỉ. Không dùng ignoreSearch: trình duyệt phải mở lần lượt mọi tệp đã lưu nên càng dùng lâu càng chậm
+function boHoi(u) { return u.split('#')[0].split('?')[0]; }
 function anhLuu(e, ten, toiDa, boQuery) {
-  var req = e.request;
+  var req = e.request, khoa = boQuery ? boHoi(req.url) : req;
   return caches.open(ten).then(function (c) {
-    return c.match(req, { ignoreSearch: boQuery }).then(function (r) {
-      var tai = function () { return fetch(req, { cache: 'no-cache' }).then(function (m) { if (laAnh(m)) luuMoi(c, req, m.clone(), toiDa); return m; }); };
+    return c.match(khoa).then(function (r) {
+      var tai = function () { return fetch(req, { cache: 'no-cache' }).then(function (m) { if (laAnh(m)) luuMoi(c, khoa, m.clone(), toiDa); return m; }); };
       if (!r) return tai();
       var ngay = Date.parse(r.headers.get('date') || '') || 0;
       if (Date.now() - ngay > NGAY_HOI_LAI && !DANG_HOI[req.url]) {
         DANG_HOI[req.url] = 1;
         var hoi = fetch(req, { cache: 'no-cache' }).then(function (m) {
-          if (laAnh(m)) return luuMoi(c, req, m, toiDa);
+          if (laAnh(m)) return luuMoi(c, khoa, m, toiDa);
         }).catch(function () {}).then(function () { delete DANG_HOI[req.url]; });
         if (e.waitUntil) e.waitUntil(hoi);
       }
@@ -42,8 +46,8 @@ function anhLuu(e, ten, toiDa, boQuery) {
 // Vì vậy sửa bất kỳ tệp nào cũng PHẢI tăng BAN, không thì máy khách giữ mãi tệp cũ.
 function tepApp(e) {
   return caches.open(BAN).then(function (c) {
-    return c.match(e.request, { ignoreSearch: true }).then(function (r) {
-      return r || fetch(e.request, { cache: 'no-cache' }).then(function (m) { m = sach(m); if (m.ok) c.put(e.request, m.clone()); return m; });
+    var khoa = boHoi(e.request.url); return c.match(khoa).then(function (r) {
+      return r || fetch(e.request, { cache: 'no-cache' }).then(function (m) { m = sach(m); if (m.ok) c.put(khoa, m.clone()); return m; });
     });
   });
 }
