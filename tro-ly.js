@@ -21,6 +21,30 @@ function nvTk() {
 function lienHe() { var n = nvTk(); return n ? 'nhắn Zalo ' + n.so + (n.ten ? ' (' + n.ten + ')' : '') : 'liên hệ nhân viên tư vấn đã cấp tài khoản cho bạn'; }
 // Tài khoản khách đại lý (DangNhap.khach): bé không trả lời giá, sale, tồn kho, lịch nhập kho, báo giá (Yến 26/12/2026)
 function laKhach() { return !!(window.DangNhap && DangNhap.khach()); }
+// Bé bot xưng "em", gọi người dùng theo tài khoản (Yến 27/12/2026): Yến, Hằng gọi chị; Thạch, Lam gọi anh;
+// daily01 và tài khoản khác gọi anh chị. Dò theo tên đăng nhập và tên hiển thị trong pg_tk.
+var GOI_TEN = { yen: 'chị', hang: 'chị', thach: 'anh', lam: 'anh' };
+function goiTk() {
+  var s = null; try { s = JSON.parse(localStorage.getItem('pg_tk')); } catch (e) {}
+  if (!s) return 'anh chị';
+  var u = bo(String(s.u || '')).replace(/ /g, '');
+  if (u === 'daily01') return 'anh chị';
+  var t = bo(s.ten || '').split(' ').reverse().concat([u, u.replace(/[0-9]+$/, '')]);
+  for (var i = 0; i < t.length; i++) if (GOI_TEN[t[i]]) return GOI_TEN[t[i]];
+  return 'anh chị';
+}
+var CHU_VN = 'A-Za-z\u00C0-\u1EF9';
+var RE_BAN = new RegExp('(^|[^' + CHU_VN + '])([Bb])ạn(?! bè)(?![' + CHU_VN + '])', 'g');
+var RE_MINH = new RegExp('(^|[^' + CHU_VN + '])([Mm])ình(?![' + CHU_VN + '])', 'g');
+function xung(c) {
+  var g = goiTk(), G = g.charAt(0).toUpperCase() + g.slice(1);
+  return String(c).split(/("[^"]*"|“[^”]*”)/).map(function (p, i) {
+    if (i % 2) return p; // giữ nguyên chữ trong ngoặc kép: tên nút, câu mẫu cho người dùng gõ
+    return p.replace(/nhà mình/g, 'nhà ' + g)
+      .replace(RE_BAN, function (m, a, b) { return a + (b === 'B' ? G : g); })
+      .replace(RE_MINH, function (m, a, b) { return a + (b === 'M' ? 'Em' : 'em'); });
+  }).join('');
+}
 var KHACH_BO = [9, 22, 26, 27, 28]; // câu soạn sẵn không dành cho khách đại lý
 var KHACH_DAP = { // câu trả lời nói về tiền thì khách đại lý nhận bản này
   3: 'Bấm "Kiểu lát & màu ron" ngay dưới danh sách gạch. App có 5 kiểu: Thẳng, So le 1/2, So le 1/3, Chéo 45° và Xương cá, cùng nhiều màu ron để thử.\nKiểu lát càng cầu kỳ thì hao hụt càng nhiều, app tự cộng vào số viên, số thùng.',
@@ -640,7 +664,7 @@ function dung() {
   document.body.appendChild(nut); document.body.appendChild(k);
   var ds = k.querySelector('#tl-ds'), o = k.querySelector('#tl-o'), daChao = false, giong = null;
 
-  function tin(chu, ai) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = ai ? chu : chu.replace(/\{lh\}/g, lienHe()).replace(/\{thue\}/g, DuLieu.mucThue()); ds.appendChild(p); if (!ai && giong) giong.doc(p.textContent); return p; }
+  function tin(chu, ai) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = ai ? chu : xung(chu.replace(/\{lh\}/g, lienHe()).replace(/\{thue\}/g, DuLieu.mucThue())); ds.appendChild(p); if (!ai && giong) giong.doc(p.textContent); return p; }
   // Video hướng dẫn quay trên app (Yến 27/12/2026): hiện ảnh bìa nhẹ, bấm mới tải video (ảnh động WebP, không tiếng)
   function video(ten) {
     var w = document.createElement('button'); w.type = 'button'; w.className = 'tl-vd'; w.setAttribute('aria-label', 'Xem video hướng dẫn');
@@ -1381,7 +1405,7 @@ function Giong(k, o, hoi) {
   // iPhone chỉ cho đọc khi đã có một lần chạm: mồi một câu rỗng ngay lúc bấm.
   function moi() { if (tts) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'vi-VN'; if (viet) u.voice = viet; tts.speak(u); } }
   var ds = k.querySelector('#tl-ds'), daBao = false;
-  function bao(t) { if (daBao) return; daBao = true; var p = document.createElement('div'); p.className = 'tl-tin tl-bot'; p.textContent = t; ds.appendChild(p); ds.scrollTop = ds.scrollHeight; }
+  function bao(t) { if (daBao) return; daBao = true; var p = document.createElement('div'); p.className = 'tl-tin tl-bot'; p.textContent = xung(t); ds.appendChild(p); ds.scrollTop = ds.scrollHeight; }
   // Viết lại cho dễ nghe: đơn vị đọc thành chữ, bỏ ký hiệu; câu dài chỉ đọc phần đầu.
   // Đọc tên mã gạch và nhà máy cho đúng (Yến 26/12/2026). Chữ trên màn hình giữ nguyên, chỉ đổi lúc đọc.
   // Tên bộ sưu tập có dấu lấy theo dongtamshop.com; tên viết theo cách đọc (Datanla, Pongour, Fansipan).
