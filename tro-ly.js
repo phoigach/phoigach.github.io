@@ -825,7 +825,7 @@ function dung() {
       return true;
     }
     if (bm.nhac) tin(bm.nhac);
-    var ten = 'cỡ ' + tenCo(r.co) + chuBe, tep = 'gach-' + r.co + (be ? '-' + bo(be) : ''), can = soCan(cau), cho = tin('Đợi mình xem kho chút nha…');
+    var ten = 'cỡ ' + tenCo(r.co) + chuBe, tep = 'gach-' + r.co + (be ? '-' + bo(be) : ''), can = soCan(cau), cho = tin('Đợi mình xem kho chút nha…', 0, 'cho');
     if (laKhach()) { // không tra kho: gửi hình mọi mã app có của cỡ này
       cho.remove(); var lm = dsGach().filter(function (g) { return g.ma.indexOf(r.co) === 0 && (!be || MEN[g.men] === be); });
       if (lm.length) chuanBi(soAnh ? lm.slice(0, soAnh) : lm, ten, tep); else tin('Trong app chưa có mẫu ' + ten + '.');
@@ -908,7 +908,7 @@ function dung() {
     var files = hinh.map(function (h) { return new File([h.b], h.ten, { type: 'image/jpeg' }); }), w, i;
     var chiaDuoc = laDT() && navigator.canShare && navigator.canShare({ files: files.slice(0, 1) });
     if (chiaDuoc) {
-      tin('Xong ' + hinh.length + ' ' + loai + '. Bạn bấm nút, chọn Zalo rồi chọn người nhận (app không tự gửi thẳng vào Zalo được).' + (hinh.length > MOI_LAN ? ' Máy chỉ nhận ' + MOI_LAN + ' hình mỗi lần nên mình chia thành từng đợt.' : ''));
+      tin('Xong ' + hinh.length + ' ' + loai + '. Bạn bấm nút, chọn Zalo rồi chọn người nhận (app không tự gửi thẳng vào Zalo được).' + (hinh.length > MOI_LAN ? ' Máy chỉ nhận ' + MOI_LAN + ' hình mỗi lần nên mình chia thành từng đợt.' : ''), 0, 'xong');
       w = hangNut();
       for (i = 0; i < files.length; i += MOI_LAN) (function (tu, lo) {
         nutBam(w, files.length > MOI_LAN ? 'Gửi hình ' + (tu + 1) + '-' + (tu + lo.length) + ' qua Zalo' : 'Gửi ' + lo.length + ' ' + loai + ' qua Zalo', function () {
@@ -917,7 +917,7 @@ function dung() {
       })(i, files.slice(i, i + MOI_LAN));
     } else {
       var chep = window.ClipboardItem && navigator.clipboard && navigator.clipboard.write && !laDT();
-      tin('Xong ' + hinh.length + ' ' + loai + '. ' + (chep && hinh.length <= 12 ? 'Bấm chép từng ' + loai + ' rồi sang Zalo chọn khách, bấm Ctrl+V. ' : '') + 'Hoặc bấm tải từng đợt 10 hình, rồi kéo thả cả 10 hình vào khung chat Zalo.');
+      tin('Xong ' + hinh.length + ' ' + loai + '. ' + (chep && hinh.length <= 12 ? 'Bấm chép từng ' + loai + ' rồi sang Zalo chọn khách, bấm Ctrl+V. ' : '') + 'Hoặc bấm tải từng đợt 10 hình, rồi kéo thả cả 10 hình vào khung chat Zalo.', 0, 'xong');
       w = hangNut();
       if (chep && hinh.length <= 12) hinh.forEach(function (h, n) {
         var b = nutBam(w, 'Chép ' + (loai === 'tấm' ? 'tấm ' + (n + 1) : h.ten.replace('.jpg', '')), function () {
@@ -980,7 +980,7 @@ function dung() {
     cuon();
   }
   function traSale(cau) {
-    var r = timMa(cau), bm = beMat(cau), cho = tin('Đợi mình xem bảng sale chút nha…');
+    var r = timMa(cau), bm = beMat(cau), cho = tin('Đợi mình xem bảng sale chút nha…', 0, 'cho');
     var hoiMa = r.ma.map(goc).concat(r.khong || []), kem = hoiTon(cau);
     Promise.all([laySale(), kem && r.co ? layTon([r.co === '100' ? '1000X1000' : r.co]) : null]).then(function (kq) {
       cho.remove();
@@ -1068,7 +1068,7 @@ function dung() {
     if (!laKhach() && (r.ma.length || r.co || r.khong) && (hoiTon(cau) || (r.ma.length || r.co) && soCan(cau) && !/gia|tien|tinh|hinh|anh/.test(bo(cau)))) { traTon(cau, r); return true; }
     if (r.ma.length) {
       var n = r.ma.length;
-      tin(n === 1 ? 'Đây là mã ' + r.ma[0].ma.replace(/-.*$/, '') + ' nè:' : 'Mình tìm được ' + n + ' mã:');
+      tin(n === 1 ? 'Đây là mã ' + r.ma[0].ma.replace(/-.*$/, '') + ' nè:' : 'Mình tìm được ' + n + ' mã:', 0, n === 1 ? 'dep' : 0);
       r.ma.slice(0, 6).forEach(the);
       if (r.khong) tin('Mình chưa có mã ' + r.khong.join(', ') + ' trong app.');
       return true;
@@ -1092,7 +1092,7 @@ function dung() {
       tin('Mình xem được tồn kho ngói xi măng và ngói tráng men. Bạn hỏi ví dụ:\n• "Ngói ALPHA001 còn hàng không"\n• "Ngói tráng men nào còn hàng"\n• "Ngói xi măng màu 206 còn không"\n• "Cần 2000 viên ngói TITAN003"\n• "Giá ngói TITAN005" (giá niêm yết ngói tráng men)');
       return;
     }
-    var cho = tin('Đợi mình xem kho ngói chút nha…');
+    var cho = tin('Đợi mình xem kho ngói chút nha…', 0, 'cho');
     layTon(qNgoi(loai)).then(function (k) {
       cho.remove();
       var dong = locNgoi(k.dong, loai, tk, ln);
@@ -1121,7 +1121,7 @@ function dung() {
     var q = r.ma.map(function (g) { return g.sap || g.ma.replace(/-.*$/, ''); }).concat(r.khong || []);
     if (r.co) q.push(r.co === '100' ? '1000X1000' : r.co); // máy chủ chỉ nhận từ 4 ký tự, mô tả SAP ghi cỡ 1000x1000
     var maHoi = r.ma.map(function (g) { return g.ma.replace(/-.*$/, ''); }).concat(r.khong || [], r.co ? ['cỡ ' + tenCo(r.co)] : []);
-    var cho = tin('Đợi mình xem kho chút nha…');
+    var cho = tin('Đợi mình xem kho chút nha…', 0, 'cho');
     // Hỏi mọi cỡ thì chia thành vài lượt, vì máy chủ trả tối đa 3.000 dòng mỗi lượt.
     var lay4 = moiCo ? Promise.all([['6060'], ['3060'], ['8080', '1000X1000', '60120'], ['4080', '4040', '3030', '2020', '1530', '1020', '2080', '20120', '3045', '1560']].map(layTon)).then(function (ks) {
       return { at: ks[0].at, sap: ks[0].sap, dong: ks.reduce(function (t, x) { return t.concat(x.dong); }, []) };
@@ -1230,7 +1230,7 @@ function dung() {
   }
   var THU_TU = ['Loại gạch', 'Loại ngói', 'Kích thước', 'Độ dày', 'Bề mặt', 'Men', 'Màu sắc', 'Màu ngói', 'Hoa văn', 'Tính năng', 'Công năng', 'Quy cách', 'Khối lượng', 'Độ hút nước', 'Số face', 'Bộ sưu tập', 'Không gian'];
   function traTS(cau) {
-    var cho = tin('Đợi mình tra thông số chút nha…');
+    var cho = tin('Đợi mình tra thông số chút nha…', 0, 'cho');
     layTS().then(function (k) {
       cho.remove();
       var ma = maTS(cau, k.ma);
@@ -1282,6 +1282,7 @@ function dung() {
     napSheet(); hamNong();
     k.hidden = false; nut.hidden = true;
     if (!daChao) { daChao = true; tin('Chào bạn! Mình là trợ lý của app Phối Gạch. Bạn cần hỏi gì?', 0, 'chao'); goi(goiDau()); }
+    else if (giong) giong.phat('nghe', ''); // mở lại khung chat: "Dạ, em nghe nè!" (giọng Yến)
     if (window.matchMedia('(min-width:521px)').matches) o.focus();
     cuon();
   }
@@ -1402,19 +1403,21 @@ function Giong(k, o, hoi) {
   veLoa();
   loa.onclick = function () { bat = !bat; localStorage.setItem('pg_tl_doc', bat ? '1' : '0'); veLoa(); im(); if (bat) moi(); };
   var am = null;
-  function im() { if (tts) tts.cancel(); if (am) { am.pause(); am = null; } }
+  function im() { if (tts) tts.cancel(); if (am) { am.dung = true; am.pause(); am = null; } }
   // Câu Yến thu sẵn (giong-yen/*.wav, Yến 27/12/2026). Tên có dấu + thì phát xong đọc tiếp chữ bằng giọng máy.
-  // Không phát được (mất mạng, máy chặn) thì đọc chữ bằng giọng máy như cũ.
+  // Không phát được (mất mạng, máy chặn) thì đọc chữ bằng giọng máy như cũ. Câu đến sau thì chờ phát xong mới đọc.
+  var GIONG_YEN = false; // tạm tắt giọng Yến thu, chờ Yến duyệt bản đã lọc tạp âm (27/12/2026); bật lại: true
   function phat(ten, t) {
     if (!(bat || lanNay)) return;
+    if (!GIONG_YEN) { if (t) doc(t); return; }
     var tiep = /\+$/.test(ten), a; ten = ten.replace(/\+$/, ''); im();
     try { a = new Audio('giong-yen/' + ten + '.wav'); } catch (e) { doc(t); return; }
-    am = a; var xong = false, sau = function () { if (xong || am !== a) return; xong = true; am = null; if (tiep) doc(t); };
-    a.onended = sau; a.onerror = function () { if (am !== a) return; tiep = true; sau(); };
-    var p = a.play(); if (p && p.catch) p.catch(function () { if (am !== a) return; tiep = true; sau(); });
+    am = a; a.cho = [];
+    var xong = false, sau = function () { if (xong || a.dung) return; xong = true; if (am === a) am = null; if (tiep) doc(t); a.cho.forEach(function (f) { f(); }); };
+    var loi = function () { tiep = true; sau(); };
+    a.onended = sau; a.onerror = loi;
+    var p = a.play(); if (p && p.catch) p.catch(loi);
   }
-  // iPhone chỉ cho đọc khi đã có một lần chạm: mồi một câu rỗng ngay lúc bấm.
-  function moi() { if (tts) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'vi-VN'; if (viet) u.voice = viet; tts.speak(u); } }
   var ds = k.querySelector('#tl-ds'), daBao = false;
   function bao(t) { if (daBao) return; daBao = true; var p = document.createElement('div'); p.className = 'tl-tin tl-bot'; p.textContent = xung(t); ds.appendChild(p); ds.scrollTop = ds.scrollHeight; }
   // Viết lại cho dễ nghe: đơn vị đọc thành chữ, bỏ ký hiệu; câu dài chỉ đọc phần đầu.
@@ -1465,6 +1468,7 @@ function Giong(k, o, hoi) {
   var daNoi = false;
   function doc(t) {
     if (!(bat || lanNay)) return;
+    if (am) { am.cho.push(function () { doc(t); }); return; }
     if (!tts) { bao('Máy này chưa cho trang web đọc thành tiếng. Bạn mở app bằng Chrome (Android) hoặc Safari (iPhone) để nghe bé nói nhé.'); return; }
     var c = deNghe(t); if (!c) return;
     var doan = c.match(/[^.!?]+[.!?]*/g) || [c], gom = [], d = '';
