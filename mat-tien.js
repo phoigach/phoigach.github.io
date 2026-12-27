@@ -255,9 +255,9 @@ function ve360(canh, chon, kieu, P, loai, s) {
     // Tường trong ảnh nhà mẫu nằm trên mặt trụ (trục 3). Qua góc tường (GOC_KHOI) thì ảnh bị dồn theo chiều ngang, nên tách mảng tại góc và lát theo chiều dài thật: viên tường bên cùng cỡ với viên tường cửa (Yến 26/12/2026)
     var X = window.Xem360, gocT = X && X.gocKhoi && X.gocKhoi(P), matP = [];
     (P.mat || []).forEach(function (r) {
-      if (r[1] !== 3 || !gocT || (P.mat.length > 26 && r[4] - r[3] < 0.5)) return matP.push(r);
-      var ds = [r[3], -gocT[0] * r[2], gocT[1] * r[2], r[4]], a = ds[0], cat = ds.slice(1).filter(function (v) { return v > r[3] + 0.02 && v < r[4] - 0.02; }).concat(r[4]);
-      cat.forEach(function (b) { var q = r.slice(), g = (a + b) / 2 / r[2], A = gocT[g < 0 ? 0 : 1]; q[3] = a; q[4] = b; if (r[7] == null) q[7] = undefined; q[8] = Math.abs(g) > A && Math.abs(g) < Math.PI - A ? Math.PI / 4 / (Math.PI / 2 - A) : 1; matP.push(q); a = b; });
+      var bk = r[1] === 5 ? r[5] : r[2]; if (r[1] !== 3 && r[1] !== 3.5 && r[1] !== 5 || !gocT || (P.mat.length > 26 && r[4] - r[3] < 0.5)) return matP.push(r);
+      var ds = [r[3], -gocT[0] * bk, gocT[1] * bk, r[4]], a = ds[0], cat = ds.slice(1).filter(function (v) { return v > r[3] + 0.02 && v < r[4] - 0.02; }).concat(r[4]);
+      cat.forEach(function (b) { var q = r.slice(), g = (a + b) / 2 / bk, A = gocT[g < 0 ? 0 : 1]; q[3] = a; q[4] = b; if (r[7] == null) q[7] = undefined; q[8] = Math.abs(g) > A && Math.abs(g) < Math.PI - A ? Math.PI / 4 / (Math.PI / 2 - A) : 1; matP.push(q); a = b; });
     });
     // tường và bậc cũng phải nét như nền: thử cỡ lớn trước, tấm vượt quá sức máy thì nhỏ dần
     var o, cx, cy, hh, rong = 4096, s1 = s > 0.2 ? s * 1.8 : s, toi = s >= 0.4 ? 22e6 : 9e6, xep = function (f) {
@@ -268,7 +268,7 @@ function ve360(canh, chon, kieu, P, loai, s) {
     for (var ca = xep(s1); s1 > s * 1.02 && (ca > 8000 || ca * rong > toi); ca = xep(s1)) s1 = Math.max(s, s1 * 0.9);
     s = s1; c.width = rong; c.height = Math.max(1, cy + hh); x = c.getContext('2d');
     o.forEach(function (q) {
-      var g = chon[q.v], md = canh.mat.find(function (z) { return z.vung === q.r[0]; }) || {}, gk = q.r[7] || P.gk || 1, keo = q.r[8] || 1, a0 = q.r[1] === 3 ? q.r[3] * 1000 * gk * keo : 0, wm = (q.r[4] - q.r[3]) * 1000 * gk * keo, hm = (q.r[6] - q.r[5]) * 1000 * gk; if (!g) return;
+      var g = chon[q.v], md = canh.mat.find(function (z) { return z.vung === q.r[0]; }) || {}, gk = q.r[7] || P.gk || 1, keo = q.r[8] || 1, a0 = q.r[1] === 3 || q.r[1] === 3.5 || q.r[1] === 5 ? q.r[3] * 1000 * gk * keo : 0, wm = (q.r[4] - q.r[3]) * 1000 * gk * keo, hm = (q.r[6] - q.r[5]) * 1000 * gk; if (!g) return;
       x.save(); x.translate(q.x, q.y); x.beginPath(); x.rect(0, 0, q.w, q.h); x.clip(); x.scale(q.w / wm, q.h / hm);
       var ng = md.ngang !== false, h = ng ? Math.min(g.rong, g.dai) : Math.max(g.rong, g.dai);
       if (P.muot && q.r[0] === 'bac') { var ct = choCat(q.i + 1, hm, g, ng); HAT = (q.i + 1) * 31; x.translate(0, -ct); lat(x, g, anh[q.v], 0, ct, wm, ct + hm, ng, 2, 0); HAT = 0; } // mỗi bậc một viên, một dải cắt riêng
