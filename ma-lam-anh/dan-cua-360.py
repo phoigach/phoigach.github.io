@@ -37,10 +37,11 @@ def truoc(k, a):   # dọn dấu cửa cũ quanh ô cửa mới
         for x0, x1, xs in ((1846, 2052, 1836), (3062, 3225, 3240)):
             m = np.asarray(Image.fromarray(a[820:1548, xs:xs + 8, :3].mean(1, keepdims=True).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))).astype(np.float32); a[820:1548, x0:x1, :3] = (m + np.random.default_rng(1).normal(0, 1.2, (728, x1 - x0, 1))).clip(0, 255); a[820:1548, x0:x1, 3] = 255; xoa(a, x0, 1548, x1, 1620)
 # viền tường cũ sót quanh cửa: xoá các cạnh (t trên, d dưới, l trái, r phải) bề rộng 16 điểm, chừa lá cây
-VIEN = {'m01': 'tlr', 'm02': 'tlrd', 'm03': 'tlrd', 'm03s': 'tlrd', 'm04': 'lr', 'm04s': 'tlr', 'm05': 'tlr', 'm05s': 'tlrd', 'm06': 'lr', 'm07': 'tlr', 'm07s': 'tlr', 'm08': 'tlrd', 'm09': 'tlrd', 'm10': 'tlr', 'm10s': 'tlrd', 'm11': 'd', 'm12': 'tlrd', 'm13': 'tlr', 'm13s': 'tlrd', 'm14': 'lrd', 'm14s': 'tlrd'}
+VIEN = {'m01': 'tlr', 'm02': 'tlrd', 'm03': 'tlrd', 'm03s': 'tlrd', 'm04': 'lr', 'm04s': 'tlr', 'm05': 'tlr', 'm05s': 'tlrd', 'm06': 'lr', 'm07': 'tlrd', 'm07s': 'tlr', 'm08': 'tlrd', 'm09': 'tlrd', 'm10': 'tlr', 'm10s': 'tlrd', 'm11': 'd', 'm12': 'tlrd', 'm13': 'tlr', 'm13s': 'tlrd', 'm14': 'lrd', 'm14s': 'tlrd'}
 def vien(a, c, x0, y0, x1, y1, r=16):
     for k in VIEN.get(c, ''):
-        o = {'t': (x0 - r, y0 - r, x1 + r, y0), 'd': (x0 - r, y1, x1 + r, y1 + r), 'l': (x0 - r, y0, x0, y1), 'r': (x1, y0, x1 + r, y1)}[k]; s = np.s_[o[1]:o[3], o[0]:o[2]]; q = a[s]; m = (la(a, o) < .1) & (q[..., 3] > 215); q[..., 3][m] = 0
+        o = {'t': (x0 - r, y0 - r, x1 + r, y0), 'd': (x0 - r, y1, x1 + r, y1 + r), 'l': (x0 - r, y0, x0, y1), 'r': (x1, y0, x1 + r, y1)}[k]; s = np.s_[o[1]:o[3], o[0]:o[2]]; q = a[s]; m = ((la(a, o) < .1) | (q[..., :3].max(-1) < 40)) & (q[..., 3] > 215); q[..., 3][m] = 0
+VUN = {'m07': [(1984, 1608, 2108, 1624)]}   # vệt xám cũ ở chân tường
 def lam(k):
     ten, n = TEP[k]; a = np.array(Image.open(f'{G}{ten}-do{n if n > 1 else ""}.webp').convert('RGBA')); goc = a.copy(); truoc(k, a); net = []
     for c, x0, y0, x1, y1 in O[k]:
@@ -53,6 +54,7 @@ def lam(k):
         b = np.asarray(im.resize((w, h), Image.LANCZOS)).astype(np.float32); kin = c != 'm15'; A = (np.ones((h, w, 1)) if kin else b[..., 3:] / 255) * (1 - M[..., None]); s = np.s_[y0:y1, x0:x1]; q = a[s].astype(np.float32); Aq = q[..., 3:] / 255; At = A + Aq * (1 - A)
         a[s] = np.concatenate([(b[..., :3] * A + q[..., :3] * Aq * (1 - A)) / np.maximum(At, 1e-4), At * 255], -1).clip(0, 255).round().astype(np.uint8)
         vien(a, c, x0, y0, x1, y1); t = np.array(to); mm = np.asarray(Image.fromarray((M * 255).astype(np.uint8)).resize((2 * w, 2 * h), Image.BICUBIC)).astype(np.float32) / 255; t[..., 3] = ((255 if kin else t[..., 3]) * (1 - mm)).round().astype(np.uint8); net.append((t, x0, y0, x1, y1))
+    for x0, y0, x1, y1 in VUN.get(k, []): q = a[y0:y1, x0:x1]; q[..., 3][q[..., 3] > 215] = 0
     im = Image.fromarray(a); im.save(f'{RA}{ten}-do{n + 1}.webp', quality=86, method=5, exact=False); p = np.asarray(a).astype(np.float32); p[..., :3] *= p[..., 3:] / 255; p = np.stack([np.asarray(Image.fromarray(p[..., i]).resize((2048, 1024), Image.BOX if 0 else Image.LANCZOS)) for i in range(4)], -1); p[..., :3] /= np.maximum(p[..., 3:] / 255, 1e-3); Image.fromarray(p.clip(0, 255).round().astype(np.uint8)).save(f'{RA}{ten}-do{n + 1}-nho.webp', quality=84, method=5)
     L = 8; W = max(t.shape[1] for t, *_ in net) + 2 * L; H = sum(t.shape[0] + 2 * L for t, *_ in net); g = np.zeros((H, W, 4), np.uint8); y = 0; ra = []   # chừa lề 8 điểm lặp màu mép cho khỏi lem khi thu nhỏ
     for t, x0, y0, x1, y1 in net: h, w = t.shape[:2]; g[y:y + h + 2 * L, :w + 2 * L] = np.pad(t, ((L, L), (L, L), (0, 0)), 'edge'); ra.append([x0, y0, x1, y1, L, y + L, w, h]); y += h + 2 * L

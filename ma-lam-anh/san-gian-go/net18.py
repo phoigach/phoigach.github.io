@@ -4,7 +4,7 @@
 # Ảnh toàn cảnh thật (kinh độ, vĩ độ), máy ở (0, 0, 1,5); nền sân z = 0, lối đi z = 0,08. Dán: dan18.py
 import os, sys, math
 H = os.path.dirname(os.path.abspath(__file__)); _a = sys.argv; exec(compile(open(os.path.join(H, '..', 'cua-360.py'), encoding='utf-8').read().split("if __name__ == '__main__':")[0], 'cua-360', 'exec'))
-KIEU = _a[2]; moi(); vatlieu(); phat('chaoV', (1, .80, .52), 1.6); S = bpy.context.scene; PX = 7168 / 2 / math.pi
+KIEU = _a[2]; moi(); vatlieu(); mat('chauX', (.20, .165, .13), .7, bump=.3, bs=180); phat('chaoV', (1, .80, .52), 1.6); S = bpy.context.scene; PX = 7168 / 2 / math.pi
 # khung ảnh cần dựng: x0, y0, x1, y1 trong ảnh 7168x3584 (phần sau nhà tính liền qua mép ảnh)
 KHUNG = {'truoc': (1640, 1480, 5528, 2300), 'sau': (7168 - 1450, 1240, 7168 + 1450, 2400)}[KIEU]
 def da_op(ten, tl):   # đá chẻ xếp chồng, ảnh Poly Haven chiếu theo hộp
@@ -13,7 +13,7 @@ def da_op(ten, tl):   # đá chẻ xếp chồng, ảnh Poly Haven chiếu theo 
         i = N.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(f'{PH}/t/{ten}_{k}.jpg'); i.projection = 'BOX'; i.projection_blend = .02; L.new(mp.outputs[0], i.inputs[0])
         if k != 'Diffuse': i.image.colorspace_settings.name = 'Non-Color'
         if k == 'nor_gl': n = N.new('ShaderNodeBump'); n.inputs['Strength'].default_value = .5; n.inputs['Distance'].default_value = .02; L.new(i.outputs[0], n.inputs['Height']); L.new(n.outputs[0], b.inputs['Normal'])
-        elif k == 'Diffuse': h = N.new('ShaderNodeHueSaturation'); h.inputs['Value'].default_value = .5; h.inputs['Saturation'].default_value = .9; L.new(i.outputs[0], h.inputs['Color']); L.new(h.outputs[0], b.inputs[o])
+        elif k == 'Diffuse': h = N.new('ShaderNodeVectorMath'); h.operation = 'MULTIPLY'; h.inputs[1].default_value = (.46, .33, .22); L.new(i.outputs[0], h.inputs[0]); L.new(h.outputs[0], b.inputs[o])   # ám nâu như trụ đá trong video
         else: L.new(i.outputs[0], b.inputs[o])
     M['daXep'] = m
 def nenBong(x, y, z):   # nền chỉ nhận bóng đổ: bóng tiếp đất của đèn, trụ, chậu
@@ -29,7 +29,7 @@ def longDen(x, y, z, h=.56, r=.088):
     l = bpy.data.lights.new('p', 'POINT'); l.energy = 1.2; l.color = (1, .74, .42); l.shadow_soft_size = .1; q = bpy.data.objects.new('p', l); q.location = (x, y, z + h + .1); S.collection.objects.link(q)
 mat('thepNau', (.022, .016, .012), .7); phat('giayDen', (1, .70, .40), .8)
 if KIEU == 'truoc':
-    da_op('rustic_stone_wall', .85); os.environ.get('NEN', '1') == '1' and [nenBong(*q) for q in (((-9, -2.35), (-3, 9.15), 0), ((2.35, 9), (-3, 9.15), 0), ((-2.35, 2.35), (-3, 9.15), .08))]
+    da_op('castle_wall_slates', .6); os.environ.get('NEN', '1') == '1' and [nenBong(*q) for q in (((-9, -2.35), (-3, 9.15), 0), ((2.35, 9), (-3, 9.15), 0), ((-2.35, 2.35), (-3, 9.15), .08))]
     for s in (-1, 1):
         [longDen(s * 2.03, 2.81 + 1.12 * i, .08) for i in range(4)]
         o = hop(sorted((s * 1.79, s * 2.19)), (7.2, 8.68), (.08, 3.42), 'daXep', .012)
