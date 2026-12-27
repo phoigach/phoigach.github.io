@@ -1,0 +1,130 @@
+// Bé bot làm báo cáo Excel từ file doanh thu (Yến 27/12/2026): người dùng bấm kẹp giấy trong khung chat của bé (tro-ly.js), chọn file SAP .xlsx,
+// bé đọc ngay trên máy (bao-cao-tinh.js, chạy trong Worker), nói tóm tắt trong chat rồi xuất Excel theo mẫu của Yến. File không gửi đi đâu.
+// Tài khoản khách đại lý không có tính năng này. Tệp này chỉ tải khi người dùng gửi file đầu tiên.
+(function () {
+'use strict';
+var may = null, cho = {}, soLan = 0, C = null, F = null, DM = null, KY = null, tepCu = null, dang = false;
+function bo(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9/.\-]+/g, ' ').trim(); }
+function nho(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; }
+function so(n) { return Math.round(n).toLocaleString('vi-VN'); }
+function tienGon(n) { var a = Math.abs(n); return a >= 1e9 ? (n / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' tỷ' : a >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' triệu' : so(n) + ' đ'; }
+function goi(lenh, y, bao) {
+  if (!may) {
+    may = new Worker('bao-cao-tinh.js');
+    may.onmessage = function (e) { var d = e.data, c = cho[d.id]; if (!c) return; if (d.bao) { if (c.bao) c.bao(d.bao); return; } delete cho[d.id]; d.loi ? c.loi(new Error(d.loi)) : c.ok(d.k); };
+    may.onerror = function (e) { if (e.preventDefault) e.preventDefault(); var ds = cho; cho = {}; may = null; F = null; Object.keys(ds).forEach(function (i) { ds[i].loi(new Error('Máy không đủ bộ nhớ hoặc mạng chập chờn nên mình chưa đọc được. Bạn đóng bớt ứng dụng khác rồi gửi lại file nha.')); }); };
+  }
+  return new Promise(function (ok, loi) { var id = ++soLan, g = { id: id, lenh: lenh }; Object.keys(y).forEach(function (k) { g[k] = y[k]; }); cho[id] = { ok: ok, loi: loi, bao: bao }; may.postMessage(g); });
+}
+function khach() { return !!(window.DangNhap && DangNhap.khach()); }
+
+/* ---------- nhận file ---------- */
+function nhan(tep, c, ep) {
+  C = c; if (khach() || !tep) return; if (dang) { C.tin('Mình đang làm dở một file, bạn đợi chút xíu nha.'); C.cuon(); return; }
+  dang = true; tepCu = tep; if (!ep) C.viet('📎 ' + tep.name, true); var p = C.viet('Đang đọc file, đợi chút nha…'); C.cuon();
+  goi('mo', { tep: tep, ep: ep || nho('pg_bc_cot') || {} }, function (t) { p.textContent = t; }).then(function (k) {
+    dang = false; p.remove();
+    if (k.loai === 'danhsach') { DM = k; nhanDS(k); } else if (k.thieu.length) hoiCot(k, ep || {}); else { F = k; KY = null; tomTat(); }
+    C.cuon();
+  }, hong(p));
+}
+function hong(p) { return function (e) { dang = false; p.remove(); C.tin(e.message); C.cuon(); }; }
+function nhanDS(k) {
+  C.tin('Mình nhận danh sách ' + k.so + ' mã' + (k.coGia ? ' kèm giá thông báo' : '') + '.' + (F ? '' : ' Giờ bạn gửi file doanh thu để mình đối chiếu nha.'));
+  if (F) nutBaoCao();
+}
+// File có tên cột lạ: người dùng chỉ cột nào là ngày, cột nào là doanh thu; lần sau nhớ luôn
+function hoiCot(k, ep) {
+  C.tin('File này mình chưa nhận ra cột ' + k.thieu.map(function (x) { return '"' + k.tenCot[x] + '"'; }).join(' và ') + '. Bạn chọn giúp mình nha. Nếu file là bảng tổng hợp không có ngày hóa đơn thì bạn xuất lại bản chi tiết từng hóa đơn từ SAP.');
+  var w = C.hang(), o = {}; w.classList.add('bc-o');
+  k.thieu.forEach(function (x) { var l = document.createElement('label'), s = document.createElement('select'); l.textContent = k.tenCot[x]; s.appendChild(new Option('Chọn cột…', '')); k.tieuDe.forEach(function (t) { s.appendChild(new Option(t, t)); }); l.appendChild(s); w.appendChild(l); o[x] = s; });
+  C.nut(w, 'Đọc lại file', function () { var e = {}, thieu = 0; Object.keys(ep).forEach(function (x) { e[x] = ep[x]; }); k.thieu.forEach(function (x) { if (o[x].value) e[x] = o[x].value; else thieu = 1; }); if (thieu) return; nho('pg_bc_cot', e); w.remove(); nhan(tepCu, C, e); });
+}
+function boNV() { var ds = nho('pg_bc_bo') || []; return F ? F.nv.map(function (x) { return x[0]; }).filter(function (n) { return ds.indexOf(n) >= 0; }) : []; }
+function tomTat() {
+  C.tin('Mình đọc xong file rồi. Bạn cần báo cáo nào?');
+  var d = ['Trang "' + F.trang + '": ' + so(F.soDong) + ' dòng hóa đơn' + (F.kv ? ', ' + F.kv : ''), 'Từ ' + F.ky, 'Tổng doanh thu trước thuế: ' + so(F.tong) + ' đ (' + tienGon(F.tong) + ')'];
+  if (F.boQua) d.push('Có ' + F.boQua + ' dòng không có ngày hóa đơn (thường là dòng tổng) nên không cộng vào');
+  C.viet(d.join('\n')); nutBaoCao();
+}
+function nutBaoCao() {
+  var w = C.hang(), b = boNV(), theoGia = DM && DM.coGia;
+  if (theoGia) C.nut(w, 'Theo ' + (DM.tb || 'danh sách giá vừa gửi'), function () { lam({ kieu: 'khach', theoTB: 1 }); });
+  C.nut(w, 'Doanh số theo tháng, ngành, KV', function () { lam({ kieu: 'doanhso' }); });
+  C.nut(w, 'Mã gạch bán chạy', function () { lam({ kieu: 'banchay' }); });
+  C.nut(w, 'Theo khách hàng và mã hàng', function () { lam({ kieu: 'khach' }); });
+  if (F.ct.length) C.nut(w, 'Chương trình bán hàng', chonCT);
+  C.nut(w, KY ? 'Kỳ: ' + KY.ten : 'Chọn kỳ báo cáo', chonKy, 1);
+  C.nut(w, b.length ? 'Đang loại trừ ' + b.length + ' nhân viên' : 'Loại trừ nhân viên', chonNV, 1);
+  C.nut(w, 'Gửi file khác', C.chon, 1); C.cuon();
+}
+// Danh sách mã đã gửi có dùng được cho chương trình này không (danh sách của TB17 thì không ghép vào TB18)
+function hopDM(khoa) { return DM && (!DM.tb || khoa.indexOf(DM.tb.toLowerCase().split('/')[0]) === 0) ? 1 : 0; }
+function chonCT() {
+  C.tin('Bạn chọn chương trình nha.' + (DM ? '' : ' Muốn báo cáo đủ cả mã chưa bán thì gửi thêm file danh sách mã của chương trình trước.'));
+  var w = C.hang(); F.ct.slice(0, 12).forEach(function (x) { C.nut(w, x.ten + ' (' + so(x.so) + ' dòng)', function () { lam({ kieu: 'ct', ct: x.khoa, dungDM: hopDM(x.khoa) }); }, 1); }); C.cuon();
+}
+
+/* ---------- kỳ báo cáo ---------- */
+function soN(y, m, d) { return Date.UTC(y, m - 1, d) / 864e5 + 25569; }
+function vn(n) { var t = new Date((n - 25569) * 864e5); return ('0' + t.getUTCDate()).slice(-2) + '/' + ('0' + (t.getUTCMonth() + 1)).slice(-2) + '/' + t.getUTCFullYear(); }
+function thangKy(y, a, b, ten) { return { tu: soN(y, a, 1), den: soN(y, b + 1, 1) - 1, ten: ten || (a === b ? 'tháng ' + a + '/' + y : 'tháng ' + a + ' đến tháng ' + b + '/' + y) }; }
+function chonKy() {
+  C.tin('Bạn muốn làm báo cáo cho kỳ nào? Có thể gõ luôn, ví dụ "báo cáo mã bán chạy tháng 11" hoặc "báo cáo doanh số từ 1/7 đến 3/8".');
+  var w = C.hang(), cuoi = new Date((F.den - 25569) * 864e5), y = cuoi.getUTCFullYear(), m = cuoi.getUTCMonth() + 1, dat = function (k) { return function () { KY = k; C.viet(k ? 'Kỳ báo cáo: ' + k.ten : 'Kỳ báo cáo: cả file', true); nutBaoCao(); }; };
+  C.nut(w, 'Cả file', dat(null), 1); F.nam.slice(-4).reverse().forEach(function (n) { C.nut(w, 'Năm ' + n, dat(thangKy(n, 1, 12, 'năm ' + n)), 1); });
+  C.nut(w, 'Tháng ' + m + '/' + y, dat(thangKy(y, m, m)), 1); if (m > 1) C.nut(w, 'Tháng ' + (m - 1) + '/' + y, dat(thangKy(y, m - 1, m - 1)), 1);
+  var o = C.hang(), a = document.createElement('input'), b = document.createElement('input'); o.classList.add('bc-o'); [[a, 'Từ ngày', F.tu], [b, 'Đến ngày', F.den]].forEach(function (x) { var l = document.createElement('label'); l.textContent = x[1]; x[0].type = 'date'; x[0].value = new Date((x[2] - 25569) * 864e5).toISOString().slice(0, 10); l.appendChild(x[0]); o.appendChild(l); });
+  C.nut(o, 'Lấy khoảng ngày này', function () { if (!a.value || !b.value) return; var t = Date.parse(a.value) / 864e5 + 25569, d = Date.parse(b.value) / 864e5 + 25569; if (t > d) { var z = t; t = d; d = z; } dat({ tu: t, den: d, ten: vn(t) + ' - ' + vn(d) })(); }); C.cuon();
+}
+// Kỳ trong câu gõ: "tháng 11", "tháng 1 đến tháng 10/2025", "quý 3", "năm 2025", "từ 1/7 đến 3/8"
+function kyTrong(cau) {
+  var c = bo(cau), y = +(c.match(/\b(20\d\d)\b/) || [])[1] || new Date((F.den - 25569) * 864e5).getUTCFullYear(), m, re = /\b(\d{1,2})[/.\-](\d{1,2})(?:[/.\-](20\d\d))?\b/g, n = [];
+  while ((m = re.exec(c.replace(/thang \d{1,2}[/.\-]\d{1,2}(?!\d)/g, '')))) if (+m[2] <= 12 && +m[1] <= 31) n.push(m);
+  if (n.length > 1) { var y2 = +n[1][3] || y, a = soN(+n[0][3] || y2, +n[0][2], +n[0][1]), b = soN(y2, +n[1][2], +n[1][1]); if (a <= b) return { tu: a, den: b, ten: vn(a) + ' - ' + vn(b) }; }
+  if ((m = c.match(/\b(?:thang|t) ?(\d{1,2})(?:[/.\-](?:20\d\d))? ?(?:den|toi|-|–) ?(?:het )?(?:thang|t)? ?(\d{1,2})\b/)) && +m[1] >= 1 && +m[1] <= +m[2] && +m[2] <= 12) return thangKy(y, +m[1], +m[2]);
+  if ((m = c.match(/\b(?:thang ?|t)(\d{1,2})\b/)) && +m[1] >= 1 && +m[1] <= 12) return thangKy(y, +m[1], +m[1]);
+  if ((m = c.match(/\bquy ?([1-4])\b/))) return thangKy(y, m[1] * 3 - 2, m[1] * 3, 'quý ' + m[1] + '/' + y);
+  if (/\bnam (20\d\d)\b/.test(c)) return thangKy(y, 1, 12, 'năm ' + y);
+  return null;
+}
+// Câu gõ có chữ "báo cáo": làm luôn dạng được nhắc tới. Trả true là bé đã nhận câu này.
+function hoi(cau) {
+  var c = bo(cau); if (khach() || !F || !C || !/\bbao cao\b|\bxuat (file )?(ex|excel)\b/.test(c)) return false;
+  var k = kyTrong(cau); if (k) KY = k; else if (/\b(ca file|tat ca|toan bo)\b/.test(c)) KY = null;
+  var tb = c.match(/\b(?:tb|thong bao) ?(\d{1,3})\b/), ct = /\b(ctbh|ctkm|chuong trinh|khuyen mai)\b/.test(c) || tb;
+  if (DM && DM.coGia && (tb ? !DM.tb || DM.tb.indexOf('TB' + tb[1]) === 0 : /thong bao/.test(c))) lam({ kieu: 'khach', theoTB: 1 });
+  else if (ct) { var x = F.ct.filter(function (t) { return tb ? t.khoa.indexOf('tb' + tb[1]) === 0 : c.indexOf(t.khoa) >= 0; })[0]; if (x) lam({ kieu: 'ct', ct: x.khoa, dungDM: hopDM(x.khoa) }); else if (F.ct.length) chonCT(); else { C.tin('Trong file không có cột ghi chú nào nhắc tới chương trình bán hàng nên mình chưa lọc được.'); C.cuon(); } }
+  else if (/ban chay|ma gach|xep hang|\btop\b/.test(c)) lam({ kieu: 'banchay' });
+  else if (/khach|dai ly|ma hang/.test(c)) lam({ kieu: 'khach' });
+  else if (/doanh so|doanh thu|nganh|khu vuc|\bkv\b/.test(c)) lam({ kieu: 'doanhso' });
+  else { C.tin('Bạn chọn dạng báo cáo nha.'); nutBaoCao(); }
+  return true;
+}
+function chonNV() {
+  C.tin('Bạn chọn nhân viên cần loại khỏi báo cáo doanh số. Máy này nhớ lựa chọn cho lần sau.');
+  var w = C.hang(), da = boNV(), ds = []; w.classList.add('bc-o', 'bc-nv');
+  F.nv.forEach(function (x) { var l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.checked = da.indexOf(x[0]) >= 0; l.appendChild(i); l.appendChild(document.createTextNode(x[0] + ' (' + tienGon(x[1]) + ')')); w.appendChild(l); ds.push([i, x[0]]); });
+  C.nut(w, 'Lưu', function () { nho('pg_bc_bo', ds.filter(function (x) { return x[0].checked; }).map(function (x) { return x[1]; })); w.remove(); var b = boNV(); C.viet(b.length ? 'Đã loại trừ: ' + b.join(', ') : 'Không loại trừ ai'); nutBaoCao(); }); C.cuon();
+}
+
+/* ---------- lập báo cáo, giao file ---------- */
+function lam(y) {
+  if (dang) return; dang = true;
+  var p = C.viet('Đang làm báo cáo…'), t = window.CAU_HINH && CAU_HINH.thue; C.cuon();
+  if (KY) { y.tu = KY.tu; y.den = KY.den; } if (y.kieu === 'doanhso') y.boNV = boNV(); y.tenDT = F.cot.dt; if (t) y.thue = { tu: Date.parse(t.tu) / 864e5 + 25569, cu: t.cu, moi: t.moi };
+  goi('lap', { y: y }).then(function (k) {
+    dang = false; p.remove(); C.tin(k.lech ? 'Báo cáo xong nhưng tổng còn lệch, bạn kiểm tra lại trước khi dùng nha.' : 'Mình làm xong báo cáo rồi, số đã khớp với file.');
+    C.viet(k.tua + '\n\n' + (k.lech ? 'Lệch với file: ' + so(k.lech) + ' đ\n' : '') + k.chu.map(function (x) { return '• ' + x.replace(/: 1\. /, ':\n   1. ').replace(/; (\d\. )/g, '\n   $1'); }).join('\n') + (k.kyGon ? '\n\nFile có nhiều năm nên báo cáo lấy kỳ mới nhất (' + k.kyGon + '). Bấm "Chọn kỳ báo cáo" nếu cần kỳ khác.' : ''));
+    giao(k, y); C.cuon();
+  }, hong(p));
+}
+function giao(k, y) {
+  var w = C.hang(), f = new File([k.b], k.tep, { type: k.b.type }), chiaSe = C.laDT() && navigator.canShare && navigator.canShare({ files: [f] });
+  if (chiaSe) C.nut(w, 'Gửi Excel qua Zalo', function () { navigator.share({ files: [f] }).catch(function (e) { if (!e || e.name !== 'AbortError') C.taiTep(k.b, k.tep); }); });
+  C.nut(w, 'Tải file Excel', function () { C.taiTep(k.b, k.tep); C.viet('Đã tải ' + k.tep + ' về máy.'); C.cuon(); });
+  if (y.kieu === 'banchay' && !y.moiCo) C.nut(w, 'Mã bán chạy, đủ mọi cỡ', function () { lam({ kieu: 'banchay', moiCo: 1 }); }, 1);
+  C.nut(w, 'Làm báo cáo khác', nutBaoCao, 1);
+}
+window.BaoCao = { nhan: nhan, hoi: hoi };
+})();
