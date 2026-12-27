@@ -66,9 +66,11 @@ function mauRon(g) { return 'rgb(' + (g.rgb || [200, 200, 200]).map(function (v)
 // chi(i, j): chỉ vẽ những viên này, kèm ron quanh viên (gạch đậm nằm trên cùng lưới với gạch nhạt)
 // THAT: lát cho 360° nhà mẫu m01–m15: ron xi măng 4 mm sẫm hơn viên, mỗi viên lệch sáng nhẹ như lô gạch thật, mép viên vát bắt sáng
 var THAT = false, RON = 0; // RON: ron của ảnh nâng từ ảnh gốc (canh.cong): bề rộng mm, màu sẫm hơn viên để thấy rõ từng viên
+// tỉ lệ thật của khung vẽ, đúng cả khi khung đã xoay (hoa văn sân xoay 90°)
+function tiLe(c) { var t = c.getTransform && c.getTransform(); return t ? Math.hypot(t.a, t.b) : 1; }
 function lat(c, g, anh, x0, y0, x1, y1, ngang, ron, lech, chi) {
   var a = Math.max(g.rong, g.dai), b = Math.min(g.rong, g.dai), w = ngang ? a : b, h = ngang ? b : a;
-  ron = RON || (ron == null ? 2 : ron); if (THAT) ron = Math.min(Math.max(3, 1.3 / (c.getTransform ? c.getTransform().a : 1)), Math.min(a, b) / 40);
+  ron = RON || (ron == null ? 2 : ron); if (THAT) ron = Math.min(Math.max(3, 1.3 / tiLe(c)), Math.min(a, b) / 40);
   c.fillStyle = RON ? 'rgb(' + (g.rgb || [200, 200, 200]).map(function (v) { return Math.round(v * 0.5); }).join(',') + ')' : THAT ? 'rgb(' + (g.rgb || [200, 200, 200]).map(function (v) { return Math.round(v * 0.62 + 12); }).join(',') + ')' : mauRon(g); if (!chi) c.fillRect(x0, y0, x1 - x0, y1 - y0);
   if (!anh.length && !chi) return;
   var i0 = Math.floor(y0 / h) - 1, i1 = Math.ceil(y1 / h) + 1;
@@ -216,6 +218,7 @@ function phuMat(x, m, chon, anhVung, k, u0, v0, u1, v1) {
 function kemMat(canh, kieu, chon, loai, P) {
   var m = matSan(canh), k = m ? kieuMat(m, kieu) : 'goc', nen = !m ? [] : [m.vung, hai(k) ? 'dam' : k === 'goc' ? m.caro : null].concat(k === 'goc' ? (m.phu || []).map(function (p) { return p.vung; }) : []);
   var ds = loai === 'nen' ? nen : (P.mat || []).concat(P.dai || []).map(function (r) { return r[0]; });
+  if (loai === 'nen') ds = ds.concat((P.khung || []).map(function (o) { return o[0]; }));
   return ds.filter(function (v, i) { return v && chon[v] && ds.indexOf(v) === i; });
 }
 
@@ -224,11 +227,27 @@ function kemMat(canh, kieu, chon, loai, P) {
 // P.dai = [[vùng, y0, y1]]: dải ngang trên tường mặt tiền (m). P.mat = [[vùng, trục, k, a0, a1, b0, b1]]: mặt phụ thẳng trục
 // (trục 0: x = k, a theo z, b theo y; 1: y = k, a theo x, b theo z; 2: z = k, a theo x, b theo y).
 // loai 'nen': tấm R.x × R.z; 'tuong': tấm dài × R.y, trên xuống; 'phu': các mặt phụ ghép một tấm, kèm toạ độ từng mặt.
+// P.khung = [[vùng, x0, x1, z0, z1, bề rộng viền]] (mét trong cảnh 360°, z nhỏ là phía nhà): khung viền lồng nhau trên nền sân như ảnh phối; bề rộng 0 là lát kín cả ô.
+// Mỗi cạnh khung là một hàng gạch riêng bắt đầu từ mép ngoài, bốn góc cắt chéo như thợ lát thật
+function veKhung(c, x, ds, chon, anh, s) {
+  ds.forEach(function (o) {
+    var g = chon[o[0]]; if (!g) return; var x0 = o[1] * 1000, x1 = o[2] * 1000, z0 = o[3] * 1000, z1 = o[4] * 1000, d = o[5] * 1000, W = x1 - x0, H = z1 - z0, ron = 'rgb(' + (g.rgb || [200, 200, 200]).map(function (v) { return Math.round(v * 0.5); }).join(',') + ')';
+    // [gốc x, gốc z, góc xoay, dài, sâu, cắt chéo hai đầu]
+    (d ? [[x0, z0, 0, W], [x1, z0, 1, H], [x1, z1, 2, W], [x0, z1, 3, H]] : [[x0, z0, 0, W]]).forEach(function (q) {
+      var L = q[3], sau = d || H, hv = Math.min(g.rong, g.dai), dv = Math.max(g.rong, g.dai), hang = sau / hv, le = Math.abs(hang - Math.round(hang)) < 0.12 && hang > 0.8 ? sau / Math.round(hang) / hv : 1;
+      x.save(); x.setTransform(s, 0, 0, s, 0, 0); x.translate(q[0], q[1]); x.rotate(q[2] * Math.PI / 2); x.beginPath(); x.moveTo(0, 0); x.lineTo(L, 0); x.lineTo(L - d, sau); x.lineTo(d, sau); if (!d) { x.lineTo(0, sau); } x.closePath(); x.clip();
+      // chia viên cân hai đầu: giữa cạnh khung là giữa viên hoặc giữa ron
+      x.translate(((L / dv) % 2 < 1 ? L / 2 : L / 2 - dv / 2) % dv, 0); RON = Math.max(4, 1.3 / s); lat(x, Object.assign({}, g, { rong: g.rong > g.dai ? dv : hv * le, dai: g.rong > g.dai ? hv * le : dv }), anh[o[0]], -dv * 2, 0, L + dv, sau, true, 2, 0); RON = 0;
+      x.restore();
+    });
+    x.save(); x.setTransform(s, 0, 0, s, 0, 0); x.lineWidth = Math.max(5, 1.4 / s); x.lineJoin = 'miter'; x.strokeStyle = ron; x.strokeRect(x0, z0, W, H); if (d) { x.strokeRect(x0 + d, z0 + d, W - 2 * d, H - 2 * d); x.beginPath(); [[x0, z0, 1, 1], [x1, z0, -1, 1], [x1, z1, -1, -1], [x0, z1, 1, -1]].forEach(function (k) { x.moveTo(k[0], k[1]); x.lineTo(k[0] + k[2] * d, k[1] + k[3] * d); }); x.stroke(); } x.restore();
+  });
+}
 function ve360(canh, chon, kieu, P, loai, s) {
   // P.kho (tường, bậc), P.khoN (nền sân): máy ảnh của cảnh thật ra thấp hay cao hơn mức đang tính bao nhiêu lần (đo theo cánh cửa 2,35 m), để viên gạch đúng cỡ thật so với cửa, bậc, chậu
   var kv = P.kho ? (loai === 'nen' ? (P.khoN || P.kho) / (P.sanK || 1) : P.kho * (P.gk || 1)) : 1; if (kv !== 1) { var c0 = chon; chon = {}; Object.keys(c0).forEach(function (v) { if (c0[v]) chon[v] = Object.assign({}, c0[v], { rong: c0[v].rong * kv, dai: c0[v].dai * kv, tyLe360: kv }); }); }
   chuan(canh); var m = matSan(canh), k = m ? kieuMat(m, kieu) : 'goc', ten = function (v) { return chon[v] ? v : chon.tuong ? 'tuong' : Object.keys(chon)[0]; };
-  var can = loai === 'nen' ? [m.vung, hai(k) ? 'dam' : k === 'goc' ? m.caro : null].concat(k === 'goc' ? (m.phu || []).map(function (p) { return p.vung; }) : [])
+  var can = loai === 'nen' ? [m.vung, hai(k) ? 'dam' : k === 'goc' ? m.caro : null].concat(k === 'goc' ? (m.phu || []).map(function (p) { return p.vung; }) : []).concat((P.khung || []).map(function (o) { return o[0]; }))
     : loai === 'tuong' ? [ten('tuong')].concat((P.dai || []).map(function (d) { return d[0]; })) : (P.mat || []).map(function (r) { return ten(r[0]); });
   can = can.filter(function (v, i) { return v && chon[v] && can.indexOf(v) === i; });
   var mn = loai === 'phu' ? s * 1.8 : s; return Promise.all(can.map(function (v) { return taiGach(chon[v], s > 0.24 ? Math.max(0.5, mn) * kv : 0); })).then(function (a) {
@@ -241,7 +260,8 @@ function ve360(canh, chon, kieu, P, loai, s) {
       var W = R[0] * 1000, H = R[2] * 1000, X0 = P.san[0] * 1000, Z0 = P.san[1] * 1000;
       c.width = Math.round(W * s); c.height = Math.round(H * s); x = c.getContext('2d'); x.scale(s, s); x.translate(X0, Z0);
       var kk = P.sanK || 1;
-      if (P.san[2] === 1) { x.scale(kk, kk); phuMat(x, m, chon, anh, k, -X0 / kk, -Z0 / kk, (W - X0) / kk, (H - Z0) / kk); } else { x.scale(kk, -kk); phuMat(x, m, chon, anh, k, -X0 / kk, (Z0 - H) / kk, (W - X0) / kk, Z0 / kk); } return c;
+      if (P.san[2] === 1) { x.scale(kk, kk); phuMat(x, m, chon, anh, k, -X0 / kk, -Z0 / kk, (W - X0) / kk, (H - Z0) / kk); } else { x.scale(kk, -kk); phuMat(x, m, chon, anh, k, -X0 / kk, (Z0 - H) / kk, (W - X0) / kk, Z0 / kk); }
+      if (P.khung) veKhung(c, x, P.khung, chon, anh, s); return c;
     }
     if (loai === 'tuong') {
       var Wt = Math.max(R[0], R[2]) * 1000, Ht = R[1] * 1000, vt = ten('tuong'), mt = canh.mat.find(function (q) { return q.vung === vt; }) || {};
