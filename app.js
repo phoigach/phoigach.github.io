@@ -5,6 +5,7 @@ function beThay(el) { var r = el.getBoundingClientRect(), t = document.elementsF
 // Bé bot chỉ mục mới: bé ngồi trên góc phải nút, bong bóng lời bên dưới. Mỗi tài khoản thấy một lần cho mỗi khoá.
 // ids: id nút, hoặc danh sách id để thử lần lượt (nút nào đang hiện thì chỉ nút đó, ví dụ menu điện thoại).
 // Bấm vào bé, vào nút hoặc nút "Đã hiểu" là xong; tự ẩn sau 8 giây (lần sau mở app bé chỉ lại tới khi bấm).
+// Nút ở đầu trang: chỉ đặt vòng sáng quanh nút, khung nhắc (có bé bên trong) nằm trên hình phòng, không che menu, thanh chọn phòng.
 // Màn khác mở lên (Báo giá, Phiếu giao, 360°, bé trợ lý, hộp thoại) che nút đang chỉ thì bé ẩn ngay, không đè lên màn đó.
 function beChi(ids, khoa, loi, lau) {
   var el = [].concat(ids).map($).find(function (e) { return e && (e.offsetParent || getComputedStyle(e).position === 'fixed') && e.getBoundingClientRect().width; });
@@ -16,14 +17,22 @@ function beChi(ids, khoa, loi, lau) {
     + '.be-chi p{position:absolute;margin:0;width:max-content;max-width:min(220px,70vw);padding:8px 12px;border-radius:14px;background:var(--vang,#D7B57B);color:#14161a;font:600 13.5px/1.4 inherit;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:auto}'
     + '.be-chi p:before{content:"";position:absolute;top:-6px;left:var(--mui,24px);width:12px;height:12px;background:inherit;transform:rotate(45deg)}.be-chi p.duoi:before{top:auto;bottom:-6px}'
     + '.be-chi p button{display:block;margin:8px 0 0 auto;padding:4px 12px;border:0;border-radius:999px;background:#14161a;color:#F0D9A4;font:600 12px/1.4 inherit;cursor:pointer}'
-    + '@keyframes be-chi-nhun{50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.be-chi img{animation:none}}';
+    + '.be-chi i{display:none;position:absolute;border-radius:12px;border:2px solid var(--vang,#D7B57B);box-shadow:0 0 0 4px rgba(215,181,123,.35);animation:be-chi-sang 1.6s ease-in-out infinite}.be-chi.tren-hinh i{display:block}.be-chi.tren-hinh p{padding-left:56px;min-height:36px}.be-chi.tren-hinh p:before{display:none}.be-chi.tren-hinh img{animation:none;z-index:1}@keyframes be-chi-sang{50%{box-shadow:0 0 0 8px rgba(215,181,123,.12)}}'
+    + '@keyframes be-chi-nhun{50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.be-chi img,.be-chi i{animation:none}}';
     document.head.appendChild(st); }
   var d = document.createElement('div'); d.className = 'be-chi'; d.setAttribute('role', 'status');
-  d.innerHTML = '<img src="tro-ly.webp" alt="" draggable="false"><p></p>';
+  d.innerHTML = '<img src="tro-ly.webp" alt="" draggable="false"><p></p><i></i>';
   var p = d.querySelector('p'); p.textContent = loi; var ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'Đã hiểu'; p.appendChild(ok);
   document.body.appendChild(d);
   var dat = function () {
     var r = el.getBoundingClientRect(), img = d.firstChild; if (!r.width) return xong();
+    var cv = $('cv'), h = cv && cv.offsetParent && cv.getBoundingClientRect(), tr = !!h && h.width > 200 && r.bottom <= h.top + 4 && h.top + p.offsetHeight + 24 < innerHeight; d.classList.toggle('tren-hinh', tr);
+    if (tr) {
+      var v = d.lastChild.style, px = Math.min(Math.max(h.left + 12, r.left + r.width / 2 - p.offsetWidth / 2), h.right - p.offsetWidth - 12), py = Math.max(h.top, 0) + 12, tc = $('che-do'), c = tc && tc.offsetParent && tc.getBoundingClientRect();
+      if (c && c.width && px + p.offsetWidth > c.left - 8 && px < c.right + 8 && py + p.offsetHeight > c.top - 8 && py < c.bottom) py = c.bottom + 10; // thanh công cụ nằm trên hình (máy tính)
+      v.left = r.left - 3 + 'px'; v.top = r.top - 3 + 'px'; v.width = r.width + 2 + 'px'; v.height = r.height + 2 + 'px';
+      p.style.left = px + 'px'; p.style.top = py + 'px'; img.style.left = px + 11 + 'px'; img.style.top = py + 10 + 'px'; return;
+    }
     img.style.left = Math.min(innerWidth - 40, r.right - 16) + 'px'; img.style.top = Math.max(0, r.top - 22) + 'px';
     var w = p.offsetWidth, x = Math.min(Math.max(8, r.left + r.width / 2 - 30), innerWidth - w - 8);
     var tren = r.bottom + 10 + p.offsetHeight > innerHeight - 8; // nút sát đáy (bé trợ lý): bong bóng lên trên, mũi chỉ xuống
@@ -666,12 +675,12 @@ var thuVien = 'khach';
 //   1. Khai mẫu: nhà vệ sinh ở WC_TV, phòng 360° dựng lại nội thất ở MOI_TV; mẫu trong MAU_DA (dự án) và CANH_MT (nhà mẫu) tự có thẻ. Mẫu mới ghi lên đầu.
 //   2. Để 2 ảnh 4:3 trong phong-cach-lon/: mau-<khoá>.webp (1600×1200) và mau-<khoá>-nho.webp (560×420), lát đúng gạch ghi trên thẻ.
 //   3. Ghi '<mục>/<khoá>' lên ĐẦU MOI_NHAT, bỏ bớt mẫu cũ ở cuối.
-var MOI_NHAT = ['moi/khach-indochine', 'moi/ngu-indochine', 'moi/bep-indochine', 'moi/tam-indochine', 'moi/khach-heritage', 'mt/m17', 'mt/m19', 'mt/m18', 'mt/m16', 'moi/khach-modern', 'moi/khach-luxury', 'wc/vs', 'moi/khach-marblekim', 'duan/canho', 'duan/nhago'];
+var MOI_NHAT = ['moi/khach-tancodien', 'moi/ngu-tancodien', 'moi/bep-tancodien', 'moi/tam-tancodien', 'moi/khach-scandinavian', 'moi/ngu-scandinavian', 'moi/bep-scandinavian', 'moi/tam-scandinavian', 'moi/khach-indochine', 'moi/khach-heritage', 'mt/m17', 'mt/m19', 'mt/m18', 'mt/m16', 'wc/vs', 'duan/canho', 'duan/nhago'];
 // ngan: tên trên thẻ Phong cách của phòng tắm; thanh: tên nút riêng trên thanh chọn phòng, đứng ngay trước Phòng tắm (Yến chọn)
 // gach: bộ gạch riêng của mẫu (không ghi thì dùng bộ phòng tắm Sang trọng ấm); vien + dai: gạch và kiểu dải viền
 var WC_TV = { vs: { ten: 'Nhà vệ sinh tủ gỗ', ngan: 'Nhà vệ sinh gỗ', thanh: 'Nhà vệ sinh', mo: 'Tủ gỗ sồi, gương lớn soi đúng mã gạch, tường ốp nửa dưới đậm', gach: { nen: '3060NOBLE005-H+', tuong: '3060NOBLE003-H+', vien: '3060NOBLE005-H+', dai: { kieu: 'nua', t: -4 } } },
   wc: { ten: 'WC nhỏ 1,4 × 2,2 m', ngan: 'Nhà vệ sinh nhỏ', mo: 'Phòng hẹp, thấy rõ gạch nền và gạch tường' } }; // khoá trùng PHONG_360 trong xem-360.js
-var MOI_TV = ['khach-indochine', 'ngu-indochine', 'bep-indochine', 'tam-indochine', 'khach-heritage', 'ngu-heritage', 'bep-heritage', 'tam-heritage', 'khach-modern', 'ngu-modern', 'bep-modern', 'tam-modern', 'khach-luxury', 'ngu-luxury', 'bep-luxury', 'tam-luxury', 'khach-marblekim', 'ngu-marblekim', 'bep-marblekim', 'tam-marblekim', 'tam-sangam', 'bep-sangam', 'ngu-sangam', 'khach-sangam']; // <phòng>-<phong cách> đã dựng lại nội thất 360°
+var MOI_TV = ['khach-tancodien', 'ngu-tancodien', 'bep-tancodien', 'tam-tancodien', 'khach-scandinavian', 'ngu-scandinavian', 'bep-scandinavian', 'tam-scandinavian', 'khach-indochine', 'ngu-indochine', 'bep-indochine', 'tam-indochine', 'khach-heritage', 'ngu-heritage', 'bep-heritage', 'tam-heritage', 'khach-modern', 'ngu-modern', 'bep-modern', 'tam-modern', 'khach-luxury', 'ngu-luxury', 'bep-luxury', 'tam-luxury', 'khach-marblekim', 'ngu-marblekim', 'bep-marblekim', 'tam-marblekim', 'tam-sangam', 'bep-sangam', 'ngu-sangam', 'khach-sangam']; // <phòng>-<phong cách> đã dựng lại nội thất 360°
 var NHOM_TV = { nhat: { ten: 'Mới nhất', hinh: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>' }, wc: { ten: 'Nhà vệ sinh nhỏ', icon: 'tam' }, duan: { ten: 'Dự án riêng', hinh: '<path d="M4 20V8l8-4 8 4v12zM9 20v-6h6v6M8 10h.01M16 10h.01M12 10h.01"/>' }, mt: { ten: 'Mặt tiền & sân vườn' }, moi: { ten: 'Phòng 360°', hinh: '<circle cx="12" cy="12" r="9"/><path d="M3 12c0 2 4 3.6 9 3.6s9-1.6 9-3.6M12 3c-2.4 2.4-3.6 5.4-3.6 9s1.2 6.6 3.6 9"/>' } };
 function tenTV(p) { return NHOM_TV[p] ? NHOM_TV[p].ten : tenPhong(p); }
 // Các mẫu của mục đang xem: ảnh nhỏ, ảnh lớn, gạch đang lát trong ảnh, việc làm khi bấm nút

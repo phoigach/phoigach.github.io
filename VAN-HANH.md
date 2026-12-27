@@ -14,6 +14,18 @@ Trang này để người khác (hoặc Yến sau này) giữ app chạy đượ
 | Bảng sale tháng mới | Sheet sale, dán đè trang đầu | Trang `Quyen`: ai xem giá C2, khách lẻ hay cả hai |
 | Tồn kho | File "Thông tin tồn kho" | Bé và màn Báo giá đọc lại sau tối đa 10 phút |
 
+## Báo cáo Excel từ file doanh thu
+
+Trong khung chat của bé bot, bấm kẹp giấy (máy tính thì kéo thả cũng được) rồi chọn file doanh thu **chi tiết từng hóa đơn** xuất từ SAP, đuôi `.xlsx`. Bé làm 4 dạng: doanh số theo tháng, ngành, KV con; mã gạch bán chạy; theo khách hàng và mã hàng; chương trình bán hàng. Gõ được luôn: "báo cáo mã bán chạy tháng 11", "báo cáo doanh số từ 1/7 đến 3/8".
+
+- Hỏi thẳng số trong file: "doanh thu tổng của kv27 là bao nhiêu", "khách nào mua nhiều nhất tháng 11", "doanh thu tháng 11 so với tháng 10", "cộng doanh thu tháng 1, 3 và 5". Bé cộng từ các dòng hóa đơn theo khu vực, nhân viên, khách, ngành, mã, cỡ, kênh, kỳ (`traLoi` trong `bao-cao-tinh.js`).
+- Theo thông báo giá: gửi thêm file có cột Mã hàng, Giá từ 1 thùng, Giá từ 200 thùng; tên file nên có số thông báo (ví dụ `TB17.2024.xlsx`). Chương trình bán hàng lọc theo cột ghi chú (Texts) của SAP; gửi thêm danh sách mã thì trang Theo SKU có cả mã chưa bán.
+- Loại trừ nhân viên khỏi báo cáo doanh số: nút "Loại trừ nhân viên", máy đó nhớ cho lần sau. Không ghi tên nhân viên, tên khách hay số liệu vào mã nguồn.
+- Bé nhớ file doanh thu và danh sách giá gửi gần nhất theo từng tài khoản, ngay trên máy đó (IndexedDB `pg_bao_cao`): lần sau hỏi khỏi tải lại, gửi file mới thì thay file cũ, bấm "Quên file này" thì xoá. Đổi máy khác phải gửi lại file.
+- File đọc ngay trên máy người dùng, không gửi lên mạng. Khách đại lý không thấy tính năng này.
+- Mã nguồn: `bao-cao.js` (phần chat), `bao-cao-tinh.js` (đọc file, tính, dựng Excel). SAP đổi tên cột thì thêm cách gọi mới vào bảng `COT` trong `bao-cao-tinh.js`; bé cũng tự hỏi người dùng chọn cột ngày và cột doanh thu khi không nhận ra.
+- Thử lại: `node kiem-tra/bao-cao.js` (dùng số liệu bịa).
+
 ## Tài khoản khách đại lý
 
 Tài khoản có tên đăng nhập bắt đầu bằng `daily` (không tính dấu và khoảng trắng) chỉ phối gạch: chọn gạch, xem 360°, Thư viện, dự án riêng, mặt tiền, lưu mẫu, gửi link, tính số viên và số thùng. App ẩn Báo giá, Phiếu giao, Thống kê, mọi chỗ ghi giá; bé bot không trả lời giá, sale, tồn kho, lịch nhập kho. Mỗi đại lý nên có một tài khoản riêng để khoá riêng được (ghi x ở cột Khoá).

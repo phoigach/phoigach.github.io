@@ -277,8 +277,8 @@ function ve360(canh, chon, kieu, P, loai, s) {
     var X = window.Xem360, gocT = X && X.gocKhoi && X.gocKhoi(P), matP = [];
     (P.mat || []).forEach(function (r) {
       var bk = r[1] === 5 ? r[5] : r[2]; if (r[1] !== 3 && r[1] !== 3.5 && r[1] !== 5 || !gocT || (P.mat.length > 26 && r[4] - r[3] < 0.5)) return matP.push(r);
-      var ds = [r[3], -gocT[0] * bk, gocT[1] * bk, r[4]], a = ds[0], cat = ds.slice(1).filter(function (v) { return v > r[3] + 0.02 && v < r[4] - 0.02; }).concat(r[4]);
-      cat.forEach(function (b) { var q = r.slice(), g = (a + b) / 2 / bk, A = gocT[g < 0 ? 0 : 1]; q[3] = a; q[4] = b; if (r[7] == null) q[7] = undefined; q[8] = Math.abs(g) > A && Math.abs(g) < Math.PI - A ? Math.PI / 4 / (Math.PI / 2 - A) : 1; matP.push(q); a = b; });
+      var kT = X.benKhoi(P, -1), kP = X.benKhoi(P, 1), ds = [r[3], -kT.B * bk, -kT.A * bk, kP.A * bk, kP.B * bk, r[4]], a = ds[0], cat = ds.slice(1).filter(function (v) { return v > r[3] + 0.02 && v < r[4] - 0.02; }).concat(r[4]);
+      cat.forEach(function (b) { var q = r.slice(), g = (a + b) / 2 / bk; q[3] = a; q[4] = b; if (r[7] == null) q[7] = undefined; q[8] = X.keoKhoi(P, g); matP.push(q); a = b; });
     });
     // tường và bậc cũng phải nét như nền: thử cỡ lớn trước, tấm vượt quá sức máy thì nhỏ dần
     // Điện thoại nhiều máy chỉ nhận ảnh tới 4096 điểm: quá cỡ là cả tam cấp, tường, trụ mất gạch, hiện màu xanh vàng (Yến báo 27/12/2026), nên tấm luôn phải lọt caoMax
@@ -293,9 +293,10 @@ function ve360(canh, chon, kieu, P, loai, s) {
     s = s1; c.width = rong; c.height = Math.max(1, cy + hh); x = c.getContext('2d');
     o.forEach(function (q) {
       var g = chon[q.v], md = canh.mat.find(function (z) { return z.vung === q.r[0]; }) || {}, gk = q.r[7] || P.gk || 1, keo = q.r[8] || 1, a0 = q.r[1] === 3 || q.r[1] === 3.5 || q.r[1] === 5 ? q.r[3] * 1000 * gk * keo : 0, wm = (q.r[4] - q.r[3]) * 1000 * gk * keo, hm = (q.r[6] - q.r[5]) * 1000 * gk; if (!g) return;
-      x.save(); x.translate(q.x, q.y); x.beginPath(); x.rect(0, 0, q.w, q.h); x.clip(); x.scale(q.w / wm, q.h / hm);
+      var vien = q.r[9] ? 1 : 0; x.save(); x.translate(q.x, q.y); x.beginPath(); x.rect(-vien, -vien, q.w + 2 * vien, q.h + 2 * vien); x.clip(); x.scale(q.w / wm, q.h / hm);
       var ng = md.ngang !== false, h = ng ? Math.min(g.rong, g.dai) : Math.max(g.rong, g.dai);
       if (P.muot && q.r[0] === 'bac') { var ct = choCat(q.i + 1, hm, g, ng); HAT = (q.i + 1) * 31; x.translate(0, -ct); lat(x, g, anh[q.v], 0, ct, wm, ct + hm, ng, 2, 0); HAT = 0; } // mỗi bậc một viên, một dải cắt riêng
+      else if (q.r[9]) { var Lx = (q.r[3] - q.r[9][0]) * 1000, Ly = (q.r[9][2] - q.r[6]) * 1000 - (q.r[9][2] - q.r[9][1]) * 1000 % h; x.translate(-Lx, -Ly); lat(x, g, anh[q.v], Lx - 20, Ly - 20, Lx + wm + 20, Ly + hm + 20, ng, 2, 0); } // tường khoét cửa: các mảng quanh cửa chung một lưới ron
       else if (q.r[1] === 1) lat(x, g, anh[q.v], 0, 0, wm, hm, ng, 2, 0); else { x.translate(-a0, hm % h); lat(x, g, anh[q.v], a0, -h, a0 + wm, hm, ng, 2, 0); } // các mảng cùng tường nối đúng một lưới ron
       x.restore(); if (ho > 2) { x.drawImage(c, q.x, q.y, 1, q.h, q.x - 4, q.y, 4, q.h); x.drawImage(c, q.x + q.w - 1, q.y, 1, q.h, q.x + q.w, q.y, 4, q.h); x.drawImage(c, q.x, q.y, q.w, 1, q.x, q.y - 4, q.w, 4); x.drawImage(c, q.x, q.y + q.h - 1, q.w, 1, q.x, q.y + q.h, q.w, 4); }
       q.t = [q.x / rong, q.y / c.height, q.w / rong, q.h / c.height]; q.g = g;
@@ -587,6 +588,7 @@ function dienTichVung(canh, kieu) {
     if (vd) { var t = tyLeDam(m, k); r[vd] = (r[vd] || 0) + con * t; con *= 1 - t; }
     r[m.vung] = (r[m.vung] || 0) + con;
   });
+  Object.keys(canh.dt360 || {}).forEach(function (k) { r[k] = (r[k] || 0) + canh.dt360[k]; }); // vùng chỉ thấy trong 360°: diện tích đo sẵn (m²)
   Object.keys(r).forEach(function (k) { r[k] = Math.max(0, Math.round(r[k] * 10) / 10); });
   return r;
 }

@@ -62,6 +62,9 @@ function bangMat(n) {
 }
 function matThu(i, j, n) { if (n < 2) return 0; if (n === 2) return (i + j) & 1; var C = CO_MAT; return bangMat(n)[((i + 32) % C + C) % C * C + ((j + 32) % C + C) % C]; }
 
+// Xoay được: vân đá, xi măng, gỗ tự nhiên. Không xoay gạch hoa văn, gạch điểm (tên D3060…, D4080…), gạch giả đá nổi, giả cỏ vì có chiều hoặc có bóng in sẵn
+function xoayDuoc(g) { return /^(VÂN_(ĐÁ|CÁT|MÂY|GỖ)|XI_MĂNG)/.test(g.van || '') && !/^(D\d|4040LYSON0(0[7-9]|1[01]))|ROCK|DIAMOND|PONGOUR|GREENERY|MARINA|URBAN/.test(g.ma || ''); }
+
 // buoc: viên nằm thẳng theo mặt lát thì mép viên rơi đúng bội số của bước này, đường ron nào cũng rộng và đậm như nhau, thu nhỏ vẫn đều
 function veVien(c, anh, g, x, y, w, h, i, j, r, buoc) {
   if (buoc) { var x1 = Math.round((x + w) / buoc) * buoc, y1 = Math.round((y + h) / buoc) * buoc; x = Math.round(x / buoc) * buoc; y = Math.round(y / buoc) * buoc; w = x1 - x - r; h = y1 - y - r; }
@@ -74,7 +77,9 @@ function veVien(c, anh, g, x, y, w, h, i, j, r, buoc) {
   if (!im) { c.fillStyle = 'rgb(' + g.rgb.join(',') + ')'; c.fillRect(x, y, w, h); return; }
   var anhDung = im.naturalHeight > im.naturalWidth * 1.1, vienNgang = w > h * 1.1;
   var lech = g.rong !== g.dai && anhDung === vienNgang;
-  if (lech) { c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(Math.PI / 2); c.drawImage(im, -h / 2, -w / 2, h, w); c.restore(); }
+  // Mã chỉ có 1 face: xoay 180 độ xen kẽ như thợ lát, vân đỡ lặp y hệt nhau
+  var nguoc = anh.length === 1 && (Math.imul((i + 97) * 73856093 ^ (j + 131) * 19349663, 1664525) >>> 12 & 1) && xoayDuoc(g);
+  if (lech || nguoc) { c.save(); c.translate(x + w / 2, y + h / 2); c.rotate((lech ? Math.PI / 2 : 0) + (nguoc ? Math.PI : 0)); if (lech) c.drawImage(im, -h / 2, -w / 2, h, w); else c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); }
   else c.drawImage(im, x, y, w, h);
 }
 
@@ -284,15 +289,25 @@ BoVe.prototype.dangVe = function () { return !!this.dan; };
 BoVe.prototype.thoi = function () { if (this.dan) { clearTimeout(this.dan.hen); this.dan = null; } };
 BoVe.prototype.ve = function (W, H, dan) {
   if (MAT.some(function (m) { return !this.mat[m]; }, this)) return false; // phòng đầu tiên chưa tải xong mà màn hình đã đổi cỡ: chưa có gì để vẽ, tải xong app tự vẽ
-  this.thoi(); W = Math.round(W); H = Math.round(H); var cv = this.cv, x = cv.getContext('2d'), doiCo = function () { if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } }; if (!dan) doiCo();
+  this.thoi(); W = Math.round(W); H = Math.round(H); var goi = this, cv = this.cv, x = cv.getContext('2d'), doiCo = function () { if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } }; if (!dan) doiCo();
   var kHinh = [this.phong, this.goc, W, H, this.kMat, this.lop && this.lop.map(function (i) { return i ? i.src : ''; })].join('~'), cu = KHO_HINH.lay(kHinh);
   if (cu) { doiCo(); x.putImageData(cu, 0, 0); if (dan) dan(); return true; }
   var L = this.lop, du = L && L[0] && L[1] && L[2], kh = this.phong + this.goc + W + 'x' + H + !!du;
-  if (this.kh !== kh || this.khoLop !== L) { this.kh = kh; if (!this.kho || this.khoLop !== L) { this.kho = {}; this.khoLop = L; } this.px = this.kho[kh] || (this.kho[kh] = du ? L.map(function (i) { return diemAnh(i, W, H); }) : null); } // chưa có ảnh dựng sẵn thì vẽ phòng trống
-  if (this.px && !this.px.can) this.px.can = canMau(this.px[0], this.px[1], this.px[2], W, H, mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), this.phong === 'khach' && this.cach === 'sangam' ? [1.6, 4] : null);
-  var px = this.px, CAN = px && px.can, S = px && px[0], Ph = px && px[1], D = px && px[2], im = x.createImageData(W, H), out = im.data;
+  if (this.kh !== kh || this.khoLop !== L) { this.kh = kh; if (!this.kho || this.khoLop !== L) { this.kho = {}; this.khoLop = L; } this.px = this.kho[kh] || (this.kho[kh] = du ? [] : null); } // chưa có ảnh dựng sẵn thì vẽ phòng trống
+  // Đọc ảnh phòng, cân màu, tính hình soi: mỗi việc một lượt. Vẽ dần thì nhường màn hình sau từng việc, vẽ ngay thì làm hết một lần
+  var px = this.px, b0 = doMen((this.B || {}).nen), b1 = doMen(TUONG_DUOI[this.phong] ? (this.B || {}).tren || (this.B || {}).duoi : (this.B || {}).nhan), can = [];
+  if (px) {
+    [0, 1, 2].forEach(function (i) { if (!px[i]) can.push(function () { px[i] = diemAnh(L[i], W, H); }); });
+    var may = mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), giua = this.phong === 'khach' && this.cach === 'sangam' ? [1.6, 4] : null, goc0 = this.goc; if (!px.can) can.push(function () { px.can = canMau(px[0], px[1], px[2], W, H, may, giua); });
+    [b0, b1].forEach(function (b, i) { if (b && !px['s' + b] && !(i && b === b0)) can.push(function () { px['s' + b] = hinhSoi(L[1], W, H, b); }); });
+    if (can.length && dan) {
+      var cho = this.dan = {}; cho.hen = setTimeout(function lam() { if (goi.goc !== goc0 || goi.lop !== L) { goi.dan = null; return; } /* vừa đổi góc, đổi phòng: lượt sau tự vẽ */ can.shift()(); if (can.length) cho.hen = setTimeout(lam, 0); else goi.ve(W, H, dan); }, 0); return true;
+    }
+    can.forEach(function (f) { f(); });
+  }
+  var CAN = px && px.can, S = px && px[0], Ph = px && px[1], D = px && px[2], im = x.createImageData(W, H), out = im.data;
   var q = mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), r = q.r, u = q.u, f = q.f, F = q.F, c = q.c, R = q.R, M = MAT.map(function (m) { return this.mat[m]; }, this);
-  var B = this.B || {}, b0 = doMen(B.nen), b1 = doMen(TUONG_DUOI[this.phong] ? B.tren || B.duoi : B.nhan), laySoi = function (b) { if (!px || !b) return null; var k = 's' + b; return px[k] || (px[k] = hinhSoi(L[1], W, H, b)); }, So0 = laySoi(b0), So1 = laySoi(b1);
+  var So0 = px && b0 ? px['s' + b0] : null, So1 = px && b1 ? px['s' + b1] : null;
   var GU = PHONG[this.phong].guong, VA = PHONG[this.phong].vach, c0 = c, cG = GU && [2 * GU[0] - c[0], c[1], c[2]];
   var st = 2 / W, ax = [r[0] * st, r[1] * st, r[2] * st], ay = [-u[0] * st, -u[1] * st, -u[2] * st], ax0 = ax[0], ay0 = ay[0];
   // trục ngang, trục dọc của từng mặt lát: [chiều u, chiều v, trục vuông góc]
