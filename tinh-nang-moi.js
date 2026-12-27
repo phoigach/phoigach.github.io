@@ -13,7 +13,7 @@
 (function () {
 'use strict';
 var DS = [
-  { ban: 239, nv: 1, ten: 'Bé bot làm báo cáo Excel từ file doanh thu', chu: 'Gửi file SAP cho bé, chọn dạng báo cáo là có ngay tóm tắt và file Excel đúng mẫu: doanh số, mã bán chạy, theo khách hàng, chương trình bán hàng',
+  { ban: 242, nv: 1, ten: 'Bé bot làm báo cáo Excel từ file doanh thu', chu: 'Gửi file SAP cho bé, chọn dạng báo cáo là có ngay tóm tắt và file Excel đúng mẫu: doanh số, mã bán chạy, theo khách hàng, chương trình bán hàng',
     hinh: ['gioi-thieu/bao-cao.webp'], nut: 'Mở bé bot', thu: [{ bam: '#tl-nut', loi: 'Bấm vào bé nè' }, { bam: '#tl-tep', loi: 'Bấm kẹp giấy rồi chọn file doanh thu nha', chi: 1 }] },
   { ban: 236, ten: 'Tân cổ điển, Scandinavian nội thất mới', chu: 'Tám phòng dựng lại: sofa, nệm, khăn rõ sợi vải, mặt gỗ, mặt đá rõ vân. Vậy là đủ 8 phong cách có nội thất mới.',
     hinh: ['phong-cach-lon/mau-khach-tancodien.webp', 'phong-cach-lon/mau-khach-scandinavian.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
