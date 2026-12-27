@@ -15,6 +15,8 @@
 var DS = [
   { ban: 238, nv: 1, ten: 'Bé bot làm báo cáo Excel từ file doanh thu', chu: 'Gửi file SAP cho bé, chọn dạng báo cáo là có ngay tóm tắt và file Excel đúng mẫu: doanh số, mã bán chạy, theo khách hàng, chương trình bán hàng',
     hinh: ['gioi-thieu/bao-cao.webp'], nut: 'Mở bé bot', thu: [{ bam: '#tl-nut', loi: 'Bấm vào bé nè' }, { bam: '#tl-tep', loi: 'Bấm kẹp giấy rồi chọn file doanh thu nha', chi: 1 }] },
+  { ban: 236, ten: 'Tân cổ điển, Scandinavian nội thất mới', chu: 'Tám phòng dựng lại: sofa, nệm, khăn rõ sợi vải, mặt gỗ, mặt đá rõ vân. Vậy là đủ 8 phong cách có nội thất mới.',
+    hinh: ['phong-cach-lon/mau-khach-tancodien.webp', 'phong-cach-lon/mau-khach-scandinavian.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 235, ten: '360° nhà mặt tiền thẳng và thật hơn, thêm tường nhà sân giàn gỗ', chu: 'Xoay hướng nào mặt đường, mái, tường cũng thẳng, lá cây rõ. Mảng tường nâu ở sân giàn gỗ giờ chọn được gạch Đồng Tâm',
     hinh: ['phong-cach-lon/mau-m18n.webp'], nut: 'Vào xem sân', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m18"]' }, { bam: '#mt-360', loi: 'Bấm 360° rồi chọn Tường nhà để đổi gạch nha', chi: 1 }] },
   { ban: 228, ten: '360° của 8 nhà thật hơn, chọn được thêm gạch', chu: 'Đứng giữa sân nhìn quanh: gạch phủ kín bậc thềm, tường rào ốp được gạch Đồng Tâm, cây lá rõ hơn',
@@ -37,8 +39,6 @@ var DS = [
     hinh: ['phong-cach-lon/mau-m17c.webp'], nut: 'Vào xem nhà', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m17"]' }, { bam: '#mt-360', loi: 'Bấm 360° để đứng giữa sân nha', chi: 1 }] },
   { ban: 203, ten: 'Bộ sưu tập của bạn', chu: 'Ưng bộ nào bấm Lưu bộ đó, ngay trên hình phối, trong màn 360° và ở Mặt tiền, sân vườn. Bấm Lưu, Tải ảnh hay Gửi link 360° đều cất vào Bộ sưu tập của bạn trên menu.',
     hinh: ['gioi-thieu/nut-luu.webp'], nut: 'Chỉ mình nút Lưu', thu: [{ bam: '#nut-luu-hinh', loi: 'Bấm trái tim này để lưu bộ đang xem', chi: 1 }, { bam: '#nut-360', loi: 'Trong 360° cũng có nút Lưu nha' }, { bam: '#x360 .x-luu', loi: 'Lưu đúng góc đang nhìn nè', chi: 1 }] },
-  { ban: 197, ten: 'Indochine, nội thất mới', chu: 'Bốn phòng nội thất Đông Dương dựng lại: nệm, gối rõ từng sợi vải, mặt gỗ rõ vân.',
-    hinh: ['phong-cach-lon/mau-khach-indochine.webp', 'phong-cach-lon/mau-khach-heritage.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 187, ten: 'Ba sân vườn 360° như thật', chu: 'Như đang đứng giữa sân: xoay một vòng, đổi gạch ngay trước mắt khách. Hai nhà mái ngói đổi được cả màu ngói.',
     hinh: ['phong-cach-lon/mau-m17c.webp', 'phong-cach-lon/mau-m19b.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Ba mẫu mới nằm đầu Thư viện' }, { bam: '#tv-ds [data-ap="mt/m17"]', loi: 'Bấm đây để đổi gạch sân này' }] },
   { ban: 186, ten: 'Mặt tiền, sân vườn thật hơn', chu: '15 mẫu nhà có nắng, bóng cây, đường ron và sắc độ từng viên như sân lát thật, cả hình thường lẫn 360°.',
