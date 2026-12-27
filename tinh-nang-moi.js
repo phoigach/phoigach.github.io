@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 244, nv: 1, ten: 'Bé bot đọc file doanh thu, trả lời và làm báo cáo', chu: 'Gửi file SAP một lần là bé nhớ. Hỏi "doanh thu kv27 tháng 11 là bao nhiêu" bé cộng ngay, cần file Excel thì bé xuất đúng mẫu',
+    hinh: ['gioi-thieu/bao-cao.webp'], nut: 'Mở bé bot', thu: [{ bam: '#tl-nut', loi: 'Bấm vào bé nè' }, { bam: '#tl-tep', loi: 'Bấm kẹp giấy rồi chọn file doanh thu nha', chi: 1 }] },
   { ban: 236, ten: 'Tân cổ điển, Scandinavian nội thất mới', chu: 'Tám phòng dựng lại: sofa, nệm, khăn rõ sợi vải, mặt gỗ, mặt đá rõ vân. Vậy là đủ 8 phong cách có nội thất mới.',
     hinh: ['phong-cach-lon/mau-khach-tancodien.webp', 'phong-cach-lon/mau-khach-scandinavian.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 235, ten: '360° nhà mặt tiền thẳng và thật hơn, thêm tường nhà sân giàn gỗ', chu: 'Xoay hướng nào mặt đường, mái, tường cũng thẳng, lá cây rõ. Mảng tường nâu ở sân giàn gỗ giờ chọn được gạch Đồng Tâm',
