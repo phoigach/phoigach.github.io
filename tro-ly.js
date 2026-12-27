@@ -1406,8 +1406,8 @@ function Giong(k, o, hoi) {
   function im() { if (tts) tts.cancel(); if (am) { am.dung = true; am.pause(); am = null; } }
   // Câu Yến thu sẵn (giong-yen/*.wav, Yến 27/12/2026). Tên có dấu + thì phát xong đọc tiếp chữ bằng giọng máy.
   // Không phát được (mất mạng, máy chặn) thì đọc chữ bằng giọng máy như cũ. Câu đến sau thì chờ phát xong mới đọc.
-  // Câu Yến thu đã duyệt (27/12/2026). Câu khác (nghe, xong, cam-on) còn tạp âm: đọc giọng máy, duyệt xong thì thêm tên vào đây.
-  var GIONG_YEN = { phong: 1, dep: 1, cho: 1, 'con-hang': 1 };
+  // Câu Yến thu đã duyệt (27/12/2026). Câu chưa có tên ở đây thì đọc giọng máy.
+  var GIONG_YEN = { phong: 1, dep: 1, cho: 1, 'con-hang': 1, nghe: 1, xong: 1, 'cam-on': 1 };
   function phat(ten, t) {
     if (!(bat || lanNay)) return;
     if (!GIONG_YEN[ten.replace(/\+$/, '')]) { if (t) doc(t); return; }
