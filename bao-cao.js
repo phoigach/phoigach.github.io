@@ -3,7 +3,7 @@
 // Tài khoản khách đại lý không có tính năng này. Tệp này chỉ tải khi người dùng gửi file đầu tiên.
 (function () {
 'use strict';
-var may = null, cho = {}, soLan = 0, C = null, F = null, DM = null, KY = null, tepCu = null, dang = false;
+var may = null, cho = {}, soLan = 0, C = null, F = null, DM = null, KY = null, tepCu = null, dang = false, CHU = '', LUC = 0;
 function bo(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9/.\-]+/g, ' ').trim(); }
 function nho(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; }
 function so(n) { return Math.round(n).toLocaleString('vi-VN'); }
@@ -16,15 +16,40 @@ function goi(lenh, y, bao) {
   }
   return new Promise(function (ok, loi) { var id = ++soLan, g = { id: id, lenh: lenh }; Object.keys(y).forEach(function (k) { g[k] = y[k]; }); cho[id] = { ok: ok, loi: loi, bao: bao }; may.postMessage(g); });
 }
+// Nhớ file đã gửi (Yến 27/12/2026): cất ngay trong máy (IndexedDB), riêng từng tài khoản, lần sau hỏi là bé đọc lại, khỏi tải file. Không gửi lên mạng.
+function taiKhoan() { var s = nho('pg_tk'); return s && s.u ? String(s.u).toLowerCase() : ''; }
+function kho(ghi, f) {
+  return new Promise(function (ok, loi) {
+    var m = indexedDB.open('pg_bao_cao', 1); m.onupgradeneeded = function () { m.result.createObjectStore('tep'); }; m.onerror = function () { loi(m.error); };
+    m.onsuccess = function () { var d = m.result, t = d.transaction('tep', ghi ? 'readwrite' : 'readonly'), y = f(t.objectStore('tep')); t.oncomplete = function () { d.close(); ok(y && y.result); }; t.onerror = t.onabort = function () { d.close(); loi(t.error); }; };
+  });
+}
+function cat(loai, tep) { var u = taiKhoan(); return u ? kho(true, function (s) { s.put({ tep: tep, ten: tep.name, luc: Date.now() }, u + '|' + loai); }).then(function () { return true; }, function () { return false; }) : Promise.resolve(false); }
+function daCat(loai) { var u = taiKhoan(); return u && window.indexedDB ? kho(false, function (s) { return s.get(u + '|' + loai); }).catch(function () { return null; }) : Promise.resolve(null); }
+function quen() { var u = taiKhoan(); F = DM = KY = null; if (may) { may.terminate(); may = null; } kho(true, function (s) { s.delete(u + '|so'); s.delete(u + '|gia'); }).then(function () { C.tin('Mình đã xoá file trên máy này rồi. Lần sau bạn gửi file mới nha.'); C.cuon(); }, function () { C.tin('Mình chưa xoá được, bạn thử lại nha.'); C.cuon(); }); }
+// Mở lại file lần trước của tài khoản này. Trả true khi đã có file sẵn sàng để làm báo cáo.
+function nhoLai(c) {
+  C = c; if (khach()) return Promise.resolve(false);
+  if (CHU !== taiKhoan()) { F = DM = KY = null; } if (F) return Promise.resolve(true); if (dang) return Promise.resolve(false);
+  return daCat('so').then(function (x) {
+    if (!x) return false; dang = true; var chu = taiKhoan(), p = C.viet('Đang mở lại file ' + x.ten + '…'), ep = nho('pg_bc_cot') || {}, tep = new File([x.tep], x.ten); C.cuon();
+    return goi('mo', { tep: tep, ep: ep }).then(function (k) {
+      if (k.loai !== 'doanhthu' || k.thieu.length) return false; F = k; CHU = chu; tepCu = tep; LUC = x.luc;
+      return daCat('gia').then(function (g) { return g ? goi('mo', { tep: new File([g.tep], g.ten), ep: ep }).then(function (d) { if (d.loai === 'danhsach') DM = d; }, function () {}) : 0; }).then(function () { return true; });
+    }).catch(function () { return false; }).then(function (co) { dang = false; p.remove(); if (co) C.viet('Dùng file đã nhớ: ' + F.ten + ' (gửi ngày ' + vn(Math.floor((LUC + 252e5) / 864e5) + 25569) + ', số liệu ' + F.ky + ')'); C.cuon(); return co; });
+  });
+}
 function khach() { return !!(window.DangNhap && DangNhap.khach()); }
 
 /* ---------- nhận file ---------- */
 function nhan(tep, c, ep) {
   C = c; if (khach() || !tep) return; if (dang) { C.tin('Mình đang làm dở một file, bạn đợi chút xíu nha.'); C.cuon(); return; }
-  dang = true; tepCu = tep; if (!ep) C.viet('📎 ' + tep.name, true); var p = C.viet('Đang đọc file, đợi chút nha…'); C.cuon();
+  var chu = taiKhoan(); dang = true; tepCu = tep; if (!ep) C.viet('📎 ' + tep.name, true); var p = C.viet('Đang đọc file, đợi chút nha…'); C.cuon();
   goi('mo', { tep: tep, ep: ep || nho('pg_bc_cot') || {} }, function (t) { p.textContent = t; }).then(function (k) {
     dang = false; p.remove();
-    if (k.loai === 'danhsach') { DM = k; nhanDS(k); } else if (k.thieu.length) hoiCot(k, ep || {}); else { F = k; KY = null; tomTat(); }
+    if (CHU !== chu) { F = DM = null; CHU = chu; }
+    if (k.loai === 'danhsach') { DM = k; cat('gia', tep); nhanDS(k); } else if (k.thieu.length) hoiCot(k, ep || {});
+    else { F = k; KY = null; LUC = Date.now(); tomTat(); cat('so', tep).then(function (ok) { if (ok) C.viet('Bé nhớ file này trên máy của tài khoản đang dùng, lần sau hỏi khỏi tải lại.'); C.cuon(); }); }
     C.cuon();
   }, hong(p));
 }
@@ -56,7 +81,7 @@ function nutBaoCao() {
   if (F.ct.length) C.nut(w, 'Chương trình bán hàng', chonCT);
   C.nut(w, KY ? 'Kỳ: ' + KY.ten : 'Chọn kỳ báo cáo', chonKy, 1);
   C.nut(w, b.length ? 'Đang loại trừ ' + b.length + ' nhân viên' : 'Loại trừ nhân viên', chonNV, 1);
-  C.nut(w, 'Gửi file khác', C.chon, 1); C.cuon();
+  C.nut(w, 'Gửi file khác', C.chon, 1); C.nut(w, 'Quên file này', quen, 1); C.cuon();
 }
 // Danh sách mã đã gửi có dùng được cho chương trình này không (danh sách của TB17 thì không ghép vào TB18)
 function hopDM(khoa) { return DM && (!DM.tb || khoa.indexOf(DM.tb.toLowerCase().split('/')[0]) === 0) ? 1 : 0; }
@@ -79,27 +104,43 @@ function chonKy() {
 }
 // Kỳ trong câu gõ: "tháng 11", "tháng 1 đến tháng 10/2025", "quý 3", "năm 2025", "từ 1/7 đến 3/8"
 function kyTrong(cau) {
-  var c = bo(cau), y = +(c.match(/\b(20\d\d)\b/) || [])[1] || new Date((F.den - 25569) * 864e5).getUTCFullYear(), m, re = /\b(\d{1,2})[/.\-](\d{1,2})(?:[/.\-](20\d\d))?\b/g, n = [];
+  var c = bo(String(cau).replace(/[,+&]/g, ' va ')).replace(/\b(kv|khu vuc|tb|thong bao) ?\d+([ .\/-]*\d+)?/g, ' ').replace(/\b\d{2,4} ?x ?\d{2,4}\b/g, ' '), nay = new Date(), y = +(c.match(/\b(20\d\d)\b/) || [])[1] || new Date((F.den - 25569) * 864e5).getUTCFullYear(), m, re = /\b(\d{1,2})[/.\-](\d{1,2})(?:[/.\-](20\d\d))?\b/g, n = [];
   while ((m = re.exec(c.replace(/thang \d{1,2}[/.\-]\d{1,2}(?!\d)/g, '')))) if (+m[2] <= 12 && +m[1] <= 31) n.push(m);
   if (n.length > 1) { var y2 = +n[1][3] || y, a = soN(+n[0][3] || y2, +n[0][2], +n[0][1]), b = soN(y2, +n[1][2], +n[1][1]); if (a <= b) return { tu: a, den: b, ten: vn(a) + ' - ' + vn(b) }; }
   if ((m = c.match(/\b(?:thang|t) ?(\d{1,2})(?:[/.\-](?:20\d\d))? ?(?:den|toi|-|–) ?(?:het )?(?:thang|t)? ?(\d{1,2})\b/)) && +m[1] >= 1 && +m[1] <= +m[2] && +m[2] <= 12) return thangKy(y, +m[1], +m[2]);
+  if ((m = c.match(/\bthang \d{1,2}(?: (?:va|cong|voi)(?: va| cong| voi| thang)* \d{1,2}(?![\d/]))+/))) { var ts = m[0].match(/\d+/g).map(Number).filter(function (t) { return t > 0 && t < 13; }).sort(function (a, b) { return a - b; }); if (ts.length > 1) { var kt = thangKy(y, ts[0], ts[ts.length - 1], 'tháng ' + ts.join(', ') + '/' + y); kt.thang = ts; return kt; } }
+  if ((m = c.match(/\b(\d{1,2}) thang (dau|cuoi)( nam)?\b/)) && +m[1] > 0 && +m[1] < 13) return m[2] === 'dau' ? thangKy(y, 1, +m[1], m[1] + ' tháng đầu năm ' + y) : thangKy(y, 13 - m[1], 12, m[1] + ' tháng cuối năm ' + y);
   if ((m = c.match(/\b(?:thang ?|t)(\d{1,2})\b/)) && +m[1] >= 1 && +m[1] <= 12) return thangKy(y, +m[1], +m[1]);
   if ((m = c.match(/\bquy ?([1-4])\b/))) return thangKy(y, m[1] * 3 - 2, m[1] * 3, 'quý ' + m[1] + '/' + y);
+  if (n.length === 1 && !/thang/.test(c)) { var y1 = +n[0][3] || y, d1 = soN(y1, +n[0][2], +n[0][1]); return { tu: d1, den: d1, ten: 'ngày ' + vn(d1) }; }
+  if (/\bthang (nay|truoc)\b/.test(c)) { var t1 = new Date(nay.getFullYear(), nay.getMonth() - (/thang truoc/.test(c) ? 1 : 0), 1); return thangKy(t1.getFullYear(), t1.getMonth() + 1, t1.getMonth() + 1); }
+  if (/\bnam (nay|truoc|ngoai)\b/.test(c) && !/so voi (cung ky )?nam (truoc|ngoai)|cung ky nam/.test(c)) { y = nay.getFullYear() - (/nam nay/.test(c) ? 0 : 1); return thangKy(y, 1, 12, 'năm ' + y); }
   if (/\bnam (20\d\d)\b/.test(c)) return thangKy(y, 1, 12, 'năm ' + y);
   return null;
 }
 // Câu gõ có chữ "báo cáo": làm luôn dạng được nhắc tới. Trả true là bé đã nhận câu này.
+var VE = { test: function (c) { return C.ve(c); } }; // câu nào là hỏi báo cáo, hỏi số trong file: hoiBC trong tro-ly.js
 function hoi(cau) {
-  var c = bo(cau); if (khach() || !F || !C || !/\bbao cao\b|\bxuat (file )?(ex|excel)\b/.test(c)) return false;
+  var c = bo(cau); if (khach() || !F || !C || CHU !== taiKhoan() || !VE.test(c)) return false;
+  if (!/\bbao cao\b|\bxuat\b|\bexcel\b/.test(c)) { hoiSo(cau); return true; }
   var k = kyTrong(cau); if (k) KY = k; else if (/\b(ca file|tat ca|toan bo)\b/.test(c)) KY = null;
   var tb = c.match(/\b(?:tb|thong bao) ?(\d{1,3})\b/), ct = /\b(ctbh|ctkm|chuong trinh|khuyen mai)\b/.test(c) || tb;
   if (DM && DM.coGia && (tb ? !DM.tb || DM.tb.indexOf('TB' + tb[1]) === 0 : /thong bao/.test(c))) lam({ kieu: 'khach', theoTB: 1 });
   else if (ct) { var x = F.ct.filter(function (t) { return tb ? t.khoa.indexOf('tb' + tb[1]) === 0 : c.indexOf(t.khoa) >= 0; })[0]; if (x) lam({ kieu: 'ct', ct: x.khoa, dungDM: hopDM(x.khoa) }); else if (F.ct.length) chonCT(); else { C.tin('Trong file không có cột ghi chú nào nhắc tới chương trình bán hàng nên mình chưa lọc được.'); C.cuon(); } }
-  else if (/ban chay|ma gach|xep hang|\btop\b/.test(c)) lam({ kieu: 'banchay' });
-  else if (/khach|dai ly|ma hang/.test(c)) lam({ kieu: 'khach' });
-  else if (/doanh so|doanh thu|nganh|khu vuc|\bkv\b/.test(c)) lam({ kieu: 'doanhso' });
+  else if (/ban chay|ma gach|xep hang|\btop\b/.test(c)) lam({ kieu: 'banchay', cau: cau });
+  else if (/khach|dai ly|ma hang/.test(c)) lam({ kieu: 'khach', cau: cau });
+  else if (/doanh so|doanh thu|nganh|khu vuc|\bkv\b/.test(c)) lam({ kieu: 'doanhso', cau: cau });
   else { C.tin('Bạn chọn dạng báo cáo nha.'); nutBaoCao(); }
   return true;
+}
+// Hỏi số: "doanh thu tổng của kv27 là bao nhiêu". Câu so sánh hai kỳ ("tháng 11 so với tháng 10") thì tách đôi.
+function hoiSo(cau) {
+  if (dang) return; dang = true; var p = C.viet('Đang tính…'), hai = cau.split(/so với|so voi|so sánh với/i), k = [kyTrong(hai[0])]; C.cuon();
+  if (hai.length === 2 && k[0]) { var k2 = kyTrong(hai[1]); if (k2 && k2.tu !== k[0].tu) k.push(k2); }
+  goi('hoi', { y: { cau: cau, kys: k.filter(Boolean) } }).then(function (r) {
+    dang = false; p.remove(); /(^|\s)(bạn|mình)(\s|$)/i.test(r.dau) ? C.viet(r.dau) : C.tin(r.dau); if (r.chu.length) C.viet(r.chu.join('\n'));
+    if (r.kieu) { var w = C.hang(); C.nut(w, 'Xuất Excel', function () { KY = k[0]; lam({ kieu: r.kieu, cau: cau }); }); C.nut(w, 'Làm báo cáo khác', nutBaoCao, 1); } C.cuon();
+  }, hong(p));
 }
 function chonNV() {
   C.tin('Bạn chọn nhân viên cần loại khỏi báo cáo doanh số. Máy này nhớ lựa chọn cho lần sau.');
@@ -112,7 +153,7 @@ function chonNV() {
 function lam(y) {
   if (dang) return; dang = true;
   var p = C.viet('Đang làm báo cáo…'), t = window.CAU_HINH && CAU_HINH.thue; C.cuon();
-  if (KY) { y.tu = KY.tu; y.den = KY.den; } if (y.kieu === 'doanhso') y.boNV = boNV(); y.tenDT = F.cot.dt; if (t) y.thue = { tu: Date.parse(t.tu) / 864e5 + 25569, cu: t.cu, moi: t.moi };
+  if (KY) { y.tu = KY.tu; y.den = KY.den; y.thang = KY.thang; } if (y.kieu === 'doanhso') y.boNV = boNV(); y.tenDT = F.cot.dt; if (t) y.thue = { tu: Date.parse(t.tu) / 864e5 + 25569, cu: t.cu, moi: t.moi };
   goi('lap', { y: y }).then(function (k) {
     dang = false; p.remove(); C.tin(k.lech ? 'Báo cáo xong nhưng tổng còn lệch, bạn kiểm tra lại trước khi dùng nha.' : 'Mình làm xong báo cáo rồi, số đã khớp với file.');
     C.viet(k.tua + '\n\n' + (k.lech ? 'Lệch với file: ' + so(k.lech) + ' đ\n' : '') + k.chu.map(function (x) { return '• ' + x.replace(/: 1\. /, ':\n   1. ').replace(/; (\d\. )/g, '\n   $1'); }).join('\n') + (k.kyGon ? '\n\nFile có nhiều năm nên báo cáo lấy kỳ mới nhất (' + k.kyGon + '). Bấm "Chọn kỳ báo cáo" nếu cần kỳ khác.' : ''));
@@ -126,5 +167,5 @@ function giao(k, y) {
   if (y.kieu === 'banchay' && !y.moiCo) C.nut(w, 'Mã bán chạy, đủ mọi cỡ', function () { lam({ kieu: 'banchay', moiCo: 1 }); }, 1);
   C.nut(w, 'Làm báo cáo khác', nutBaoCao, 1);
 }
-window.BaoCao = { nhan: nhan, hoi: hoi };
+window.BaoCao = { kyTrong: kyTrong, nhan: nhan, hoi: hoi, nhoLai: nhoLai, chon: nutBaoCao };
 })();
