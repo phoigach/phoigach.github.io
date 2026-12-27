@@ -23,7 +23,7 @@ cu = a[s].copy(); vat = np.where(T > 0, v * xa * (1 - xe), v); denl = v * (T > 0
 cay_ = (cu[..., :3].max(-1, keepdims=True) < 60) & (T > 0) & (la < 1745); vat = vat * (1 - cay_)   # cành cây khô trước tường
 de(s, np.zeros_like(b[..., :3]), bg); de(s, b[..., :3], vat)
 # 3. ba ô cửa kính phía sau, liền qua mép ảnh
-hx, y0, y1 = 1450, 1240, 2400; im = Image.open(V + '/m18-sau.png').convert('RGBA'); X = (np.arange(-hx, hx) + .5) / PX; x = 2.6 * np.tan(X); cot = np.zeros(2 * hx, bool)
+hx, y0, y1 = 1450, 1240, 2400; im = Image.open(V + '/m18-sau.png').convert('RGBA').filter(ImageFilter.UnsharpMask(1.4, 70, 2)); X = (np.arange(-hx, hx) + .5) / PX; x = 2.6 * np.tan(X); cot = np.zeros(2 * hx, bool)
 for u, w in ((-6.69, -3.2), (-1.9, 1.9), (3.2, 6.69)): cot |= (x > u) & (x < w)
 yb = 1792 - PX * np.arctan((2.61 - 1.5) * np.cos(X) / 2.6), 1792 + PX * np.arctan(1.405 * np.cos(X) / 2.6)
 def mask(w, h): Y = (np.arange(h) + .5) * (y1 - y0) / h + y0; i = (np.arange(w) * 2 * hx // w); return (cot[i][None] & (Y[:, None] > yb[0][i][None]) & (Y[:, None] < yb[1][i][None]))
