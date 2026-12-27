@@ -71,11 +71,11 @@ function ve() {
   if (h0.dataset.id !== canh.id) {
     h0.dataset.id = canh.id; var c0 = canh, im = new Image();
     im.onload = function () { if (canh !== c0 || h0.dataset.xong === c0.id) return; h0.width = c0.w; h0.height = c0.h; h0.getContext('2d').drawImage(im, 0, 0, c0.w, c0.h); };
-    im.src = canh.goc || canh.anh; h0.dataset.xong = '';
+    im.fetchPriority = 'high'; im.src = canh.goc || canh.anh; h0.dataset.xong = '';
   }
   clearTimeout(henVe); henVe = setTimeout(function () {
     var so = ++dangVe, cv = document.createElement('canvas'); $('.mt-dang').hidden = false;
-    MatTien.ve(cv, canh, chonCua(canh), kieuCua(canh), (ngoiCua(canh) || {}).hex, /ALPHA/.test((ngoiCua(canh) || {}).ten)).then(function () {
+    MatTien.ve(cv, canh, chonCua(canh), kieuCua(canh), (ngoiCua(canh) || {}).hex, /ALPHA/.test((ngoiCua(canh) || {}).ten), function () { return so === dangVe; }).then(function () {
       if (so !== dangVe) return; var h = $('#mt-cv'); h.width = cv.width; h.height = cv.height; h.getContext('2d').drawImage(cv, 0, 0); h.dataset.xong = canh.id; $('.mt-dang').hidden = true;
     }, function () { if (so === dangVe) { $('.mt-dang').hidden = true; O.bao('Chưa tải được ảnh. Kiểm tra mạng rồi thử lại.'); } });
   }, 30);
@@ -107,7 +107,7 @@ function veVung() {
   var ch = chonCua(canh), b = bang();
   $('#mt-vung').innerHTML = vungCua(canh).map(function (v) {
     var g = ch[v], h = b.hang.find(function (x) { return x.v === v; });
-    return '<button data-v="' + v + '" aria-pressed="' + (v === vung && !xemNgoi) + '">' + (g && g.anh && g.anh[0] ? '<img src="' + g.anh[0] + '" alt="">' : '<i></i>') + '<span><b>' + esc(tenVung(v)) + '</b><small>' + (g ? esc(g.ma) + (h ? ' · ' + h.m2.toLocaleString('vi-VN') + ' m²' : '') : 'Chưa chọn') + '</small></span></button>';
+    return '<button data-v="' + v + '" aria-pressed="' + (v === vung && !xemNgoi) + '">' + (g && g.anh && g.anh[0] ? '<img src="' + VePhong.anhNho(g) + '" onerror="this.onerror=null;this.src=\'' + g.anh[0] + '\'" alt="">' : '<i></i>') + '<span><b>' + esc(tenVung(v)) + '</b><small>' + (g ? esc(g.ma) + (h ? ' · ' + h.m2.toLocaleString('vi-VN') + ' m²' : '') : 'Chưa chọn') + '</small></span></button>';
   }).join('') + (canh.ngoi ? oNgoi() : '');
 }
 function hop(g) {
@@ -125,7 +125,7 @@ function veGach() {
   var sang = function (g) { return vung === 'dam' && g.rgb ? g.rgb[0] + g.rgb[1] + g.rgb[2] : 0; };
   var l = O.ds.filter(hop).sort(function (a, b) { return khop(a) - khop(b) || diem(a) - diem(b) || sang(a) - sang(b); });
   $('#mt-gach').innerHTML = '<button data-ma="" class="mt-bo" aria-pressed="' + !cur + '">Để như ảnh gốc</button>' + l.slice(0, hien).map(function (g) {
-    return '<button data-ma="' + esc(g.ma) + '" aria-pressed="' + (g.ma === cur) + '"><img src="' + g.anh[0] + '" alt="" loading="lazy"><b>' + esc(g.ma) + '</b><small>' + g.rong / 10 + 'x' + g.dai / 10 + (g.gia ? ' · ' + Math.round(g.gia / 1000) + 'k/m²' : '') + '</small></button>';
+    return '<button data-ma="' + esc(g.ma) + '" aria-pressed="' + (g.ma === cur) + '"><img src="' + VePhong.anhNho(g) + '" onerror="this.onerror=null;this.src=\'' + g.anh[0] + '\'" alt="" loading="lazy" fetchpriority="low"><b>' + esc(g.ma) + '</b><small>' + g.rong / 10 + 'x' + g.dai / 10 + (g.gia ? ' · ' + Math.round(g.gia / 1000) + 'k/m²' : '') + '</small></button>';
   }).join('');
   $('#mt-them').hidden = l.length <= hien;
   $('#mt-gach-ten').textContent = 'Gạch cho ' + tenVung(vung).toLowerCase();

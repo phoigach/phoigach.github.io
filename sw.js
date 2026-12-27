@@ -1,6 +1,6 @@
 // Ảnh phối sẵn (anh-phoi/), ảnh mặt gạch (anh-gach/), ảnh phong cách: giữ lại sau lần xem đầu, mỗi ngày hỏi lại mạng một lần xem ảnh có được sửa không.
 // Đổi số bản mỗi khi sửa app. Trang và dữ liệu: mở từ bản đã lưu, không chờ mạng. Ảnh gạch: giữ lại sau lần xem đầu.
-var BAN = 'phoi-gach-247', ANH = 'phoi-gach-anh';
+var BAN = 'phoi-gach-249', ANH = 'phoi-gach-anh';
 // Ảnh phòng để riêng, ra bản mới không phải tải lại. Thay ảnh phòng trùng tên tệp thì tăng số ở cuối.
 var ANH_PHONG = 'phoi-gach-phong-1';
 var TEP = ['./', 'index.html', 'cao-cap.css', 'bo-chon.css', 'dien-thoai.css', 'dien-thoai.js', 'chuyen-app.js', 'tinh-nang-moi.js', 'thong-ke.css', 'thong-ke.js', 'cau-hinh.js', 'du-lieu.js', 'tai-khoan.js', 'dang-nhap.js', 've-phong.js', 'dai-vien.js', 'kieu-lat.js', 'bao-gia.js', 'phieu-giao.js', 'goi-y.js', 'xem-360.js', 'xem.html', 'mat-tien.js', 'mat-tien-canh.js', 'mat-tien-man.js', 'xem-mt.html', 'app.js', 'tro-ly.js', 'bao-cao.js', 'bao-cao-tinh.js', 'tro-ly.webp', 'gach.json', 'anh-phoi.json', 'anh-gui.json', 'icon-192.png', 'manifest.webmanifest'];
@@ -13,7 +13,8 @@ self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(
 // Ảnh đã lưu: hiện ngay bản trong máy cho nhanh. Bản lưu đã quá 1 ngày thì hỏi lại mạng ở phía sau
 // (mạng trả lời "không đổi" thì gần như không tốn dung lượng); ảnh trên web đã được sửa thì lưu bản mới, lần xem sau khách thấy ảnh mới.
 // Giữ tối đa `toiDa` ảnh, quá thì bỏ ảnh lưu lâu nhất để máy khách (nhất là điện thoại) không bị đầy.
-var NGAY_HOI_LAI = 864e5, DANG_HOI = {};
+// Hỏi lại từng ảnh một, chờ vài giây cho ảnh khách đang xem tải xong đã, không giành mạng.
+var NGAY_HOI_LAI = 864e5, DANG_HOI = {}, HANG_HOI = Promise.resolve();
 // Đếm lại kho ảnh rất tốn (phải mở hết các ảnh đã lưu), nên dọn ở ảnh đầu tiên rồi cứ 40 ảnh một lần
 var DA_LUU = {};
 function luuMoi(c, req, m, toiDa) {
@@ -32,10 +33,10 @@ function anhLuu(e, ten, toiDa, boQuery) {
       var ngay = Date.parse(r.headers.get('date') || '') || 0;
       if (Date.now() - ngay > NGAY_HOI_LAI && !DANG_HOI[req.url]) {
         DANG_HOI[req.url] = 1;
-        var hoi = fetch(req, { cache: 'no-cache' }).then(function (m) {
+        var hoi = Promise.all([HANG_HOI, new Promise(function (ok) { setTimeout(ok, 4000); })]).then(function () { return fetch(req, { cache: 'no-cache' }); }).then(function (m) {
           if (laAnh(m)) return luuMoi(c, khoa, m, toiDa);
         }).catch(function () {}).then(function () { delete DANG_HOI[req.url]; });
-        if (e.waitUntil) e.waitUntil(hoi);
+        HANG_HOI = hoi; if (e.waitUntil) e.waitUntil(hoi);
       }
       return r;
     });

@@ -8,20 +8,28 @@
 var NHE = (self.matchMedia && matchMedia('(pointer: coarse)').matches) || (self.innerWidth || 1200) < 1000;
 var KT_MAT = NHE ? 1024 : 2048, MAU_TOI_DA = NHE ? 4 : 8;
 var khoAnh = {}, dangCho = {}, lanTai = 0;
-function taiAnh(url) {
+// sau: tải sẵn phía sau, xếp sau những ảnh khách đang chờ xem
+var dangGap = 0;
+function taiAnh(url, sau) {
+  sau = sau === true;
   if (!khoAnh[url]) khoAnh[url] = new Promise(function (ok) {
-    var i = new Image(); i.crossOrigin = 'anonymous'; dangCho[url] = ok;
-    i.onload = function () { delete dangCho[url]; ok(i); };
-    i.onerror = function () { delete dangCho[url]; delete khoAnh[url]; ok(null); };
+    var i = new Image(), xong = function () { delete dangCho[url]; if (!sau) dangGap--; }; i.crossOrigin = 'anonymous'; dangCho[url] = function (a) { if (dangCho[url]) xong(); ok(a); }; if (sau) i.fetchPriority = 'low'; else dangGap++;
+    i.onload = function () { if (dangCho[url]) xong(); ok(i); };
+    i.onerror = function () { if (dangCho[url]) xong(); delete khoAnh[url]; ok(null); };
     i.src = url;
   });
   return khoAnh[url];
 }
 // Mạng đứng giữa chừng: xin lại những ảnh còn chờ (thêm ?l= để trình duyệt không nối vào lượt đang đứng), lượt nào về trước thì dùng
 function taiLai() {
-  lanTai++; Object.keys(dangCho).forEach(function (url) { var ok = dangCho[url], i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { delete dangCho[url]; ok(i); }; i.src = url + (url.indexOf('?') < 0 ? '?l=' : '&l=') + lanTai; });
+  lanTai++; Object.keys(dangCho).forEach(function (url) { var ok = dangCho[url], i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { ok(i); }; i.src = url + (url.indexOf('?') < 0 ? '?l=' : '&l=') + lanTai; });
 }
-function taiGach(g) { return Promise.all(g.anh.map(taiAnh)).then(function (a) { return a.filter(Boolean); }); }
+// Còn ảnh khách đang chờ xem (phòng, mặt gạch vừa chọn, nhà mẫu, 360°) thì việc tải sẵn phía sau phải nhường mạng: gọi f khi đã rảnh
+var MAN_KHAC = []; // các màn khác (mat-tien.js, xem-360.js) góp hàm trả về true khi đang chờ ảnh
+function khiRanh(f) { (function cho() { if (dangGap > 0 || MAN_KHAC.some(function (h) { return h(); })) setTimeout(cho, 200); else f(); })(); }
+// Ảnh nhỏ của mặt gạch (anh-gach/nho/, cùng tên tệp) cho danh sách và ô gạch nhỏ, nhẹ hơn ảnh dùng để lát 4 đến 10 lần. Mã nào cũng phải có, kiem-tra/du-lieu.js kiểm
+function anhNho(g) { return String(g.anh && g.anh[0] || '').replace(/^anh-gach\/(?!nho\/)/, 'anh-gach/nho/'); }
+function taiGach(g, sau) { return Promise.all(g.anh.map(function (u) { return taiAnh(u, sau); })).then(function (a) { return a.filter(Boolean); }); }
 // Ảnh nét (anh-gach-hd/, cùng tên tệp) chỉ tải khi xem 360° cần soi kỹ. g.hd: mỗi ký tự ứng với một face, 1 là có ảnh nét; face nào chưa có thì dùng ảnh thường
 function taiNet(g) {
   // Trong 360° ưu tiên ảnh HD cùng tên/mã ở anh-gach-hd; nếu chưa có thì tự fallback ảnh thường.
@@ -189,14 +197,14 @@ var TEP_MOI = { vs: 'vs3', wc: 'wc2' }; // phòng gốc dựng lại, ảnh nét
 var THIEU = {}, DOI_TEP = { 'khach-sangam': 'khach-sangam2', 'bep-sangam': 'bep-sangam2' };
 // DO_MOI: góc có cảnh ngoài cửa sổ mới, chỉ lớp đồ đạc đổi (tệp -do2), ánh sáng và phản chiếu dùng lại để khách khỏi tải thêm
 var DO_MOI = { 'bep-heritage-giua': 1, 'bep-heritage-trai': 1, 'bep-indochine-giua': 1, 'bep-indochine-trai': 1, 'bep-luxury-giua': 1, 'bep-luxury-trai': 1, 'bep-marblekim-giua': 1, 'bep-marblekim-trai': 1, 'bep-modern-giua': 1, 'bep-modern-trai': 1, 'bep-scandinavian-giua': 1, 'bep-scandinavian-trai': 1, 'bep-tancodien-giua': 1, 'bep-tancodien-trai': 1, 'khach-heritage-giua': 1, 'khach-heritage-phai': 1, 'khach-indochine-giua': 1, 'khach-indochine-phai': 1, 'khach-luxury-giua': 1, 'khach-luxury-phai': 1, 'khach-marblekim-giua': 1, 'khach-marblekim-phai': 1, 'khach-modern-giua': 1, 'khach-modern-phai': 1, 'khach-scandinavian-giua': 1, 'khach-scandinavian-phai': 1, 'khach-tancodien-giua': 1, 'khach-tancodien-phai': 1, 'ngu-heritage-giua': 1, 'ngu-heritage-phai': 1, 'ngu-indochine-giua': 1, 'ngu-indochine-phai': 1, 'ngu-luxury-giua': 1, 'ngu-luxury-phai': 1, 'ngu-marblekim-giua': 1, 'ngu-marblekim-phai': 1, 'ngu-modern-giua': 1, 'ngu-modern-phai': 1, 'ngu-sangam-giua': 1, 'ngu-sangam-phai': 1, 'ngu-scandinavian-giua': 1, 'ngu-scandinavian-phai': 1, 'ngu-tancodien-giua': 1, 'ngu-tancodien-phai': 1, 'tam-sangam-giua': 1, 'tam-sangam-phai': 1, 'tam-sangam-trai': 1 };
-function taiLop(ma, goc, cach) {
-  var lop = function (ten) { return Promise.all(['sang', 'phan', 'do'].map(function (t) { var d = ten + '-' + TEN_GOC[goc]; return taiAnh('phong/' + d + '-' + t + (t === 'do' && DO_MOI[d] ? '2' : '') + '.webp'); })); };
+function taiLop(ma, goc, cach, sau) {
+  var lop = function (ten) { return Promise.all(['sang', 'phan', 'do'].map(function (t) { var d = ten + '-' + TEN_GOC[goc]; return taiAnh('phong/' + d + '-' + t + (t === 'do' && DO_MOI[d] ? '2' : '') + '.webp', sau); })); };
   var k = ma + '-' + cach + '-' + goc; if (!cach || THIEU[k]) return lop(TEP_MOI[ma] || ma);
   return lop(DOI_TEP[ma + '-' + cach] || ma + '-' + cach).then(function (L) { if (L[0] && L[1] && L[2]) return L; THIEU[k] = 1; return lop(TEP_MOI[ma] || ma); });
 }
 // Tải sẵn (và giải nén sẵn) ảnh phòng, ảnh mặt gạch mà khách có thể bấm tới
 function taiTruoc(ma, goc, cach, ds) {
-  return Promise.all([taiLop(ma, goc, cach)].concat((ds || []).map(taiGach))).then(function (A) {
+  return Promise.all([taiLop(ma, goc, cach, true)].concat((ds || []).map(function (g) { return taiGach(g, true); }))).then(function (A) {
     return Promise.all([].concat.apply([], A).map(function (i) { return i && i.decode ? i.decode().catch(function () {}) : 0; }));
   });
 }
@@ -365,5 +373,5 @@ BoVe.prototype.cham = function (x, y) {
   return kq;
 };
 
-window.VePhong = { NHE: NHE, BoVe: BoVe, GOC: GOC, mayQuay: mayQuay, PHONG: PHONG, lat: lat, taiGach: taiGach, taiNet: taiNet, taiTruoc: taiTruoc, taiLai: taiLai };
+window.VePhong = { NHE: NHE, BoVe: BoVe, GOC: GOC, mayQuay: mayQuay, PHONG: PHONG, lat: lat, taiGach: taiGach, taiNet: taiNet, taiTruoc: taiTruoc, taiLai: taiLai, anhNho: anhNho, khiRanh: khiRanh, manKhac: MAN_KHAC };
 })();

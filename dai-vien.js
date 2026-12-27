@@ -125,7 +125,7 @@ function mo(o) {
     $('.dv-day').innerHTML = [[-2, '1/2 viên'], [-4, '1/4 viên'], [0, 'Nguyên viên']].map(function (x) { return '<button data-t="' + x[0] + '" aria-pressed="' + (cfg.t === x[0]) + '">' + x[1] + '</button>'; }).join('');
     var l = lst.filter(function (g) { return !tk || g.ma.replace(/[.\-\s]/g, '').indexOf(tk) >= 0; });
     if (dam && l.indexOf(dam) < 0) l.unshift(dam); else if (dam) { l.splice(l.indexOf(dam), 1); l.unshift(dam); }
-    $('.dv-ds').innerHTML = l.slice(0, hien).map(function (g) { return '<button data-ma="' + esc(g.ma) + '" aria-pressed="' + (g === dam) + '"><img src="' + g.anh[0] + '" alt="" loading="lazy"><span>' + esc(g.ma) + '</span></button>'; }).join('') + (l.length > hien ? '<button class="dv-them" style="flex-basis:60px">Thêm</button>' : '');
+    $('.dv-ds').innerHTML = l.slice(0, hien).map(function (g) { return '<button data-ma="' + esc(g.ma) + '" aria-pressed="' + (g === dam) + '"><img src="' + VePhong.anhNho(g) + '" onerror="this.onerror=null;this.src=\'' + g.anh[0] + '\'" alt="" loading="lazy"><span>' + esc(g.ma) + '</span></button>'; }).join('') + (l.length > hien ? '<button class="dv-them" style="flex-basis:60px">Thêm</button>' : '');
     veHinh(); veBang();
   };
   var veHinh = function () {
