@@ -310,6 +310,19 @@ function hang(r) {
   }
   return 99;
 }
+// Câu hỏi nêu kho ("kho 1121", "Cần Thơ", "TG04", "BMP"): trả các vị trí trong KHO. Dota/BMP gồm cả kho con TG04/TG03.
+function khoHoi(cau) {
+  var c = ' ' + bo(cau) + ' ', ra = [];
+  KHO.forEach(function (k, i) {
+    var ma = k.k.toLowerCase().replace('-', ' '), con = (k.k.split('-')[1] || '').toLowerCase(), ten = bo(k.ten.replace(/\(.*\)/, ''));
+    if (c.indexOf(' ' + ma + ' ') >= 0 || con && c.indexOf(' ' + con + ' ') >= 0 || !con && ten.length > 2 && !/^(nm|mn) /.test(ten) && c.indexOf(' ' + ten + ' ') >= 0 || k.re && k.re.test(c)) ra.push(i);
+  });
+  // "Dota", "BMP" gồm cả kho con TG04/TG03 cùng tên
+  ra.slice().forEach(function (i) { var t = bo(KHO[i].ten.replace(/\(.*\)/, '')); KHO.forEach(function (k, j) { if (ra.indexOf(j) < 0 && /\(/.test(k.ten) && bo(k.ten.replace(/\(.*\)/, '')) === t && c.indexOf(' ' + (k.k.split('-')[1] || '#').toLowerCase() + ' ') < 0 && !/tg\d/.test(c)) ra.push(j); }); });
+  return ra;
+}
+// Bỏ số kho khỏi câu trước khi tìm mã, để "kho 1121", "2300" không bị hiểu là cỡ gạch.
+function boSoKho(cau) { return String(cau).replace(/\b1100[ -]?tg0\d\b/gi, ' ').replace(/\btg0\d\b/gi, ' ').replace(new RegExp('\\b(' + KHO.map(function (k) { return k.k.split('-')[0]; }).join('|') + ')\\b', 'g'), ' '); }
 function tenKho(r) { var i = hang(r); return i < 99 ? (KHO[i].k || '') + ' ' + KHO[i].ten : r[0] + ' ' + (r[1] || '') + (r[4] ? ' (' + r[4] + ')' : ''); }
 function tgKho(r) { var i = hang(r); return i < 99 && KHO[i].tg ? ' · ' + KHO[i].tg : ''; }
 function so(n) { return (Math.round(n * 100) / 100).toLocaleString('vi-VN'); }
@@ -697,6 +710,7 @@ function dung() {
   function dongTin(g) { return [Math.round(g.rong / 10) + '×' + Math.round(g.dai / 10) + ' cm', g.mau && dep(g.mau), g.van && dep(g.van), g.men && 'Men ' + dep(g.men).toLowerCase()].filter(Boolean).join(' · '); }
   function giaTin(g) { return laKhach() ? '' : g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : g.shop ? 'Chưa có giá' : 'Giá: liên hệ'; }
   function the(g) {
+    MA_CUOI = { g: g, luc: Date.now() };
     var d = document.createElement('div'); d.className = 'tl-the';
     var a = (g.anh || [])[0];
     if (a) { var fg = document.createElement('figure'), i = document.createElement('img'); i.src = a; i.alt = g.ma; i.onload = cuon; fg.appendChild(i); d.appendChild(fg); }
@@ -1072,6 +1086,7 @@ function dung() {
   }
   function traMa(cau) {
     if (laKhach() && hoiCam(cau)) { tin('Tài khoản đại lý của bạn dùng để phối gạch, nên mình không có thông tin giá và tồn kho. Bạn {lh} để hỏi nhé.\nMình giúp được: tìm mã, gửi hình gạch, thông số kỹ thuật, cách phối và tính số lượng.'); goi([1, 8, 24, 12], 1); return true; }
+    cau = noiTiep(cau);
     if (guiNhieu(cau)) return true;
     if (!laKhach() && hoiDauSo(cau)) { traDauSo(cau); return true; }
     if (hoiPhoi(cau) && !hoiTon(cau)) { var rp = timMa(cau); if (rp.ma.length) { traPhoi(rp.ma[0]); return true; } }
@@ -1079,7 +1094,7 @@ function dung() {
     if (hoiTS(cau) && !hoiTon(cau)) { traTS(cau); return true; }
     if (hoiNgoi(cau)) { if (laKhach()) traPK(cau); else traNgoi(cau); return true; }
     if (hoiSale(cau)) { traSale(cau); return true; }
-    var r = timMa(cau);
+    var r = timMa(boSoKho(cau));
     if (!r.ma.length && !r.co && !r.khong && beMat(cau).be && hoiTon(cau)) { traTon(cau, r, true); return true; }
     if (!laKhach() && (r.ma.length || r.co || r.khong) && (hoiTon(cau) || (r.ma.length || r.co) && soCan(cau) && !/gia|tien|tinh|hinh|anh/.test(bo(cau)))) { traTon(cau, r); return true; }
     if (r.ma.length) {
@@ -1134,6 +1149,17 @@ function dung() {
     }).catch(function () { if (hoiThang) tin('Mình chưa mở được kế hoạch sản xuất, bạn thử lại sau nha.'); });
   }
   var CAU_GOC = '';
+  // Mã vừa nói tới (thẻ mã, hoặc hỏi tồn kho đúng 1 mã): câu hỏi nối tiếp không ghi mã ("kho 1121 có không", "giá sao", "còn không") hiểu là hỏi mã này, trong 15 phút.
+  var MA_CUOI = null;
+  function noiTiep(cau) {
+    if (!MA_CUOI || Date.now() - MA_CUOI.luc > 900000) return cau;
+    var c = bo(cau), r = timMa(boSoKho(cau));
+    if (r.ma.length || r.co || (r.khong || []).length || /\b\d{4}\b/.test(bo(boSoKho(cau)))) return cau;
+    var hoiMa = /\b(ma nay|ma do|ma tren|mau nay|cai nay|loai nay|no)\b/.test(c), ngan = c.split(' ').length <= 8;
+    if (!(hoiMa || ngan)) return cau;
+    if (!(khoHoi(cau).length || hoiTon(cau) || hoiSale(cau) || soCan(cau) || /\b(gia|bao nhieu tien|thong so|ky thuat|hinh|anh|zalo|con khong|co khong|con ko|co ko|het chua|mau gi|kich thuoc|quy cach)\b/.test(c))) return cau;
+    return cau + ' ' + MA_CUOI.g.ma.replace(/-.*$/, '');
+  }
   function traDauSo(cau) {
     var goc = bo(CAU_GOC).replace(/\s+/g, '').toUpperCase();
     var r = timMa(cau), mas = r.ma.map(function (g) { return g.ma; }).concat(r.khong || []);
@@ -1163,8 +1189,17 @@ function dung() {
     var lay4 = moiCo ? Promise.all([['6060'], ['3060'], ['8080', '1000X1000', '60120'], ['4080', '4040', '3030', '2020', '1530', '1020', '2080', '20120', '3045', '1560']].map(layTon)).then(function (ks) {
       return { at: ks[0].at, sap: ks[0].sap, dong: ks.reduce(function (t, x) { return t.concat(x.dong); }, []) };
     }) : layTon(q);
+    if (r.ma.length === 1 && !r.co) MA_CUOI = { g: r.ma[0], luc: Date.now() };
+    var kh = khoHoi(cau);
     lay4.then(function (k) {
       cho.remove();
+      // Hỏi riêng một kho: chỉ báo hàng ở kho đó; kho đó không có thì nói rõ rồi báo các kho khác.
+      if (kh.length) {
+        var tenK = kh.map(function (i) { return KHO[i].k + ' ' + KHO[i].ten; }).join(', ');
+        var rieng = Object.assign({}, k, { dong: k.dong.filter(function (x) { return kh.indexOf(hang(x)) >= 0; }) });
+        if (rieng.dong.length) { tin('Kho ' + tenK + ':'); k = rieng; }
+        else tin('Kho ' + tenK + ' hiện không có hàng khả dụng cho ' + maHoi.join(', ') + '. Các kho khác:');
+      }
       var nhieu = r.co && !r.ma.length && !(r.khong || []).length, bm = beMat(cau);
       // Hỏi cả bóng lẫn mờ trong một câu: trả hai danh sách riêng.
       if (nhieu && bm.hai) tin(vietTon(k, cau, maHoi, moiCo, 'bóng')[0]);
