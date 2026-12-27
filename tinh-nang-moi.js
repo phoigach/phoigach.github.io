@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 223, ten: 'Thân cột nhà mái ngói xanh ốp gạch', chu: 'Hai thân cột hiên giờ ốp gạch luôn, bấm Thân cột hiên trong bảng để chọn mã riêng, xem được cả hình thường và 360°',
+    hinh: ['phong-cach-lon/mau-m19h.webp'], nut: 'Vào xem nhà', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m19"]' }, { bam: '#mt-360', loi: 'Bấm 360° để đứng ngắm xung quanh nha', chi: 1 }] },
   { ban: 218, ten: 'Nhà cột đá nâu bóng, nét hơn', chu: 'Tường, cột, tam cấp, mặt thềm và sân đều chọn được mã gạch, vân rõ, có soi bóng',
     hinh: ['phong-cach-lon/mau-m04n.webp'], nut: 'Vào xem nhà', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m04"]' }, { bam: '#mt-360', loi: 'Bấm 360° để đứng ngắm xung quanh nha', chi: 1 }] },
   { ban: 218, ten: 'Sân giàn gỗ thật hơn, đổi được 4 chỗ gạch', chu: 'Sân, lối đi, mặt bậc và tường đều chọn được mã, màu gạch theo đúng viên gốc',

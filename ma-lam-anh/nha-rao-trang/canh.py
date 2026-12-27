@@ -22,9 +22,8 @@ for s in (-1, 1):
     hop((a - .035, b_ + .035), (y0 - .035, CY - P2 - .02), (F + .02, F + .075), 'son', .012)
     x = XP + s * CX; hop((x - P2 + .006, x + P2 - .006), (CY - P2 + .006, CY + P2), (F, F + .98), 'da', 0); app('cot', 2, CY - P2, x - P2, x + P2, F, F + .96); app('cot', 0, x - s * P2, CY - P2, CY + P2, F, F + .96)
     for d, z0, z1 in ((.03, .96, 1.0), (.06, 1.0, 1.05), (.03, 1.05, 1.09)): hop((x - P2 - d, x + P2 + d), (CY - P2 - d, CY + P2 + d), (F + z0, F + z1), 'son', .01)
-    w_ = .19; hop((x - w_, x + w_), (CY - w_, CY + w_), (F + 1.05, F + 2.95), 'son', .008)
-    for u, v in ((-w_ + .03, -w_ + .055), (w_ - .055, w_ - .03)): hop((x + u, x + v), (CY - w_ - .012, CY - w_), (F + 1.2, F + 2.8), 'son', .004)   # nẹp ô trên thân cột
-    for v in (1.2, 2.775): hop((x - w_ + .03, x + w_ - .03), (CY - w_ - .012, CY - w_), (F + v, F + v + .025), 'son', .004)
+    w_ = .19; hop((x - w_ + .006, x + w_ - .006), (CY - w_ + .006, CY + w_), (F + 1.05, F + 2.95), 'da', 0)   # thân cột ốp gạch (Yến 27/12/2026: ốp gạch luôn chỗ này)
+    app('than', 2, CY - w_, x - w_, x + w_, F + 1.09, F + 2.86); app('than', 0, x - s * w_, CY - w_, CY + w_, F + 1.09, F + 2.86)
     for d, z0, z1 in ((.02, 2.86, 2.92), (.05, 2.92, 2.97), (.09, 2.97, 3.03), (.13, 3.03, 3.12)): hop((x - w_ - d, x + w_ + d), (CY - w_ - d, CY + w_ + d), (F + z0, F + z1), 'son', .008)
 # dầm vòm cung thấp nối hai cột, nẹp nổi theo vòm
 XO = CX - .19; q_ = np.linspace(-1, 1, 41); cung = lambda k, dy: [(XP + XO * t, F + 3.02 + dy + k * (1 - t * t)) for t in q_]

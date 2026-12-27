@@ -23,8 +23,8 @@ def chat_hoa(ten='hoaM'):
     m = bpy.data.materials.new(ten); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']; c = nut(N, 'VertexColor', layer_name='mau'); L.new(c.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .55
     t = nut(N, 'BsdfTranslucent'); L.new(c.outputs[0], t.inputs[0]); x = nut(N, 'MixShader'); x.inputs[0].default_value = .35; L.new(b.outputs[0], x.inputs[1]); L.new(t.outputs[0], x.inputs[2]); L.new(x.outputs[0], N['Material Output'].inputs[0]); return m
 def chat_vo(ten, a, z, s=9, bump=.8):
-    m = bpy.data.materials.new(ten); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']; tc = nut(N, 'TexCoord'); mp = nut(N, 'Mapping'); mp.inputs['Scale'].default_value = (1, 1, .28); L.new(tc.outputs['Object'], mp.inputs[0]); n = nut(N, 'TexNoise', _Scale=s, _Detail=10, _Roughness=.68); L.new(mp.outputs[0], n.inputs[0]); r = nut(N, 'ValToRGB'); e = r.color_ramp.elements; e[0].position = .32; e[1].position = .68; e[0].color = (*a, 1); e[1].color = (*z, 1); L.new(n.outputs[0], r.inputs[0])
-    L.new(r.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .9; n2 = nut(N, 'TexNoise', _Scale=s * 6, _Detail=8, _Roughness=.7); L.new(mp.outputs[0], n2.inputs[0]); u = nut(N, 'Bump', _Strength=bump, _Distance=.02); L.new(n2.outputs[0], u.inputs['Height']); L.new(u.outputs[0], b.inputs['Normal']); return m
+    m = bpy.data.materials.new(ten); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']; tc = nut(N, 'TexCoord'); mp = nut(N, 'Mapping'); mp.inputs['Scale'].default_value = (1, 1, .17); L.new(tc.outputs['Object'], mp.inputs[0]); n = nut(N, 'TexNoise', _Scale=s, _Detail=10, _Roughness=.68); L.new(mp.outputs[0], n.inputs[0]); r = nut(N, 'ValToRGB'); e = r.color_ramp.elements; e[0].position = .32; e[1].position = .68; e[0].color = (*a, 1); e[1].color = (*z, 1); L.new(n.outputs[0], r.inputs[0])
+    L.new(r.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .9; n2 = nut(N, 'TexNoise', _Scale=s * 6, _Detail=8, _Roughness=.7); L.new(mp.outputs[0], n2.inputs[0]); u = nut(N, 'Bump', _Strength=min(1, bump * 1.3), _Distance=.035); L.new(n2.outputs[0], u.inputs['Height']); L.new(u.outputs[0], b.inputs['Normal']); return m
 CL = chat_la('laXanh'); CLB = chat_la('laBong', .26, .28, .28); CLM = chat_la('laMo', .6, .42, .1); CH = chat_hoa(); VO1 = chat_vo('voNau', (.10, .075, .055), (.27, .22, .17)); VO2 = chat_vo('voXam', (.17, .155, .13), (.42, .39, .34), 6, .5); VOT = chat_vo('voTre', (.16, .22, .045), (.42, .40, .10), 14, .15)
 LANCE = [(0, .02), (.20, .13), (.45, .165), (.75, .10), (1, .004)]; OVAL = [(0, .02), (.22, .23), (.5, .30), (.8, .19), (1, .01)]; TRON = [(0, .03), (.2, .30), (.52, .40), (.82, .28), (1, .03)]; DAI = [(0, .01), (.15, .045), (.45, .055), (.75, .035), (1, .002)]
 def phien(C, d, up, s, dang=LANCE, gap=(.10, .45), cong=(.05, .32)):   # n lá: gốc, hướng, mặt trên, dài -> đỉnh (n,15,3)
@@ -51,6 +51,22 @@ def ong(L, A, B, ra, rb, da, db, m, k=8):   # nhiều đoạn ống cùng lúc
     def vong(P, r, d):
         u = dv(np.cross(d, ref)); w = np.cross(d, u); g = np.arange(k) * 2 * np.pi / k; return P[:, None] + (u[:, None] * np.cos(g)[None, :, None] + w[:, None] * np.sin(g)[None, :, None]) * r[:, None, None]
     n = len(A); V = np.concatenate((vong(A, ra, da), vong(B, rb, db)), 1); q = np.array([(j, (j + 1) % k, k + (j + 1) % k, k + j) for j in range(k)]); L.them(V, q[None] + (np.arange(n) * 2 * k)[:, None, None], (0, 0, 0), m)
+def than_lien(ten, P, ch, chinh, r, dau, vo, n9):   # thân và cành lớn liền một khối: xâu cầu dọc cành rồi bọc lưới, chạc cành tự hoà vào nhau, gốc xoè rễ, vỏ nứt dọc
+    from mathutils import noise as nz
+    g = np.random.default_rng(abs(hash(ten)) % 9 + len(ten)); I = np.flatnonzero(dau); q = []
+    for i in I:
+        if i == 0: continue
+        p = ch[i]; a, b = P[p], P[i]; t0 = P[ch[p]] if ch[p] >= 0 and chinh[p] == i else a - (b - a); c = chinh[i]; t1 = P[c] if c >= 0 else b + (b - a); ra = r[p] if chinh[p] == i else min(r[i] * 1.45, r[p] * .92); d = np.linalg.norm(b - a); k = max(2, int(d / (min(ra, r[i]) * .28)))
+        for t in np.linspace(0, 1, k, endpoint=False):   # đường cong Catmull-Rom qua các nút
+            q.append((*(.5 * (2 * a + (b - t0) * t + (2 * t0 - 5 * a + 4 * b - t1) * t * t + (3 * a - t0 - 3 * b + t1) * t ** 3)), ra + (r[i] - ra) * t))
+    q = np.array(q); R0 = r[0]; q[:, 3] *= 1 + .55 * np.exp(-np.maximum(q[:, 2], 0) / (R0 * 1.3)); so = 6; g0 = g.uniform(0, 6.28); re = []
+    for k in range(so):   # rễ nổi toả ra rồi chìm vào đất
+        w = g0 + 6.283 * k / so + g.normal(0, .18); dai = R0 * g.uniform(2.3, 3.3); cao_ = R0 * g.uniform(1.5, 2.4)
+        for t in np.linspace(0, 1, 26): w2 = w + .25 * math.sin(t * 3 + k) * t; re.append((math.cos(w2) * (R0 * .55 + dai * t), math.sin(w2) * (R0 * .55 + dai * t), cao_ * (1 - t) ** 2.6 - R0 * .55 * t, R0 * (.52 - .34 * t)))
+    q = np.concatenate((q, np.array(re))); bm = __import__('bmesh').new(); __import__('bmesh').ops.create_icosphere(bm, subdivisions=2, radius=1); v0 = np.array([v.co[:] for v in bm.verts]); f0 = np.array([[v.index for v in f.verts] for f in bm.faces]); bm.free(); n = len(q)
+    V = (q[:, None, :3] + v0[None] * q[:, None, 3:]).reshape(-1, 3); F = (f0[None] + (np.arange(n) * len(v0))[:, None, None]).reshape(-1, 3); me = bpy.data.meshes.new('tam'); me.from_pydata(V.tolist(), [], F.tolist()); o = bpy.data.objects.new('tam', me); bpy.context.scene.collection.objects.link(o)
+    m = o.modifiers.new('a', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = max(.011, R0 * .09); m = o.modifiers.new('b', 'SMOOTH'); m.factor = .5; m.iterations = 5; e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); k = e.to_mesh(); nv = len(k.vertices); A = np.empty(nv * 3, 'f'); k.vertices.foreach_get('co', A); A = A.reshape(-1, 3).astype(float); N = np.empty(nv * 3, 'f'); k.vertices.foreach_get('normal', N); N = N.reshape(-1, 3); Q = np.array([list(f.vertices) if len(f.vertices) == 4 else [*f.vertices, f.vertices[-1]] for f in k.polygons]); e.to_mesh_clear(); bpy.data.objects.remove(o)
+    h = np.array([1 - 2 * abs(nz.noise(Vector((x * 13, y * 13, z * 2.6)))) + .55 * nz.noise(Vector((x * 34, y * 34, z * 8))) + .9 * nz.noise(Vector((x * 3.1, y * 3.1, z * 1.3))) for x, y, z in A]); A += N * (h * min(.020, R0 * .13))[:, None]; print('thân', ten, nv, flush=True); return A, Q
 def khung(goc, dich, buoc=.22, vong=.25, xoan=.05):   # nối từng cụm lá về cành gần nhất: ra bộ cành tự nhiên
     P = np.zeros((len(goc) + len(dich) * 60, 3)); P[:len(goc)] = goc; ch = list(range(-1, len(goc) - 1)); L = np.zeros(len(P)); L[1:len(goc)] = np.cumsum(np.linalg.norm(np.diff(goc, axis=0), axis=1)); n = len(goc); cuoi = []; dau = np.zeros(len(P), bool); dau[:max(1, int(len(goc) * .55))] = True
     for t in dich[np.argsort(np.linalg.norm(dich - goc[-1], axis=1))]:
@@ -70,7 +86,13 @@ def cay(ten, tan, cao, ngon=(0, 0), n=1500, la=24, dai=.13, dang=LANCE, mau=((.0
     for q in range(than):
         s = np.linspace(0, 1, 9); g = 6.283 * q / than; lech = np.array([math.cos(g), math.sin(g), 0]) * (.10 if than > 1 else 0); goc = np.c_[ngon[0] * s ** 1.4 + np.cumsum(Rn.normal(0, .012 * cao, 9)) * s, ngon[1] * s ** 1.4 + np.cumsum(Rn.normal(0, .012 * cao, 9)) * s, cao * s] + lech * (1 + 2.2 * s[:, None]); I = np.arange(len(T)) % than == q if than > 1 else np.ones(len(T), bool)
         P, ch, dem, chinh, H, cuoi = khung(goc, T[I], xoan=xoan); r = np.maximum(.0035, r0 / than ** .5 * (dem / dem[0]) ** .46); i = np.arange(1, len(P)); p = ch[1:]; m = (chinh[p] == i)[:, None]; r1 = np.where(m[:, 0], r[p], r[i]); r1[0] *= 1.35; to = r[i] > .02
-        for ch_, k in ((to, 12), (~to, 5)):
+        if to.any() and r0 > .05:   # cây có thân: bo cong các nút, thân thuôn dần, dựng liền khối
+            day = r > .02; day[0] = True
+            for _ in range(5): c = chinh.copy(); k = np.flatnonzero(day & (c > 0) & (np.arange(len(P)) > 0)); P[k] = P[k] * .5 + (P[ch[k]] + P[c[k]]) * .25
+            for j in range(1, len(P)):
+                if day[j] and chinh[ch[j]] == j: r[j] = max(r[j], r[ch[j]] * (.955 if j < 9 else .90))
+            V_, Q_ = than_lien(ten, P, ch, chinh, r, day, vo, len(goc)); L.them(V_, Q_, (0, 0, 0), vo); H = np.zeros_like(P); H[1:] = P[1:] - P[ch[1:]]; H[0] = H[1]; H = dv(H); to = day[1:]; r1 = np.where(m[:, 0], r[p], r[i]); r1 = np.minimum(r1, r[i] * 1.6)
+        for ch_, k in (((to, 12), (~to, 5)) if r0 <= .05 else ((~to, 5),)):
             if ch_.any(): ong(L, P[p][ch_], P[i][ch_], r1[ch_], r[i][ch_], np.where(m, H[p], H[i])[ch_], H[i][ch_], vo, k)
     k = np.repeat(np.arange(len(T)), la); e = dv(Rn.normal(size=(len(k), 3))) * (Rn.uniform(0, 1, len(k)) ** .5)[:, None] * [1, 1, .7]; C = T[k] + e * cum; ngoai = dv((T[k] - tam) * [1, 1, .6]); d = dv(e * .9 + ngoai * .45 + Rn.normal(0, .32, (len(k), 3)) + [0, 0, -ru]); up = dv(np.array([0, 0, 1.]) + ngoai * .35 + Rn.normal(0, .38, (len(k), 3))); s = dai * Rn.uniform(.62, 1.18, len(k))
     vo_ = np.clip((R[k] - .55) / .45, 0, 1)[:, None]; u = np.clip(.15 + .55 * vo_ + Rn.normal(0, .20, (len(k), 1)), 0, 1); c = np.array(mau[0]) * (1 - u) + np.array(mau[1]) * u; j = Rn.random(len(T))[k] < tynon; j &= vo_[:, 0] > .5; c[j] = c[j] * .35 + np.array(non) * .65; j = Rn.random(len(k)) < .008; c[j] = (.34, .25, .03); L.la(phien(C, d, up, s, dang), c * Rn.uniform(.85, 1.15, (len(k), 1)), chat, dang)
