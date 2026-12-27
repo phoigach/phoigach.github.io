@@ -13,12 +13,12 @@
 (function () {
 'use strict';
 var DS = [
-  { ban: 244, ten: 'Hai nhà vệ sinh thật hơn', chu: 'Nhà vệ sinh nhỏ dựng mới: tủ chậu gỗ, gương, vòi sen, kệ, khăn. Mở ra thấy trọn phòng, gương soi đúng mã gạch đang chọn.',
+  { ban: 247, ten: 'Hai nhà vệ sinh thật hơn', chu: 'Nhà vệ sinh nhỏ dựng mới: tủ chậu gỗ, gương, vòi sen, kệ, khăn. Mở ra thấy trọn phòng, gương soi đúng mã gạch đang chọn.',
     hinh: ['phong-cach-lon/mau-wc.webp', 'phong-cach-lon/mau-vs.webp'], nut: 'Xem nhà vệ sinh', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }, { bam: '#tv-ds [data-ap="wc/wc"]', loi: 'Bấm đây để phối gạch cho phòng này' }] },
-  { ban: 242, nv: 1, ten: 'Bé bot làm báo cáo Excel từ file doanh thu', chu: 'Gửi file SAP cho bé, chọn dạng báo cáo là có ngay tóm tắt và file Excel đúng mẫu: doanh số, mã bán chạy, theo khách hàng, chương trình bán hàng',
+  { ban: 245, ten: 'Phòng khách, phòng ngủ 360° đầy đặn hơn', chu: 'Cả 8 phong cách có thêm thảm, đèn cây, ghế đọc sách, tranh treo tường. Muốn khách nhìn trọn nền gạch thì bấm Bỏ nội thất.',
+    hinh: ['phong-cach-lon/mau-khach-luxury.webp', 'phong-cach-lon/mau-ngu-indochine.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
+  { ban: 244, nv: 1, ten: 'Bé bot đọc file doanh thu, trả lời và làm báo cáo', chu: 'Gửi file SAP một lần là bé nhớ. Hỏi "doanh thu kv27 tháng 11 là bao nhiêu" bé cộng ngay, cần file Excel thì bé xuất đúng mẫu',
     hinh: ['gioi-thieu/bao-cao.webp'], nut: 'Mở bé bot', thu: [{ bam: '#tl-nut', loi: 'Bấm vào bé nè' }, { bam: '#tl-tep', loi: 'Bấm kẹp giấy rồi chọn file doanh thu nha', chi: 1 }] },
-  { ban: 236, ten: 'Tân cổ điển, Scandinavian nội thất mới', chu: 'Tám phòng dựng lại: sofa, nệm, khăn rõ sợi vải, mặt gỗ, mặt đá rõ vân. Vậy là đủ 8 phong cách có nội thất mới.',
-    hinh: ['phong-cach-lon/mau-khach-tancodien.webp', 'phong-cach-lon/mau-khach-scandinavian.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 235, ten: '360° nhà mặt tiền thẳng và thật hơn, thêm tường nhà sân giàn gỗ', chu: 'Xoay hướng nào mặt đường, mái, tường cũng thẳng, lá cây rõ. Mảng tường nâu ở sân giàn gỗ giờ chọn được gạch Đồng Tâm',
     hinh: ['phong-cach-lon/mau-m18n.webp'], nut: 'Vào xem sân', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m18"]' }, { bam: '#mt-360', loi: 'Bấm 360° rồi chọn Tường nhà để đổi gạch nha', chi: 1 }] },
   { ban: 228, ten: '360° của 8 nhà thật hơn, chọn được thêm gạch', chu: 'Đứng giữa sân nhìn quanh: gạch phủ kín bậc thềm, tường rào ốp được gạch Đồng Tâm, cây lá rõ hơn',

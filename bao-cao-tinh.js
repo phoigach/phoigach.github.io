@@ -564,6 +564,89 @@ function bcChuongTrinh(ds, y) {
   return { so: s, tua: 'Báo cáo ' + ten, tep: 'BC_' + ten + (kv ? '_' + kv : '') + '_' + hai(tach(ky[0]).d) + '.' + hai(tach(ky[0]).m) + '-' + vietNgay(ky[1]).replace(/\//g, '.'), chu: ['Hóa đơn ' + khoang(ky[0], ky[1]) + ': ' + nghin(td) + ' đ (' + tienChu(td) + '), ' + nghin(tm, 2) + ' m²', hd + ' hóa đơn, ' + kh.length + ' khách, ' + coBan + (dm ? '/' + dm.ds.length : '') + ' mã có bán', 'Khách mua nhiều nhất: ' + kh.slice(0, 3).map(function (k, i) { return (i + 1) + '. ' + k.ten + ' ' + tienChu(k.dt); }).join('; '), 'Mã bán nhiều nhất: ' + top.slice(0, 3).map(function (x) { return x[0] + ' ' + tienChu(x[1]); }).join('; ')], lech: Math.round(tong(kh, function (k) { return k.dt; }) - td) };
 }
 
+/* ---------- hỏi thẳng số trong file (Yến 27/12/2026): "doanh thu tổng của kv27 là bao nhiêu", "khách nào mua nhiều nhất tháng 11" ---------- */
+function chen(q, t) { return !!t && (' ' + q + ' ').indexOf(' ' + t + ' ') >= 0; }
+function soKV(r) { var m = bo(r.kv).match(/(\d+)/) || r.kvc.match(/^KV\s?(\d+)/i); return m ? String(+m[1]) : ''; }
+var CHU_THUA = /\b(cong ty|cty|tnhh|mtv|mot thanh vien|trach nhiem huu han|co phan|cp|thuong mai|tm|dich vu|dv|san xuat|sx|xay dung|xd|vat lieu|vlxd|trang tri noi that|trang tri|noi that|noi ngoai that|ho kinh doanh|hkd|dntn|doanh nghiep tu nhan|cua hang|kinh doanh|va|mot|thanh vien)\b/g;
+function loiTen(t) { return bo(t).replace(CHU_THUA, ' ').replace(/ +/g, ' ').trim(); }
+var HET_TEN = /\b(mua|ban|lay|doanh|thang|nam|quy|bao|la|duoc|trong|co|nao|nhieu|it|tu|ngay|tong|theo|hoa don|cua|o|thi|may|dat|cao|thap|lon|nhat|so voi|tra|kv\d*|khu vuc|nhan vien|san luong|cung ky)\b.*$/;
+// Câu hỏi nhắc tới khu vực, nhân viên, khách, ngành, mã, cỡ nào thì lọc theo đó. Trả {loc: [{ten, f}], thieu: [câu báo không thấy]}
+function timLoc(ds, cau) {
+  var q = bo(cau).replace(/\b(?:kv|khu vuc) ?(\d+)/g, 'kv$1'), ra = [], thieu = [], m;
+  function khacNhau(f) { return [...gop(ds, f).keys()]; }
+  function them_(ten, gt, f) { if (gt.length) { var s = new Set(gt); ra.push({ ten: ten, f: function (r) { return s.has(f(r)); }, gt: gt, khoa: f }); } }
+  var con = khacNhau(function (r) { return r.kvc; }).filter(function (k) { return k !== '(trống)' && chen(q, bo(k)); }); con = con.filter(function (k) { return !con.some(function (x) { return x !== k && bo(x).indexOf(bo(k) + ' ') === 0; }); });
+  var kvs = [...q.matchAll(/\bkv(\d+)\b/g)].map(function (x) { return String(+x[1]); }); if (con.length) them_(con.join(', '), con, function (r) { return r.kvc; });
+  else if (kvs.length) { kvs = [...new Set(kvs)]; var coKV = kvs.filter(function (k) { return ds.some(function (r) { return soKV(r) === k; }); }); if (coKV.length) them_(coKV.map(function (k) { return 'KV' + k; }).join(', '), coKV, soKV); if (coKV.length < kvs.length) thieu.push('File này không có ' + kvs.filter(function (k) { return coKV.indexOf(k) < 0; }).map(function (k) { return 'KV' + k; }).join(', ') + (tenKV(ds) ? ', chỉ có ' + tenKV(ds) : '')); }
+  // nhân viên: đủ tên, hai chữ cuối, hoặc một chữ cuối khi có chữ "nhân viên", "anh", "chị"... đứng trước
+  var nvs = khacNhau(function (r) { return r.nv; }).filter(function (n) { return n !== '(trống)'; }), hop = nvs.filter(function (n) { return chen(q, bo(n)); });
+  if (!hop.length) hop = nvs.filter(function (n) { var w = bo(n).split(' '); return w.length > 2 && chen(q, w.slice(-2).join(' ')); });
+  if (!hop.length) hop = nvs.filter(function (n) { var w = bo(n).split(' ').pop(); return new RegExp('\\b(nhan vien|nv|nvkd|anh|chi|em|sale) ' + w + '\\b').test(q); }); them_('nhân viên ' + hop.join(', '), hop, function (r) { return r.nv; });
+  // khách: mã khách, tên khách nằm trong câu, hoặc cụm chữ sau "khách", "đại lý", "công ty"
+  var tenK = {}; ds.forEach(function (r) { tenK[r.maKH] = r.tenKH; }); var ma = Object.keys(tenK), kh = ma.filter(function (k) { return /^\d{4,}$/.test(k) && chen(q, k); });
+  if (!kh.length) kh = ma.filter(function (k) { var t = loiTen(tenK[k]); return t.length > 5 && t.indexOf(' ') > 0 && !/^khach( hang)?$/.test(t) && chen(q, t) && !hop.some(function (n) { return bo(n).indexOf(t) >= 0; }); });
+  if (!kh.length && (m = q.match(/\b(?:khach hang|khach|dai ly|cong ty|cty|cua hang) (.+)/))) { var c = loiTen(m[1].replace(/^hang\b/, '').replace(HET_TEN, '')); if (c.length > 1) { kh = ma.filter(function (k) { return chen(bo(tenK[k]), c); }); if (!kh.length && !hop.length) thieu.push('Trong file không có khách nào tên "' + c + '"'); } }
+  if (kh.length) them_('khách ' + (kh.length > 3 ? kh.length + ' khách trùng tên' : kh.map(function (k) { return tenK[k]; }).join(', ')), kh, function (r) { return r.maKH; });
+  // mã gạch, mã SAP, cỡ
+  var lien = q.replace(/ /g, ''), gach = khacNhau(function (r) { return r.sp.ma; }).filter(function (g) { var t = bo(g).replace(/ /g, '').replace(/(fp|h)+$/, ''); return t.length > 6 && /\d/.test(t) && /[a-z]/.test(t) && lien.indexOf(t) >= 0; }); them_('mã ' + gach.join(', '), gach, function (r) { return r.sp.ma; });
+  if (!gach.length) { var sap = khacNhau(function (r) { return r.maSP; }).filter(function (g) { return /^\d{6,}$/.test(g) && chen(q, g); }); them_('mã SAP ' + sap.join(', '), sap, function (r) { return r.maSP; });
+    if (!sap.length && (m = String(cau).match(/\b(\d{4,6}[A-Za-z]{2,}\d*)/))) thieu.push('Trong file không có mã ' + m[1].toUpperCase());
+    var cs = [], re = /\b(\d{2,4}) ?x ?(\d{2,4})\b|\b(30|40|60|80|20|15|10|25)(30|40|60|80|90|100|120)\b/g; while ((m = re.exec(q))) { var a = +(m[1] || m[3]), b = +(m[2] || m[4]), k = a >= 100 && b >= 200 ? 1 : 10; cs.push(a * k + 'x' + b * k); } them_('cỡ ' + cs.map(nhanCo).join(', '), cs, function (r) { return r.kt; }); }
+  var ng = khacNhau(function (r) { return r.nganh; }).filter(function (n) { var t = bo(n); return t.length > 2 && t !== 'gach' && chen(q, t); }); them_('ngành ' + ng.join(', '), ng, function (r) { return r.nganh; });
+  if (!ng.length) { var mg = khacNhau(function (r) { return r.mang; }).filter(function (n) { var t = bo(n); return t.length > 2 && (t === 'gach' ? /\b(mang|nganh) gach\b/.test(q) : chen(q, t)); }); them_('mảng ' + mg.join(', '), mg, function (r) { return r.mang; }); }
+  var ke = khacNhau(function (r) { return r.kenh; }).filter(function (n) { var t = bo(n); return t && n !== '(trống)' && (t === 'dai ly' ? /\bkenh dai ly\b/.test(q) : chen(q, t)); }); them_('kênh ' + ke.join(', '), ke, function (r) { return r.kenh; });
+  if (/\b(tra hang|hang tra|huy hoa don|bi huy|doi hang)\b/.test(q)) ra.push({ ten: 'trả, hủy, đổi hàng', f: function (r) { return r.nhom === 'tra'; }, gt: [] }); else if (/\b(foc|hang mau)\b/.test(q)) ra.push({ ten: 'hàng mẫu FOC', f: function (r) { return r.nhom === 'foc'; }, gt: [] });
+  return { loc: ra, thieu: thieu, q: q };
+}
+var CHIEU = [
+  ['khach', 'khach hang|khach|dai ly', 'khách', function (r) { return r.maKH; }], ['nv', 'nhan vien|nvkd|nv|sale', 'nhân viên', function (r) { return r.nv; }], ['nganh', 'nganh hang|nganh', 'ngành', function (r) { return r.nganh; }],
+  ['ma', 'ma gach|ma hang|ma|gach|san pham|mau|mat hang', 'mã gạch', function (r) { return r.sp.ma || r.maSP; }], ['thang', 'thang', 'tháng', function (r) { return r.nam * 100 + r.thang; }], ['nam', 'nam', 'năm', function (r) { return r.nam; }],
+  ['kvc', 'khu vuc con|kv con|khu vuc|kv', 'khu vực', function (r) { return r.kvc; }], ['co', 'kich thuoc|kich co|co|size', 'cỡ', function (r) { return r.kt ? nhanCo(r.kt) : '(không phải gạch)'; }], ['kenh', 'kenh', 'kênh', function (r) { return r.kenh; }]
+];
+function chieuCua(q) {
+  for (var i = 0; i < CHIEU.length; i++) { var a = '(?:' + CHIEU[i][1] + ')'; if (new RegExp('\\b' + a + ' nao\\b|\\b(?:theo|tung|moi|cac|top|top \\d+' + (/^(thang|nam)$/.test(CHIEU[i][0]) ? '' : '|\\d+') + ') ' + a + '(?! ?\\d)\\b|\\b' + a + ' (?:mua |ban )?(?:nhieu|it|cao|thap|lon) nhat\\b').test(q)) return CHIEU[i]; }
+  return /\bban chay\b/.test(q) ? CHIEU[3] : null;
+}
+async function traLoi(y) {
+  if (!D) throw loi('chua', 'Bạn gửi file doanh thu cho mình trước nha.');
+  var goc = D.ds, kyFile = kyCua(goc), t = timLoc(goc, y.cau), q = t.q, m;
+  if ((m = q.match(/\bhoa don (?:so )?(\d{4,})\b/))) {
+    var hd = goc.filter(function (r) { return r.so === m[1]; }); if (!hd.length) return { dau: 'Trong file không có hóa đơn số ' + m[1] + '.', chu: [] };
+    return { dau: 'Hóa đơn ' + m[1] + ' ngày ' + vietNgay(hd[0].ngay) + ': ' + nghin(tong(hd, dtCua)) + ' đ trước thuế.', chu: ['Khách: ' + hd[0].tenKH, 'Nhân viên: ' + hd[0].nv, 'Loại: ' + hd[0].loai].concat(hd.slice(0, 20).map(function (r) { return r.sp.maDu + ': ' + (r.sl ? nghin(r.sl, 2) + ' ' + r.dvt + ', ' : '') + nghin(r.m2, 2) + ' m², ' + nghin(r.dt) + ' đ'; }), hd.length > 20 ? ['… và ' + (hd.length - 20) + ' dòng nữa'] : []) };
+  }
+  if (t.thieu.length) return { dau: t.thieu.join('. ') + '.', chu: ['File có số liệu ' + khoang(kyFile[0], kyFile[1])] };
+  function locKy(k) { return goc.filter(function (r) { return trongKy(r, k) && t.loc.every(function (l) { return l.f(r); }); }); }
+  var ten = t.loc.map(function (l) { return l.ten; }).join(', '), chieu = chieuCua(q), kys = y.kys || [], k = kys[0] || null, chuKy = k ? k.ten : 'từ ' + vietNgay(kyFile[0]) + ' đến ' + vietNgay(kyFile[1]);
+  // đại lượng cần tính
+  var dem = q.match(/\b(?:bao nhieu|may|so luong|so|tong so) (khach|dai ly|hoa don|nhan vien|ma|san pham)/), D_ = /\b(m2|met vuong|san luong)\b/.test(q) || (/\bban chay\b/.test(q) && !/\bdoanh (thu|so)\b/.test(q)) ? ['Sản lượng', m2Cua, function (n) { return nghin(n, 1) + ' m²'; }] : /\bthung\b/.test(q) ? ['Số thùng', function (r) { return r.dvt === 'TH' ? r.sl : r.dvt === 'VIE' && r.vt ? r.sl / r.vt : 0; }, function (n) { return nghin(n, 1) + ' thùng'; }] : ['Doanh thu trước thuế', dtCua, function (n) { return nghin(n) + ' đ' + (Math.abs(n) >= 1e6 ? ' (' + tienChu(n) + ')' : ''); }];
+  var la = D_[1], viet = D_[2], ngan = la === dtCua ? tienChu : viet, khongFoc = la !== dtCua && !/\b(foc|hang mau)\b/.test(q), ds = locKy(k); if (khongFoc) ds = ds.filter(function (r) { return r.nhom !== 'foc' && (la !== m2Cua || r.nhom !== 'dc'); });
+  if (!ds.length) return { dau: 'Trong file không có dòng nào ' + (ten ? 'của ' + ten + ' ' : '') + chuKy + '.', chu: ['File có số liệu ' + khoang(kyFile[0], kyFile[1])] };
+  var T_ = tong(ds, la), chu = [], cua = ten ? ' của ' + ten : tenKV(goc) ? ' của ' + tenKV(goc) : '';
+  if (kys.length > 1) { var hai_ = kys.map(function (x) { return tong(locKy(x), la); }); return { dau: D_[0] + cua + ': ' + kys.map(function (x, i) { return x.ten + ' ' + viet(hai_[i]); }).join('; ') + '.', chu: hai_[0] && hai_[1] ? [kys[0].ten + ' ' + tangGiam(hai_[0], hai_[1]) + ' so với ' + kys[1].ten + ' (chênh ' + viet(hai_[0] - hai_[1]) + ')'] : [] }; }
+  if (chieu && !dem) {
+    var tenK = {}; ds.forEach(function (r) { tenK[r.maKH] = r.tenKH || r.maKH; });
+    var tenG = function (g) { return chieu[0] === 'khach' ? tenK[g] : chieu[0] === 'thang' ? 'Tháng ' + g % 100 + '/' + Math.floor(g / 100) : chieu[0] === 'nam' ? 'Năm ' + g : g; }, it = /\b(it|thap|kem|nho) nhat\b/.test(q), nhat = /\bnhat\b|\bban chay\b|\btop\b/.test(q), n = +(q.match(/\btop (\d+)/) || q.match(/\b(\d{1,2}) (?:khach|dai ly|nhan vien|ma|gach|san pham|nganh|thang|mau)\b/) || [])[1] || (nhat ? 5 : 15);
+    var bang = [...gop(ds, chieu[3])].map(function (x) { return [x[0], tong(x[1], la)]; }).filter(function (x) { return x[1]; }); if (!bang.length) return { dau: 'Phần này trong file bằng 0.', chu: [] };
+    if ((chieu[0] === 'thang' || chieu[0] === 'nam') && !nhat) { bang.sort(function (a, b) { return a[0] - b[0]; }); n = 24; } else bang.sort(function (a, b) { return it ? a[1] - b[1] : b[1] - a[1]; });
+    bang.slice(0, n).forEach(function (x, i) { chu.push((i + 1) + '. ' + tenG(x[0]) + ': ' + ngan(x[1]) + (T_ > 0 && x[1] > 0 ? ' (' + phan(x[1] / T_) + ')' : '')); }); if (bang.length > n) chu.push('… còn ' + (bang.length - n) + ' ' + chieu[2] + ' nữa'); chu.push('Tổng ' + viet(T_));
+    return { dau: nhat ? (it ? 'Thấp' : 'Cao') + ' nhất là ' + tenG(bang[0][0]) + ', ' + viet(bang[0][1]) + (ten ? ' (' + ten + ')' : '') + ', ' + chuKy + '.' : D_[0] + ' theo ' + chieu[2] + (ten ? ' của ' + ten : '') + ', ' + chuKy + ':', chu: chu, kieu: chieu[0] === 'ma' ? 'banchay' : chieu[0] === 'khach' ? 'khach' : 'doanhso' };
+  }
+  if (dem) { var dm = { khach: [function (r) { return r.maKH; }, 'khách'], 'dai ly': [function (r) { return r.maKH; }, 'khách'], 'hoa don': [function (r) { return r.so; }, 'hóa đơn'], 'nhan vien': [function (r) { return r.nv; }, 'nhân viên'], ma: [function (r) { return r.maSP; }, 'mã hàng'], 'san pham': [function (r) { return r.maSP; }, 'mã hàng'] }[dem[1]]; if (dem[1] === 'hoa don' && D.c.so == null) return { dau: 'File này không có cột số hóa đơn nên mình chưa đếm được.', chu: [] }; return { dau: 'Có ' + nghin(khac(ds, dm[0])) + ' ' + dm[1] + (ten ? ' (' + ten + ')' : '') + ', ' + chuKy + '.', chu: ['Doanh thu trước thuế: ' + nghin(tong(ds, dtCua)) + ' đ'] }; }
+  // một con số: kèm sản lượng, số khách, tỷ trọng, cùng kỳ năm trước
+  if (/\bsau thue\b/.test(q) && la === dtCua) { if (D.c.dts == null) chu.push('File không có cột doanh thu sau thuế, đây là số trước thuế'); else { la = function (r) { return r.dts; }; D_[0] = 'Doanh thu sau thuế'; T_ = tong(ds, la); } }
+  if (/\b(gia binh quan|gia trung binh|gia bq)\b/.test(q)) { var g_ = ds.filter(function (r) { return r.nhom !== 'foc' && r.m2; }), mm = tong(g_, m2Cua); return { dau: mm > 0 ? 'Giá bình quân' + cua + ' ' + chuKy + ' là ' + nghin(tong(g_, dtCua) / mm) + ' đ/m² trước thuế.' : 'File này không có số m² để tính giá bình quân.', chu: mm > 0 ? ['Trên ' + nghin(mm, 1) + ' m²'] : [] }; }
+  if (la !== dtCua && D_[0] !== 'Doanh thu sau thuế') chu.push('Doanh thu trước thuế: ' + nghin(tong(ds, dtCua)) + ' đ'); else { var m2 = tong(ds.filter(function (r) { return r.nhom !== 'foc'; }), m2Cua); if (m2) chu.push('Sản lượng: ' + nghin(m2, 1) + ' m²'); }
+  chu.push('Số khách: ' + nghin(khac(ds, function (r) { return r.maKH; })) + (D.c.so != null ? ', số hóa đơn: ' + nghin(khac(ds, function (r) { return r.so; })) : ''));
+  if (t.loc.length) { var ca = tong(goc.filter(function (r) { return trongKy(r, k) && !(khongFoc && r.nhom === 'foc'); }), la); if (ca > 0 && Math.abs(ca - T_) > .5 && T_ > 0) chu.push('Chiếm ' + phan(T_ / ca) + ' tổng của file trong kỳ này'); }
+  t.loc.forEach(function (l) { if (l.gt.length > 1 && l.gt.length < 9) { var tk = {}; ds.forEach(function (r) { tk[l.khoa(r)] = /^khách/.test(l.ten) ? r.tenKH : l.khoa(r); }); l.gt.forEach(function (g) { chu.push(tk[g] ? tk[g] + ': ' + ngan(tong(ds.filter(function (r) { return l.khoa(r) === g; }), la)) : ''); }); } });
+  if (!k) { var ns = [...gop(ds, function (r) { return r.nam; })].sort(function (a, b) { return a[0] - b[0]; }); if (ns.length > 1) chu = ns.map(function (x) { var z = kyCua(goc.filter(function (r) { return r.nam === x[0]; })), c1 = tach(z[0]), c2 = tach(z[1]); return 'Năm ' + x[0] + (c1.m > 1 || c2.m < 12 ? ' (T' + c1.m + '–T' + c2.m + ')' : '') + ': ' + viet(tong(x[1], la)); }).concat(chu); }
+  else { var tr = lui1(k, kyFile[1]); if (tr.tu >= kyFile[0]) { var cu = tong(locKy(tr), la); if (cu) chu.push('Cùng kỳ năm trước: ' + viet(cu) + ', ' + tangGiam(T_, cu)); } if (k.den > kyFile[1]) chu.push('Số liệu trong file mới tới ' + vietNgay(kyFile[1])); }
+  return { dau: D_[0] + cua + ' ' + chuKy + ' là ' + viet(T_) + '.', chu: chu.filter(Boolean), kieu: 'doanhso' };
+}
+// Cùng khoảng ngày của năm trước; kỳ chưa hết thì chỉ so tới ngày cuối có trong file
+function trongKy(r, k) { return !k || (r.ngay >= k.tu && r.ngay <= k.den && (!k.thang || k.thang.indexOf(r.thang) >= 0)); } // thang: các tháng rời nhau, "tháng 1, 3 và 5"
+function lui1(k, het) { function l(n, cuoi) { var x = tach(n), d = x.d; if (cuoi && tach(n + 1).m !== x.m) d = 31; for (; d > 27; d--) { var z = soNgay(x.y - 1, x.m, d); if (z) return z; } return soNgay(x.y - 1, x.m, x.d); } return { tu: l(k.tu), den: l(Math.min(k.den, het), 1), thang: k.thang }; }
+
 /* ---------- lập báo cáo ---------- */
 // y: {kieu: 'doanhso' | 'banchay' | 'khach' | 'ct', tu, den, boNV, moiCo, theoTB, ct, dungDM, thue}
 async function lap_(y) {
@@ -571,16 +654,19 @@ async function lap_(y) {
   var ds = D.ds, ky = kyCua(ds), kyTuChon = !!(y.tu || y.den);
   // Báo cáo mã bán chạy và theo khách hàng: file nhiều năm thì lấy năm mới nhất, trừ khi người dùng nói kỳ khác
   if (!kyTuChon && (y.kieu === 'banchay' || (y.kieu === 'khach' && !y.theoTB))) { var nam = tach(ky[1]).y; if (tach(ky[0]).y !== nam) y.tu = soNgay(nam, 1, 1); }
-  if (y.tu || y.den) ds = ds.filter(function (r) { return (!y.tu || r.ngay >= y.tu) && (!y.den || r.ngay <= y.den); });
+  if (y.tu || y.den) ds = ds.filter(function (r) { return (!y.tu || r.ngay >= y.tu) && (!y.den || r.ngay <= y.den) && (!y.thang || y.thang.indexOf(r.thang) >= 0); });
   if (!ds.length) throw loi('khong', 'File này có hóa đơn từ ' + khoang(ky[0], ky[1]) + ', không có dòng nào trong kỳ bạn chọn.');
+  // "báo cáo doanh số kv27-02": chỉ lấy phần được nhắc tới, ghi rõ trên từng trang
+  var chi = ''; if (y.cau) { var tl = timLoc(ds, y.cau); if (tl.thieu.length) throw loi('khong', tl.thieu.join('. ') + '.'); tl.loc.forEach(function (l) { ds = ds.filter(l.f); }); chi = tl.loc.map(function (l) { return l.ten; }).join(', '); if (!ds.length) throw loi('khong', 'Kỳ này không có dòng nào của ' + chi + '.'); }
   y.tenDT = y.tenDT || 'Doanh thu trước thuế';
-  var k = { doanhso: bcDoanhSo, banchay: bcBanChay, khach: bcKhach, ct: bcChuongTrinh }[y.kieu](ds, y), b = await k.so.xuat();
+  var k = { doanhso: bcDoanhSo, banchay: bcBanChay, khach: bcKhach, ct: bcChuongTrinh }[y.kieu](ds, y); if (chi) { k.chu.unshift('Chỉ tính: ' + chi); k.tep += '_loc'; k.so.trang.forEach(function (t) { var o = t.dong[2] && t.dong[2][1]; if (t.ten !== 'DATA' && o && typeof o[0] === 'string') o[0] += ' | Chỉ tính: ' + chi; }); }
+  var b = await k.so.xuat();
   return { tua: k.tua, chu: k.chu, lech: k.lech, tep: tenTepSach(k.tep) + '.xlsx', b: b, kyGon: !kyTuChon && ds.length !== D.ds.length ? khoang(kyCua(ds)[0], kyCua(ds)[1]) : '' };
 }
-var API = { mo: mo, lap: lap_, soNgay: soNgay, nhanCot: nhanCot, COT: COT, mucGia: mucGia, So: So };
+var API = { traLoi: traLoi, mo: mo, lap: lap_, soNgay: soNgay, nhanCot: nhanCot, COT: COT, mucGia: mucGia, So: So };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 else self.onmessage = function (e) {
   var y = e.data, bao = function (t) { self.postMessage({ id: y.id, bao: t }); };
-  (y.lenh === 'mo' ? mo(y.tep, y.ep, bao) : lap_(y.y)).then(function (k) { self.postMessage({ id: y.id, k: k }); }, function (x) { self.postMessage({ id: y.id, loi: x.ma ? x.message : 'Mình đọc file này bị lỗi (' + x.message + '). Bạn mở bằng Excel, lưu lại thành .xlsx rồi thử lại nha.' }); });
+  (y.lenh === 'mo' ? mo(y.tep, y.ep, bao) : y.lenh === 'hoi' ? traLoi(y.y) : lap_(y.y)).then(function (k) { self.postMessage({ id: y.id, k: k }); }, function (x) { self.postMessage({ id: y.id, loi: x.ma ? x.message : 'Mình đọc file này bị lỗi (' + x.message + '). Bạn mở bằng Excel, lưu lại thành .xlsx rồi thử lại nha.' }); });
 };
 })();
