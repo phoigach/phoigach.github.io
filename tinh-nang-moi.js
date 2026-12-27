@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 226, ten: '8 nhà nữa thật hơn, sân giàn gỗ đổi gạch được trong 360°', chu: 'Cây lá, đèn, cửa như ảnh thật, gạch rõ vân, đúng kích thước. Vào 360° sân giàn gỗ chọn được gạch sân, lối đi, mặt bậc và tường',
+    hinh: ['phong-cach-lon/mau-m12g.webp', 'phong-cach-lon/mau-m13g.webp'], nut: 'Vào xem sân', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m18"]' }, { bam: '#mt-360', loi: 'Bấm 360° rồi chọn từng vùng để đổi gạch nha', chi: 1 }] },
   { ban: 225, ten: '5 mặt tiền thật hơn, chọn được thêm gạch', chu: '3 nhà cấp 4 và 2 nhà phố 3 tầng: cây lá đủ như ảnh thật, gạch rõ vân. Tam cấp, bồn cây và mảng điểm nhấn chọn được mã riêng',
     hinh: ['phong-cach-lon/mau-m05g.webp', 'phong-cach-lon/mau-m07g.webp'], nut: 'Vào xem nhà', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m05"]', loi: 'Chọn nhà rồi bấm từng vùng để đổi gạch nha' }] },
   { ban: 223, ten: 'Thân cột nhà mái ngói xanh ốp gạch', chu: 'Hai thân cột hiên giờ ốp gạch luôn, bấm Thân cột hiên trong bảng để chọn mã riêng, xem được cả hình thường và 360°',
