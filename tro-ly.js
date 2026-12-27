@@ -65,7 +65,7 @@ function hoiCam(cau) {
     || /con hang|ton kho|het hang|co hang|xem hang|giu hang|ke hoach san xuat|lich nhap|nhap kho|\bve hang|ra hang/.test(c) || ma && hoiTon(cau);
 }
 var HOI_DAP = [
-  { id: 1, hoi: 'Bắt đầu phối gạch thế nào?', tu: ['bat dau', 'cach phoi', 'phoi gach', 'huong dan', 'su dung', 'dung app', 'lam sao', 'cach dung'],
+  { id: 1, giong: 'phong', hoi: 'Bắt đầu phối gạch thế nào?', tu: ['bat dau', 'cach phoi', 'phoi gach', 'huong dan', 'su dung', 'dung app', 'lam sao', 'cach dung'],
     dap: 'Bạn làm 3 bước ở mục Phối gạch:\n1. Chọn mã gạch (nên chọn mã có ảnh thực tế).\n2. Chọn phong cách thiết kế, hoặc bỏ qua.\n3. Chọn không gian: phòng khách, phòng ngủ, bếp, phòng tắm hay mặt tiền & sân vườn.\nSau đó chạm vào nền hoặc tường trên hình phòng để đổi gạch cho chỗ đó.', lien: [2, 3, 5], vd: 'phoi-gach' },
   { id: 2, hoi: 'Đổi gạch nền, gạch tường thế nào?', tu: ['doi gach', 'gach nen', 'gach tuong', 'thay gach', 'cham', 'chon vung', 'op tuong', 'lat nen', 'vien', 'chi'],
     dap: 'Chạm thẳng vào nền hoặc tường trên hình phòng, app sẽ chọn vùng đó. Rồi bấm một mã gạch trong danh sách là vùng đó đổi theo ngay.\nPhần "Bộ gạch bạn đã chọn" ghi lại mã của từng vùng.', lien: [3, 6, 8] },
@@ -75,7 +75,7 @@ var HOI_DAP = [
     dap: 'Trên khung hình phòng, bấm nút 360°. Kéo ngón tay (hoặc chuột) để xoay nhìn quanh phòng, dùng hai ngón để phóng to thu nhỏ.\nTrong màn 360° có nút "Gửi link 360°" để gửi cho người khác xem cùng.', lien: [15, 5], vd: 'xoay-360', vdKhach: 1 },
   { id: 5, hoi: 'Xem ảnh thực tế của mã gạch ở đâu?', tu: ['anh thuc te', 'anh that', 'cong trinh', 'hinh that', 'thuc te'],
     dap: 'Bấm nút "Ảnh thật của từng mã" trên khung hình phòng. Khi chọn gạch, bạn bật ô "Có ảnh thực tế" để chỉ hiện những mã đã có ảnh công trình thật.', lien: [17, 1] },
-  { id: 6, hoi: 'Có những phòng nào để phối?', tu: ['phong khach', 'phong ngu', 'phong bep', 'bep', 'phong tam', 'nha tam', 've sinh', 'wc', 'khong gian', 'doi phong', 'mat tien', 'san vuon', 'san', 'loi di'],
+  { id: 6, giong: 'phong', hoi: 'Có những phòng nào để phối?', tu: ['phong khach', 'phong ngu', 'phong bep', 'bep', 'phong tam', 'nha tam', 've sinh', 'wc', 'khong gian', 'doi phong', 'mat tien', 'san vuon', 'san', 'loi di'],
     dap: 'App có phòng khách, phòng ngủ, phòng bếp, phòng tắm và Mặt tiền & sân vườn (sân trước nhà, lối đi, tường mặt tiền). Chọn ở bước 3 "Chọn không gian", hoặc bấm mũi tên hai bên hình phòng để chuyển.\nMặt tiền & sân vườn tải thêm một phần riêng ở lần đầu bấm, chờ vài giây nhé.', lien: [18, 2] },
   { id: 7, hoi: 'Phối theo phong cách có sẵn được không?', tu: ['phong cach', 'thu vien', 'mau co san', 'indochine', 'scandinavian', 'luxury', 'modern', 'tan co dien', 'bo phoi goi y', 'goi y'],
     dap: 'Được. Vào mục Thư viện, chọn phòng rồi chọn phong cách (Modern, Scandinavian, Indochine, Luxury, Tân cổ điển...), bấm "Phối gạch theo mẫu này" là app mở ngay bộ gạch đó.\nỞ mục Phối gạch cũng có phần "Bộ phối gợi ý" để thử nhanh.', lien: [1, 18] },
@@ -664,7 +664,7 @@ function dung() {
   document.body.appendChild(nut); document.body.appendChild(k);
   var ds = k.querySelector('#tl-ds'), o = k.querySelector('#tl-o'), daChao = false, giong = null;
 
-  function tin(chu, ai) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = ai ? chu : xung(chu.replace(/\{lh\}/g, lienHe()).replace(/\{thue\}/g, DuLieu.mucThue())); ds.appendChild(p); if (!ai && giong) giong.doc(p.textContent); return p; }
+  function tin(chu, ai, thu) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = ai ? chu : xung(chu.replace(/\{lh\}/g, lienHe()).replace(/\{thue\}/g, DuLieu.mucThue())); ds.appendChild(p); if (!ai && giong) { if (thu) giong.phat(thu, p.textContent); else giong.doc(p.textContent); } return p; }
   // Video hướng dẫn quay trên app (Yến 27/12/2026): hiện ảnh bìa nhẹ, bấm mới tải video (ảnh động WebP, không tiếng)
   function video(ten) {
     var w = document.createElement('button'); w.type = 'button'; w.className = 'tl-vd'; w.setAttribute('aria-label', 'Xem video hướng dẫn');
@@ -1131,7 +1131,7 @@ function dung() {
       var nhieu = r.co && !r.ma.length && !(r.khong || []).length, bm = beMat(cau);
       // Hỏi cả bóng lẫn mờ trong một câu: trả hai danh sách riêng.
       if (nhieu && bm.hai) tin(vietTon(k, cau, maHoi, moiCo, 'bóng')[0]);
-      vietTon(k, cau, maHoi, moiCo, nhieu && bm.hai ? 'mờ' : '').forEach(function (t) { tin(t); });
+      vietTon(k, cau, maHoi, moiCo, nhieu && bm.hai ? 'mờ' : '').forEach(function (t) { tin(t, 0, r.ma.length + (r.khong || []).length === 1 && !r.co && / · còn hàng: /.test(t) ? 'con-hang+' : 0); }); // một mã thật sự còn hàng: giọng Yến "mẫu này còn hàng" rồi giọng máy đọc lô
       if (nhieu && !bm.hai && !bm.be && !bm.nhac && !soCan(cau)) {
         var w = hangNut(), ten = r.co === '100' ? 'Gạch 1 mét' : 'Mã ' + tenCo(r.co).replace('×', 'x');
         ['bóng', 'mờ'].forEach(function (b) { nutBam(w, ten + ' ' + b + ' nào có hàng?', function () { hoi(ten + ' ' + b + ' nào có hàng?'); }, 1); });
@@ -1264,9 +1264,9 @@ function dung() {
     if (!h && !laKhach() && !KH_XONG && maLa(cau)) { Promise.race([layKH().catch(function () {}), new Promise(function (r) { setTimeout(r, 5000); })]).then(function () { KH_XONG = 1; hoi(cau, h, true); }); return; }
     var chon = !!h, cauGoc = cau; daHoi = true; daNoiCuoi = false; if (!chon) cau = suaGo(cau); h = h || tim(cau);
     setTimeout(function () {
-      if (!chon && laChaoCuoi(cau)) { daNoiCuoi = true; tin(CHAO_CUOI); cuon(); return; }
+      if (!chon && laChaoCuoi(cau)) { daNoiCuoi = true; tin(CHAO_CUOI, 0, 'cam-on'); cuon(); return; }
       if (!chon && traMa(cau)) { cuon(); return; }
-      if (h) { tin(dapCua(h)); if (h.vd && (!laKhach() || h.vdKhach)) video(h.vd); /* video có hiện giá thì không chiếu cho tài khoản khách */ goi(h.lien || [], h.zalo); }
+      if (h) { tin(dapCua(h), 0, h.giong); if (h.vd && (!laKhach() || h.vdKhach)) video(h.vd); /* video có hiện giá thì không chiếu cho tài khoản khách */ goi(h.lien || [], h.zalo); }
       else if (doanCo(cau).length) {
         var dc = doanCo(cau), w = document.createElement('div'); w.className = 'tl-goi';
         tin(dc.length === 1 ? 'Bạn muốn xem cỡ ' + tenCo(dc[0]) + ' phải không?' : 'Bạn muốn xem cỡ nào?');
@@ -1281,7 +1281,7 @@ function dung() {
   function mo() {
     napSheet(); hamNong();
     k.hidden = false; nut.hidden = true;
-    if (!daChao) { daChao = true; tin('Chào bạn! Mình là trợ lý của app Phối Gạch. Bạn cần hỏi gì?'); goi(goiDau()); }
+    if (!daChao) { daChao = true; tin('Chào bạn! Mình là trợ lý của app Phối Gạch. Bạn cần hỏi gì?', 0, 'chao'); goi(goiDau()); }
     if (window.matchMedia('(min-width:521px)').matches) o.focus();
     cuon();
   }
@@ -1401,7 +1401,18 @@ function Giong(k, o, hoi) {
   function veLoa() { loa.classList.toggle('bat', bat); loa.textContent = bat ? '🔊' : '🔈'; loa.setAttribute('aria-pressed', bat); }
   veLoa();
   loa.onclick = function () { bat = !bat; localStorage.setItem('pg_tl_doc', bat ? '1' : '0'); veLoa(); im(); if (bat) moi(); };
-  function im() { if (tts) tts.cancel(); }
+  var am = null;
+  function im() { if (tts) tts.cancel(); if (am) { am.pause(); am = null; } }
+  // Câu Yến thu sẵn (giong-yen/*.wav, Yến 27/12/2026). Tên có dấu + thì phát xong đọc tiếp chữ bằng giọng máy.
+  // Không phát được (mất mạng, máy chặn) thì đọc chữ bằng giọng máy như cũ.
+  function phat(ten, t) {
+    if (!(bat || lanNay)) return;
+    var tiep = /\+$/.test(ten), a; ten = ten.replace(/\+$/, ''); im();
+    try { a = new Audio('giong-yen/' + ten + '.wav'); } catch (e) { doc(t); return; }
+    am = a; var xong = false, sau = function () { if (xong || am !== a) return; xong = true; am = null; if (tiep) doc(t); };
+    a.onended = sau; a.onerror = function () { if (am !== a) return; tiep = true; sau(); };
+    var p = a.play(); if (p && p.catch) p.catch(function () { if (am !== a) return; tiep = true; sau(); });
+  }
   // iPhone chỉ cho đọc khi đã có một lần chạm: mồi một câu rỗng ngay lúc bấm.
   function moi() { if (tts) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'vi-VN'; if (viet) u.voice = viet; tts.speak(u); } }
   var ds = k.querySelector('#tl-ds'), daBao = false;
@@ -1531,7 +1542,7 @@ function Giong(k, o, hoi) {
       try { r.start(); } catch (e) { nghe = null; mic.classList.remove('nghe'); }
     };
   }
-  return { doc: doc, im: im, go: function () { lanNay = false; im(); } };
+  return { doc: doc, phat: phat, im: im, go: function () { lanNay = false; im(); } };
 }
 // Lúc đang phối (chạm, kéo, cuộn, gõ) bé đứng yên, 20 giây không thao tác mới múa lại. Bé múa và nhảy lên xuống tại chỗ (không nhảy ngang để khỏi che màn hình), thỉnh thoảng vẫy và mời hỏi.
 // Tạo báo giá xong (bao-gia.js phát 'pg-bao-gia-xong'): bé hiện lên trên cả màn báo giá, chúc chốt đơn. Mỗi báo giá chúc 1 lần.
