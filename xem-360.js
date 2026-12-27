@@ -191,8 +191,8 @@ function gheNhac(d) {
 }
 // Tải trước ảnh nhẹ của phòng (link 360° gọi ngay khi mở trang, song song với danh mục gạch); trình duyệt giữ lại, lúc mở phòng lấy ra ngay
 var DA_TAI = {};
-function taiTruoc(phong, cach) { var P = PHONG_360[phong] || SAN_360[phong]; if (!P) return; taiDau(P.ma && SAN_360[phong] ? P.ma : maPhong(phong, cach)); }
-function taiDau(ma) { tep360(ma).dau.forEach(function (u) { if (DA_TAI[u]) return; DA_TAI[u] = 1; var i = new Image(); i.decoding = 'async'; i.src = u; }); }
+function taiTruoc(phong, cach, sau) { var P = PHONG_360[phong] || SAN_360[phong]; if (!P) return; taiDau(P.ma && SAN_360[phong] ? P.ma : maPhong(phong, cach), sau); }
+function taiDau(ma, sau) { tep360(ma).dau.forEach(function (u) { if (DA_TAI[u]) return; DA_TAI[u] = 1; var i = new Image(); i.decoding = 'async'; if (sau) i.fetchPriority = 'low'; i.src = u; }); }
 // Ảnh nhà mẫu nhìn toàn cảnh: nửa góc ngang rộng nhất 1,75 rad (cả màn khoảng 200°). Rộng hơn thì hai đầu màn hình cùng thấy một căn nhà, một cửa, trông như bị nhân đôi
 var GOC_RONG = 1.75;
 // Nhà dựng từ ảnh trải phẳng: 1 = nền sân tính thẳng như ảnh chụp; 0 = tính theo mặt phẳng thật
@@ -294,6 +294,7 @@ var MAU = '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;' +
   ' C=1.-(1.-C)*(1.-fx.r*vec3(.30,.275,.24));C=mix(C,C*C*(3.-2.*C),.16-.12*min(ngoai,1.)+(ngoai>.5?0.:.2*D.a));if(ngoai<.5)C=max(C-.01*D.a*(1.-C)*(1.-C),0.);float L=dot(C,vec3(.2126,.7152,.0722));C=mix(vec3(L),C,1.06);' +
   ' C+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;o=vec4(C,1.);}';
 
+V.manKhac.push(function () { return Object.keys(CHO_TAI).length > 0; }); // đang chờ ảnh 360° thì app ngừng tải sẵn ảnh khác
 function El(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; }
 var CHO_TAI = {}, LAN_TAI = 0;
 function taiAnh(u) {
@@ -768,7 +769,7 @@ function mo(o) {
     nutChia.setAttribute('aria-pressed', ba() && !hai()); nutHai.setAttribute('aria-pressed', hai());
     var zl = bk(v), coLat = !SAN && !o.chiXem && o.kieuLat && window.KieuLat && v !== 'vien' && o.kieuLat(v, zl).length > 1; nutLat.hidden = !coLat; if (!coLat) moLat = false;
     else { nutLat.innerHTML = KieuLat.hinh(zl.g, zl.kieu, zl.ngang) + '<span>Kiểu lát</span>'; nutLat.setAttribute('aria-pressed', moLat); }
-    veMau(); veNhan(); d.querySelector('.x-vung').innerHTML = vungs().map(function (k) { var z = bk(k); return '<button role="tab" data-v="' + k + '" aria-selected="' + (k === v) + '"><i style="background-image:url(' + z.g.anh[0] + ')"></i><span><small>' + tenV(k) + '</small>' + z.g.ma + '</span></button>'; }).join('');
+    veMau(); veNhan(); d.querySelector('.x-vung').innerHTML = vungs().map(function (k) { var z = bk(k); return '<button role="tab" data-v="' + k + '" aria-selected="' + (k === v) + '"><i style="background-image:url(' + V.anhNho(z.g) + ')"></i><span><small>' + tenV(k) + '</small>' + z.g.ma + '</span></button>'; }).join('');
   };
   var latTuong = function () {
     if (!ba()) return x.lat(false, [{ z: B.tuong }]);
@@ -792,7 +793,7 @@ function mo(o) {
   var veDs = function () {
     if (moLat) { var z0 = bk(v); ds.innerHTML = o.kieuLat(v, z0).map(function (c) { return '<button class="x-kl" data-lat="' + c.kieu + '|' + (c.ngang ? 1 : 0) + '" aria-pressed="' + KieuLat.dang(z0, c) + '">' + KieuLat.hinh(z0.g, c.kieu, c.ngang) + '<span>' + c.ten + (c.phu ? '<br>' + c.phu : '') + '</span></button>'; }).join(''); return; }
     var k = tim.value.trim().toUpperCase().replace(/[\s.\-]/g, ''), cm = bk(v).g.ma, gn = o.gan ? o.gan() : [], hg = function (g) { var i = gn.indexOf(g.ma); return g.ma === cm ? -1 : i < 0 || i > 11 ? 99 : i; }, l = dsV().sort(function (a, b) { return hg(a) - hg(b); }).filter(function (g) { return !k || g.ma.replace(/[.\-]/g, '').indexOf(k) >= 0; });
-    ds.innerHTML = (v === 'vien' && window.DaiVien && !hai() ? '<button data-khong="1" aria-pressed="' + !ba() + '" class="x-khong"><span>Không<br>dải viền</span></button>' + DaiVien.KIEU.map(function (k) { var on = ba() && !hai() && chia.cfg && chia.cfg.kieu === k[0]; return '<button data-kieu="' + k[0] + '" aria-pressed="' + !!on + '" class="x-khong" title="' + k[2] + '"><span>' + k[1].replace(' + ', '<br>+ ') + '</span></button>'; }).join('') : '') + l.slice(0, hien).map(function (g) { return '<button data-ma="' + g.ma + '" aria-pressed="' + (g.ma === cm) + '"><img src="' + g.anh[0] + '" alt="" loading="lazy"><span>' + g.ma.replace(/^(\d+)(.*)$/, '$1<br>$2') + '</span></button>'; }).join('') + (l.length > hien ? '<button class="x-them">Xem thêm</button>' : '') || '<p>Không có mã nào khớp.</p>';
+    ds.innerHTML = (v === 'vien' && window.DaiVien && !hai() ? '<button data-khong="1" aria-pressed="' + !ba() + '" class="x-khong"><span>Không<br>dải viền</span></button>' + DaiVien.KIEU.map(function (k) { var on = ba() && !hai() && chia.cfg && chia.cfg.kieu === k[0]; return '<button data-kieu="' + k[0] + '" aria-pressed="' + !!on + '" class="x-khong" title="' + k[2] + '"><span>' + k[1].replace(' + ', '<br>+ ') + '</span></button>'; }).join('') : '') + l.slice(0, hien).map(function (g) { return '<button data-ma="' + g.ma + '" aria-pressed="' + (g.ma === cm) + '"><img src="' + V.anhNho(g) + '" onerror="this.onerror=null;this.src=\'' + g.anh[0] + '\'" alt="" loading="lazy"><span>' + g.ma.replace(/^(\d+)(.*)$/, '$1<br>$2') + '</span></button>'; }).join('') + (l.length > hien ? '<button class="x-them">Xem thêm</button>' : '') || '<p>Không có mã nào khớp.</p>';
   };
   var dongLai = function (chuyen) { if (!dang) return; dang = null; xoay = 0; NUT_APP = d.querySelector('.x-mo-app') || NUT_APP; if (ngh) removeEventListener('deviceorientation', theoMay); x && (x.dong = 1); removeEventListener('keydown', phim, true); removeEventListener('resize', co); if (x) { var mat = x.gl.getExtension('WEBGL_lose_context'); mat && mat.loseContext(); } d.remove(); document.documentElement.classList.remove('dang-360'); if (chuyen !== true) { cu && cu.focus && cu.focus(); o.dong && o.dong(); } };
   var co = function () { x && x.ve(); };
@@ -837,7 +838,7 @@ function mo(o) {
   var taiMau = function () { if (mau) mau.ds.forEach(function (m, i) { if (i !== mau.i) [m.B.nen, m.B.tuong].concat(m.chia3 ? [m.chia3.vien] : []).forEach(function (z) { z.g.anh.forEach(function (u) { new Image().src = u; }); }); }); };
   var veMau = function () {
     if (!hangG) return; if (mau) mau.ds[mau.i] = chupMau(); hangG.classList.toggle('mot', !mau);
-    hangG.innerHTML = mau ? mau.ds.map(function (m, i) { return '<button type="button" data-m="' + i + '" aria-pressed="' + (i === mau.i) + '"><i style="background-image:url(' + m.B.tuong.g.anh[0] + ')"></i><i style="background-image:url(' + m.B.nen.g.anh[0] + ')"></i><span>Mẫu ' + (i + 1) + '</span></button>'; }).join('') + (o.chiXem ? '' : '<button type="button" data-m="bo" aria-label="Bỏ mẫu phối còn lại">Bỏ</button>') : '<button type="button" data-m="them">+ Mẫu phối 2</button>';
+    hangG.innerHTML = mau ? mau.ds.map(function (m, i) { return '<button type="button" data-m="' + i + '" aria-pressed="' + (i === mau.i) + '"><i style="background-image:url(' + V.anhNho(m.B.tuong.g) + ')"></i><i style="background-image:url(' + V.anhNho(m.B.nen.g) + ')"></i><span>Mẫu ' + (i + 1) + '</span></button>'; }).join('') + (o.chiXem ? '' : '<button type="button" data-m="bo" aria-label="Bỏ mẫu phối còn lại">Bỏ</button>') : '<button type="button" data-m="them">+ Mẫu phối 2</button>';
   };
   if (mau || !o.chiXem && o.guiLink && !SAN && !P.rieng) {
     hangG = document.createElement('div'); hangG.className = 'x-hai-mau'; hangG.setAttribute('role', 'group'); hangG.setAttribute('aria-label', 'Chọn mẫu phối gạch'); d.querySelector('.x-hinh').appendChild(hangG); veMau();
@@ -982,7 +983,7 @@ function mo(o) {
   };
   cv.addEventListener('wheel', function (e) { e.preventDefault(); dungXoay(); dat(0, 0, -e.deltaY * (e.deltaMode === 1 ? 0.03 : 0.001), 0.09); }, { passive: false });
   try { x = new Xem(P, cv); } catch (e) { x = null; return bao(e.message); } dang.x = x; x.sauVe = datNhan; if (SAN && o.ngoi && /^#[0-9a-f]{6}$/i.test(o.ngoi.hex)) { x.ngoi = o.ngoi; if (P.nhinMai != null) x.pit = P.nhinMai; } // đã chọn ngói thì mở ra thấy mái
-  if (!SAN && !MANG_IT) x.taiSau = function () { Object.keys(PHONG_360).forEach(function (p) { if (p !== o.phong) taiTruoc(p, o.cach); }); };
+  if (!SAN && !MANG_IT) x.taiSau = function () { Object.keys(PHONG_360).forEach(function (p) { if (p !== o.phong) taiTruoc(p, o.cach, true); }); };
   cv.addEventListener('webglcontextlost', function () { if (dang) { bao('Máy vừa ngắt hình 3D. Bạn đóng rồi mở lại 360° giúp mình.'); } });
   // Trong lúc tải: hiện ảnh nhỏ của phòng thay cho màn đen (mạng yếu vẫn thấy phòng ngay)
   var hC, cC, nenCho = function () { if (cC || !/^(khach|ngu|bep|tam|wc|vs)$/.test(o.phong)) return; hC = d.querySelector('.x-hinh'); cC = hC.querySelector('canvas'); hC.style.background = '#1b1a18 url(' + (CUNG_TAM[o.phong] && o.phong !== 'tam' ? 'phong-cach-lon/mau-' + o.phong + '-nho' : 'phong-cach/' + (rieng ? o.cach : 'sangam') + '-' + o.phong) + '.webp) center/cover'; cC.style.opacity = 0; }; if (!o.chuyen) nenCho();
