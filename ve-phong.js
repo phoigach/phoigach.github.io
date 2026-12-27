@@ -276,15 +276,25 @@ BoVe.prototype.dangVe = function () { return !!this.dan; };
 BoVe.prototype.thoi = function () { if (this.dan) { clearTimeout(this.dan.hen); this.dan = null; } };
 BoVe.prototype.ve = function (W, H, dan) {
   if (MAT.some(function (m) { return !this.mat[m]; }, this)) return false; // phòng đầu tiên chưa tải xong mà màn hình đã đổi cỡ: chưa có gì để vẽ, tải xong app tự vẽ
-  this.thoi(); W = Math.round(W); H = Math.round(H); var cv = this.cv, x = cv.getContext('2d'), doiCo = function () { if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } }; if (!dan) doiCo();
+  this.thoi(); W = Math.round(W); H = Math.round(H); var goi = this, cv = this.cv, x = cv.getContext('2d'), doiCo = function () { if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } }; if (!dan) doiCo();
   var kHinh = [this.phong, this.goc, W, H, this.kMat, this.lop && this.lop.map(function (i) { return i ? i.src : ''; })].join('~'), cu = KHO_HINH.lay(kHinh);
   if (cu) { doiCo(); x.putImageData(cu, 0, 0); if (dan) dan(); return true; }
   var L = this.lop, du = L && L[0] && L[1] && L[2], kh = this.phong + this.goc + W + 'x' + H + !!du;
-  if (this.kh !== kh || this.khoLop !== L) { this.kh = kh; if (!this.kho || this.khoLop !== L) { this.kho = {}; this.khoLop = L; } this.px = this.kho[kh] || (this.kho[kh] = du ? L.map(function (i) { return diemAnh(i, W, H); }) : null); } // chưa có ảnh dựng sẵn thì vẽ phòng trống
-  if (this.px && !this.px.can) this.px.can = canMau(this.px[0], this.px[1], this.px[2], W, H, mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), this.phong === 'khach' && this.cach === 'sangam' ? [1.6, 4] : null);
-  var px = this.px, CAN = px && px.can, S = px && px[0], Ph = px && px[1], D = px && px[2], im = x.createImageData(W, H), out = im.data;
+  if (this.kh !== kh || this.khoLop !== L) { this.kh = kh; if (!this.kho || this.khoLop !== L) { this.kho = {}; this.khoLop = L; } this.px = this.kho[kh] || (this.kho[kh] = du ? [] : null); } // chưa có ảnh dựng sẵn thì vẽ phòng trống
+  // Đọc ảnh phòng, cân màu, tính hình soi: mỗi việc một lượt. Vẽ dần thì nhường màn hình sau từng việc, vẽ ngay thì làm hết một lần
+  var px = this.px, b0 = doMen((this.B || {}).nen), b1 = doMen(TUONG_DUOI[this.phong] ? (this.B || {}).tren || (this.B || {}).duoi : (this.B || {}).nhan), can = [];
+  if (px) {
+    [0, 1, 2].forEach(function (i) { if (!px[i]) can.push(function () { px[i] = diemAnh(L[i], W, H); }); });
+    var may = mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), giua = this.phong === 'khach' && this.cach === 'sangam' ? [1.6, 4] : null, goc0 = this.goc; if (!px.can) can.push(function () { px.can = canMau(px[0], px[1], px[2], W, H, may, giua); });
+    [b0, b1].forEach(function (b, i) { if (b && !px['s' + b] && !(i && b === b0)) can.push(function () { px['s' + b] = hinhSoi(L[1], W, H, b); }); });
+    if (can.length && dan) {
+      var cho = this.dan = {}; cho.hen = setTimeout(function lam() { if (goi.goc !== goc0 || goi.lop !== L) { goi.dan = null; return; } /* vừa đổi góc, đổi phòng: lượt sau tự vẽ */ can.shift()(); if (can.length) cho.hen = setTimeout(lam, 0); else goi.ve(W, H, dan); }, 0); return true;
+    }
+    can.forEach(function (f) { f(); });
+  }
+  var CAN = px && px.can, S = px && px[0], Ph = px && px[1], D = px && px[2], im = x.createImageData(W, H), out = im.data;
   var q = mayQuay(PHONG[this.phong], GOC[TEN_GOC[this.goc]]), r = q.r, u = q.u, f = q.f, F = q.F, c = q.c, R = q.R, M = MAT.map(function (m) { return this.mat[m]; }, this);
-  var B = this.B || {}, b0 = doMen(B.nen), b1 = doMen(TUONG_DUOI[this.phong] ? B.tren || B.duoi : B.nhan), laySoi = function (b) { if (!px || !b) return null; var k = 's' + b; return px[k] || (px[k] = hinhSoi(L[1], W, H, b)); }, So0 = laySoi(b0), So1 = laySoi(b1);
+  var So0 = px && b0 ? px['s' + b0] : null, So1 = px && b1 ? px['s' + b1] : null;
   var GU = PHONG[this.phong].guong, VA = PHONG[this.phong].vach, c0 = c, cG = GU && [2 * GU[0] - c[0], c[1], c[2]];
   var st = 2 / W, ax = [r[0] * st, r[1] * st, r[2] * st], ay = [-u[0] * st, -u[1] * st, -u[2] * st], ax0 = ax[0], ay0 = ay[0];
   // trục ngang, trục dọc của từng mặt lát: [chiều u, chiều v, trục vuông góc]
