@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 235, ten: '360° nhà mặt tiền thẳng và thật hơn, thêm tường nhà sân giàn gỗ', chu: 'Xoay hướng nào mặt đường, mái, tường cũng thẳng, lá cây rõ. Mảng tường nâu ở sân giàn gỗ giờ chọn được gạch Đồng Tâm',
+    hinh: ['phong-cach-lon/mau-m18n.webp'], nut: 'Vào xem sân', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m18"]' }, { bam: '#mt-360', loi: 'Bấm 360° rồi chọn Tường nhà để đổi gạch nha', chi: 1 }] },
   { ban: 228, ten: '360° của 8 nhà thật hơn, chọn được thêm gạch', chu: 'Đứng giữa sân nhìn quanh: gạch phủ kín bậc thềm, tường rào ốp được gạch Đồng Tâm, cây lá rõ hơn',
     hinh: ['phong-cach-lon/mau-m03g.webp', 'phong-cach-lon/mau-m10g.webp'], nut: 'Vào xem 360°', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m10"]' }, { bam: '#mt-360', loi: 'Bấm 360° rồi chọn từng vùng để đổi gạch nha', chi: 1 }] },
   { ban: 226, ten: '8 nhà nữa thật hơn, sân giàn gỗ đổi gạch được trong 360°', chu: 'Cây lá, đèn, cửa như ảnh thật, gạch rõ vân, đúng kích thước. Vào 360° sân giàn gỗ chọn được gạch sân, lối đi, mặt bậc và tường',
