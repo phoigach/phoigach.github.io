@@ -13,7 +13,8 @@ self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(
 // Ảnh đã lưu: hiện ngay bản trong máy cho nhanh. Bản lưu đã quá 1 ngày thì hỏi lại mạng ở phía sau
 // (mạng trả lời "không đổi" thì gần như không tốn dung lượng); ảnh trên web đã được sửa thì lưu bản mới, lần xem sau khách thấy ảnh mới.
 // Giữ tối đa `toiDa` ảnh, quá thì bỏ ảnh lưu lâu nhất để máy khách (nhất là điện thoại) không bị đầy.
-var NGAY_HOI_LAI = 864e5, DANG_HOI = {};
+// Hỏi lại từng ảnh một, chờ vài giây cho ảnh khách đang xem tải xong đã, không giành mạng.
+var NGAY_HOI_LAI = 864e5, DANG_HOI = {}, HANG_HOI = Promise.resolve();
 // Đếm lại kho ảnh rất tốn (phải mở hết các ảnh đã lưu), nên dọn ở ảnh đầu tiên rồi cứ 40 ảnh một lần
 var DA_LUU = {};
 function luuMoi(c, req, m, toiDa) {
@@ -32,10 +33,10 @@ function anhLuu(e, ten, toiDa, boQuery) {
       var ngay = Date.parse(r.headers.get('date') || '') || 0;
       if (Date.now() - ngay > NGAY_HOI_LAI && !DANG_HOI[req.url]) {
         DANG_HOI[req.url] = 1;
-        var hoi = fetch(req, { cache: 'no-cache' }).then(function (m) {
+        var hoi = Promise.all([HANG_HOI, new Promise(function (ok) { setTimeout(ok, 4000); })]).then(function () { return fetch(req, { cache: 'no-cache' }); }).then(function (m) {
           if (laAnh(m)) return luuMoi(c, khoa, m, toiDa);
         }).catch(function () {}).then(function () { delete DANG_HOI[req.url]; });
-        if (e.waitUntil) e.waitUntil(hoi);
+        HANG_HOI = hoi; if (e.waitUntil) e.waitUntil(hoi);
       }
       return r;
     });
