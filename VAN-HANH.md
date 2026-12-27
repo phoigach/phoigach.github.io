@@ -20,6 +20,7 @@ Trong khung chat của bé bot, bấm kẹp giấy (máy tính thì kéo thả c
 
 - Theo thông báo giá: gửi thêm file có cột Mã hàng, Giá từ 1 thùng, Giá từ 200 thùng; tên file nên có số thông báo (ví dụ `TB17.2024.xlsx`). Chương trình bán hàng lọc theo cột ghi chú (Texts) của SAP; gửi thêm danh sách mã thì trang Theo SKU có cả mã chưa bán.
 - Loại trừ nhân viên khỏi báo cáo doanh số: nút "Loại trừ nhân viên", máy đó nhớ cho lần sau. Không ghi tên nhân viên, tên khách hay số liệu vào mã nguồn.
+- Bé nhớ file doanh thu và danh sách giá gửi gần nhất theo từng tài khoản, ngay trên máy đó (IndexedDB `pg_bao_cao`): lần sau hỏi khỏi tải lại, gửi file mới thì thay file cũ, bấm "Quên file này" thì xoá. Đổi máy khác phải gửi lại file.
 - File đọc ngay trên máy người dùng, không gửi lên mạng. Khách đại lý không thấy tính năng này.
 - Mã nguồn: `bao-cao.js` (phần chat), `bao-cao-tinh.js` (đọc file, tính, dựng Excel). SAP đổi tên cột thì thêm cách gọi mới vào bảng `COT` trong `bao-cao-tinh.js`; bé cũng tự hỏi người dùng chọn cột ngày và cột doanh thu khi không nhận ra.
 - Thử lại: `node kiem-tra/bao-cao.js` (dùng số liệu bịa).

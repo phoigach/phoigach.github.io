@@ -18,6 +18,12 @@ function nvTk() {
   var x = ((window.CAU_HINH && CAU_HINH.baoGia) || []).filter(function (x) { return x && typeof x === 'object' && x.sdt && ((x.u && x.u.toLowerCase() === u) || (x.ten && t && bo(x.ten) === t)); })[0];
   return x ? { ten: x.ten || '', so: String(x.sdt).replace(/\D/g, '') } : null;
 }
+// Câu hỏi về file doanh thu đã gửi (báo cáo, doanh số, ai mua nhiều...), không lẫn với hỏi giá, tồn kho
+function hoiBC(c) {
+  if (/\bbao cao\b|\bxuat (file )?(ex|excel)\b|\bdoanh (so|thu)\b|\bban chay\b/.test(c)) return true;
+  if (/con hang|ton kho|\bcon bao nhieu|gia ban|gia niem yet|bao gia|\bsale\b|san xuat|nhap kho|phieu giao/.test(c)) return false;
+  return /\bsan luong\b|\bda ban\b|\bban duoc\b|\bcung ky\b|\bhoa don (so )?\d{4,}|\b(may|bao nhieu) (hoa don|khach|dai ly|nhan vien)\b|\b(khach|khach hang|dai ly|nhan vien|nganh|khu vuc|kv)\b.*\b(mua|ban) (nhieu|it|bao nhieu|duoc)\b|\bmua (nhieu|it) nhat\b|\b(ma|gach|mau|san pham)\b.*\bban (nhieu|it) nhat\b|\bgia (binh quan|trung binh)\b.*\b(kv|khu vuc|khach|thang|nam|file)\b/.test(c);
+}
 function lienHe() { var n = nvTk(); return n ? 'nhắn Zalo ' + n.so + (n.ten ? ' (' + n.ten + ')' : '') : 'liên hệ nhân viên tư vấn đã cấp tài khoản cho bạn'; }
 // Tài khoản khách đại lý (DangNhap.khach): bé không trả lời giá, sale, tồn kho, lịch nhập kho, báo giá (Yến 26/12/2026)
 function laKhach() { return !!(window.DangNhap && DangNhap.khach()); }
@@ -134,7 +140,7 @@ var HOI_DAP = [
   { id: 34, hoi: 'Chữ FP, H+ sau mã gạch nghĩa là gì?', tu: ['fp la gi', 'h la gi', 'fp nghia la gi', 'chu fp', 'duoi fp', 'duoi h', 'ky hieu', 'ky hieu ma', 'y nghia ma', 'chu h sau ma', 'doc ma gach'],
     dap: 'Mấy số đầu là cỡ gạch theo cm: 6060 là 60×60, 60120 là 60×120, riêng 100 là 100×100.\nChữ và số tiếp theo là tên bộ và số mẫu.\n• FP: mặt bóng.\n• H+: thường là dòng men kháng khuẩn.\nVí dụ 8080STONE001-FP-H+ là gạch 80×80, bộ STONE, mẫu 001, mặt bóng, men kháng khuẩn.', lien: [24, 8] },
   { id: 35, tep: 1, hoi: 'Làm báo cáo từ file doanh thu?', tu: ['bao cao', 'lam bao cao', 'file doanh thu', 'doanh thu', 'doanh so', 'xuat excel', 'file excel', 'file sap', 'tai file', 'gui file', 'bao cao thang'],
-    dap: 'Bạn bấm nút kẹp giấy cạnh ô gõ, chọn file doanh thu chi tiết hóa đơn xuất từ SAP (đuôi .xlsx). Mình đọc rồi làm 4 dạng báo cáo Excel:\n1. Doanh số theo tháng, ngành hàng, KV con.\n2. Mã gạch bán chạy.\n3. Theo khách hàng và mã hàng, gửi thêm bảng giá của thông báo thì mình phân đúng giá hay khác giá.\n4. Chương trình bán hàng.\nĐọc file xong bạn gõ được luôn, ví dụ "báo cáo mã bán chạy tháng 11". File chỉ đọc trên máy của bạn, không gửi đi đâu.', lien: [] }
+    dap: 'Bạn bấm nút kẹp giấy cạnh ô gõ, chọn file doanh thu chi tiết hóa đơn xuất từ SAP (đuôi .xlsx). Mình đọc rồi làm 4 dạng báo cáo Excel:\n1. Doanh số theo tháng, ngành hàng, KV con.\n2. Mã gạch bán chạy.\n3. Theo khách hàng và mã hàng, gửi thêm bảng giá của thông báo thì mình phân đúng giá hay khác giá.\n4. Chương trình bán hàng.\nBạn cũng hỏi thẳng được số trong file, ví dụ "doanh thu tổng của kv27 là bao nhiêu", "khách nào mua nhiều nhất tháng 11", hoặc gõ "báo cáo mã bán chạy tháng 11". File chỉ đọc trên máy của bạn, không gửi đi đâu.', lien: [] }
 ];
 var GOI_Y_DAU = [1, 4, 35, 10, 15, 24, 26, 19]; // 26: kế hoạch sản xuất (Yến 24/12/2026)
 // Yến bỏ câu 16 (mua gạch, liên hệ) khỏi gợi ý đầu, thay bằng thông số kỹ thuật (23/12/2026)
@@ -676,9 +682,12 @@ function dung() {
   function chonTep() { if (laKhach()) return; var i = document.createElement('input'); i.type = 'file'; i.id = 'tl-chon'; i.hidden = true; i.accept = '.xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; var cu = document.getElementById('tl-chon'); if (cu) cu.remove(); document.body.appendChild(i); i.onchange = function () { nhanTep(i.files[0]); i.remove(); }; i.click(); }
   function nhanTep(f) {
     if (!f || laKhach()) return; daHoi = true; if (giong) giong.im();
-    var c = { tin: tin, viet: viet, hang: hangNut, nut: nutBam, cuon: cuon, taiTep: taiTep, laDT: laDT, chon: chonTep };
-    if (window.BaoCao) { BaoCao.nhan(f, c); return; }
-    var s = document.createElement('script'); s.src = 'bao-cao.js'; s.onload = function () { BaoCao.nhan(f, c); }; s.onerror = function () { s.remove(); tin('Mạng chập chờn nên mình chưa mở được phần báo cáo, bạn gửi lại file nha.'); cuon(); }; document.head.appendChild(s);
+    moBaoCao(function (c) { BaoCao.nhan(f, c); }, function () { tin('Mạng chập chờn nên mình chưa mở được phần báo cáo, bạn gửi lại file nha.'); cuon(); });
+  }
+  function moBaoCao(xong, hong) {
+    var c = { tin: tin, viet: viet, hang: hangNut, nut: nutBam, cuon: cuon, taiTep: taiTep, laDT: laDT, chon: chonTep, ve: hoiBC };
+    if (window.BaoCao) { xong(c); return; }
+    var s = document.createElement('script'); s.src = 'bao-cao.js'; s.onload = function () { xong(c); }; s.onerror = function () { s.remove(); hong(); }; document.head.appendChild(s);
   }
   // Video hướng dẫn quay trên app (Yến 27/12/2026): hiện ảnh bìa nhẹ, bấm mới tải video (ảnh động WebP, không tiếng)
   function video(ten) {
@@ -1295,13 +1304,17 @@ function dung() {
       cuon();
     }).catch(function () { cho.remove(); tin('Mình chưa mở được bảng thông số, bạn thử lại sau nha.'); });
   }
-  function hoi(cau, h, daIn) {
+  function hoi(cau, h, daIn, boQua) {
     if (!daIn) { if (giong) giong.im(); tin(cau, true); }
     // Mã chưa có trong app (vd 3060BINHAN001): đợi đọc xong kế hoạch sản xuất (tối đa 5 giây) để phần sửa lỗi gõ không đổi thành mã khác
     if (!h && !laKhach() && !KH_XONG && maLa(cau)) { Promise.race([layKH().catch(function () {}), new Promise(function (r) { setTimeout(r, 5000); })]).then(function () { KH_XONG = 1; hoi(cau, h, true); }); return; }
+    // Hỏi báo cáo, doanh số: có file đã gửi (hôm nay hay lần trước, bé nhớ theo tài khoản) thì làm luôn, chưa có thì trả lời cách gửi file
+    if (!boQua && !laKhach() && (h ? h.tep : hoiBC(bo(cau)))) {
+      var tiep = function () { hoi(cau, h, true, true); };
+      moBaoCao(function (c) { BaoCao.nhoLai(c).then(function (co) { if (!co) tiep(); else if (h) { tin('Bạn cần báo cáo nào?'); BaoCao.chon(); } else if (!BaoCao.hoi(cau)) tiep(); }, tiep); }, tiep); cuon(); return;
+    }
     var chon = !!h, cauGoc = cau; CAU_GOC = cau; daHoi = true; daNoiCuoi = false; if (!chon) cau = suaGo(cau); h = h || tim(cau);
     setTimeout(function () {
-      if (!chon && window.BaoCao && BaoCao.hoi(cauGoc)) return;
       if (!chon && laChaoCuoi(cau)) { daNoiCuoi = true; tin(CHAO_CUOI, 0, 'cam-on'); cuon(); return; }
       if (!chon && traMa(cau)) { cuon(); return; }
       if (h) { tin(dapCua(h), 0, h.giong); if (h.vd && (!laKhach() || h.vdKhach)) video(h.vd); /* video có hiện giá thì không chiếu cho tài khoản khách */ if (h.tep) nutBam(hangNut(), 'Chọn file doanh thu', chonTep); goi(h.lien || [], h.zalo); }
