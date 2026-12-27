@@ -5,6 +5,7 @@ function beThay(el) { var r = el.getBoundingClientRect(), t = document.elementsF
 // Bé bot chỉ mục mới: bé ngồi trên góc phải nút, bong bóng lời bên dưới. Mỗi tài khoản thấy một lần cho mỗi khoá.
 // ids: id nút, hoặc danh sách id để thử lần lượt (nút nào đang hiện thì chỉ nút đó, ví dụ menu điện thoại).
 // Bấm vào bé, vào nút hoặc nút "Đã hiểu" là xong; tự ẩn sau 8 giây (lần sau mở app bé chỉ lại tới khi bấm).
+// Nút ở đầu trang: chỉ đặt vòng sáng quanh nút, khung nhắc (có bé bên trong) nằm trên hình phòng, không che menu, thanh chọn phòng.
 // Màn khác mở lên (Báo giá, Phiếu giao, 360°, bé trợ lý, hộp thoại) che nút đang chỉ thì bé ẩn ngay, không đè lên màn đó.
 function beChi(ids, khoa, loi, lau) {
   var el = [].concat(ids).map($).find(function (e) { return e && (e.offsetParent || getComputedStyle(e).position === 'fixed') && e.getBoundingClientRect().width; });
@@ -16,14 +17,22 @@ function beChi(ids, khoa, loi, lau) {
     + '.be-chi p{position:absolute;margin:0;width:max-content;max-width:min(220px,70vw);padding:8px 12px;border-radius:14px;background:var(--vang,#D7B57B);color:#14161a;font:600 13.5px/1.4 inherit;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:auto}'
     + '.be-chi p:before{content:"";position:absolute;top:-6px;left:var(--mui,24px);width:12px;height:12px;background:inherit;transform:rotate(45deg)}.be-chi p.duoi:before{top:auto;bottom:-6px}'
     + '.be-chi p button{display:block;margin:8px 0 0 auto;padding:4px 12px;border:0;border-radius:999px;background:#14161a;color:#F0D9A4;font:600 12px/1.4 inherit;cursor:pointer}'
-    + '@keyframes be-chi-nhun{50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.be-chi img{animation:none}}';
+    + '.be-chi i{display:none;position:absolute;border-radius:12px;border:2px solid var(--vang,#D7B57B);box-shadow:0 0 0 4px rgba(215,181,123,.35);animation:be-chi-sang 1.6s ease-in-out infinite}.be-chi.tren-hinh i{display:block}.be-chi.tren-hinh p{padding-left:56px;min-height:36px}.be-chi.tren-hinh p:before{display:none}.be-chi.tren-hinh img{animation:none;z-index:1}@keyframes be-chi-sang{50%{box-shadow:0 0 0 8px rgba(215,181,123,.12)}}'
+    + '@keyframes be-chi-nhun{50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.be-chi img,.be-chi i{animation:none}}';
     document.head.appendChild(st); }
   var d = document.createElement('div'); d.className = 'be-chi'; d.setAttribute('role', 'status');
-  d.innerHTML = '<img src="tro-ly.webp" alt="" draggable="false"><p></p>';
+  d.innerHTML = '<img src="tro-ly.webp" alt="" draggable="false"><p></p><i></i>';
   var p = d.querySelector('p'); p.textContent = loi; var ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'Đã hiểu'; p.appendChild(ok);
   document.body.appendChild(d);
   var dat = function () {
     var r = el.getBoundingClientRect(), img = d.firstChild; if (!r.width) return xong();
+    var cv = $('cv'), h = cv && cv.offsetParent && cv.getBoundingClientRect(), tr = !!h && h.width > 200 && r.bottom <= h.top + 4 && h.top + p.offsetHeight + 24 < innerHeight; d.classList.toggle('tren-hinh', tr);
+    if (tr) {
+      var v = d.lastChild.style, px = Math.min(Math.max(h.left + 12, r.left + r.width / 2 - p.offsetWidth / 2), h.right - p.offsetWidth - 12), py = Math.max(h.top, 0) + 12, tc = $('che-do'), c = tc && tc.offsetParent && tc.getBoundingClientRect();
+      if (c && c.width && px + p.offsetWidth > c.left - 8 && px < c.right + 8 && py + p.offsetHeight > c.top - 8 && py < c.bottom) py = c.bottom + 10; // thanh công cụ nằm trên hình (máy tính)
+      v.left = r.left - 3 + 'px'; v.top = r.top - 3 + 'px'; v.width = r.width + 2 + 'px'; v.height = r.height + 2 + 'px';
+      p.style.left = px + 'px'; p.style.top = py + 'px'; img.style.left = px + 11 + 'px'; img.style.top = py + 10 + 'px'; return;
+    }
     img.style.left = Math.min(innerWidth - 40, r.right - 16) + 'px'; img.style.top = Math.max(0, r.top - 22) + 'px';
     var w = p.offsetWidth, x = Math.min(Math.max(8, r.left + r.width / 2 - 30), innerWidth - w - 8);
     var tren = r.bottom + 10 + p.offsetHeight > innerHeight - 8; // nút sát đáy (bé trợ lý): bong bóng lên trên, mũi chỉ xuống

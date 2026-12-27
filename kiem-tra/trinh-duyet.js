@@ -252,6 +252,18 @@ const GOC = path.resolve(__dirname, '..');
     await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); await p.keyboard.press('Escape'); await p.waitForSelector('#gt', { state: 'detached' });
     can(await p.evaluate(() => +localStorage.getItem('pg_moi_kiemtra') > 0), 'bỏ qua mà không nhớ'); await p.context().close();
   });
+  // Gửi file doanh thu (số liệu bịa) cho bé bot, bé tóm tắt rồi giao file Excel mở lại được
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': bé bot làm báo cáo Excel', async () => {
+    const p = await mo('Báo cáo', kho, true), BC = require('./bao-cao'), fs = require('fs'), dau = daGui.length, chup = async n => { if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'baocao-' + kho.viewport.width + '-' + n + '.png') }); };
+    const gui = async f => { const cho = p.waitForEvent('filechooser'); await p.click('#tl-tep'); await (await cho).setFiles({ name: f.name, mimeType: 'application/octet-stream', buffer: Buffer.from(await f.arrayBuffer()) }); };
+    const co = chu => p.waitForFunction(c => document.getElementById('tl-ds').innerText.includes(c), chu), nut = chu => p.locator('#tl-ds button', { hasText: chu }).last();
+    await p.goto(may.url); await xong(p); await p.waitForSelector('#tl-nut'); await p.evaluate(() => document.getElementById('tl-nut').click()); await gui(await BC.tepThu()); await co('600 dòng hóa đơn'); await chup('doc');
+    await nut('Mã gạch bán chạy').click(); await co('Báo cáo mã gạch bán chạy 2026'); await chup('banchay');
+    const [t] = await Promise.all([p.waitForEvent('download'), nut('Tải file Excel').click()]); can(/^Bao_cao_ma_gach_ban_chay_2026\.xlsx$/.test(t.suggestedFilename()) && fs.readFileSync(await t.path()).subarray(0, 2).toString() === 'PK', 'file Excel hỏng: ' + t.suggestedFilename());
+    await p.fill('#tl-o', 'báo cáo doanh số tháng 3 đến tháng 5'); await p.press('#tl-o', 'Enter'); await co('Doanh số T3–T5/2026');
+    await gui(await BC.tepGia()); await co('Mình nhận danh sách 3 mã'.replace('Mình', 'Em')); await nut('Theo TB99').click(); await co('Báo cáo bán theo TB99/2026');
+    can(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'tràn ngang'); can(!/Khách Thử|Nhân Viên/i.test(JSON.stringify(daGui.slice(dau))), 'số liệu trong file bị gửi ra mạng'); await p.context().close();
+  });
   // Tài khoản khách đại lý (tên đăng nhập bắt đầu bằng "daily"): chỉ phối gạch. Máy chủ giả vẫn trả giá và quyền quản lý, app phải tự bỏ hết
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': khách đại lý không thấy giá, tồn kho, báo giá, phiếu giao', async () => {
     const p = await mo('Khách đại lý', kho, false), dau = daGui.length, chup = async n => { if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'daily-' + kho.viewport.width + '-' + n + '.png') }); };
@@ -268,6 +280,7 @@ const GOC = path.resolve(__dirname, '..');
     const hoi = async cau => { const n = await p.evaluate(() => document.getElementById('tl-ds').children.length); await p.fill('#tl-o', cau); await p.press('#tl-o', 'Enter'); await p.waitForFunction(n => document.getElementById('tl-ds').children.length > n + 1, n); await p.waitForTimeout(500); return p.evaluate(n => [...document.getElementById('tl-ds').children].slice(n + 1).map(e => e.innerText).join('\n'), n); };
     for (const c of [BA[0].ma + ' còn hàng không', 'giá ' + BA[0].ma, '6060 sale', 'tồn kho 6060', 'ngói lợp ALPHA002 còn hàng không', 'giá keo wall', 'tính tiền thế nào', 'lập báo giá', 'gửi hết hình 6060 còn hàng qua zalo', BA[0].ma + ' khi nào có hàng', 'chiết khấu bao nhiêu']) { const t = await hoi(c); can(/không có thông tin giá và tồn kho/.test(t), 'bé bot không từ chối "' + c + '": ' + t.slice(0, 200)); can(!/\d (thùng|đ)|\d đ\//.test(t), 'bé bot lộ số: ' + t); }
     for (const [c, co] of [[BA[0].ma, BA[0].ma.replace(/-.*$/, '')], ['ngói TITAN005', 'TITAN005'], ['keo dán gạch', 'GECKO'], ['cần bao nhiêu thùng', 'Tính số lượng gạch'], ['cần 50 m2 ' + BA[0].ma, BA[0].ma.replace(/-.*$/, '')], ['thông số ' + BA[0].ma, 'Thông số|thông số'], ['xoay 360 thế nào', '360']]) { const t = await hoi(c); can(new RegExp(co).test(t), 'bé bot không trả lời "' + c + '": ' + t.slice(0, 200)); can(!GIA.test(t), 'bé bot lộ giá ở "' + c + '": ' + t.slice(0, 300)); }
+    can(!/doanh thu|doanh số/i.test(await hoi('làm báo cáo doanh thu')) && await p.evaluate(() => !document.getElementById('tl-tep').getClientRects().length && !window.BaoCao && !/báo cáo/i.test(document.querySelector('#tl-ds .tl-goi').innerText)), 'khách đại lý thấy phần báo cáo');
     await chup('bebot'); await p.evaluate(() => document.getElementById('tl-dong').click());
     can(!daGui.slice(dau).some(k => k.q || k.sale || k.keHoach), 'app vẫn hỏi máy chủ tồn kho, sale');
     await p.evaluate(() => document.querySelector('#phong [data-mt]').click()); await p.waitForSelector('#mt-tien table'); await p.waitForTimeout(500);

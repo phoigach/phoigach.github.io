@@ -54,6 +54,9 @@ function bangMat(n) {
 }
 function matThu(i, j, n) { if (n < 2) return 0; if (n === 2) return (i + j) & 1; var C = CO_MAT; return bangMat(n)[((i + 32) % C + C) % C * C + ((j + 32) % C + C) % C]; }
 
+// Xoay được: vân đá, xi măng, gỗ tự nhiên. Không xoay gạch hoa văn, gạch điểm (tên D3060…, D4080…), gạch giả đá nổi, giả cỏ vì có chiều hoặc có bóng in sẵn
+function xoayDuoc(g) { return /^(VÂN_(ĐÁ|CÁT|MÂY|GỖ)|XI_MĂNG)/.test(g.van || '') && !/^(D\d|4040LYSON0(0[7-9]|1[01]))|ROCK|DIAMOND|PONGOUR|GREENERY|MARINA|URBAN/.test(g.ma || ''); }
+
 // buoc: viên nằm thẳng theo mặt lát thì mép viên rơi đúng bội số của bước này, đường ron nào cũng rộng và đậm như nhau, thu nhỏ vẫn đều
 function veVien(c, anh, g, x, y, w, h, i, j, r, buoc) {
   if (buoc) { var x1 = Math.round((x + w) / buoc) * buoc, y1 = Math.round((y + h) / buoc) * buoc; x = Math.round(x / buoc) * buoc; y = Math.round(y / buoc) * buoc; w = x1 - x - r; h = y1 - y - r; }
@@ -66,7 +69,9 @@ function veVien(c, anh, g, x, y, w, h, i, j, r, buoc) {
   if (!im) { c.fillStyle = 'rgb(' + g.rgb.join(',') + ')'; c.fillRect(x, y, w, h); return; }
   var anhDung = im.naturalHeight > im.naturalWidth * 1.1, vienNgang = w > h * 1.1;
   var lech = g.rong !== g.dai && anhDung === vienNgang;
-  if (lech) { c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(Math.PI / 2); c.drawImage(im, -h / 2, -w / 2, h, w); c.restore(); }
+  // Mã chỉ có 1 face: xoay 180 độ xen kẽ như thợ lát, vân đỡ lặp y hệt nhau
+  var nguoc = anh.length === 1 && (Math.imul((i + 97) * 73856093 ^ (j + 131) * 19349663, 1664525) >>> 12 & 1) && xoayDuoc(g);
+  if (lech || nguoc) { c.save(); c.translate(x + w / 2, y + h / 2); c.rotate((lech ? Math.PI / 2 : 0) + (nguoc ? Math.PI : 0)); if (lech) c.drawImage(im, -h / 2, -w / 2, h, w); else c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); }
   else c.drawImage(im, x, y, w, h);
 }
 
