@@ -1281,7 +1281,7 @@ function dung() {
   function mo() {
     napSheet(); hamNong();
     k.hidden = false; nut.hidden = true;
-    if (!daChao) { daChao = true; tin('Chào bạn! Mình là trợ lý của app Phối Gạch. Bạn cần hỏi gì?', 0, 'chao'); goi(goiDau()); }
+    if (!daChao) { daChao = true; tin('Chào bạn! Mình là trợ lý của app Phối Gạch. Bạn cần hỏi gì?'); /* câu chào: giọng máy (Yến 27/12) */ goi(goiDau()); }
     else if (giong) giong.phat('nghe', ''); // mở lại khung chat: "Dạ, em nghe nè!" (giọng Yến)
     if (window.matchMedia('(min-width:521px)').matches) o.focus();
     cuon();
@@ -1406,10 +1406,11 @@ function Giong(k, o, hoi) {
   function im() { if (tts) tts.cancel(); if (am) { am.dung = true; am.pause(); am = null; } }
   // Câu Yến thu sẵn (giong-yen/*.wav, Yến 27/12/2026). Tên có dấu + thì phát xong đọc tiếp chữ bằng giọng máy.
   // Không phát được (mất mạng, máy chặn) thì đọc chữ bằng giọng máy như cũ. Câu đến sau thì chờ phát xong mới đọc.
-  var GIONG_YEN = false; // tạm tắt giọng Yến thu, chờ Yến duyệt bản đã lọc tạp âm (27/12/2026); bật lại: true
+  // Câu Yến thu đã duyệt (27/12/2026). Câu khác (nghe, xong, cam-on) còn tạp âm: đọc giọng máy, duyệt xong thì thêm tên vào đây.
+  var GIONG_YEN = { phong: 1, dep: 1, cho: 1, 'con-hang': 1 };
   function phat(ten, t) {
     if (!(bat || lanNay)) return;
-    if (!GIONG_YEN) { if (t) doc(t); return; }
+    if (!GIONG_YEN[ten.replace(/\+$/, '')]) { if (t) doc(t); return; }
     var tiep = /\+$/.test(ten), a; ten = ten.replace(/\+$/, ''); im();
     try { a = new Audio('giong-yen/' + ten + '.wav'); } catch (e) { doc(t); return; }
     am = a; a.cho = [];
