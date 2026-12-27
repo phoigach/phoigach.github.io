@@ -26,5 +26,8 @@ ds.forEach(g => {
 fs.readdirSync(path.join(GOC, 'xem')).filter(f => f.endsWith('.html')).forEach(f => { const m = /og:image" content="https:\/\/phoigach\.github\.io\/([^"]+)"/.exec(doc('xem/' + f)); if (!m || !co(m[1])) loi.push('xem/' + f + ': thiếu ảnh xem trước ' + (m ? m[1] : '')); });
 [...new Set([...doc('xem-360.js').matchAll(/^\s*(m\d\d): \{/gm)].map(m => m[1]))].forEach(m => { if (!co('xem/' + m + '-sangam.html')) loi.push('Nhà mẫu ' + m + ' chưa có trang link 360°'); });
 
+// Báo cáo Excel của bé bot, thử bằng số liệu bịa
+try { execFileSync(process.execPath, [path.join(__dirname, 'bao-cao.js')], { stdio: 'pipe' }); } catch (e) { loi.push('bao-cao-tinh.js: ' + String(e.stderr || e).trim()); }
+
 if (loi.length) { console.error('KHÔNG ĐẠT, ' + loi.length + ' lỗi:\n- ' + loi.slice(0, 40).join('\n- ')); process.exit(1); }
 console.log('Đạt: ' + ds.length + ' mã gạch, ' + tep.length + ' tệp app.');

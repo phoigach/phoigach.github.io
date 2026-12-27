@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 238, nv: 1, ten: 'Bé bot làm báo cáo Excel từ file doanh thu', chu: 'Gửi file SAP cho bé, chọn dạng báo cáo là có ngay tóm tắt và file Excel đúng mẫu: doanh số, mã bán chạy, theo khách hàng, chương trình bán hàng',
+    hinh: ['gioi-thieu/bao-cao.webp'], nut: 'Mở bé bot', thu: [{ bam: '#tl-nut', loi: 'Bấm vào bé nè' }, { bam: '#tl-tep', loi: 'Bấm kẹp giấy rồi chọn file doanh thu nha', chi: 1 }] },
   { ban: 235, ten: '360° nhà mặt tiền thẳng và thật hơn, thêm tường nhà sân giàn gỗ', chu: 'Xoay hướng nào mặt đường, mái, tường cũng thẳng, lá cây rõ. Mảng tường nâu ở sân giàn gỗ giờ chọn được gạch Đồng Tâm',
     hinh: ['phong-cach-lon/mau-m18n.webp'], nut: 'Vào xem sân', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m18"]' }, { bam: '#mt-360', loi: 'Bấm 360° rồi chọn Tường nhà để đổi gạch nha', chi: 1 }] },
   { ban: 228, ten: '360° của 8 nhà thật hơn, chọn được thêm gạch', chu: 'Đứng giữa sân nhìn quanh: gạch phủ kín bậc thềm, tường rào ốp được gạch Đồng Tâm, cây lá rõ hơn',
