@@ -357,6 +357,9 @@ function layKH() {
   m.cho.catch(function () { if (KH === m) KH = null; }); return m.cho;
 }
 function maGon(ma) { return String(ma || '').toUpperCase().replace(/\s+/g, '').replace(/-H\+?$|\+$/, ''); }
+// Hỏi đầu số của mã (Yến 27/12/2026): "6060TRUONGSON005 là 41DTD, 44 hay 45". Chỉ trả theo mã đầy đủ ghi trong kế hoạch sản xuất, không đoán.
+function hoiDauSo(cau) { var c = bo(cau); return /\d{4,6} ?[a-z]{3,} ?\d{3}/.test(c) && /dau so|dau ma|ma day du|ma erp|ma (nha may|nhom)|\b(41|44|45) ?(dtd)?\b.*\b(hay|hoac|khong|ko|chua|a|ha)\b|\bla (41|44|45)\b/.test(c); }
+function dauSo(ma) { var m = maGon(ma).match(/^(\d{2}(?:DTD)?)(?=\d{4})/); return m ? m[1] : ''; }
 function maERP(ma) { return maGon(ma).replace(/^\d{2}(DTD)?(?=\d{4})/, ''); }
 function ngayKH(t) { var m = String(t || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/g) || []; return m.map(function (x) { var p = x.split('/'); return new Date((p[2].length === 2 ? 2000 + +p[2] : +p[2]), p[1] - 1, +p[0]); }); }
 function soKH(t) { return +String(t || '').replace(/\D/g, '') || 0; }
@@ -1058,6 +1061,7 @@ function dung() {
   function traMa(cau) {
     if (laKhach() && hoiCam(cau)) { tin('Tài khoản đại lý của bạn dùng để phối gạch, nên mình không có thông tin giá và tồn kho. Bạn {lh} để hỏi nhé.\nMình giúp được: tìm mã, gửi hình gạch, thông số kỹ thuật, cách phối và tính số lượng.'); goi([1, 8, 24, 12], 1); return true; }
     if (guiNhieu(cau)) return true;
+    if (!laKhach() && hoiDauSo(cau)) { traDauSo(cau); return true; }
     if (hoiPhoi(cau) && !hoiTon(cau)) { var rp = timMa(cau); if (rp.ma.length) { traPhoi(rp.ma[0]); return true; } }
     if (hoiPK(cau) && !hoiTon(cau)) { traPK(cau); return true; }
     if (hoiTS(cau) && !hoiTon(cau)) { traTS(cau); return true; }
@@ -1116,6 +1120,27 @@ function dung() {
       else if (hoiThang) tin('Mình chưa thấy ' + (mas.length > 1 ? 'các mã này' : 'mã ' + maGon(mas[0])) + ' trong kế hoạch sản xuất mới nhất. Bạn {lh} để biết thêm nha.');
       cuon();
     }).catch(function () { if (hoiThang) tin('Mình chưa mở được kế hoạch sản xuất, bạn thử lại sau nha.'); });
+  }
+  var CAU_GOC = '';
+  function traDauSo(cau) {
+    var goc = bo(CAU_GOC).replace(/\s+/g, '').toUpperCase();
+    var r = timMa(cau), mas = r.ma.map(function (g) { return g.ma; }).concat(r.khong || []);
+    (bo(cau).replace(/(\d{4,6}) (?=[a-z])|([a-z]) (?=\d{3}\b)/g, '$1$2').match(/\b\d{4,6}[a-z]{3,}\d{3}\b/g) || []).forEach(function (t) { mas.push(t); });
+    var seen = {}; mas = mas.map(function (m) { return maERP(m).replace(/-.*$/, ''); }).filter(function (m) { return m && !seen[m] && (seen[m] = 1); }).slice(0, 4);
+    if (!mas.length) return;
+    var cho = tin('Đợi mình xem kế hoạch sản xuất chút nha…', 0, 'cho');
+    layKH().then(function (kh) {
+      cho.remove();
+      mas.forEach(function (m) {
+        if (goc && goc.indexOf(m) < 0) tin('Mình hiểu là mã ' + m + ', nếu không phải thì bạn gõ lại đúng mã nha.');
+        var dau = {}; kh.forEach(function (row) { if (maERP(row[1]).replace(/-.*$/, '') === m) { var d = dauSo(row[1]); if (d) dau[d] = maGon(row[1]); } });
+        var ds = Object.keys(dau);
+        if (ds.length === 1) tin('Mã ' + m + ' trong kế hoạch sản xuất ghi đầu ' + ds[0] + ' (mã đầy đủ ' + dau[ds[0]] + ').');
+        else if (ds.length) tin('Mã ' + m + ' trong kế hoạch sản xuất có ' + ds.length + ' đầu số: ' + ds.map(function (d) { return dau[d]; }).join(', ') + '.');
+        else tin('Mình chưa thấy đầu số của mã ' + m + ': kế hoạch sản xuất chưa có mã này, bảng tồn kho thì không ghi đầu số. Mình không đoán 41, 44 hay 45 được, bạn {lh} để hỏi chính xác nha.');
+      });
+      cuon();
+    }).catch(function () { cho.remove(); tin('Mình chưa mở được kế hoạch sản xuất, bạn thử lại sau nha.'); cuon(); });
   }
   function traTon(cau, r, moiCo) {
     var q = r.ma.map(function (g) { return g.sap || g.ma.replace(/-.*$/, ''); }).concat(r.khong || []);
@@ -1262,7 +1287,7 @@ function dung() {
     if (!daIn) { if (giong) giong.im(); tin(cau, true); }
     // Mã chưa có trong app (vd 3060BINHAN001): đợi đọc xong kế hoạch sản xuất (tối đa 5 giây) để phần sửa lỗi gõ không đổi thành mã khác
     if (!h && !laKhach() && !KH_XONG && maLa(cau)) { Promise.race([layKH().catch(function () {}), new Promise(function (r) { setTimeout(r, 5000); })]).then(function () { KH_XONG = 1; hoi(cau, h, true); }); return; }
-    var chon = !!h, cauGoc = cau; daHoi = true; daNoiCuoi = false; if (!chon) cau = suaGo(cau); h = h || tim(cau);
+    var chon = !!h, cauGoc = cau; CAU_GOC = cau; daHoi = true; daNoiCuoi = false; if (!chon) cau = suaGo(cau); h = h || tim(cau);
     setTimeout(function () {
       if (!chon && laChaoCuoi(cau)) { daNoiCuoi = true; tin(CHAO_CUOI, 0, 'cam-on'); cuon(); return; }
       if (!chon && traMa(cau)) { cuon(); return; }
@@ -1407,7 +1432,8 @@ function Giong(k, o, hoi) {
   // Câu Yến thu sẵn (giong-yen/*.wav, Yến 27/12/2026). Tên có dấu + thì phát xong đọc tiếp chữ bằng giọng máy.
   // Không phát được (mất mạng, máy chặn) thì đọc chữ bằng giọng máy như cũ. Câu đến sau thì chờ phát xong mới đọc.
   // Câu Yến thu đã duyệt (27/12/2026). Câu chưa có tên ở đây thì đọc giọng máy.
-  var GIONG_YEN = { phong: 1, dep: 1, cho: 1, 'con-hang': 1, nghe: 1, xong: 1, 'cam-on': 1 };
+  // Yến 27/12: bỏ hết giọng thu, mọi câu đọc giọng máy cho đồng nhất.
+  var GIONG_YEN = {};
   function phat(ten, t) {
     if (!(bat || lanNay)) return;
     if (!GIONG_YEN[ten.replace(/\+$/, '')]) { if (t) doc(t); return; }
