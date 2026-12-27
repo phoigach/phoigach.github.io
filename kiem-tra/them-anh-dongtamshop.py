@@ -64,7 +64,7 @@ for r in can:
     if not anh: bo.append(goc + ' (chỉ có ảnh phối cảnh)'); continue
     if (anh.width > anh.height) != (rong > dai) and anh.width != anh.height: anh = anh.rotate(90, expand=True)  # ảnh đứng: ngang = rộng, cao = dài, như ảnh có sẵn của app
     anh.thumbnail((512, 512), Image.LANCZOS)
-    tep = 'anh-gach/%s-f1-c.webp' % goc; anh.save(tep, 'WEBP', quality=86, method=6)
+    tep = 'anh-gach/%s-f1-c.webp' % goc; anh.save(tep, 'WEBP', quality=86, method=6); nho = anh.copy(); nho.thumbnail((400, 400)); nho.save(tep.replace('anh-gach/', 'anh-gach/nho/'), 'WEBP', quality=80, method=6)
     rgb = [round(v) for v in ImageStat.Stat(anh.resize((64, 64))).mean[:3]]
     xuong = r[7].strip(); van = gon(r[6])
     them.append({'ma': ma, 'sap': '', 'rong': rong, 'dai': dai, 'xuong': xuong, 'mau': gon(r[5]), 'van': van, 'men': gon(r[4]),

@@ -90,7 +90,7 @@ def lamGach(x, ma, duoi, thu):
     tep = 'anh-gach/%s-shop1-c.webp' % ma;  # tên riêng, không đè ảnh đang có
     net = tep.replace('anh-gach/', 'anh-gach-hd/')
     noi = '' if not thu else os.environ.get('RA', '.') + '/'
-    for f, c, q in ((net, 1500, 82), (tep, 512, 86)):
+    for f, c, q in ((net, 1500, 82), (tep, 512, 86), (tep.replace('anh-gach/', 'anh-gach/nho/'), 400, 80)):
         a = im.copy(); a.thumbnail((c, c), Image.LANCZOS); os.makedirs(os.path.dirname(noi + f), exist_ok=True); a.save(noi + f, 'WEBP', quality=q, method=6)
     nho = im.resize((64, 64), Image.BOX); v = van(tt(x, 'Hoa văn')); qc = re.match(r'\s*(\d+)\s*v', ' '.join(tt(x, 'Số viên/thùng/m2')), re.I)
     khuan = 'kháng khuẩn' in (loai + ' '.join(tt(x, 'Men') + tt(x, 'Tính Năng'))).lower()

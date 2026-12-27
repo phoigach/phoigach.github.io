@@ -19,6 +19,7 @@ if (ds.length < 300) loi.push('Danh mục chỉ còn ' + ds.length + ' mã');
 ds.forEach(g => {
   if (!g.ma || !(g.rong > 0) || !(g.dai > 0) || !Array.isArray(g.anh) || !g.anh.length) return loi.push('Mã gạch thiếu dữ liệu: ' + g.ma);
   g.anh.filter(u => !/^https?:/.test(u) && !co(u)).forEach(u => loi.push(g.ma + ': không có ảnh ' + u));
+  const nho = g.anh[0].replace(/^anh-gach\/(?!nho\/)/, 'anh-gach/nho/'); if (!/^https?:/.test(nho) && !co(nho)) loi.push(g.ma + ': không có ảnh nhỏ ' + nho); // danh sách, ô gạch nhỏ chỉ dùng ảnh này
 });
 (P.bo || []).forEach(b => b.anh.forEach(a => ['anh-phoi/', 'anh-phoi/nho/'].forEach(d => { if (!co(d + a.f)) loi.push(b.ma + ': không có ảnh ' + d + a.f); })));
 
