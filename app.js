@@ -331,7 +331,7 @@ function dungHinh1() {
   return bv.lat(hinhP(phong), boVe()).then(function (thieu) {
     if (thieu === false || lan !== lanVe) return;
     if (thieu.length) bao(thieu.length > 1 ? 'Chưa tải được ảnh ' + thieu.length + ' mẫu gạch, đang vẽ bằng màu gần đúng.' : 'Chưa tải được ảnh ' + thieu[0] + ', đang vẽ bằng màu gần đúng.');
-    veLai(true); henTaiTruoc();
+    henTaiTruoc(); return veHien(function () { return lan === lanVe; });
   }).then(function () { if (lan === lanVe) $('dang').hidden = true; })
     .catch(function (e) { console.error(e); $('dang').hidden = true; bao('Chưa dựng được hình. Kiểm tra mạng rồi thử lại.'); });
 }
@@ -359,10 +359,16 @@ function tai360Truoc(p, c) {
 var henNet = 0;
 // Ảnh sắp lưu hay gửi đi phải là bản nét: đang vẽ dở thì vẽ nốt ngay
 function veNet() { if (henNet || bv.dangVe()) veLai(); }
-function veLai(nhanh) {
+function veLai(nhanh, hien) {
   if ($('cv').hidden) return; var c = co(); clearTimeout(henNet); henNet = 0;
-  if (nhanh && c[0] > 420) bv.ve(c[0] / 2, c[1] / 2, function () { henNet = setTimeout(function () { henNet = 0; if (!$('cv').hidden) { var d = co(); bv.ve(d[0], d[1], function () {}); } }, 30); });
+  if (nhanh && c[0] > 420) bv.ve(c[0] / 2, c[1] / 2, function () { if (hien) hien(); henNet = setTimeout(function () { henNet = 0; if (!$('cv').hidden) { var d = co(); bv.ve(d[0], d[1], function () {}); } }, 30); });
   else bv.ve(c[0], c[1]);
+}
+// Vẽ rồi chờ tới khi hình đã hiện, để chữ "đang dựng hình" không tắt lúc khung còn trống (máy chậm). con: false là đã có lượt vẽ mới hơn, khỏi chờ
+function veHien(con) {
+  return new Promise(function (ok) {
+    veLai(true, ok); (function cho() { if (!con() || !bv.dangVe()) ok(); else setTimeout(cho, 40); })();
+  });
 }
 /* ---------- ảnh phối thực tế ---------- */
 // Xem riêng từng mã: khách vừa đổi mẫu nào thì hiện ảnh thật của mẫu đó, bấm thẻ mã để xem mẫu kia
@@ -426,7 +432,7 @@ function nguonAnh() { if (!$('anh-that').hidden) return $('at-img'); veNet(); re
 function veGocGiua() { bv.goc = 1; $('g-trai').disabled = $('g-phai').disabled = false; }
 function xoay(d) {
   var g = Math.max(0, Math.min(2, bv.goc + d)); if (g === bv.goc) return;
-  $('dang').hidden = false; bv.xoay(g).then(function (ok) { if (ok) { veLai(true); $('dang').hidden = true; } });
+  $('dang').hidden = false; bv.xoay(g).then(function (ok) { if (!ok) return; var lan = lanVe, con = function () { return lan === lanVe && bv.goc === g; }; veHien(con).then(function () { if (con()) $('dang').hidden = true; }); });
   $('g-trai').disabled = g === 0; $('g-phai').disabled = g === 2;
 }
 
