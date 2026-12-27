@@ -144,7 +144,7 @@ var PHONG = {
       return r;
     }
   },
-  // Hai mẫu nhà vệ sinh, dùng chung gạch với phòng tắm. Ảnh cắt từ ảnh 360° (ma-lam-anh/nha-ve-sinh/goc.py), máy quay đứng đúng chỗ xem 360°.
+  // Hai mẫu nhà vệ sinh, dùng chung gạch với phòng tắm. Ảnh dựng riêng cho ba góc (ma-lam-anh/nha-ve-sinh/chay.sh), máy quay đứng đúng chỗ xem 360°.
   // vach: tường không nằm trên vỏ hộp phòng [trục, vị trí, từ, đến]; guong: mặt gương trên tường trái [x, z từ, đến, y từ, đến], gạch trong gương là đúng mã đang chọn (cùng số với xem-360.js)
   vs: {
     ten: 'Nhà vệ sinh gỗ', R: [1.84, 2.6, 2.95], cam: [1.17, 1.28, 2.6], nhin: huongNhin([1.17, 1.28, 2.6], -0.52), goc: 88, lech: 0.12, tuong: [0.95, 0.95, 0.94],
