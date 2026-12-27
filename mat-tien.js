@@ -260,12 +260,15 @@ function ve360(canh, chon, kieu, P, loai, s) {
       cat.forEach(function (b) { var q = r.slice(), g = (a + b) / 2 / bk, A = gocT[g < 0 ? 0 : 1]; q[3] = a; q[4] = b; if (r[7] == null) q[7] = undefined; q[8] = Math.abs(g) > A && Math.abs(g) < Math.PI - A ? Math.PI / 4 / (Math.PI / 2 - A) : 1; matP.push(q); a = b; });
     });
     // tường và bậc cũng phải nét như nền: thử cỡ lớn trước, tấm vượt quá sức máy thì nhỏ dần
-    var o, cx, cy, hh, rong = 4096, s1 = s > 0.2 ? s * 1.8 : s, toi = s >= 0.4 ? 22e6 : 9e6, xep = function (f) {
+    // Điện thoại nhiều máy chỉ nhận ảnh tới 4096 điểm: quá cỡ là cả tam cấp, tường, trụ mất gạch, hiện màu xanh vàng (Yến báo 27/12/2026), nên tấm luôn phải lọt caoMax
+    var ho = P.muot ? 10 : 2; // khoảng hở giữa hai mảng trong tấm; nhà dựng khít thì viền mỗi mảng được kéo ra 4 điểm, mép bậc không lấy nhầm khoảng hở màu đen
+    var NHE360 = window.VePhong && window.VePhong.NHE, o, cx, cy, hh, rong = Math.min(4096, P.maxT || 4096), s1 = s > 0.2 ? s * 1.8 : s, toi = s >= 0.4 ? 22e6 : 9e6, caoMax = Math.min(8000, (P.maxT || 8192) - 2, NHE360 ? 4096 : 8000), xep = function (f) {
       cx = cy = hh = 0; o = matP.map(function (r) { return { r: r, v: ten(r[0]), w: Math.min(rong - 2, Math.max(1, Math.round((r[4] - r[3]) * 1000 * f))), h: Math.max(1, Math.round((r[6] - r[5]) * 1000 * f)) }; });
-      o.forEach(function (q, i) { q.i = i; }); o.slice().sort(function (a, b) { return b.h - a.h; }).forEach(function (q) { if (cx + q.w + 2 > rong) { cx = 0; cy += hh + 2; hh = 0; } q.x = cx; q.y = cy; cx += q.w + 2; hh = Math.max(hh, q.h); });
+      o.forEach(function (q, i) { q.i = i; }); o.slice().sort(function (a, b) { return b.h - a.h; }).forEach(function (q) { if (cx + q.w + 2 > rong) { cx = 0; cy += hh + ho; hh = 0; } q.x = cx; q.y = cy; cx += q.w + ho; hh = Math.max(hh, q.h); });
       return cy + hh;
     };
     for (var ca = xep(s1); s1 > s * 1.02 && (ca > 8000 || ca * rong > toi); ca = xep(s1)) s1 = Math.max(s, s1 * 0.9);
+    while (ca > caoMax && s1 > 0.02) ca = xep(s1 *= 0.96);
     s = s1; c.width = rong; c.height = Math.max(1, cy + hh); x = c.getContext('2d');
     o.forEach(function (q) {
       var g = chon[q.v], md = canh.mat.find(function (z) { return z.vung === q.r[0]; }) || {}, gk = q.r[7] || P.gk || 1, keo = q.r[8] || 1, a0 = q.r[1] === 3 || q.r[1] === 3.5 || q.r[1] === 5 ? q.r[3] * 1000 * gk * keo : 0, wm = (q.r[4] - q.r[3]) * 1000 * gk * keo, hm = (q.r[6] - q.r[5]) * 1000 * gk; if (!g) return;
@@ -273,7 +276,8 @@ function ve360(canh, chon, kieu, P, loai, s) {
       var ng = md.ngang !== false, h = ng ? Math.min(g.rong, g.dai) : Math.max(g.rong, g.dai);
       if (P.muot && q.r[0] === 'bac') { var ct = choCat(q.i + 1, hm, g, ng); HAT = (q.i + 1) * 31; x.translate(0, -ct); lat(x, g, anh[q.v], 0, ct, wm, ct + hm, ng, 2, 0); HAT = 0; } // mỗi bậc một viên, một dải cắt riêng
       else if (q.r[1] === 1) lat(x, g, anh[q.v], 0, 0, wm, hm, ng, 2, 0); else { x.translate(-a0, hm % h); lat(x, g, anh[q.v], a0, -h, a0 + wm, hm, ng, 2, 0); } // các mảng cùng tường nối đúng một lưới ron
-      x.restore(); q.t = [q.x / rong, q.y / c.height, q.w / rong, q.h / c.height]; q.g = g;
+      x.restore(); if (ho > 2) { x.drawImage(c, q.x, q.y, 1, q.h, q.x - 4, q.y, 4, q.h); x.drawImage(c, q.x + q.w - 1, q.y, 1, q.h, q.x + q.w, q.y, 4, q.h); x.drawImage(c, q.x, q.y, q.w, 1, q.x, q.y - 4, q.w, 4); x.drawImage(c, q.x, q.y + q.h - 1, q.w, 1, q.x, q.y + q.h, q.w, 4); }
+      q.t = [q.x / rong, q.y / c.height, q.w / rong, q.h / c.height]; q.g = g;
     });
     return { c: c, mat: o.filter(function (q) { return q.t; }).map(function (q) { return { r: q.r, t: q.t, g: q.g }; }) };
   }
