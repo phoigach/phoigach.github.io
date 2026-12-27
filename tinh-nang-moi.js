@@ -13,6 +13,10 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 218, ten: 'Nhà cột đá nâu bóng, nét hơn', chu: 'Tường, cột, tam cấp, mặt thềm và sân đều chọn được mã gạch, vân rõ, có soi bóng',
+    hinh: ['phong-cach-lon/mau-m04n.webp'], nut: 'Vào xem nhà', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m04"]' }, { bam: '#mt-360', loi: 'Bấm 360° để đứng ngắm xung quanh nha', chi: 1 }] },
+  { ban: 218, ten: 'Sân giàn gỗ thật hơn, đổi được 4 chỗ gạch', chu: 'Sân, lối đi, mặt bậc và tường đều chọn được mã, màu gạch theo đúng viên gốc',
+    hinh: ['phong-cach-lon/mau-m18n.webp'], nut: 'Vào xem nhà', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m18"]' }, { bam: '#mt-360', loi: 'Bấm 360° để đứng ngắm xung quanh nha', chi: 1 }] },
   { ban: 214, ten: 'Nhà mái Thái dựng mới', chu: 'Sân rộng, mái ngói, chọn được gạch cổng, chân rào, tam cấp, tường, vỉa hè',
     hinh: ['phong-cach-lon/mau-m16g.webp'], nut: 'Vào xem nhà', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m16"]' }, { bam: '#mt-360', loi: 'Bấm 360° để đứng ngắm xung quanh nha', chi: 1 }] },
   { ban: 211, ten: 'Nhà mái ngói xanh dựng mới', chu: 'Nhìn thẳng chính diện, thấy rõ nhà và mái ngói. Chọn được gạch cho cả hàng cột rào, chân rào, tam cấp, chân trụ, tường và nền sân, đổi được màu ngói.',

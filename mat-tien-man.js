@@ -71,7 +71,7 @@ function ve() {
   if (h0.dataset.id !== canh.id) {
     h0.dataset.id = canh.id; var c0 = canh, im = new Image();
     im.onload = function () { if (canh !== c0 || h0.dataset.xong === c0.id) return; h0.width = c0.w; h0.height = c0.h; h0.getContext('2d').drawImage(im, 0, 0, c0.w, c0.h); };
-    im.src = canh.anh; h0.dataset.xong = '';
+    im.src = canh.goc || canh.anh; h0.dataset.xong = '';
   }
   clearTimeout(henVe); henVe = setTimeout(function () {
     var so = ++dangVe, cv = document.createElement('canvas'); $('.mt-dang').hidden = false;
@@ -257,7 +257,7 @@ function dung() {
   $('#mt-bg').onclick = baoGia;
   // Giữ nút để so với ảnh gốc
   var goc = $('.mt-goc'), cu = null;
-  var bat = function (e) { e.preventDefault(); if (cu) return; var c = $('#mt-cv'), x = c.getContext('2d'); cu = x.getImageData(0, 0, c.width, c.height); var i = new Image(); i.onload = function () { if (cu) x.drawImage(i, 0, 0, c.width, c.height); }; i.src = canh.anh; };
+  var bat = function (e) { e.preventDefault(); if (cu) return; var c = $('#mt-cv'), x = c.getContext('2d'); cu = x.getImageData(0, 0, c.width, c.height); var i = new Image(); i.onload = function () { if (cu) x.drawImage(i, 0, 0, c.width, c.height); }; i.src = canh.goc || canh.anh; };
   var tat = function () { if (!cu) return; $('#mt-cv').getContext('2d').putImageData(cu, 0, 0); cu = null; };
   goc.addEventListener('pointerdown', bat); goc.addEventListener('pointerup', tat); goc.addEventListener('pointerleave', tat); goc.addEventListener('pointercancel', tat);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && el && !el.hidden && !document.querySelector('dialog[open]')) dong(); });
