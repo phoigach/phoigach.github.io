@@ -152,14 +152,14 @@ var PHONG = {
       return r;
     }
   },
-  // Hai mẫu nhà vệ sinh, dùng chung gạch với phòng tắm. Ảnh cắt từ ảnh 360° (ma-lam-anh/nha-ve-sinh/goc.py), máy quay đứng đúng chỗ xem 360°.
+  // Hai mẫu nhà vệ sinh, dùng chung gạch với phòng tắm. Ảnh dựng riêng cho ba góc (ma-lam-anh/nha-ve-sinh/chay.sh), máy quay đứng đúng chỗ xem 360°.
   // vach: tường không nằm trên vỏ hộp phòng [trục, vị trí, từ, đến]; guong: mặt gương trên tường trái [x, z từ, đến, y từ, đến], gạch trong gương là đúng mã đang chọn (cùng số với xem-360.js)
   vs: {
-    ten: 'Nhà vệ sinh gỗ', R: [1.84, 2.6, 2.95], cam: [1.17, 1.28, 2.6], nhin: huongNhin([1.17, 1.28, 2.6], -0.36), goc: 88, lech: 0.12, tuong: [0.95, 0.95, 0.94],
+    ten: 'Nhà vệ sinh gỗ', R: [1.84, 2.6, 2.95], cam: [1.17, 1.28, 2.6], nhin: huongNhin([1.17, 1.28, 2.6], -0.52), goc: 88, lech: 0.12, tuong: [0.95, 0.95, 0.94],
     vach: [[2, 0.8, 0, 0.24], [0, 0.24, 0, 0.8]], guong: [0.15, 0.815, 2.935, 1.385, 2.27], o: function (B) { return oTam(B, 1840, 2600, 2950); }
   },
   wc: {
-    ten: 'Nhà vệ sinh nhỏ', R: [1.4, 2.6, 2.2], cam: [0.7, 1.45, 1.15], nhin: huongNhin([0.7, 1.45, 1.15], 0), goc: 112, lech: 0.5, tuong: [0.95, 0.95, 0.94],
+    ten: 'Nhà vệ sinh nhỏ', R: [1.4, 2.6, 2.2], cam: [0.84, 1.42, 1.93], nhin: huongNhin([0.84, 1.42, 1.93], -0.22), goc: 92, lech: 0.34, tuong: [0.95, 0.95, 0.94], guong: [0.034, 0.985, 1.585, 1.14, 1.96],
     o: function (B) { return oTam(B, 1400, 2600, 2200); }
   }
 };
@@ -193,7 +193,7 @@ function thuNho(c, viec, xong) {
 }
 // Phòng theo phong cách (nội thất riêng): phong/<phòng>-<phong cách>-<góc>-<lớp>.webp. Chưa có thì dùng phòng gốc.
 // DOI_TEP: ảnh dựng lại thì đặt tên tệp mới, máy khách không bị dính ảnh cũ đã lưu
-var TEP_MOI = { vs: 'vs2' }; // phòng gốc dựng lại, ảnh nét gấp đôi (2400 x 1800)
+var TEP_MOI = { vs: 'vs3', wc: 'wc2' }; // phòng gốc dựng lại, ảnh nét gấp đôi (2400 x 1800)
 var THIEU = {}, DOI_TEP = { 'khach-sangam': 'khach-sangam2', 'bep-sangam': 'bep-sangam2' };
 // DO_MOI: góc có cảnh ngoài cửa sổ mới, chỉ lớp đồ đạc đổi (tệp -do2), ánh sáng và phản chiếu dùng lại để khách khỏi tải thêm
 var DO_MOI = { 'bep-heritage-giua': 1, 'bep-heritage-trai': 1, 'bep-indochine-giua': 1, 'bep-indochine-trai': 1, 'bep-luxury-giua': 1, 'bep-luxury-trai': 1, 'bep-marblekim-giua': 1, 'bep-marblekim-trai': 1, 'bep-modern-giua': 1, 'bep-modern-trai': 1, 'bep-scandinavian-giua': 1, 'bep-scandinavian-trai': 1, 'bep-tancodien-giua': 1, 'bep-tancodien-trai': 1, 'khach-heritage-giua': 1, 'khach-heritage-phai': 1, 'khach-indochine-giua': 1, 'khach-indochine-phai': 1, 'khach-luxury-giua': 1, 'khach-luxury-phai': 1, 'khach-marblekim-giua': 1, 'khach-marblekim-phai': 1, 'khach-modern-giua': 1, 'khach-modern-phai': 1, 'khach-scandinavian-giua': 1, 'khach-scandinavian-phai': 1, 'khach-tancodien-giua': 1, 'khach-tancodien-phai': 1, 'ngu-heritage-giua': 1, 'ngu-heritage-phai': 1, 'ngu-indochine-giua': 1, 'ngu-indochine-phai': 1, 'ngu-luxury-giua': 1, 'ngu-luxury-phai': 1, 'ngu-marblekim-giua': 1, 'ngu-marblekim-phai': 1, 'ngu-modern-giua': 1, 'ngu-modern-phai': 1, 'ngu-sangam-giua': 1, 'ngu-sangam-phai': 1, 'ngu-scandinavian-giua': 1, 'ngu-scandinavian-phai': 1, 'ngu-tancodien-giua': 1, 'ngu-tancodien-phai': 1, 'tam-sangam-giua': 1, 'tam-sangam-phai': 1, 'tam-sangam-trai': 1 };
