@@ -79,4 +79,4 @@ for s in (-1, 1):
     if NHA != 'm15':
         x = {'m13': (-1.05, 3.25), 'm14': (-1.2, 3.15)}.get(NHA, (-2.3, 2.3))[s > 0]; zz = chauTrang(x, YW - .75, F, .23, .52); dat('lanY', x, YW - .75, zz, .8); dat('lanY', x, YW - .75, zz, .62); dat('duongXi', x, YW - .75, zz, .38)
     for i in range(22): dat(R.choice(['xoai', 'sao', 'xoai', 'hoaVang', 'cau', 'hoaHong']), s * R.uniform(7.6, 13), -4 + i * 1.3, -.3, R.uniform(.8, 1.15))
-rang(5, 25, 19.5); ket()
+rang(5, 25, 19.5); doSan(-3.85, -.7, 70, ((4.4, -.3, 1.15, 1), (3.7, -3.0, 1.1, 2), (-4.5, -2.9, 1.1, 1)), [(s * 4.15, y, 0) for s in (-1, 1) for y in (.9, 4.6, 8.0)] if NHA != 'm15' else ()); ket()
