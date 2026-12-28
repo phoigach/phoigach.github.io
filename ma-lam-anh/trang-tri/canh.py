@@ -89,33 +89,45 @@ def tranh(truc,vt,a,y,rong,cao,so,huong=1):   # treo tường: trục 0 = tườ
     for l in o.data.loops:
         q=o.data.vertices[l.vertex_index].co;s=(q.y*huong if truc==0 else -q.x*huong)
         u.data[l.index].uv=(s/rong+.5,q.z/cao+.5)
+if ph in('bep','tam'):exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'bep_tam.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'bay.py')).read())
 # ánh sáng: ảnh toàn cảnh của phòng, cửa sổ và đèn được nâng sáng trở lại
 w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;N=w.node_tree.nodes;t=N.new('ShaderNodeTexEnvironment');a=np.load(f'{RA}/{ph}-{c}-troi.npy');im=bpy.data.images.new('troi',a.shape[1],a.shape[0],float_buffer=True);im.colorspace_settings.name='Linear Rec.709';d=np.ones((*a.shape[:2],4),np.float32);d[...,:3]=a[::-1];im.pixels.foreach_set(d.ravel());im.update();t.image=im
 k=N.new('ShaderNodeTexCoord');v=N.new('ShaderNodeMapping');v.inputs['Rotation'].default_value=(0,0,-math.pi/2);w.node_tree.links.new(k.outputs['Generated'],v.inputs[0]);w.node_tree.links.new(v.outputs[0],t.inputs[0]);w.node_tree.links.new(t.outputs[0],N['Background'].inputs[0]);N['Background'].inputs[1].default_value=float(os.environ.get('SANG','1.25'))
 ca=bpy.data.cameras.new('c');cm=bpy.data.objects.new('c',ca);S.collection.objects.link(cm);S.camera=cm;cm.location=P(*MAY);cm.rotation_euler=(math.pi/2,0,0);ca.type='PANO';ca.panorama_type='EQUIRECTANGULAR';ca.clip_start=.01
-r=S.render;r.threads_mode='FIXED';r.threads=int(os.environ.get('LUONG','4'));r.engine='CYCLES';C=S.cycles;C.samples=n;C.use_adaptive_sampling=True;C.adaptive_threshold=.02;C.use_denoising=True;C.max_bounces=6;r.film_transparent=True;S.view_settings.view_transform='Raw';r.image_settings.file_format='OPEN_EXR';r.image_settings.color_depth='16'
+r=S.render;r.threads_mode='FIXED';r.threads=int(os.environ.get('LUONG','4'));r.engine='CYCLES';C=S.cycles;C.samples=n;C.use_adaptive_sampling=True;C.adaptive_threshold=.02;C.use_denoising=True;C.max_bounces=6;r.film_transparent=True;r.use_persistent_data=True;S.view_settings.view_transform='Raw';r.image_settings.file_format='OPEN_EXR';r.image_settings.color_depth='16'
 D=[o for o in S.objects if o.type in('MESH','CURVE')and not o.hide_render]
-def ve(ten,rong,hien,mau=None):
-    # chỉ dựng vùng có đồ: thảm ở nửa dưới, đồ mới đều nằm bên trái
-    r.use_border=True;r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=(0,1,.04,.5) if ten=='tham' else (0,.5,.04,.78)
+def ve(ten,rong,hien,mau=None,vung=None):
+    # chỉ dựng vùng có đồ: thảm ở nửa dưới; phòng khách, ngủ đồ mới đều nằm bên trái
+    r.use_border=True;r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=(0,1,.04,.5) if ten in('tham','mep-tham') else (0,.5,.04,.78) if ph in('khach','ngu') else (0,1,.04,.9) if vung is None else vung
     for o in D:o.hide_render=not hien(o)
     C.samples=mau or n;r.resolution_x=rong;r.resolution_y=rong//2;r.filepath=f'{RA}/{ph}-{c}-{ten}.exr';bpy.ops.render.render(write_still=True)
 do=lambda o:o.get('nhom')=='do';th=lambda o:o.get('nhom')=='tham'
-ve('tham',W,th);ve('do',W,do)
+tn=lambda o:o.get('nhom')=='tren';BT=ph in('bep','tam');dt=(lambda o:do(o)or tn(o)) if BT else do   # 'tren': đồ đặt trên mặt tủ có sẵn, ghép đè lên ảnh cũ
+NH=[('tham',th),('do',do)]+([('tren',tn)] if ph=='bep' else [])
+# độ trong của mép đồ: dựng riêng đúng cỡ ảnh app, đủ mẫu ở mọi điểm ảnh. Lượt dựng màu dừng sớm sau 2 mẫu nên mép bị răng cưa
+C.use_adaptive_sampling=False;C.use_denoising=False;C.max_bounces=0;g=w.node_tree.nodes['Background'].inputs[1];sg=g.default_value;g.default_value=0
+if not os.environ.get('NHAP'):
+    for ten,hien in NH:ve('mep-'+ten,int(os.environ.get('MEP','6144')),hien,12)
+if os.environ.get('CHI_MEP'):os._exit(0)
+C.use_adaptive_sampling=True;C.use_denoising=True;C.max_bounces=6;g.default_value=sg
+for ten,hien in NH:ve(ten,W,hien)
 if os.environ.get('NHAP'):os._exit(0)
 # nền, tường: bóng đổ của đồ mới (đồ ẩn với máy ảnh, vẫn che sáng)
-TR=chat('trang',(.8,.8,.8),1);MP=[('nen',P(R[0]/2,0,R[2]/2),(0,0,0)),('x0',P(0,R[1]/2,R[2]/2),(0,math.pi/2,0)),('z0',P(R[0]/2,R[1]/2,0),(math.pi/2,0,0)),('z1',P(R[0]/2,R[1]/2,R[2]),(-math.pi/2,0,0))]
+TR=chat('trang',(.8,.8,.8),1);MP=([('x1',P(R[0],R[1]/2,R[2]/2),(0,-math.pi/2,0))] if BT else [])+([('mat',P(R[0]/2,CAO_BEP,R[2]/2),(0,0,0))] if ph=='bep' else [])+[('nen',P(R[0]/2,0,R[2]/2),(0,0,0)),('x0',P(0,R[1]/2,R[2]/2),(0,math.pi/2,0)),('z0',P(R[0]/2,R[1]/2,0),(math.pi/2,0,0)),('z1',P(R[0]/2,R[1]/2,R[2]),(-math.pi/2,0,0))]
 for o in D:o.visible_camera=False
 for ten,vt,q in MP:
-    bpy.ops.mesh.primitive_plane_add(size=40,location=vt,rotation=q);m=bpy.context.object;m.data.materials.append(TR);ve('bong-'+ten,W//3,do,48);bpy.data.objects.remove(m)
+    bpy.ops.mesh.primitive_plane_add(size=40,location=vt,rotation=q);m=bpy.context.object;m.data.materials.append(TR);ve('bong-'+ten,W//3,tn if ten=='mat' else dt,24);bpy.data.objects.remove(m)
 for o in D:o.visible_camera=True
 # phản chiếu: soi đồ qua mặt nền, mặt tường
 cm.scale=(1,1,1)
-for ten,tr,vt in [('nen',2,0),('x0',0,0),('z0',1,0),('z1',1,-R[2])]:
+for ten,tr,vt in [('nen',2,0),('x0',0,0),('z0',1,0),('z1',1,-R[2])]+([('x1',0,R[0])] if BT else [])+([('guong',0,.03)] if ph=='tam' else []):
     goc=cm.location.copy();g=bpy.data.objects.new('g',None);S.collection.objects.link(g)
     s=[1,1,1];s[tr]=-1;g.scale=s;l=[0,0,0];l[tr]=2*vt;g.location=l;cha=[(o,o.parent) for o in S.objects if o.parent is None and o not in(g,cm)]
     for o,_ in cha:o.parent=g
-    ve('soi-'+ten,W//3,do,24)
+    if ten=='guong':   # đồ mới thấy trong gương trên bồn rửa
+        import re,json;u,v,a,b=json.loads(re.search("'%s-%s360[nt]': (\\[\\[.*?\\]\\])"%(ph,c),open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../xem-360.js'),encoding='utf8').read())[1])[0][5:9]
+        ve('soi-guong',W,dt,None,(u-.004,u+a+.004,1-v-b-.008,1-v+.008))
+    else:ve('soi-'+ten,W//3,dt,14)
     for o,_ in cha:o.parent=None
     bpy.data.objects.remove(g)
