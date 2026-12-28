@@ -12,6 +12,6 @@ def matNen(ten, anh, co, sang=1.0, mau=0.0, noi=.6, nham=.9, loang=None):   # co
     Lk.new(ra, b.inputs['Base Color']); b.inputs['Roughness'].default_value = nham
     n = N.new('ShaderNodeNormalMap'); n.space = 'WORLD' if False else 'TANGENT'; bu = N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = noi; bu.inputs['Distance'].default_value = .006; Lk.new(c, bu.inputs['Height']); N.remove(n); Lk.new(bu.outputs[0], b.inputs['Normal']); return m
 if os.path.exists('/tmp/ph/t/clean_asphalt'):
-    M['duong'] = matNen('duongT', 'clean_asphalt', 2.1, 2.6, .15, .8, .92, ('aerial_asphalt_01', 22, 3.2)); M['heX'] = matNen('heX', 'square_concrete_pavers', 1.8, 2.2, .18, .8, .85); M['napCong'] = mat('napCong', (.10, .10, .105), .5, .6)
+    M['duong'] = matNen('duongT', 'clean_asphalt', 2.1, 2.6, .15, .8, .92, ('aerial_asphalt_01', 22, 3.2)); M['heX'] = matNen('heX', 'square_concrete_pavers', 3.6, 2.0, .12, .5, .85); M['napCong'] = mat('napCong', (.10, .10, .105), .5, .6)
 def napCong(x, y, z, r=.34):   # nắp cống gang tròn có rãnh
     hop((x - r - .06, x + r + .06), (y - r - .06, y + r + .06), (z - .02, z + .003), 'da', 0); tien('napCong', [(0, .012), (r - .02, .012), (r, .006), (r, 0), (0, 0)], 'napCong', (x, y, z), 48); [hop((x - w, x + w), (y + d - .012, y + d + .012), (z + .011, z + .018), 'napCong', 0) for d in (-.22, -.14, -.06, .06, .14, .22) for w in ((r * r - d * d) ** .5 - .05,)]
