@@ -48,7 +48,7 @@ def pho(XL, XR):
     for s, x in ((-1, XL - .04), (1, XR + .04)):
         for i in range(6):
             m, zs, w, dy = ds[(i * 2 + (s > 0) * 3 + i // 3) % 6]; a, b = sorted((x, x + s * w)); hangXom(a, b, YW + dy, zs, m, i + (s > 0)); x += s * (w + .03)
-    for x, k, t in ((XL - 1.9, 'sao', .92), (XR + 2.1, 'sao', .88), (XL - 9.5, 'hoaVang', 1), (XR + 10, 'hoaHong', 1), (XL - 18, 'sao', 1), (XR + 19, 'xoai', .9)):
+    for x, k, t in ((XL - 2.9, 'sao', .92), (XR + 3.1, 'sao', .88), (XL - 9.5, 'hoaVang', 1), (XR + 10, 'hoaHong', 1), (XL - 18, 'sao', 1), (XR + 19, 'xoai', .9)):
         dat(k, x, YV + 1.0, -.02, t); [hop(p, q, (-.05, .05), 'da', .01) for p, q in (((x - .55, x + .55), (YV + .45, YV + .53)), ((x - .55, x + .55), (YV + 1.47, YV + 1.55)), ((x - .55, x - .47), (YV + .45, YV + 1.55)), ((x + .47, x + .55), (YV + .45, YV + 1.55)))]; hop((x - .48, x + .48), (YV + .52, YV + 1.48), (-.05, .012), 'dat', 0); [dat('la_thap', x + R.uniform(-.35, .35), YV + 1 + R.uniform(-.35, .35), .01, .8) for _ in range(7)]
     for s in (-1, 1):   # cuối phố: hàng cây khép tầm nhìn
         for i in range(26): dat(R.choice(['xoai', 'sao', 'hoaVang']), s * (58 + R.uniform(-3, 5)), -20 + i * 1.7, -.3, R.uniform(1.2, 1.9)); dat(R.choice(['caoLa', 'bui']), s * (55 + R.uniform(-1, 1)), -20 + i * 1.7, -.2, R.uniform(2, 3))
