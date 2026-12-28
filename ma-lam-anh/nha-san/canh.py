@@ -38,10 +38,7 @@ if NHA == 'm11':
 if NHA == 'm12': khung([('khung', 0), ('san', .6), ('tam', 1.8)], 3.0, 1.2, 8.4)
 if NHA == 'm13': khung([('khung', 0), ('san', .6), ('khung', 1.2), ('tam', 1.8)], 3.0, 1.2, 8.4)
 if NHA == 'm14': khung([('khung', 0), ('san', .6), ('khung', 1.2), ('san', 1.8)], 3.0, 1.2, 8.4)
-if NHA == 'm15':
-    for i in range(4):
-        for j in range(4):
-            x = -2.4 + i * 1.2; y = -.6 + j * 3.0; san_('dam', .002, x, x + .3, y, y + 1.8); san_('dam', .002, x + .3, x + 1.2, y + 1.8, y + 3.0)
+# m15: caro do nền sân tự vẽ (oCaro trong mat-tien-canh.js), đừng khai thêm tấm 'dam'
 # ---------- nhà ----------
 D = (*K_['D'], F, F + 2.75); W = K_['W'] and (*K_['W'][:2], F + K_['W'][2], F + K_['W'][3]); lo = [D] + ([W] if W else [])
 if NHA != 'm15':
