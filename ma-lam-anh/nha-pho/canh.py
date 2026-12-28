@@ -1,7 +1,7 @@
 # Năm nhà phố (m01, m02, m06, m08, m09), dựng mới 27/12/2026 thay ảnh ghép. NHA=<mã>. Đồ nghề: nha-chung/chung.py. Máy đứng dưới đường (0, 0, 1.5), nhìn +Y vào nhà.
 import os
 NHA = os.environ.get('NHA', 'm01'); DL_ = f'D:/pg-net/ren/{NHA}'; H_ = os.path.dirname(os.path.abspath(__file__)); exec(open(os.path.join(H_, '..', 'nha-chung', 'chung.py'), encoding='utf-8').read())
-YV, YW = 5.2, 12.6   # mép vỉa hè, mặt trước nhà
+YV, YW = 5.6, 15.0   # mép vỉa hè, mặt trước nhà
 M['kem2'] = mat('kem2', (.78, .74, .66), .8, bump=.25, bs=90, bd=.001, loang=.06); M['xanhNhat'] = mat('xanhNhat', (.62, .68, .70), .8, bump=.25, bs=90, bd=.001, loang=.06); M['cuon'] = mat('cuon', (.52, .54, .56), .42, .4); M['lam'] = mat('lam', (.055, .06, .068), .45, .3)
 def duong_():   # vỉa hè lát gạch, bó vỉa, mặt đường, vỉa hè bên kia và rặng cây công viên
     them('ngoai', [(-160, -160, -.30), (160, -160, -.30), (160, 160, -.30), (-160, 160, -.30)], [(0, 1, 2, 3)], 'co'); hop((-60, 60), (-6.0, YV - .16), (-.30, -.155), 'duong', 0); hop((-60, 60), (YV - .16, YV), (-.3, .0), 'da', .012); hop((-60, 60), (-6.2, -6.0), (-.3, .0), 'da', .012); hop((-60, 60), (-9.5, -6.2), (-.3, -.01), 'da', 0)
@@ -21,7 +21,7 @@ def lau(x0, x1, z0, z1, D, vT, vB=None, hp=.30, day=1.25, kinh=True, n=4, tm='go
     yB = yF + day; lo = (D[0], D[1], z0, z0 + 2.65); hop((x0, x1), (yF + .10, yB + .2), (z0 - .22, z0), 'da', 0)
     hop((x0, x1), (yF + .008, yF + .14), (z0 - duoi, z0 + hp), 'da' if vB else mB, 0 if vB else .006); vB and op(vB, 2, yF, x0, x1, z0 - duoi, z0 + hp); hop((x0 - .01, x1 + .01), (yF - .012, yF + .15), (z0 + hp, z0 + hp + .025), 'son', .004)
     if kinh: lanCan(x0 + .03, x1 - .03, yF + .07, z0 + hp + .025, 1.05 - hp)
-    tuong(x0, x1, z0, z1 - .22, yB, (lo,)); op(vT, 2, yB - .010, x0, x1, z0, z1 - .25, (lo,)); cua(*lo, yB, n, .45); phong(x0 + .2, x1 - .2, yB + .2, yB + 4.2, z0, z1 - .3, False); tran(x0, x1, yF + .14, yB, z1 - .25, tm)
+    tuong(x0, x1, z0, z1 - .22, yB, (lo,)); op(vT, 2, yB - .010, x0, x1, z0, z1 - .25, (lo,)); cua(*lo, yB, n, .45); phong(x0 + .2, x1 - .2, yB + .2, yB + 4.2, z0, z1 - .3, 2); tran(x0, x1, yF + .14, yB, z1 - .25, tm)
 def tret(x0, x1, z0, z1, D, vT, y, n=4, tm='son', yF=YW, nha=True, go_=False):   # tầng trệt
     lo = (D[0], D[1], z0, z0 + 2.75); tuong(x0, x1, -.1, z1, y, (lo,)); op(vT, 2, y - .010, x0, x1, 0, z1 - .30, (lo,)); phong(x0 + .2, x1 - .2, y + .2, y + 5.4, z0, z1 - .3, nha); tran(x0, x1, yF + .1, y, z1 - .29, tm)
     if not go_: cua(*lo, y, n, .5)

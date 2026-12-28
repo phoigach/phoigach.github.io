@@ -34,7 +34,13 @@ def cua(x0, x1, z0, z1, y, n=4, tren=.5, tay=True, rems=True, song=0):   # cửa
     hop((x0 + .04, x1 - .04), (y + .002, y + .010), (z0 + .05, z1 - .04), 'kinh', 0)
     if rems: q = min(.55, (x1 - x0) * .18); rem(x0 - .03, x0 + q, y + .24, z0, z1 + .05); rem(x1 - q, x1 + .03, y + .24, z0, z1 + .05)
 def sofa(x, y, z, w=2.1, m='vai'): hop((x - w / 2, x + w / 2), (y, y + .85), (z + .08, z + .42), m, .05); hop((x - w / 2, x + w / 2), (y + .62, y + .90), (z + .30, z + .82), m, .07); [hop((x + s * w / 2 - .11, x + s * w / 2 + .11), (y, y + .88), (z + .08, z + .60), m, .06) for s in (-1, 1)]; [hop((x + f * w - .2, x + f * w + .2), (y + .42, y + .60), (z + .40, z + .76), k, .07) for f, k in ((-.3, 'vaiSam'), (.28, 'tuong'))]
-def phong(x0, x1, y0, y1, z0, z1, do=True):   # phòng khách sau kính: sàn bóng, tường, trần đèn hắt, sofa, bàn, tranh
+exec(open(os.path.join(H_, '..', 'nha-chung', 'noi-that.py'), encoding='utf-8').read())
+def rem(a, b, y, z0, z1): NT['rem'](a, b, z0, z1, y, 'thang', 1)   # rèm voan có nếp, ánh đèn trong nhà lọt qua
+KIEU_P = dict(m01='A', m02='B', m03='C', m05='D', m06='E', m07='B', m08='A', m09='C', m10='G', m12='G', m13='D', m14='B', m15='C')
+def phong(x0, x1, y0, y1, z0, z1, do=True):   # phòng chính và các tầng lầu (do=2): đồ thật của noi-that.py; nhà hàng xóm: phòng đơn giản
+    if do: return noiThat('S' if do == 2 else 'S2' if do == 3 else KIEU_P.get(os.path.basename(DL_), 'A'), x0, x1, y0, z0, z1 - z0 - .34, y1 - y0, None, '')
+    phongTron(x0, x1, y0, y1, z0, z1, False)
+def phongTron(x0, x1, y0, y1, z0, z1, do=True):   # phòng khách sau kính: sàn bóng, tường, trần đèn hắt, sofa, bàn, tranh
     for p, q, r, m in (((x0, x1), (y1, y1 + .1), (z0, z1), 'tuong'), ((x0 - .1, x0), (y0, y1), (z0, z1), 'tuong'), ((x1, x1 + .1), (y0, y1), (z0, z1), 'tuong'), ((x0, x1), (y0, y1), (z0 - .06, z0 - .01), 'sanNha'), ((x0, x1), (y0, y1), (z1, z1 + .06), 'son')): hop(p, q, r, m, 0)
     xm = (x0 + x1) / 2; ym = (y0 + y1) / 2; hop((x0 + .5, x1 - .5), (y0 + .8, y1 - .6), (z1 - .14, z1 - .08), 'son', 0); [hop((x0 + .5, x1 - .5), (y, y + .05), (z1 - .07, z1 - .04), 'denTran', 0) for y in (y0 + .72, y1 - .6)]; [denTran(x0 + .9 + i * (x1 - x0 - 1.8) / 3, y, z1 - .14) for i in range(4) for y in (y0 + 1.2, y1 - 1.0)]
     if do:
