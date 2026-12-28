@@ -66,7 +66,7 @@ for i in range(n_(8000)): a, b = V_[i % 2]; dat(f'co{i % 3}', R.uniform(*a), R.u
 if THAT:
     doSan(-5.7, -5.4, 20, ((-7.9, -7.6, 1.2, 1), (7.8, -8.4, 1.25, 2), (7.7, -3.6, 1.1, 1), (-7.8, -2.6, 1.1, 2)), [(s * 8.35, y, 0) for s in (-1, 1) for y in (-10, -7, -4, -1)])
     [rao_(False, s * TX, SY0, SY1, -s, 2.05, .25, 6) for s in (-1, 1)]
-    monPH('street_lamp_01', -6.6, YV - 3.2, .024, 1.1, -90); monPH('street_lamp_01', 6.6, YV - 3.2, .024, 1.1, -90); monPH('modular_street_seating', 5.0, YV - .9, .024, .8, 0)
+    monPH('street_lamp_01', -6.6, YV - 3.2, .024, 1.1, -90); monPH('street_lamp_01', 6.6, YV - 3.2, .024, 1.1, -90); gheDa(6.1, YV - .6)
     for x, t, k in ((-3.6, 1.2, 1), (3.6, 1.2, 1), (-8.4, 1.1, 2), (8.6, 1.1, 2)): chauDep(x, YV - .55, t, k, .024)
 # ---------- dời cảnh về gốc máy, trời, nắng ----------
 for o in list(S.objects):
