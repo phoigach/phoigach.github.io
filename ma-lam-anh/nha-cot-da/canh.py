@@ -5,6 +5,7 @@ os.environ.setdefault('DL', 'D:/pg-net/ren/m04'); H_ = os.path.dirname(os.path.a
 exec(compile(t_[:t_.index('# ---------- sân ----------')].replace("ngoi=ngoi('ngoi', (.200, .036, .026))", "ngoi=ngoi('ngoi', (.050, .054, .062))"), DO_, 'exec')); __file__ = _f; cat2 = lambda a, b: t_[t_.index(a):t_.index(b)]
 x_ = open(os.path.join(H_, '..', 'nha-rao-trang', 'canh.py'), encoding='utf-8').read()
 M['son'] = mat('son', (.86, .85, .82), .40, bump=.12, bs=70, bd=.0006, loang=.03); M['trang'] = M['son']; M['nhom'] = mat('nhom', (.035, .037, .042), .32, .6); M['duong'] = mat('duong', (.20, .20, .20), .92, bump=.8, bs=60, bd=.004, loang=.18, ls=2); M['raoX'] = mat('raoX', (.74, .72, .68), .82, bump=.4, bs=80, bd=.0014, loang=.07)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'nha-chung', 'nen-that.py'), encoding='utf-8').read())
 M['goX'] = go('goX', 0, (.20, .070, .026), (.36, .150, .060)); M['goZ'] = go('goZ', 2, (.19, .040, .014), (.33, .085, .032))
 def sang_(ten, c, e): m = bpy.data.materials.new(ten); m.use_nodes = True; b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Emission Color'].default_value = (*c, 1); b.inputs['Emission Strength'].default_value = e; b.inputs['Roughness'].default_value = .5; M[ten] = m
 sang_('denAm', (1, .84, .60), 2.2)
