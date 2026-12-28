@@ -19,7 +19,7 @@ exec(nha_[:q_] + nha_[nha_.index('\n', q_):])   # bỏ hộp tối sau cửa s�
 for n in M['kinh'].node_tree.nodes:   # kính trong hơn, thấy phòng sáng đèn bên trong
     if n.type == 'BSDF_TRANSPARENT': n.inputs[0].default_value = (.90, .93, .92, 1)
     if n.type == 'FRESNEL': n.inputs['IOR'].default_value = 1.5
-exec(open(os.path.join(H_, '..', 'nha-chung', 'noi-that.py'), encoding='utf-8').read()); noiThat('S2', -6.0, -2.0, .38, F, 2.95, 3.6, None, '', -4.1); noiThat('S2', 2.0, 6.0, .38, F, 2.95, 3.6, None, '', 4.1)
+exec(open(os.path.join(H_, '..', 'nha-chung', 'noi-that.py'), encoding='utf-8').read()); noiThat('S2', -6.0, -2.0, .38, F, 2.95, 2.7, None, '', -4.3); noiThat('S2', 2.0, 6.0, .38, F, 2.95, 2.7, None, '', 4.35)
 # ---------- mặt ốp gạch của nhà ----------
 for s in (-1, 1):
     a, b = sorted((s * (PX + .66), s * (NX + .1))); hop((a, b), (-.045, .01), (0, .438), 'da', 0); app('chan', 2, -.052, a, b, 0, .44); hop((a, b), (-.085, .01), (.44, .485), 'son', .008)
