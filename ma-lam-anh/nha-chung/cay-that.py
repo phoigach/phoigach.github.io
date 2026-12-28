@@ -46,15 +46,22 @@ def monPH(a, x, y, z=0, tl=1, xoay=0, i=None):   # đặt cả bộ đồ (hoặ
         o = bpy.data.objects.new(a, me); S.collection.objects.link(o); o.matrix_world = Mx @ mw
 if 'denTruAm' not in M: M['denTruAm'] = phat('denTruAm', (1, .84, .60), 1.5)
 def denTru(x, y, z): hop((x - .11, x + .11), (y - .11, y + .11), (z, z + .03), 'den', .004); hop((x - .085, x + .085), (y - .085, y + .085), (z + .03, z + .21), 'denTruAm', .01); hop((x - .12, x + .12), (y - .12, y + .12), (z + .21, z + .235), 'den', .004); [hop((x + a * .09 - .008, x + a * .09 + .008), (y + b * .09 - .008, y + b * .09 + .008), (z + .03, z + .21), 'den', 0) for a in (-1, 1) for b in (-1, 1)]
+KIEU_ = {'m10': 1, 'm13': 1, 'm03': 1, 'm12': 2, 'm15': 2, 'm04': 2}.get(_o.environ.get('NHA'), 0)   # kiểu rào, màu dù đổi theo nhà cho khỏi trùng nhau
 def rao_(ngang, k, a0, a1, h, HT, chan, n):   # tường rào: đèn trên đầu trụ, mảng nan gỗ xen kẽ, đèn hắt tường
     P = lambda t0, t1, d0, d1, z, m, b=0: hop((t0, t1), sorted((k + h * d0, k + h * d1)), z, m, b) if ngang else hop(sorted((k + h * d0, k + h * d1)), (t0, t1), z, m, b)
     for i in range(n + 1): t = a0 + (a1 - a0) * i / n; t = min(max(t, a0 + .16), a1 - .16); c = k - h * .08; denTru(*((t, c) if ngang else (c, t)), HT + .13)
     for i in range(0, n, 2):
         t0, t1 = a0 + (a1 - a0) * i / n + .24, a0 + (a1 - a0) * (i + 1) / n - .24; m = round((HT - .12 - chan - .12) / .105)
         P(t0, t1, -.012, -.004, (chan + .10, HT - .08), 'toi')
-        for j in range(m): z = chan + .10 + j * .105; P(t0, t1, -.006, .022, (z, z + .092), 'goX', .004)
+        if KIEU_ == 1:   # lam nhôm đứng
+            for t in np.arange(t0 + .04, t1 - .03, .11): P(t, t + .05, -.006, .034, (chan + .10, HT - .08), 'nhom', .003)
+        elif KIEU_ == 2:   # nan gỗ đứng, khung nhôm trên dưới
+            for t in np.arange(t0 + .01, t1 - .08, .105): P(t, t + .088, -.006, .022, (chan + .13, HT - .11), 'goX', .004)
+            for z in (chan + .10, HT - .11): P(t0, t1, -.006, .034, (z, z + .03), 'nhom', .003)
+        else:
+            for j in range(m): z = chan + .10 + j * .105; P(t0, t1, -.006, .022, (z, z + .092), 'goX', .004)
 def du(x, y, r=1.45, h=2.45):   # dù vải kem che bàn
-    if 'vaiDu' not in M: M['vaiDu'] = mat('vaiDu', (.80, .74, .62), .85, bump=.1, bs=200, bd=.0004)
+    if 'vaiDu' not in M: M['vaiDu'] = mat('vaiDu', ((.80, .74, .62), (.42, .13, .07), (.16, .17, .18))[KIEU_], .85, bump=.1, bs=200, bd=.0004)
     tien('canDu', [(0, 0), (.024, 0), (.024, h + .08), (0, h + .1)], 'nhom', (x, y, 0), 16); tien('deDu', [(0, 0), (.26, 0), (.26, .05), (.05, .08), (.05, .3), (0, .3)], 'den', (x, y, 0), 32); tien('tanDu', [(r, h - .42), (r * .66, h - .22), (r * .33, h - .08), (.02, h + .02), (.02, h), (r * .33, h - .10), (r * .66, h - .24), (r - .01, h - .44), (r, h - .42)], 'vaiDu', (x, y, 0), 8, math.pi / 8)
 def chauDep(x, y, t=1.0, k=1, z=0):   # chậu cây lớn: 1, 2 đất nung quét thật; 3 chậu vuông xám đậm; 4 chậu trụ trắng cao
     if k < 3: return monPH(f'potted_plant_0{k}', x, y, z, t, _q.uniform(0, 360))
@@ -62,6 +69,7 @@ def chauDep(x, y, t=1.0, k=1, z=0):   # chậu cây lớn: 1, 2 đất nung qué
     else: r, h = .23 * t, .62 * t; tien('chauTru', [(0, 0), (r * .74, 0), (r * .78, .02), (r, h - .03), (r, h), (r - .03, h), (r - .035, h - .05), (0, h - .05)], 'son', (x, y, z), 48); tien('datTru', [(r - .03, h - .06), (0, h - .035)], 'dat', (x, y, z), 32); dat0('cauNho', x, y, z + h - .05, .75 * t)
 def doSan(x, y, xoay=0, chau=(), den=(), coDu=True):   # bộ bàn ghế sân, dù; chau: [(x, y, tỉ lệ, 1|2)] chậu cây lớn; den: [(x, y, z)] đèn vườn thấp
     if not THAT: return
+    if _o.environ.get('NHA') in ('m11', 'm12', 'm13'): x = -x; xoay = 180 - xoay; chau = [(-c[0],) + tuple(c[1:]) for c in chau]   # đổi bên
     monPH('outdoor_table_chair_set_01', x, y, 0, 1, xoay); coDu and du(x + .0, y + .95 if False else y)
     for i, (a, b, t, k) in enumerate(chau): chauDep(a, b, t, (4, 3, 2, 1)[(i + int(_o.environ.get('NHA', 'm01')[1:])) % 4])
     for a, b, z in den: hop((a - .05, a + .05), (b - .05, b + .05), (z, z + .52), 'den', .006); hop((a - .045, a + .045), (b - .045, b + .045), (z + .52, z + .62), 'denTruAm', .004); hop((a - .06, a + .06), (b - .06, b + .06), (z + .62, z + .645), 'den', .004)
