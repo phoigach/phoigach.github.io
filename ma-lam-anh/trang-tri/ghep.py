@@ -1,5 +1,5 @@
 # Ghép đồ trang trí vào bộ ảnh phòng: python ghep.py <phòng> <cách> <mã cũ> <mã mới> <thư mục ra của canh.py>
-import sys,OpenEXR,cv2,numpy as np;from PIL import Image;from khai import PHONG
+import sys,os,OpenEXR,cv2,numpy as np;from PIL import Image;from khai import PHONG
 ph,c,cu,moi,RA=sys.argv[1:6];G='../../phong-360/';R,M=PHONG[ph]
 def exr(t):
     k=OpenEXR.File(f'{RA}/{ph}-{c}-{t}.exr').channels();return np.asarray(k['RGBA'].pixels,np.float32) if 'RGBA' in k else np.dstack([np.asarray(k[q].pixels,np.float32) for q in 'RGBA'])
@@ -25,18 +25,19 @@ Y=sg@np.array([.2126,.7152,.0722],np.float32);trong=(to(do[...,3],w2)<.02)&nen;y
 for k,m in ma.items():
     b=exr('bong-'+k);co=b[...,3]>.99;b=b[...,:3].mean(-1);v=np.where(co,b/np.median(b[mat(b.shape[1])[k]&co]),1);bg=np.where(m,to(v,w2).clip(0,1.35 if ph=='bep' and k!='nen' else 1)**(1.8 if k=='nen' else .8),bg)
 # thảm: sáng tối theo ánh sáng thật trên nền phòng, thêm bóng của đồ mới
-t=nx(exr('tham'),W,'tham');l=((to(cv2.GaussianBlur(Y,(0,0),2),W)/y0).clip(.12,1.6)**1.45*to(bg,W))[...,None];t[...,:3]=sr(np.where(t[...,:3]<.04045,t[...,:3]/12.92,((t[...,:3]+.055)/1.055)**2.4)*l*1.1);d=nx(exr('do'),W,'do')
+t=nx(exr('tham') if ph!='bep' else np.zeros((64,128,4),np.float32),W,'tham' if ph!='bep' else None);l=((to(cv2.GaussianBlur(Y,(0,0),2),W)/y0).clip(.12,1.6)**1.45*to(bg,W))[...,None];t[...,:3]=sr(np.where(t[...,:3]<.04045,t[...,:3]/12.92,((t[...,:3]+.055)/1.055)**2.4)*l*1.1);d=nx(exr('do'),W,'do')
 def tren(a,b):A=a[...,3:]+b[...,3:]*(1-a[...,3:]);return np.dstack([(a[...,:3]*a[...,3:]+b[...,:3]*b[...,3:]*(1-a[...,3:]))/np.maximum(A,1e-3),A])
 th=d[...,3]+t[...,3]>.002;o=np.where((th&(do[...,3]<.999))[...,None],tren(do,tren(d,t)),do)
-if ph=='bep':   # đồ mới đặt trên mặt bếp có sẵn: bóng dưới chân đồ rồi đồ đè lên
+CO_TREN=os.path.exists(f'{RA}/{ph}-{c}-tren.exr') and c not in('sangam','marblekim')
+if ph=='bep' and CO_TREN:   # đồ mới đặt trên mặt bếp có sẵn: bóng dưới chân đồ rồi đồ đè lên
     lo,la=np.meshgrid(((np.arange(W)+.5)/W-.5)*2*np.pi,(.5-(np.arange(W//2)+.5)/(W//2))*np.pi);u=(M[1]-.9)/np.maximum(-np.tan(la),1e-3);x=M[0]+u*np.sin(lo);z=M[2]-u*np.cos(lo);mb=(la<0)&(x>0)&(z>0)&(((x<2.66)&(z<.62))|((x<.62)&(z<3.04)));del lo,la,u,x,z
     b=exr('bong-mat')[...,:3].mean(-1);b=to((b/np.percentile(b[b>0],90)).clip(0,1),W);o[...,:3]*=np.where(mb,b,1)[...,None];v=nx(exr('tren'),W,'tren');m=v[...,3]>.002;o=np.where(m[...,None],tren(v,o),o)
 if ph=='tam':   # đồ mới soi trong gương, chỉ ở phần gương đang thấy tường
-    import re,json,os;s=open('../../xem-360.js',encoding='utf8').read();q=json.loads(re.search(r"'%s-%s360[nt]': (\[\[.*?\]\])"%(ph,c),s)[1])[0][5:9];g=Image.open(f'{G}{cu}-guong.webp').convert('RGBA');gw,gh=g.size;g=np.asarray(g).astype(np.float32)/255
+    import re,json,os;s=open('../../xem-360.js',encoding='utf8').read();q=json.loads(re.search(r"'%s-%s360[ntu]': (\[\[.*?\]\])"%(ph,c),s)[1])[0][5:9];g=Image.open(f'{G}{cu}-guong.webp').convert('RGBA');gw,gh=g.size;g=np.asarray(g).astype(np.float32)/255
     H=W//2;Y0,Y1,X0,X1=[int(round(v)) for v in(q[1]*H,(q[1]+q[3])*H,q[0]*W,(q[0]+q[2])*W)];s=nx(exr('soi-guong'),W)[Y0:Y1,X0:X1];a=s[...,3:]*cv2.resize(g[...,3],(X1-X0,Y1-Y0))[...,None];o[Y0:Y1,X0:X1,:3]=o[Y0:Y1,X0:X1,:3]*(1-a)+s[...,:3]*.94*a
     g=g.copy();g[...,3]*=1-cv2.resize(s[...,3],(gw,gh),interpolation=cv2.INTER_AREA);Image.fromarray((g*255+.5).astype('uint8')).save(f'{G}{moi}-guong.webp',quality=82,method=5,alpha_quality=95,exact=True)
 # phần trong suốt sát mép đồ mới phải mang màu của đồ, không thì máy khách nội suy ra chấm đen quanh mép
-for q in [d]+([v] if ph=='bep' else []):
+for q in [d]+([v] if ph=='bep' and CO_TREN else []):
     n=(o[...,3]<.004)&(cv2.dilate((q[...,3]>.004).astype(np.uint8),np.ones((5,5)))>0);o[n,:3]=q[n,:3]
 def ghi(k,a,q,**z):Image.fromarray((a*255+.5).clip(0,255).astype('uint8')).save(f'{G}{moi}-{k}.webp',quality=q,method=5,**z)
 ghi('do',o,int(__import__('os').environ.get('CL','86')),alpha_quality=95,exact=True);p=np.dstack([o[...,:3]*o[...,3:],o[...,3:]]);s=to(p,3072);s[...,:3]=np.where(s[...,3:]>.004,s[...,:3]/np.maximum(s[...,3:],.004),to(o[...,:3],3072));ghi('do-nho',s,82,exact=True)

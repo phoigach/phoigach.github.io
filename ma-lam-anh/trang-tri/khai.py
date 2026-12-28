@@ -19,7 +19,19 @@ TU=dict(
  luxury=(h('e6ddcf'),'khung',h('b9ad9a'),.9,(h('b08d6c'),h('eee6da'))),
  indochine=(h('1f4a35'),'khung',h('2b2d2c'),.8,(h('1f5a3d'),h('e6dcc4'))),
  heritage=(h('3a2418'),'khung',h('2a2523'),.8,(h('c98f2c'),h('e6dcc4'))),
- tancodien=(h('e8dfcd'),'khung',h('c9b596'),.9,(h('a87f5a'),h('f0e8da'))))
+ tancodien=(h('e8dfcd'),'khung',h('c9b596'),.9,(h('a87f5a'),h('f0e8da'))),
+ sangam=(h('dccbb0'),'phang',h('2b2c2e'),.8,(h('a9714a'),h('ecdfca'))),
+ marblekim=(h('55331f'),'go',h('2b2c2e'),.8,(h('8d8074'),h('efe8dc'))))
+# Mỗi phong cách một kiểu bày: đồ pha (caphe, tra), tường trên tủ thấp (ke1, ke2, tranh), cạnh cửa bếp (ke, ban), kệ phòng tắm (ke, tu), bình lớn, cây nhỏ
+BAY=dict(
+ modern=('caphe','ke1','ke','ke','ceramic_vase_03','potted_plant_04'),
+ scandinavian=('caphe','ke2','ke','ke','ceramic_vase_02','potted_plant_04'),
+ luxury=('caphe','tranh','ban','tu','brass_vase_01','potted_plant_04'),
+ indochine=('tra','ke1','ban','ke','antique_ceramic_vase_01','potted_plant_01'),
+ heritage=('tra','tranh','ke','tu','ceramic_vase_02','potted_plant_01'),
+ tancodien=('tra','tranh','ban','tu','brass_vase_03','potted_plant_01'),
+ sangam=('caphe','ke2','ban','ke','ceramic_vase_01','potted_plant_04'),
+ marblekim=('caphe','tranh','ke','tu','ceramic_vase_04','potted_plant_04'))
 def hoa_tham(T,dx,dz,tron=0):
     k,*M=T;A,B,C=[np.array(h(m),np.float32) for m in M];W,H=int(dx*420),int(dz*420);y,x=np.mgrid[0:H,0:W].astype(np.float32);x=(x+.5)/420;y=(y+.5)/420;r=np.random.default_rng(7)
     mep=np.maximum(dx/2-np.hypot(x-dx/2,y-dz/2),0) if tron else np.minimum(np.minimum(x,dx-x),np.minimum(y,dz-y));o=np.zeros((H,W,3),np.float32)+A;q=lambda m,c,t=1.:o.__setitem__(m,o[m]*(1-t)+c*t)

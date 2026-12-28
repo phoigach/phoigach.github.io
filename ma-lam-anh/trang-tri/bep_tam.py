@@ -1,8 +1,8 @@
 # Đồ cho bếp và phòng tắm: tủ trên, máy hút mùi, tủ lạnh, kệ treo, chai lọ, khăn. Toạ độ (a dọc tường, y, d ra khỏi tường)
 import bmesh
-CAO_BEP=.9;CT,KC,TL,KTL,KH=TU[c]
+CAO_BEP=.9;CT,KC,TL,KTL,KH=TU[c];PHA,TREN,CUA,KTAM,BINH,CAY=BAY[c];CU=c in('sangam','marblekim')   # CU: phòng đã có sẵn tủ trên, tủ lạnh, hốc kệ
 if ph=='tam':   # phòng tắm đèn gần, sáng hơn bếp: màu tủ đậm hơn để không lóa; Indochine theo màu gỗ của tủ bồn rửa
-    CT=ST['go'] if c=='indochine' else tuple(v*(.72 if KC=='khung' and c!='heritage' else 1) for v in CT);os.environ.setdefault('SANG','.95')
+    CT=ST['go'] if c=='indochine' else tuple(v*(.72 if (KC=='khung' and c!='heritage') or c=='sangam' else 1) for v in CT);os.environ.setdefault('SANG','.95')
 def van_go(ten,mau):   # vân gỗ kéo dài theo chiều đứng
     m=chat(ten,mau,.5);N=m.node_tree.nodes;L=m.node_tree.links;k=N.new('ShaderNodeTexCoord');q=N.new('ShaderNodeMapping');q.inputs['Scale'].default_value=(38,38,2.2);g=N.new('ShaderNodeTexNoise');g.inputs['Detail'].default_value=7;g.inputs['Scale'].default_value=1;g.inputs['Distortion'].default_value=.6
     x=N.new('ShaderNodeMix');x.data_type='RGBA';x.inputs[6].default_value=(*[v*.62 for v in mau],1);x.inputs[7].default_value=(*[min(v*1.22,1) for v in mau],1);r=N.new('ShaderNodeMapRange');r.inputs[1].default_value=.32;r.inputs[2].default_value=.68
@@ -58,8 +58,81 @@ def thot(x,y,cao,r,m,nghi,nhom='tren'):   # thớt dựng vào tường z0
     o=hop(r,cao,.018,x,y,.045,m,0,.008,nhom);o.rotation_euler=(-nghi,0,0);return o
 def den_tuong(t,a,y):   # đèn hắt cạnh gương
     x,z=V(t,a,.012);B(t,a,y-.05,0,.05,.1,.014,KIM);x,z=V(t,a,.075);o=V(t,a,.012);ong([(o[0],y,o[1]),((o[0]+x)/2,y,(o[1]+z)/2),(x,y,z)],.006,KIM);tru(.03,.012,x,y-.006,z,KIM);tru(.04,.2,x,y+.006,z,CHAO,.04);tru(.041,.01,x,y+.2,z,KIM)
-if ph=='bep':
-    nh='tren';Y0=1.5;CAO=.74;S_=.33
+def vai_treo(t,a,y,d,rong,dai,m,nep=5,lech=0):   # khăn, áo choàng treo móc: vải chụm ở móc, xoè và gợn nếp xuống dưới
+    nx,ny=90,70;V_=[];F=[]
+    for j in range(ny+1):
+        k=j/ny;w=rong*(.16+.84*min(1,(k/.34))**.62);g=.012+.02*min(1,k*2.2)
+        for i in range(nx+1):
+            u=i/nx-.5;p=u*nep*2*math.pi+lech;s_=a+u*w+.004*math.sin(k*7+u*9+lech);dd=d+.035+g*math.sin(p+.5*math.sin(k*3+lech))+.008*math.sin(p*2.3+k*4)
+            yy=y-dai*k-.05*abs(u)*(1-k)-.012*math.sin(p*.5+lech)*k;x,z=V(t,s_,dd);V_.append(tuple(P(x,yy,z)))
+    for j in range(ny):
+        for i in range(nx):q=j*(nx+1)+i;F.append((q,q+1,q+nx+2,q+nx+1))
+    me=bpy.data.meshes.new('v');me.from_pydata(V_,[],F);o=bpy.data.objects.new('v',me);S.collection.objects.link(o)
+    for p in me.polygons:p.use_smooth=True
+    b=o.modifiers.new('s','SOLIDIFY');b.thickness=.007;b=o.modifiers.new('b','SUBSURF');b.levels=b.render_levels=1;return gan(o,m,'do')
+def cong_tac(t,a,y):B(t,a,y,0,.075,.12,.009,SU,.004);[B(t,a+s*.017,y+.03,.009,.03,.06,.004,SU,.002) for s in(-1,1)]
+def tuong_phai():   # tủ thấp pha cà phê, pha trà và đồ treo trên tường phải của bếp
+    t='x1';b0,b1=(1.3 if CU else 1.9),3.2;g=(b0+b1)/2;n=4 if CU else 3;w=(b1-b0)/n;B(t,g,.09,0,b1-b0,.69,.34,THUNG if KC!='go' else CANH);B(t,g,0,.03,b1-b0-.06,.09,.27,TOI)
+    for i in range(n):canh(t,b0+w*(i+.5),.60,.34,w,.18,0,None,0);canh(t,b0+w*(i+.5),.09,.34,w,.505,1 if i%2==0 else -1)
+    B(t,g,.78,0,b1-b0+.03,.03,.38,MAT if c not in('heritage','indochine') else SU);y=.81;VX=V(t,0,.18)[0]
+    if PHA=='caphe':
+        x,z=V(t,b0+.22,.19);M_=chat('may',TL,.3,KTL) if c not in('sangam','marblekim') else TOI;hop(.2,.05,.2,x,y,z,TOI,0,.012);hop(.09,.3,.2,x+.055,y,z,INOX if c=='modern' else M_,0,.014);hop(.2,.09,.2,x,y+.23,z,INOX if c=='modern' else M_,0,.014);xoay([(0,0),(.02,0),(.02,.03),(0,.03)],x-.045,y+.2,z,TOI);tach(x-.045,y+.05,z,SU,2.2);hop(.055,.012,.1,x-.07,y+.32,z,TOI,0,.003)
+        for i in range(3):tach(VX+.03*(-1)**i,y,b0+.52+.1*i,SU if i%2 else SUM,1.8+i)
+        lo(VX,y,g+.25,SU,GS,.045,.14)
+    else:
+        mau('tea_set_01',VX,y,b0+.48,None,math.pi/2)
+    mau(BINH,VX,y,3.02,.34 if 'brass' in BINH else .28)
+    X=V(t,0,.1)[0]
+    def ke_(a0,a1,yy):
+        for z in(a0+.17,a1-.17):B(t,z,yy-.03,0,.02,.03,.17,KIM)
+        return ke(t,a0,a1,yy,.2)
+    if TREN=='ke1':
+        y=ke_(1.95,3.15,1.52)
+        if c=='modern':
+            for i in range(3):ruou(X,y,2.06+.1*i,TOI if i!=1 else NAU)
+        else:
+            for i,(r,k) in enumerate(((.055,.17),(.05,.13),(.055,.16))):lo(X,y,2.06+.125*i,(SU,SUM,SU)[i],GS,r,k)
+        for i in range(3):ly(X-.02*(i%2),y,2.46+.085*i,KINH,.12,.036)
+        dia(X,y,2.81,6,SU,.095);to_(X,y+.055,2.81,SUM,.07,.06);mau(CAY,X,y,3.03,.24)
+    elif TREN=='ke2':   # hai kệ ngắn so le
+        z=g-.3;y=ke_(z-.4,z+.4,1.42);[lo(X,y,z-.28+.12*i,(SU,SUM)[i%2],GS,.05,.15-.03*i) for i in range(3)];dia(X,y,z+.22,6,SU,.1);to_(X,y+.055,z+.22,SUM,.075,.065)
+        z=g+.3;y=ke_(z-.35,z+.35,1.8);sach(X,y,z-.18,4,1.45);mau(CAY,X,y,z+.2,.25)
+    else:   # tranh khổ lớn
+        for i,z in enumerate((g-.36,g+.36)):tranh(0,R[0],z,1.56,.6,.8,1+i,-1)
+def ben_cua():   # mảng tường cạnh cửa ra vào
+    t='z1'
+    if ph=='bep':
+        # kệ đứng ba tầng và đồng hồ, hoặc bàn cao đặt bình và tranh; công tắc
+        if not CU or c=='marblekim':cong_tac(t,2.92,1.2)
+        if CUA=='ban':
+            x,z=V(t,2.5,.22);mau('side_table_tall_01',x,0,z,.78);mau(BINH if BINH!='antique_ceramic_vase_01' else 'ceramic_vase_01',x,.78,z,.42);[tranh(2,R[2],q,1.78,.36,.48,3+i,-1) for i,q in enumerate((2.29,2.71))];return
+        a0,a1,D_=2.2,2.82,.3;K=[.1,.46,.84]
+        for a in(a0,a1):
+            for d in(.015,D_-.015):B(t,a,0,d-.009,.018,1.12,.018,KIM)
+            for y in(.06,1.1):B(t,a,y,.012,.014,.014,D_-.024,KIM)
+        for y in K:B(t,(a0+a1)/2,y,0,a1-a0,.024,D_,GOV)
+        Z=lambda a,d=.15:V(t,a,d);x,z=Z(2.36);mau('wicker_basket_01',x,K[0]+.024,z,.15);x,z=Z(2.66);[xoay([(0,0),(.1,0),(.112,.01),(.112,.1),(.118,.104),(.106,.104),(.104,.012),(0,.012)],x,K[0]+.024+.085*i,z,(SUM,SU)[i]) for i in range(2)]
+        x,z=Z(2.35);dia(x,K[1]+.024,z,7,SU,.11);to_(x,K[1]+.09,z,SUM,.085,.075);x,z=Z(2.55);[ly(x+.02*(i%2),K[1]+.024,z-.05+.09*i,SUM if i else SU,.11,.036) for i in range(2)];x,z=Z(2.71);lo(x,K[1]+.024,z,SU,GOV,.05,.17)
+        x,z=Z(2.36);mau(CAY,x,K[2]+.024,z,.3);x,z=Z(2.62);y=sach(x,K[2]+.024,z,4,.15);to_(x,y,z,KIM if c not in('modern','scandinavian') else SUM,.07,.05)
+        a,y=2.5,1.86;x,z=V(t,a,.02)
+        def tron(r,d0,day,m):   # đĩa tròn áp tường
+            tru(r,day,0,0,0,m,dinh=96);o=bpy.context.object;o.rotation_euler=(math.pi/2,0,0);x,z=V(t,a,d0+day/2);o.location=P(x,y,z);return o
+        tron(.215,0,.03,GOV if ST['ban']=='go' else KIM);tron(.2,.03,.002,SU)
+        for i in range(12):
+            q=i*math.pi/6;L_=.03 if i%3==0 else .016;o=B(t,a+.175*math.sin(q),y+.175*math.cos(q)-L_/2,.032,.005,L_,.002,TOI,.0005);o.rotation_euler=(0,-q if True else q,0)
+        for q,L_,w in((-.95,.1,.009),(1.05,.145,.006)):o=B(t,a+math.sin(q)*L_/2,y+math.cos(q)*L_/2-L_/2,.035,w,L_,.002,TOI,.0005);o.rotation_euler=(0,-q,0)
+        tron(.01,.032,.008,KIM)
+    else:
+        # thanh móc treo áo choàng, khăn; cân sức khoẻ; công tắc
+        B(t,1.3,1.68,0,.56,.07,.02,GOV)
+        for a in(1.1,1.3,1.5):
+            p=lambda d,y:(V(t,a,d)[0],y,V(t,a,d)[1]);ong([p(.018,1.715),p(.06,1.712),p(.07,1.725),p(.072,1.75)],.006,KIM)
+        vai_treo(t,1.17,1.725,.012,.34,1.02,KB,5,.4);vai_treo(t,1.47,1.725,.012,.24,.4,KA,4,2.1)   # khăn tay ngắn, không che công tắc bên dưới
+        x,z=1.32,2.92;hop(.3,.026,.3,x,.006,z,SU,.12,.012);hop(.07,.002,.035,x+.005,.0325,z-.1,TOI,.12,.0008);c!='sangam' and cong_tac(t,1.62,1.2)
+CHI=os.environ.get('CHI_MOI')
+GS=van_go('gs',h('b98a56'))
+if ph=='bep' and not CHI and not CU:
+    nh='tren';Y0=1.5;CAO=.8;S_=.33
     # tủ trên, kệ mở, máy hút mùi: chừa khoảng tường giữa mặt bếp và tủ để thấy gạch
     n=2;tutreo('z0',.005,.93,Y0,CAO,S_,n)
     def mo(a0,a1):
@@ -68,8 +141,10 @@ if ph=='bep':
     if KC!='phang':
         y1,y2=mo(.95,1.42);dia(1.08,y1,.14,5,SU,.1);to_(1.29,y1,.14,SUM);to_(1.29,y1+.028,.14,SUM);lo(1.05,y2,.13,SU,GOV);lo(1.16,y2,.13,SUM,GOV,.036,.1);tach(1.32,y2,.13,SU,.5)
     else:tutreo('z0',.932,1.42,Y0,CAO,S_,1)
-    y1,y2=mo(2.25,2.67);[ly(2.33+.09*i,y1,.12+.04*(i%2),KINH) for i in range(3)];lo(2.59,y1,.13,SUM,GOV,.036,.11);sach(2.38,y2,.13,3,.1);mau('potted_plant_04',2.58,y2,.13,.2)
-    B('z0',.47,Y0-.012,S_-.05,.9,.01,.016,LED);B('z0',2.46,Y0-.01,.2,.38,.008,.014,LED)
+    if TREN=='tranh' or c=='modern':tutreo('z0',2.25,2.67,Y0,CAO,S_,1)
+    else:
+     y1,y2=mo(2.25,2.67);[ly(2.33+.09*i,y1,.12+.04*(i%2),KINH) for i in range(3)];lo(2.59,y1,.13,SUM,GOV,.036,.11);sach(2.38,y2,.13,3,.1);mau(CAY,2.58,y2,.13,.2)
+    B('z0',.47,Y0-.012,S_-.05,.9,.01,.016,LED);B('z0',2.46,Y0-.012,S_-.05 if TREN=='tranh' or c=='modern' else .2,.38,.008,.014,LED)
     HM=INOX if c in('modern','scandinavian') else KIM if c in('luxury','tancodien') else TOI
     if c in('modern','luxury','scandinavian'):B('z0',1.83,1.56,0,.72,.05,.48,HM);B('z0',1.83,1.57,.481,.7,.022,.004,TOI);B('z0',1.83,1.61,0,.28,1.09,.27,HM if c!='luxury' else CANH)
     else:   # máy hút mùi vỏ tủ cổ điển, thân thuôn
@@ -78,37 +153,36 @@ if ph=='bep':
             if v.co.z>0:v.co.x*=.5;v.co.y=.25-(.25-v.co.y)*.56 if True else 0
         B('z0',1.83,1.56,0,.8,.085,.53,CANH);B('z0',1.83,1.635,0,.81,.014,.538,KIM);B('z0',1.83,2.22,0,.4,.48,.3,CANH);B('z0',1.83,1.552,.06,.6,.01,.36,INOX)
     # trên mặt bếp: thớt, ấm nước, hũ gia vị, ống đồ nấu
-    GS=van_go('gs',h('b98a56'));thot(.62,CAO_BEP,.36,.24,GS,.1);thot(.76,CAO_BEP,.28,.2,GOV,.13).location.y-=.03
+    thot(.62,CAO_BEP,.36,.24,GS,.1);thot(.76,CAO_BEP,.28,.2,GOV,.13).location.y-=.03
     xoay([(0,0),(.08,0),(.084,.01),(.075,.1),(.052,.165),(.05,.172),(.012,.186),(.012,.2),(.016,.21),(0,.216)],.3,CAO_BEP,.3,SUM if c!='modern' else INOX,nh);ong([(.225,.96+.09,.3),(.17,.96+.08,.3),(.17,.96,.3),(.22,.945,.3)],.009,GOV if c!='modern' else TOI,nh);ong([(.36,.97,.32),(.4,1.0,.335),(.425,1.05,.345)],.012,SUM if c!='modern' else INOX,nh)
     for i,(r,k) in enumerate(((.045,.15),(.042,.12),(.038,.09))):lo(.5+.1*i,CAO_BEP,.2,SU if i%2==0 else SUM,GS,r,k,nh)
-    # tủ lạnh hai cánh
+    # tủ lạnh hai cánh, tủ phía trên
+    t='x1';B(t,1.15,1.95,0,.84,.42,.52,THUNG if KC!='go' else CANH);[canh(t,1.15+q*.21,1.95,.52,.42,.42,-q) for q in(-1,1)]
     TM=chat('tulanh',TL,.3 if KTL else .35,KTL);a0,a1=.74,1.56;t='x1';B(t,1.15,.02,0,.82,1.8,.6,TM,.006);
     for s in(-1,1):B(t,1.15+s*.205,.66,.602,.404,1.155,.05,TM,.01);B(t,1.15+s*.03,.8,.68,.014,.8,.014,TAY if c!='modern' else INOX);[B(t,1.15+s*.03,y,.65,.012,.012,.035,TAY if c!='modern' else INOX,.001) for y in(.84,1.55)]
     for y in(.06,.36):B(t,1.15,y,.602,.812,.29,.05,TM,.01);B(t,1.15,y+.24,.68,.6,.014,.014,TAY if c!='modern' else INOX);[B(t,1.15+s*.27,y+.241,.65,.012,.012,.035,TAY if c!='modern' else INOX,.001) for s in(-1,1)]
     B(t,1.355,1.18,.653,.13,.26,.003,TOI,.001);B(t,1.355,1.36,.6555,.09,.05,.002,chat('mh',(.35,.55,.7),.4,phat=.5),.0005)
-    # tủ thấp pha cà phê và kệ dài trên tường phải
-    b0,b1=1.9,3.2;B(t,2.55,.09,0,1.3,.69,.34,THUNG if KC!='go' else CANH);B(t,2.55,0,.03,1.24,.09,.27,TOI)
-    for i in range(3):w=1.3/3;canh(t,1.9+w*(i+.5),.60,.34,w,.18,0,None,0);canh(t,1.9+w*(i+.5),.09,.34,w,.505,1 if i==0 else -1)
-    B(t,2.55,.78,0,1.33,.03,.38,MAT if c not in('heritage','indochine') else SU);y=.81
-    x,z=V(t,2.12,.19);hop(.2,.05,.2,x,y,z,TOI,0,.012);hop(.09,.3,.2,x+.055,y,z,INOX if c=='modern' else TM,0,.014);hop(.2,.09,.2,x,y+.23,z,INOX if c=='modern' else TM,0,.014);xoay([(0,0),(.02,0),(.02,.03),(0,.03)],x-.045,y+.2,z,TOI);tach(x-.045,y+.05,z,SU,2.2);hop(.055,.012,.1,x-.07,y+.32,z,TOI,0,.003)
-    x,z=V(t,2.42,.18);[tach(x+.03*(-1)**i,y,z+.1*i,SU if i%2 else SUM,1.8+i) for i in range(3)];mau('ceramic_vase_02',*[(V(t,2.98,.18)[k//2] if k!=1 else y) for k in(0,1,2)],.26)
-    x,z=V(t,2.8,.17);lo(x,y,z,KINH if 0 else SU,GS,.045,.14)
-    y=ke(t,1.95,3.15,1.52,.2);x,_=V(t,0,.1)
-    for i in range(3):ruou(x,y,2.06+.1*i,TOI if i!=1 else NAU)
-    [ly(x-.02*(i%2),y,2.42+.085*i,KINH,.12,.036) for i in range(3)];dia(x,y,2.8,6,SU,.095);to_(x,y+.055,2.8,SUM,.07,.06);mau('potted_plant_04',x,y,3.02,.24)
-    for z in(2.12,2.98):B(t,z,1.49,0,.02,.03,.17,KIM)
-if ph=='tam':
+if ph=='tam' and not CHI:
     # kệ trên bồn cầu
-    y=ke('z0',.56,1.52,1.62,.17);[cuon(.70+.105*i,y,.09,.15,KB if i!=1 else KA,'z',.05) for i in range(3)];cuon(.7525,y+.086,.09,.15,KB,'z',.05)
-    mau('potted_plant_04',1.08,y,.085,.24);lo(1.24,y,.085,SU,GOV,.036,.08);chai(1.345,y,.085,NAU,TOI,.028,.13);chai(1.43,y,.08,SUM,KIM,.026,.11,0)
+    if not CU:
+     y=ke('z0',.56,1.52,1.62,.17);[cuon(.70+.105*i,y,.09,.15,KB if i!=1 else KA,'z',.05) for i in range(3)];cuon(.7525,y+.086,.09,.15,KB,'z',.05)
+     mau(CAY,1.08,y,.085,.24);lo(1.24,y,.085,SU,GOV,.036,.08);chai(1.345,y,.085,NAU,TOI,.028,.13);chai(1.43,y,.08,SUM,KIM,.026,.11,0)
     # thùng rác, thảm chân
     tru(.1,.27,.52,0,.2,INOX if c=='modern' else TOI if c!='scandinavian' else SU);tru(.102,.03,.52,.27,.2,KIM if c!='scandinavian' else GOV)
     x0,z0,dx,dz=.84,1.5,.5,.85;tham(x0,z0,dx,dz)
     # kệ treo tường phải: khăn gấp, chai lọ, bình
     t='x1';x=R[0]-.095
-    y=ke(t,1.55,2.6,1.28,.19);gap(x,y,1.72,.17,.26,4,(KB,KA));[chai(x-.01*(i%2),y,1.95+.085*i,(NAU,SU,NAU)[i],TOI if c in('modern','scandinavian') else KIM,.031,.15) for i in range(3)];mau('wicker_basket_01',x,y,2.42,.09)
-    y=ke(t,1.55,2.6,1.72,.19);mau('potted_plant_04',x,y,1.7,.26);lo(x,y,1.9,SU,GOV,.04,.1);lo(x,y,2.0,SUM,GOV,.036,.075);[cuon(x,y,2.22+.105*i,.17,KB if i else KA,'x',.05) for i in range(3)]
-    for yy in(1.25,1.69):[B(t,z,yy,0,.02,.03,.16,KIM) for z in(1.7,2.45)]
+    if KTAM=='ke':
+        y=ke(t,1.55,2.6,1.28,.19);gap(x,y,1.72,.17,.26,4,(KB,KA));[chai(x-.01*(i%2),y,1.95+.085*i,(NAU,SU,NAU)[i],TOI if c in('modern','scandinavian') else KIM,.031,.15) for i in range(3)];mau('wicker_basket_01',x,y,2.42,.09)
+        y=ke(t,1.55,2.6,1.72,.19);mau(CAY,x,y,1.7,.26);lo(x,y,1.9,SU,GOV,.04,.1);lo(x,y,2.0,SUM,GOV,.036,.075);[cuon(x,y,2.22+.105*i,.17,KB if i else KA,'x',.05) for i in range(3)]
+        for yy in(1.25,1.69):[B(t,z,yy,0,.02,.03,.16,KIM) for z in(1.7,2.45)]
+    else:   # tủ treo hai cánh, kệ thấp bên dưới
+        tutreo(t,1.68,2.48,1.42,.66,.17,2);y=ke(t,1.6,2.56,1.12,.19)
+        for i in range(3):chai(x,y,1.72+.085*i,(SU,NAU,SU)[i],KIM,.031,.15)
+        mau(BINH if 'brass' not in BINH else 'ceramic_vase_01',x,y,2.02,.2);gap(x,y,2.36,.17,.26,4,(KB,KA))
+        for z in(1.75,2.41):B(t,z,1.09,0,.02,.03,.16,KIM)
     # tủ cột treo cạnh bồn rửa, giỏ đồ bên dưới
     t='x0';B(t,2.44,.62,0,.38,1.3,.26,THUNG if KC!='go' else CANH);canh(t,2.44,.62,.26,.38,.6,-1,None,2);canh(t,2.44,1.225,.26,.38,.695,-1,None,2);B(t,2.44,1.92,0,.40,.02,.3,MAT if c not in('heritage','indochine') else GOV)
-    mau('wicker_basket_02',.24,0,2.45,.36,chon='base');[den_tuong(t,a,1.52) for a in(.9,2.03)]
+    mau('wicker_basket_02',.24,0,2.45,.36,chon='base');[den_tuong(t,a,1.52) for a in(.9,2.03) if not CU]
+if ph=='bep':tuong_phai()
+ben_cua()
