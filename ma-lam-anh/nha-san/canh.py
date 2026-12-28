@@ -15,9 +15,12 @@ def canhCong(x, y0, y1, H=2.25, dong='dong'):   # cánh cổng sắt mở vào, 
     n = round((y1 - y0) / .115)
     for i in range(1, n): y = y0 + (y1 - y0) * i / n; hop((x - .012, x + .012), (y - .012, y + .012), (.75, H - .19), 'nhom', .001); [tien('hat', [(0, 0), (.022, .012), (.026, .03), (.022, .048), (0, .06)], dong, (x, y, 1.42), 12)] if i % 3 == 0 else None
     hop((x - .006, x + .006), (y0 + .05, y1 - .05), (.10, .73), 'nhom', 0); [hop((x - .014, x + .014), (y0 + .06 + i * .115, y0 + .075 + i * .115), (.10, .73), 'nhom', .001) for i in range(n)]
+if NHA == 'm15':   # ảnh phối chỉ có gạch sân: tường, trụ cổng sơn trắng
+    app0, hop0 = app, hop; app = lambda v, *a, **k: app0('san' if v == 'bac' else v, *a, **k) if v in ('san', 'dam', 'bac') else None
+    hop = lambda p, q, z, m, *a, **k: hop0(p, q, z, 'son' if m == 'da' and z[1] > .3 else m, *a, **k)
 SX, SY0, SY1 = 5.4, -3.9, 24.0; YW, F = 10.2, .30
-K_ = dict(m10=dict(dai=(1.10, 1.50), D=(-1.75, 1.75), W=(-3.55, -2.85, 1.0, 2.95), n=2), m12=dict(dai=(1.10, 1.50), D=(-1.70, 1.70), W=None, n=2), m13=dict(dai=(.95, 1.25), D=(-.55, 2.75), W=(-3.0, -1.55, .95, 2.85), n=2), m14=dict(dai=(1.05, 1.40), D=(-.75, 2.65), W=(-3.15, -1.60, .95, 2.75), n=1), m15=dict(dai=None, D=(-2.1, 2.1), W=None, n=1))[NHA]
-if NHA == 'm14': F = .15
+K_ = dict(m11=dict(dai=(1.05, 1.40), D=(-2.05, 2.05), W=None, n=1), m10=dict(dai=(1.10, 1.50), D=(-1.75, 1.75), W=(-3.55, -2.85, 1.0, 2.95), n=2), m12=dict(dai=(1.10, 1.50), D=(-1.70, 1.70), W=None, n=2), m13=dict(dai=(.95, 1.25), D=(-.55, 2.75), W=(-3.0, -1.55, .95, 2.85), n=2), m14=dict(dai=(1.05, 1.40), D=(-.75, 2.65), W=(-3.15, -1.60, .95, 2.75), n=1), m15=dict(dai=None, D=(-2.1, 2.1), W=None, n=1))[NHA]
+if NHA in ('m11', 'm14'): F = .15
 if NHA == 'm15': F = .06; YW = 11.4
 nen(SX, SY0, SY1); HX = 4.35; X0, X1 = -HX, HX; ZT = F + 3.35; dai = K_['dai']; dz = (dai[0], dai[1]) if dai else None
 for s in (-1, 1): tuongSan(False, s * SX, SY0, 14.5, -s, 2.15, dz); hop(sorted((s * SX, s * (SX + .2))), (14.5, SY1), (-.1, 2.15), 'raoX', 0)
@@ -29,6 +32,9 @@ for s in (-1, 1):   # trụ cổng ốp gạch, đèn lồng, cánh cổng mở
 def khung(cap, x, y0, y1, k=.002):   # cap: [(vùng, lùi vào)]
     for v, l in cap: san_(v, round(k, 3), -x + l, x - l, y0 + l, y1 - l); k += .001
 if NHA == 'm10': khung([('khung', 0), ('san', .6), ('khung', 1.2), ('san', 1.8)], 3.0, 1.2, 8.4)
+if NHA == 'm11':
+    khung([('khung', 0), ('san', .6), ('khung', 1.2), ('san', 1.5)], 3.0, 1.2, 8.4)
+    for x, y in ((0, 4.8 - .62), (0, 4.8 + .62), (-.62, 4.8), (.62, 4.8)): san_('tam', .007, x - .55, x + .55, y - .55, y + .55); MAT[-1][1] = 1.5   # bốn quả trám
 if NHA == 'm12': khung([('khung', 0), ('san', .6), ('tam', 1.8)], 3.0, 1.2, 8.4)
 if NHA == 'm13': khung([('khung', 0), ('san', .6), ('khung', 1.2), ('tam', 1.8)], 3.0, 1.2, 8.4)
 if NHA == 'm14': khung([('khung', 0), ('san', .6), ('khung', 1.2), ('san', 1.8)], 3.0, 1.2, 8.4)
@@ -67,7 +73,7 @@ for s in (-1, 1):
     if NHA != 'm15': bon(a, b, 1.4, 8.2, .42, (('vienB', 'p' if s < 0 else 'g'), ('vienB', 't')) and (('chan', 'p' if s < 0 else 'g'), ('chan', 't')))
     else: hop((a, b), (.2, 9.6), (-.05, .02), 'soi', 0); hop(sorted((s * (SX - 1.35), s * (SX - 1.39))), (.2, 9.6), (-.05, .05), 'da', .006)
     z = .42 if NHA != 'm15' else .02
-    for y, c, t in {'m10': ((3.0, 'sao', .62), (6.8, 'hoaHong', .62)), 'm12': ((2.6, 'sao', .66), (6.6, 'cauNho', .9)), 'm13': ((3.4, 'hoaVang', .66), (7.0, 'caoLa', .9)), 'm14': ((3.0, 'hoaHong', .66), (6.6, 'sao', .55)), 'm15': (((2.4, 'tre', .62), (4.6, 'tre', .62), (6.6, 'tre', .62), (8.4, 'tre', .6)) if s < 0 else ((6.4, 'sao', .72), (2.6, 'hoaVang', .55)))}[NHA]: dat(c, s * (SX - .5), y if s < 0 else y + .5, z, t)
+    for y, c, t in {'m10': ((3.0, 'sao', .62), (6.8, 'hoaHong', .62)), 'm11': ((2.8, 'sao', .62), (6.8, 'hoaHong', .55)), 'm12': ((2.6, 'sao', .66), (6.6, 'cauNho', .9)), 'm13': ((3.4, 'hoaVang', .66), (7.0, 'caoLa', .9)), 'm14': ((3.0, 'hoaHong', .66), (6.6, 'sao', .55)), 'm15': (((2.4, 'tre', .62), (4.6, 'tre', .62), (6.6, 'tre', .62), (8.4, 'tre', .6)) if s < 0 else ((6.4, 'sao', .72), (2.6, 'hoaVang', .55)))}[NHA]: dat(c, s * (SX - .5), y if s < 0 else y + .5, z, t)
     for y in np.arange(1.75, 8.0, .42): dat(R.choice(['trang', 'bui', 'lanY', 'huyetDu', 'duongXi', 'buiNhat', 'lanY']), s * (SX - R.uniform(.3, .55)), y, z, R.uniform(.55, .85)); dat(R.choice(['hoa_hong', 'hoa_cam', 'hoa_trang', 'hoa_cam', 'la_thap']), xf, y + .2, z, R.uniform(.75, 1.05))
     if NHA == 'm15': [dat('bong', s * (SX - 1.0), y, .0, t) for y, t in ((1.4, .8), (3.3, .62), (5.4, .75), (7.6, .6))]
     if NHA != 'm15':
