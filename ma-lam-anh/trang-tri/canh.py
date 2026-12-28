@@ -105,6 +105,7 @@ def ve(ten,rong,hien,mau=None,vung=None):
 do=lambda o:o.get('nhom')=='do';th=lambda o:o.get('nhom')=='tham'
 tn=lambda o:o.get('nhom')=='tren';BT=ph in('bep','tam');dt=(lambda o:do(o)or tn(o)) if BT else do   # 'tren': đồ đặt trên mặt tủ có sẵn, ghép đè lên ảnh cũ
 NH=[('tham',th),('do',do)]+([('tren',tn)] if ph=='bep' else [])
+NH=[q for q in NH if any(q[1](o) for o in D)]
 # độ trong của mép đồ: dựng riêng đúng cỡ ảnh app, đủ mẫu ở mọi điểm ảnh. Lượt dựng màu dừng sớm sau 2 mẫu nên mép bị răng cưa
 C.use_adaptive_sampling=False;C.use_denoising=False;C.max_bounces=0;g=w.node_tree.nodes['Background'].inputs[1];sg=g.default_value;g.default_value=0
 if not os.environ.get('NHAP'):
@@ -114,7 +115,7 @@ C.use_adaptive_sampling=True;C.use_denoising=True;C.max_bounces=6;g.default_valu
 for ten,hien in NH:ve(ten,W,hien)
 if os.environ.get('NHAP'):os._exit(0)
 # nền, tường: bóng đổ của đồ mới (đồ ẩn với máy ảnh, vẫn che sáng)
-TR=chat('trang',(.8,.8,.8),1);MP=([('x1',P(R[0],R[1]/2,R[2]/2),(0,-math.pi/2,0))] if BT else [])+([('mat',P(R[0]/2,CAO_BEP,R[2]/2),(0,0,0))] if ph=='bep' else [])+[('nen',P(R[0]/2,0,R[2]/2),(0,0,0)),('x0',P(0,R[1]/2,R[2]/2),(0,math.pi/2,0)),('z0',P(R[0]/2,R[1]/2,0),(math.pi/2,0,0)),('z1',P(R[0]/2,R[1]/2,R[2]),(-math.pi/2,0,0))]
+TR=chat('trang',(.8,.8,.8),1);MP=([('x1',P(R[0],R[1]/2,R[2]/2),(0,-math.pi/2,0))] if BT else [])+([('mat',P(R[0]/2,CAO_BEP,R[2]/2),(0,0,0))] if ph=='bep' and any(tn(o) for o in D) else [])+[('nen',P(R[0]/2,0,R[2]/2),(0,0,0)),('x0',P(0,R[1]/2,R[2]/2),(0,math.pi/2,0)),('z0',P(R[0]/2,R[1]/2,0),(math.pi/2,0,0)),('z1',P(R[0]/2,R[1]/2,R[2]),(-math.pi/2,0,0))]
 for o in D:o.visible_camera=False
 for ten,vt,q in MP:
     bpy.ops.mesh.primitive_plane_add(size=40,location=vt,rotation=q);m=bpy.context.object;m.data.materials.append(TR);ve('bong-'+ten,W//3,tn if ten=='mat' else dt,24);bpy.data.objects.remove(m)
@@ -126,7 +127,7 @@ for ten,tr,vt in [('nen',2,0),('x0',0,0),('z0',1,0),('z1',1,-R[2])]+([('x1',0,R[
     s=[1,1,1];s[tr]=-1;g.scale=s;l=[0,0,0];l[tr]=2*vt;g.location=l;cha=[(o,o.parent) for o in S.objects if o.parent is None and o not in(g,cm)]
     for o,_ in cha:o.parent=g
     if ten=='guong':   # đồ mới thấy trong gương trên bồn rửa
-        import re,json;u,v,a,b=json.loads(re.search("'%s-%s360[nt]': (\\[\\[.*?\\]\\])"%(ph,c),open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../xem-360.js'),encoding='utf8').read())[1])[0][5:9]
+        import re,json;u,v,a,b=json.loads(re.search("'%s-%s360[ntu]': (\\[\\[.*?\\]\\])"%(ph,c),open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../xem-360.js'),encoding='utf8').read())[1])[0][5:9]
         ve('soi-guong',W,dt,None,(u-.004,u+a+.004,1-v-b-.008,1-v+.008))
     else:ve('soi-'+ten,W//3,dt,14)
     for o,_ in cha:o.parent=None
