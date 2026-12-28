@@ -127,7 +127,7 @@ for ten,tr,vt in [('nen',2,0),('x0',0,0),('z0',1,0),('z1',1,-R[2])]+([('x1',0,R[
     s=[1,1,1];s[tr]=-1;g.scale=s;l=[0,0,0];l[tr]=2*vt;g.location=l;cha=[(o,o.parent) for o in S.objects if o.parent is None and o not in(g,cm)]
     for o,_ in cha:o.parent=g
     if ten=='guong':   # đồ mới thấy trong gương trên bồn rửa
-        import re,json;u,v,a,b=json.loads(re.search("'%s-%s360[ntu]': (\\[\\[.*?\\]\\])"%(ph,c),open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../xem-360.js'),encoding='utf8').read())[1])[0][5:9]
+        import re,json;u,v,a,b=json.loads(re.search("'%s-%s360[ntuv]': (\\[\\[.*?\\]\\])"%(ph,c),open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../xem-360.js'),encoding='utf8').read())[1])[0][5:9]
         ve('soi-guong',W,dt,None,(u-.004,u+a+.004,1-v-b-.008,1-v+.008))
     else:ve('soi-'+ten,W//3,dt,14)
     for o,_ in cha:o.parent=None

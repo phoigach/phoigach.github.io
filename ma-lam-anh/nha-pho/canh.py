@@ -1,17 +1,18 @@
 # Năm nhà phố (m01, m02, m06, m08, m09), dựng mới 27/12/2026 thay ảnh ghép. NHA=<mã>. Đồ nghề: nha-chung/chung.py. Máy đứng dưới đường (0, 0, 1.5), nhìn +Y vào nhà.
 import os
 NHA = os.environ.get('NHA', 'm01'); DL_ = f'D:/pg-net/ren/{NHA}'; H_ = os.path.dirname(os.path.abspath(__file__)); exec(open(os.path.join(H_, '..', 'nha-chung', 'chung.py'), encoding='utf-8').read())
-YV, YW = 5.6, 15.0   # mép vỉa hè, mặt trước nhà
+YV, YW, YD, YK = 5.6, 15.0, -3.2, -13.6   # hàng cây trên sân, mặt trước nhà, bó vỉa sau lưng người xem (đứng trên sân gạch, thấy gạch tới sát chân), bó vỉa bên kia đường
 M['kem2'] = mat('kem2', (.78, .74, .66), .8, bump=.25, bs=90, bd=.001, loang=.06); M['xanhNhat'] = mat('xanhNhat', (.62, .68, .70), .8, bump=.25, bs=90, bd=.001, loang=.06); M['cuon'] = mat('cuon', (.52, .54, .56), .42, .4); M['lam'] = mat('lam', (.055, .06, .068), .45, .3)
-def duong_():   # vỉa hè lát gạch, bó vỉa, mặt đường, vỉa hè bên kia và rặng cây công viên
-    them('ngoai', [(-160, -160, -.30), (160, -160, -.30), (160, 160, -.30), (-160, 160, -.30)], [(0, 1, 2, 3)], 'co'); hop((-60, 60), (-6.0, YV - .16), (-.30, -.155), 'duong', 0); hop((-60, 60), (YV - .16, YV), (-.3, .0), 'da', .012); hop((-60, 60), (-6.2, -6.0), (-.3, .0), 'da', .012); hop((-60, 60), (-9.5, -6.2), (-.3, -.01), 'da', 0)
-    for i in range(-14, 15): hop((i * 4 - .9, i * 4 + .9), (-.68, -.56), (-.156, -.1535), 'son', 0)
-    hop((-60, 60), (-9.9, -9.5), (-.1, .42), 'raoX', .01); hop((-60, 60), (-9.95, -9.45), (.42, .50), 'son', .01)
-    for i in range(24): dat(R.choice(['sao', 'hoaVang', 'hoaHong', 'xoai']), -46 + i * 4 + R.uniform(-.8, .8), -12.4 + R.uniform(-1, 1), -.2, R.uniform(.9, 1.25))
-    for i in range(60): dat(R.choice(['xoai', 'sao']), -56 + i * 1.9, -19 + R.uniform(-3, 2), -.3, R.uniform(1.1, 1.6))
-    for i in range(110): dat(R.choice(['bui', 'buiNhat', 'trang', 'giay', 'caoLa']), -52 + i * .95, -10.8 + R.uniform(-.3, .3), .1, R.uniform(.9, 1.5))
-    for i in range(80): dat(R.choice(['bui', 'caoLa', 'buiNhat']), -52 + i * 1.3, -15.2 + R.uniform(-.6, .6), -.2, R.uniform(1.8, 2.8))
-def via(XL, XR): hop((XL - 2.5, XR + 2.5), (YV, YW + 1.5), (-.3, -.006), 'da', 0); app('via', 1, .003, XL - 2.5, XR + 2.5, YV, YW + .02); [hop(p, (YV, YW + 1.5), (-.3, -.002), 'da', 0) for p in ((-60, XL - 2.5), (XR + 2.5, 60))]
+def duong_():   # sân, vỉa hè lát gạch, bó vỉa, mặt đường nhựa, vỉa hè bên kia và rặng cây công viên
+    them('ngoai', [(-160, -160, -.30), (160, -160, -.30), (160, 160, -.30), (-160, 160, -.30)], [(0, 1, 2, 3)], 'co'); hop((-60, 60), (YK, YD - .16), (-.30, -.155), 'duong', 0); hop((-60, 60), (YK - .2, YK), (-.3, .0), 'da', .012); hop((-60, 60), (YK - 3.5, YK - .2), (-.3, -.01), 'heX', 0)
+    [hop((i * 1.0 + .004, i * 1.0 + .996), (YD - .16, YD), (-.3, .0), 'da', .012) for i in range(-60, 60)]
+    ym = (YK + YD) / 2; [hop((i * 4 - .9, i * 4 + .9), (ym - .06, ym + .06), (-.156, -.1535), 'son', 0) for i in range(-14, 15)]; napCong(3.4, ym + 1.9, -.155); napCong(-11, ym - 1.6, -.155); yk = YK - 3.5
+    hop((-60, 60), (yk - .4, yk), (-.1, .42), 'raoX', .01); hop((-60, 60), (yk - .45, yk + .05), (.42, .50), 'son', .01)
+    for i in range(24): dat(R.choice(['sao', 'hoaVang', 'hoaHong', 'xoai']), -46 + i * 4 + R.uniform(-.8, .8), yk - 2.9 + R.uniform(-1, 1), -.2, R.uniform(.9, 1.25))
+    for i in range(60): dat(R.choice(['xoai', 'sao']), -56 + i * 1.9, yk - 9.5 + R.uniform(-3, 2), -.3, R.uniform(1.1, 1.6))
+    for i in range(110): dat(R.choice(['bui', 'buiNhat', 'trang', 'giay', 'caoLa']), -52 + i * .95, yk - 1.3 + R.uniform(-.3, .3), .1, R.uniform(.9, 1.5))
+    for i in range(80): dat(R.choice(['bui', 'caoLa', 'buiNhat']), -52 + i * 1.3, yk - 5.7 + R.uniform(-.6, .6), -.2, R.uniform(1.8, 2.8))
+def via(XL, XR): hop((XL - 5.5, XR + 5.5), (YD, YW + 1.5), (-.3, -.006), 'da', 0); them('san', [(XL - 5.5, YD, 0), (XR + 5.5, YD, 0), (XR + 5.5, YW + .02, 0), (XL - 5.5, YW + .02, 0)], [(0, 1, 2, 3)], 'nenApp'); NHA == 'm06' and app('via', 1, .003, XL - 5.5, XR + 5.5, YD, YD + 2.4); [hop(p, (YD, YW + 1.5), (-.3, -.002), 'heX', 0) for p in ((-60, XL - 5.5), (XR + 5.5, 60))]; [hop((x - .10, x + .10), (YD + i * 1.0 + .003, YD + i * 1.0 + .997), (-.05, .006), 'da', .004) for x in (XL - 5.5, XR + 5.5) for i in range(int(YW - YD))]   # viền đá chỗ sân gạch gặp vỉa hè nhà bên
 def bao(x0, x1, z, m='son', y0=YW, sau=14): [hop(p, (y0, YW + sau), (-.1, z), m, .004) for p in ((x0, x0 + .2), (x1 - .2, x1))]; hop((x0, x1), (YW + sau, YW + sau + .2), (-.1, z), m, 0); hop((x0, x1), (y0 + 1.6, YW + sau), (z - .2, z), 'da', 0)
 def tran(x0, x1, y0, y1, z, m='goX', den_=3):   # trần hiên, z = mặt dưới
     if m == 'goX': n = max(1, round((y1 - y0) / .12)); [hop((x0, x1), (y0 + i * (y1 - y0) / n, y0 + (i + 1) * (y1 - y0) / n - .006), (z, z + .025), 'goX', .003) for i in range(n)]; hop((x0, x1), (y0, y1), (z + .025, z + .03), 'toi', 0)
@@ -106,6 +107,6 @@ if NHA == 'm06':   # nhà 2 tầng có sân, trụ cổng ốp gạch
     den_(-2.0, YH + 1.49, 2.1); den_(2.0, YH + 1.49, 2.1); den_(-2.0, YH + 1.24, Z[1] + 1.9); den_(2.05, YH + 1.24, Z[1] + 1.9); thac_(-1.75, YH - .06, Z[1] + .28, 14, .4); dat_('giay', 1.85, YH + .5, chauTrang_(1.85, YH + .5, Z[1], .22, .45), .75); bon_(XL + .25, XL + .75, YW + 1.4, YH + 1.3, .30, (('chan', 'p'), ('chan', 't')), .1); [dat_(R.choice(['trang', 'buiNhat', 'hoa_hong', 'huyetDu']), XL + .5, YW + 1.5 + i * .22, .4, .6) for i in range(7)]
 if THAT:   # hè phố: ghế công viên, đèn đường, chậu cây trước nhà hàng xóm
     XH = {'m01': 4.2, 'm02': 4.2, 'm06': 4.1, 'm08': 5.1, 'm09': 4.5}[NHA]
-    monPH('street_lamp_01', -XH - 5.2, YV + .5, 0, 1.15, 90); monPH('street_lamp_01', XH + 5.6, YV + .5, 0, 1.15, 90); monPH('street_lamp_01', -2.0, -5.9, 0, 1.15, -90); monPH('modular_street_seating', XH + 7.6, YV + 2.0, 0, .8, 0)
-    for a, b, t, k in ((-XH - 1.0, YW - .9, 1.1, 1), (-XH - 4.4, YW - .8, 1.2, 2), (XH + 1.1, YW - .9, 1.2, 2), (XH + 5.6, YW - 1.6, 1.1, 1)): monPH(f'potted_plant_0{k}', a, b, 0, t, _q.uniform(0, 360))
+    monPH('street_lamp_01', -XH - 5.2, YV + .5, 0, 1.15, 90); monPH('street_lamp_01', XH + 5.6, YV + .5, 0, 1.15, 90); monPH('street_lamp_01', -4.0, YK - .8, 0, 1.15, -90); monPH('street_lamp_01', 13.0, YK - .8, 0, 1.15, -90); [(dat('xoai', x, y, .0, t), hop((x - .6, x + .6), (y - .6, y + .6), (-.05, .10), 'da', .012), hop((x - .5, x + .5), (y - .5, y + .5), (.02, .108), 'dat', 0), [dat('la_thap', x + R.uniform(-.38, .38), y + R.uniform(-.38, .38), .10, .8) for _ in range(9)]) for x, y, t in ((-9.4, -1.7, .85), (4.6, -2.2, .8))]; doSan(-6.2, 3.4, 25, ((-8.6, .4, 1.25, 2), (8.4, 1.0, 1.25, 1)), [(s * 8.9, y, 0) for s in (-1, 1) for y in (-2.2, 3.0)]); monPH('modular_street_seating', XH + 7.6, YV + 2.0, 0, .8, 0)
+    for a, b, t, k in ((-XH - 1.0, YW - .9, 1.1, 1), (-XH - 4.4, YW - .8, 1.2, 4), (XH + 1.1, YW - .9, 1.2, 3), (XH + 5.6, YW - 1.6, 1.1, 2)): chauDep(a, b, t, k)
 ket()

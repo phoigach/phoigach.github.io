@@ -168,6 +168,8 @@ K.tia('nam', [(0, 0, 2.55, .72, .72, .52), (.52, .05, 1.55, .34, .32, .20), (-.5
 for k in ('hong', 'trang', 'tim', 'cam'): K.bui_hoa('hoa_' + k, k)
 K.bui_hoa('la_thap', 'trang', .15, 80, 0, .05); [K.khom_co(f'co{i}') for i in range(3)]; K.bui_la('lanY'); K.bui_la('huyetDu', 30, .5, .8, ((.12, .015, .025), (.33, .04, .06)), dung=1.2); K.bui_la('duongXi', 34, .5, .55, ((.07, .19, .02), (.20, .36, .05)), K.DAI, .7, K.CLM)
 # cây lớn trong vườn
+M.setdefault('nhom', mat('nhom', (.035, .037, .042), .32, .6)); M.setdefault('goX', go('goX', 0, (.20, .070, .026), (.36, .150, .060))); M.setdefault('son', M['trang'])
+exec(open(os.path.join(HERE, '..', 'nha-chung', 'cay-that.py'), encoding='utf-8').read())   # cây quét thật (28/12/2026)
 for k, x, y, t in (('xoai', -13.0, 6.6, 1.05), ('xoai', 13.2, -5.2, 1.0), ('xoai', -4.8, -13.8, 1.05), ('xoai', -8.2, 17.6, 1.15), ('sao', -13.4, -9.2, 1.05), ('sao', 6.8, -13.6, 1.05), ('sao', 13.4, 4.4, 1.0), ('sao', -4.6, 14.6, .95), ('hoaHong', -12.6, -.6, 1.1), ('hoaHong', 1.0, -13.0, 1.1), ('hoaHong', 12.9, 9.2, 1.0), ('hoaVang', -10.4, -13.2, 1.05), ('hoaVang', 12.8, -10.8, 1.1), ('hoaVang', -10.2, 13.4, 1.05)): dat(k, x, y, .05, t)
 for x, y, t in ((-13.0, 2.9, 1), (-12.6, -13.0, 1.05), (10.6, -13.6, 1.0)): dat('tre', x, y, .05, t)
 for x, y, t in ((-12.0, 9.8, 1.0), (13.4, 0.2, 1.1), (-14.0, -4.8, 1.05), (3.9, -14.0, 1.05), (-6.9, 12.7, .9), (13.0, 12.4, 1)): dat('cau', x, y, .05, t)
@@ -224,6 +226,7 @@ def tienM(prof, m, P, n=40): o = tien('am', prof, m, (0, 0, 0), n); o.matrix_wor
 tienM([(0, 0), (.055, 0), (.06, .008), (.085, .04), (.088, .075), (.07, .115), (.05, .13), (.052, .136), (.03, .15), (.012, .158), (.016, .172), (0, .18)], 'su', (0, .02, .757))
 for x, y in ((.24, -.10), (-.26, -.12), (.18, .19)): tienM([(0, .0), (.06, .002), (.07, .012), (.066, .012), (.03, .006), (.02, .008), (.026, .02), (.036, .05), (.039, .058), (.036, .058), (.032, .045), (.02, .014), (0, .012)], 'su', (x, y, .757))
 for y in (1.2, -1.3): n17['ghe'](np.array((-9.75, y)), np.array((1., 0)))
+if THAT: [hop((x - .05, x + .05), (y - .05, y + .05), (.0, .52), 'den', .006) or hop((x - .045, x + .045), (y - .045, y + .045), (.52, .62), 'denTruAm', .004) for x, y in ((s * (SX - .25), y) for s in (-1, 1) for y in (-7, -3, 1.2, 5.4))]; [denTru(s * RX, RY0 + (RY1 - RY0) * i / 8, 2.24) for s in (-1, 1) for i in range(0, 9, 2)]
 # vài lá rụng, cánh hoa trên sân gần gốc cây
 L_ = K.Luoi(); m_ = 90; g_ = K.Rn; C_ = np.c_[g_.choice([-1, 1], m_) * (SX - np.abs(g_.normal(0, 1.6, m_))), g_.uniform(-10, 9, m_), np.full(m_, .006)]; a_ = g_.uniform(0, 6.28, m_); c_ = np.where(g_.random((m_, 1)) < .5, [[.30, .17, .04]], [[.36, .30, .05]]); L_.la(K.phien(C_, np.c_[np.cos(a_), np.sin(a_), np.zeros(m_) + .05], np.tile([0, 0, 1.], (m_, 1)), g_.uniform(.05, .10, m_), K.OVAL, (0, .15), (-.15, .05)), c_, K.CLM, K.OVAL); dat_ = bpy.data.objects.new('laRung', L_.xong('laRung')); S.collection.objects.link(dat_)
 # ---------- trời, nắng ----------

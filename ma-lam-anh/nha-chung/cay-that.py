@@ -11,6 +11,9 @@ def sangLa(m, k, s=1.0):   # lá quét 3D trong nắng gắt bị đen: nâng m�
     a = b.inputs['Alpha']
     if a.links: p = N.new('ShaderNodeBsdfTransparent'); y = N.new('ShaderNodeMixShader'); Lk.new(a.links[0].from_socket, y.inputs[0]); Lk.new(p.outputs[0], y.inputs[1]); Lk.new(x.outputs[0], y.inputs[2]); Lk.remove(a.links[0]); a.default_value = 1; x = y
     Lk.new(x.outputs[0], out.inputs[0])
+def sangBat(m, k=4.5):   # bạt phủ xe đen sẫm thành xám bạc
+    N, Lk = m.node_tree.nodes, m.node_tree.links; b = next((v for v in N if v.type == 'BSDF_PRINCIPLED'), None)
+    if b and b.inputs['Base Color'].links: c = b.inputs['Base Color'].links[0].from_socket; v = N.new('ShaderNodeVectorMath'); v.operation = 'SCALE'; v.inputs['Scale'].default_value = k; Lk.new(c, v.inputs[0]); Lk.new(v.outputs[0], b.inputs['Base Color'])
 def napPH(a, la=1.0, s=1.0):   # trả [(mesh, chiều cao)] theo tên
     truoc = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'/tmp/ph/m/{a}/{a}.gltf'); ra = {}
     for o in [o for o in bpy.data.objects if o not in truoc and o.type == 'MESH']:
@@ -20,7 +23,7 @@ def napPH(a, la=1.0, s=1.0):   # trả [(mesh, chiều cao)] theo tên
     [bpy.data.objects.remove(o) for o in set(bpy.data.objects) - truoc]; return [ra[k] for k in sorted(ra)]
 THAT = _o.environ.get('CAY_THAT', '1') == '1'
 if THAT:
-    CT = {a: napPH(a, k, s) for a, k, s in (('tree_small_02', 2.6, 1.0), ('island_tree_02', 2.0, 1.05), ('jacaranda_tree', 2.0, .95), ('searsia_lucida', 1.9, 1.05), ('calathea_orbifolia_01', 1.5, 1), ('anthurium_botany_01', 1.5, 1), ('fern_02', 1.6, 1), ('pachira_aquatica_01', 1.6, 1))}
+    CT = {a: napPH(a, k, s) for a, k, s in (('tree_small_02', 3.4, 1.0), ('island_tree_02', 2.0, 1.05), ('jacaranda_tree', 2.0, .95), ('searsia_lucida', 1.9, 1.05), ('calathea_orbifolia_01', 1.5, 1), ('anthurium_botany_01', 1.5, 1), ('fern_02', 1.6, 1), ('pachira_aquatica_01', 1.6, 1))}
     # tên cũ: (chiều cao gốc, tỉ lệ thay, [(bộ, số thứ tự các cây dùng được)])
     DOI = {'sao': (6.4, 1, [('tree_small_02', (0,)), ('jacaranda_tree', (0,)), ('jacaranda_tree', (0,))]), 'xoai': (6.8, .85, [('tree_small_02', (0,)), ('jacaranda_tree', (0,)), ('jacaranda_tree', (0,)), ('island_tree_02', (0,))]),
            'bui': (1.15, .6, [('searsia_lucida', (0, 1, 2, 3))]), 'buiNhat': (1.1, .5, [('searsia_lucida', (0, 1, 2, 3))]), 'caoLa': (2.6, .8, [('searsia_lucida', (0, 1, 2))]),
@@ -53,9 +56,13 @@ def rao_(ngang, k, a0, a1, h, HT, chan, n):   # tường rào: đèn trên đầ
 def du(x, y, r=1.45, h=2.45):   # dù vải kem che bàn
     if 'vaiDu' not in M: M['vaiDu'] = mat('vaiDu', (.80, .74, .62), .85, bump=.1, bs=200, bd=.0004)
     tien('canDu', [(0, 0), (.024, 0), (.024, h + .08), (0, h + .1)], 'nhom', (x, y, 0), 16); tien('deDu', [(0, 0), (.26, 0), (.26, .05), (.05, .08), (.05, .3), (0, .3)], 'den', (x, y, 0), 32); tien('tanDu', [(r, h - .42), (r * .66, h - .22), (r * .33, h - .08), (.02, h + .02), (.02, h), (r * .33, h - .10), (r * .66, h - .24), (r - .01, h - .44), (r, h - .42)], 'vaiDu', (x, y, 0), 8, math.pi / 8)
+def chauDep(x, y, t=1.0, k=1, z=0):   # chậu cây lớn: 1, 2 đất nung quét thật; 3 chậu vuông xám đậm; 4 chậu trụ trắng cao
+    if k < 3: return monPH(f'potted_plant_0{k}', x, y, z, t, _q.uniform(0, 360))
+    if k == 3: b, h = .26 * t, .46 * t; hop((x - b, x + b), (y - b, y + b), (z, z + h), 'nhom', .012); hop((x - b + .025, x + b - .025), (y - b + .025, y + b - .025), (z + h - .002, z + h + .004), 'dat', 0); dat0('bui', x, y, z + h, .72 * t); [dat0('hoa_trang', x + i * .13, y + j * .13, z + h, .5) for i in (-1, 1) for j in (-1, 1)]
+    else: r, h = .23 * t, .62 * t; tien('chauTru', [(0, 0), (r * .74, 0), (r * .78, .02), (r, h - .03), (r, h), (r - .03, h), (r - .035, h - .05), (0, h - .05)], 'son', (x, y, z), 48); tien('datTru', [(r - .03, h - .06), (0, h - .035)], 'dat', (x, y, z), 32); dat0('cauNho', x, y, z + h - .05, .75 * t)
 def doSan(x, y, xoay=0, chau=(), den=(), coDu=True):   # bộ bàn ghế sân, dù; chau: [(x, y, tỉ lệ, 1|2)] chậu cây lớn; den: [(x, y, z)] đèn vườn thấp
     if not THAT: return
     monPH('outdoor_table_chair_set_01', x, y, 0, 1, xoay); coDu and du(x + .0, y + .95 if False else y)
-    for a, b, t, k in chau: monPH(f'potted_plant_0{k}', a, b, 0, t, _q.uniform(0, 360))
+    for i, (a, b, t, k) in enumerate(chau): chauDep(a, b, t, (4, 3, 2, 1)[(i + int(_o.environ.get('NHA', 'm01')[1:])) % 4])
     for a, b, z in den: hop((a - .05, a + .05), (b - .05, b + .05), (z, z + .52), 'den', .006); hop((a - .045, a + .045), (b - .045, b + .045), (z + .52, z + .62), 'denTruAm', .004); hop((a - .06, a + .06), (b - .06, b + .06), (z + .62, z + .645), 'den', .004)
 THAT and [rao_(*r) for r in globals().get('RAO', [])]

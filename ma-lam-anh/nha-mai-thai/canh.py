@@ -8,7 +8,9 @@ app0 = app
 def app(*a, **k):
     app0(*a, **k); m = MAT[-1]
     for i in {0: (3, 4), 1: (5, 6), 2: (2,)}[m[1]]: m[i] = round(m[i] - DY, 4)
+M['goX'] = go('goX', 0, (.20, .070, .026), (.36, .150, .060))
 M['son'] = mat('son', (.86, .85, .82), .42, bump=.12, bs=70, bd=.0006, loang=.03); M['trang'] = M['son']; M['tuong'] = mat('tuongK', (.80, .74, .60), .8, bump=.3, bs=95, bd=.001, loang=.05); M['duong'] = mat('duong', (.20, .20, .20), .92, bump=.8, bs=60, bd=.004, loang=.18, ls=2)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'nha-chung', 'nen-that.py'), encoding='utf-8').read())
 v_ = open(os.path.join(H_, '..', 'nha-vuon', 'canh.py'), encoding='utf-8').read(); catv = lambda a, b: v_[v_.index(a):v_.index(b)]
 F, ZE = .45, 3.80; NX, NY = 6.2, 9.0; SX, SY0, SY1 = 8.6, -11.2, 3.5; TX = 10.0; PX, PY = 2.35, -2.45
 def latMat(*a, **k): pass   # gạch do app tự lát
@@ -65,7 +67,7 @@ if THAT:
     doSan(-5.7, -5.4, 20, ((-7.9, -7.6, 1.2, 1), (7.8, -8.4, 1.25, 2), (7.7, -3.6, 1.1, 1), (-7.8, -2.6, 1.1, 2)), [(s * 8.35, y, 0) for s in (-1, 1) for y in (-10, -7, -4, -1)])
     [rao_(False, s * TX, SY0, SY1, -s, 2.05, .25, 6) for s in (-1, 1)]
     monPH('street_lamp_01', -6.6, YV - 3.2, .024, 1.1, -90); monPH('street_lamp_01', 6.6, YV - 3.2, .024, 1.1, -90); monPH('modular_street_seating', 5.0, YV - .9, .024, .8, 0)
-    for x, t, k in ((-3.6, 1.2, 1), (3.6, 1.2, 1), (-8.4, 1.1, 2), (8.6, 1.1, 2)): monPH(f'potted_plant_0{k}', x, YV - .55, .024, t, _q.uniform(0, 360))
+    for x, t, k in ((-3.6, 1.2, 1), (3.6, 1.2, 1), (-8.4, 1.1, 2), (8.6, 1.1, 2)): chauDep(x, YV - .55, t, k, .024)
 # ---------- dời cảnh về gốc máy, trời, nắng ----------
 for o in list(S.objects):
     if o.parent is None: o.location.y += DY
