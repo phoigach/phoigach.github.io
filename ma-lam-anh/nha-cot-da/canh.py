@@ -8,6 +8,9 @@ M['son'] = mat('son', (.86, .85, .82), .40, bump=.12, bs=70, bd=.0006, loang=.03
 M['goX'] = go('goX', 0, (.20, .070, .026), (.36, .150, .060)); M['goZ'] = go('goZ', 2, (.19, .040, .014), (.33, .085, .032))
 def sang_(ten, c, e): m = bpy.data.materials.new(ten); m.use_nodes = True; b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Emission Color'].default_value = (*c, 1); b.inputs['Emission Strength'].default_value = e; b.inputs['Roughness'].default_value = .5; M[ten] = m
 sang_('denAm', (1, .84, .60), 2.2)
+# phòng khách sáng đèn sau kính, kính trong: lấy ở nha-chung/chung.py (28/12/2026)
+c_ = open(os.path.join(H_, '..', 'nha-chung', 'chung.py'), encoding='utf-8').read(); exec(c_[c_.index("sang_('denTran'") if "\nsang_('denTran'" in c_ else c_.index("sang_('denAm'"):c_.index('def che(')]); exec(c_[c_.index('def denTran('):c_.index('def rem(')]); exec(c_[c_.index('def sofa('):c_.index('def lanCan(')])
+M['vai'] = mat('vai', (.66, .63, .57), .95, bump=.5, bs=300, bd=.0008); M['vaiSam'] = mat('vaiSam', (.16, .19, .22), .95, bump=.5, bs=300, bd=.0008); M['sanNha'] = mat('sanNha', (.62, .59, .54), .12)
 # ---------- sân, tường rào ----------
 SX, SY0, SY1, F, HT = 9.0, -7.0, 21.5, .45, 1.95
 them('san', [(-SX, SY0, 0), (SX, SY0, 0), (SX, SY1, 0), (-SX, SY1, 0)], [(0, 1, 2, 3)], 'nenApp'); them('ngoai', [(-160, -160, -.12), (160, -160, -.12), (160, 160, -.12), (-160, 160, -.12)], [(0, 1, 2, 3)], 'co'); hop((-60, 60), (SY0 - 7.5, SY0 - 1.8), (-.14, -.06), 'duong', 0); hop((-2.6, 2.6), (SY0 - 2, SY0 - .1), (-.12, -.01), 'da', 0)
@@ -43,8 +46,7 @@ app('nhan', 2, YW - .012, X0, X1, 0, ZC, [(X0, D0, 0, ZC), (D1, W0, 0, ZC), (W1,
 app('tuong', 2, YW - .008, X0, X1, ZC + .05, ZT - .12, [(X0, D0, ZC + .05, ZT - .12), (D1, W0, ZC + .05, ZT - .12), (W1, X1, ZC + .05, ZT - .12), (D0, D1, ZD, ZT - .12), (W0, W1, Z1, ZT - .12)])
 for a, b in ((X0, D0 - .1), (D1 + .1, W0 - .06), (W1 + .06, X1)): hop((a, b), (YW - .035, YW), (ZC, ZC + .05), 'son', .006); hop((a, b), (YW - .022, YW), (F + 2.74, F + 2.775), 'nhom', .003)
 for x, s in ((X0, 1), (X1, -1)): hop(sorted((x, x + s * .2)), (YW + .01, 20.0), (0, ZT), 'tuong', 0)
-hop((X0 + .3, X1 - .3), (YW + 3.4, YW + 3.5), (0, 4), 'toi', 0); hop((X0, X1), (19.9, 20.1), (0, ZT), 'tuong', 0); hop((X0 + .2, X1 - .2), (YW + .2, 19.9), (F - .1, F - .02), 'goX', 0); hop((X0 + .2, X1 - .2), (YW + .2, YW + 3.4), (ZT - .5, ZT - .45), 'son', 0)
-for x in (2.2, 3.5): tien('denPhong', [(0, 0), (.06, 0), (.07, .015), (0, .015)], 'denAm', (x, YW + 1.4, ZT - .515), 24)
+exec(open(os.path.join(H_, '..', 'nha-chung', 'noi-that.py'), encoding='utf-8').read()); noiThat('D', X0 + .35, .62, YW + .16, F, 2.95, 6.0, None, '', XP); noiThat('S2', .78, X1 - .35, YW + .16, F, 2.95, 3.6, None, '', 2.9); hop((X0, X1), (19.9, 20.1), (0, ZT), 'tuong', 0); hop((X0 + .2, X1 - .2), (YW + .2, 19.9), (F - .1, F - .02), 'goX', 0)
 # cửa gỗ: hai cánh pano, hai ô kính hông, ô kính trên
 y = YW + .03; TZ = F + 2.14
 for p, q in (((D0, D0 + .10), (F, ZD)), ((D1 - .10, D1), (F, ZD)), ((D0, D1), (ZD - .10, ZD)), ((D0, D1), (TZ, TZ + .09)), ((D0 + .52, D0 + .60), (F, ZD)), ((D1 - .60, D1 - .52), (F, ZD))): hop(p, (y - .07, y + .10), q, 'goZ', .006)

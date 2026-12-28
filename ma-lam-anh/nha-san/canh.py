@@ -41,7 +41,7 @@ D = (*K_['D'], F, F + 2.75); W = K_['W'] and (*K_['W'][:2], F + K_['W'][2], F + 
 if NHA != 'm15':
     tuong(X0, X1, -.05, ZT, YW, lo); zd = (F + dai[0], F + dai[1])
     op('tuong', 2, YW - .008, X0, X1, F, zd[0], lo); op('tuong', 2, YW - .0081, X0, X1, zd[1], ZT, lo); op('nhan', 2, YW - .013, X0, X1, *zd, lo)
-    cua(*D, YW, 4, .5); W and cua(*W, YW, 2 if W[1] - W[0] > 1 else 1, .5, False, True, 8); phong(D[0] - .5, D[1] + .5, YW + .2, YW + 5.4, F, ZT - .3); W and phong(W[0] - .3, W[1] + .1, YW + .2, YW + 3.2, F, ZT - .3, False)
+    cua(*D, YW, 4, .5); W and cua(*W, YW, 2 if W[1] - W[0] > 1 else 1, .5, False, True, 8); phong(D[0] - .5, D[1] + .5, YW + .2, YW + 5.4, F, ZT - .3); W and phong(W[0] - .3, W[1] + .1, YW + .2, YW + 3.2, F, ZT - .3, 3)
     bac3(X0 - .05, X1 + .05, YW - .02, YW - 1.55, F, K_['n'], .32, 0, (1, 1))
     for s in (-1, 1):   # cột hai bên hiên
         a, b = sorted((s * HX, s * (HX - .42))); y0 = YW - 1.45; hop((a + .006, b - .006), (y0 + .006, YW + .1), (F, ZT), 'da', 0); v = {'m12': 'nhan', 'm13': 'tuong', 'm14': 'cotGo' if s < 0 else 'tuong'}.get(NHA, 'tuong'); v = 'cotNha' if v == 'cotGo' else v; v = 'nhan' if v == 'cotNha' else v

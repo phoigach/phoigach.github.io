@@ -13,7 +13,7 @@ da_dien('maiL', [(a, k(a)), (b, k(b)), (b, k(b) + .04), (a, k(a) + .04)], YT - 1
 da_dien('tren', [(XM, 4.40), (X1, 4.40), (X1, k(X1)), (XM, k(XM))], YW - .02, YW + .1, 'son'); hop((XM + .05, X1 - .05), (YW - .06, YW - .03), (4.40, 4.43), 'denAm', 0); hop((X0 + .1, XM - .1), (YT - .05, YT - .02), (ZL - .035, ZL - .005), 'denAm', 0)
 for x in (.2, 3.4): tien('den', [(0, 0), (.10, 0), (.11, .02), (0, .02)], 'denAm', (x, YT - .3, k(x) - .012), 32)
 for x in (-4.9, -3.4, -1.9): denTran(x, YT - .5, ZL, .08)
-cua(*W, YT, 2, .75, False); cua(*D, YW, 4, .62); phong(XM + .1, X1 - .1, YW + .2, YW + 5.6, F, 3.6); phong(X0 + .3, XM - .3, YT + .2, YT + 3.6, F, 3.5, False); den(-5.02, YT - .010, F + 1.75); den(-1.85, YT - .010, F + 1.75); den(X1 + .14, YT - .358, F + 1.75)
+cua(*W, YT, 2, .75, False); cua(*D, YW, 4, .62); phong(XM + .1, X1 - .1, YW + .2, YW + 5.6, F, 3.6); phong(X0 + .3, XM - .3, YT + .2, YT + 3.6, F, 3.5, 3); den(-5.02, YT - .010, F + 1.75); den(-1.85, YT - .010, F + 1.75); den(X1 + .14, YT - .358, F + 1.75)
 bac3(XM + .03, X1 - .04, YW - .02, YT - .45, F, 2, .36, .0, (1, 0))
 cayCo(); bon(X0 - .02, XM - .55, YT - 1.05, YT - .03, .42, (('chan', 't'), ('chan', 'g'), ('chan', 'p'))); hangBui(X0 + .3, XM - .7, YT - .42, .42, ('buiNhat', 'trang', 'lanY'))
 z = chauTrang(XM + .45, YT - .1, F, .22, .46); dat('trang', XM + .45, YT - .1, z - .05, .75); [dat('hoa_tim', XM + .45 + .13 * math.cos(g), YT - .1 + .13 * math.sin(g), z, 1.1) for g in (0, 1.3, 2.5, 3.8, 5)]
