@@ -22,7 +22,7 @@ NH = sys.argv[5].split(';') if len(sys.argv) > 5 else ['']   # nhiều góc các
 def nhin(v): yw, pi_, gg, H_ = map(float, v.split(',')); c.sensor_width = 36; c.angle = math.radians(gg); o.rotation_euler = (math.pi / 2 + math.radians(pi_), 0, -math.radians(yw)); r.resolution_x, r.resolution_y = W_, int(H_)
 if NH[0]: pass
 else: c.type = 'PANO'; c.panorama_type = 'EQUIRECTANGULAR'; o.rotation_euler = (math.pi / 2, 0, 0); r.resolution_x, r.resolution_y = W_, W_ // 2
-r.engine = 'CYCLES'; y = S.cycles; y.device = 'CPU'; y.samples = n; y.use_adaptive_sampling = True; y.adaptive_threshold = .02; y.adaptive_min_samples = 12; y.max_bounces = 5; y.diffuse_bounces = 3; y.glossy_bounces = 2; y.transmission_bounces = 4; y.transparent_max_bounces = 8; y.sample_clamp_indirect = 6; y.caustics_reflective = y.caustics_refractive = False
+r.engine = 'CYCLES'; y = S.cycles; y.device = 'CPU'; y.samples = n; y.use_adaptive_sampling = True; y.adaptive_threshold = .035 if lop == 'do' else .02; y.adaptive_min_samples = 12; y.max_bounces = 5; y.diffuse_bounces = 3; y.glossy_bounces = 2; y.transmission_bounces = 4; y.transparent_max_bounces = 8; y.sample_clamp_indirect = 6; y.caustics_reflective = y.caustics_refractive = False
 y.use_denoising = lop != 'ngoi'; y.denoiser = 'OPENIMAGEDENOISE'; y.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; y.denoising_prefilter = 'ACCURATE'; r.film_transparent = lop == 'do'; r.use_persistent_data = False; y.debug_use_spatial_splits = False
 if lop == 'ngoi': y.max_bounces = 0
 r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGBA'; r.image_settings.color_depth = '16'; r.use_file_extension = False; S.view_settings.view_transform = 'Raw'

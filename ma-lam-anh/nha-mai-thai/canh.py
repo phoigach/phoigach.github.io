@@ -40,6 +40,7 @@ for s in (-1, 1):
 hop((-26, 26), (YV - 3.6, YV - .004), (-.14, .024), 'da', 0); app('via', 1, .03, -11, 11, YV - 3.6, YV - .004); [hop(x, (YV - 3.6, YV), (-.1, .028), 'da', 0) for x in ((-26, -11.01), (11.01, 26))]; hop((-26, 26), (YV - 3.78, YV - 3.6), (-.14, .034), 'da', .012); hop((-70, 70), (YV - 12, YV - 3.78), (-.2, -.10), 'duong', 0)
 # ---------- cây ----------
 exec(cat2('def dat(ten', "K.cay('xoai'")); exec(cat2("K.cay('xoai'", '# cây lớn trong vườn')); exec(cat2("def chau(x, y", "for x, y in ((-3.55"))
+M.setdefault('nhom', mat('nhom', (.035, .037, .042), .32, .6)); exec(open(os.path.join(H_, '..', 'nha-chung', 'cay-that.py'), encoding='utf-8').read())
 for s in (-1, 1):
     for y, c, t in ((-9.8, 'hoaHong', .95), (-6.7, 'hoaVang', .95), (-3.2, 'hoaHong', 1.0), (.6, 'sao', .9)): dat(c, s * 9.3, y, .15, t)
     for y in np.arange(SY0 + .4, 3.4, .5): dat(R.choice(['trang', 'bui', 'lanY', 'huyetDu', 'duongXi', 'buiNhat', 'caoLa']), s * R.uniform(9.35, 9.7), y, .16, R.uniform(.6, .95)); dat(R.choice(['hoa_hong', 'hoa_trang', 'hoa_cam', 'la_thap', 'hoa_tim']), s * 8.93, y + .2, .16, R.uniform(.75, 1.05))
@@ -59,6 +60,12 @@ for s in (-1, 1):
     for i in range(26): dat(R.choice(['bui', 'caoLa', 'buiNhat']), s * R.uniform(18, 20), -30 + i * 1.9, -.2, R.uniform(2.2, 3.2))
 V_ = [((-24, -TX - .3), (YV - .2, 12)), ((TX + .3, 24), (YV - .2, 12))]
 for i in range(n_(8000)): a, b = V_[i % 2]; dat(f'co{i % 3}', R.uniform(*a), R.uniform(*b), -.13, R.uniform(1.0, 1.9))
+# ---------- đồ sân, đèn, hè phố (28/12/2026) ----------
+if THAT:
+    doSan(-5.7, -5.4, 20, ((-7.9, -7.6, 1.2, 1), (7.8, -8.4, 1.25, 2), (7.7, -3.6, 1.1, 1), (-7.8, -2.6, 1.1, 2)), [(s * 8.35, y, 0) for s in (-1, 1) for y in (-10, -7, -4, -1)])
+    [rao_(False, s * TX, SY0, SY1, -s, 2.05, .25, 6) for s in (-1, 1)]
+    monPH('street_lamp_01', -6.6, YV - 3.2, .024, 1.1, -90); monPH('street_lamp_01', 6.6, YV - 3.2, .024, 1.1, -90); monPH('modular_street_seating', 5.0, YV - .9, .024, .8, 0)
+    for x, t, k in ((-3.6, 1.2, 1), (3.6, 1.2, 1), (-8.4, 1.1, 2), (8.6, 1.1, 2)): monPH(f'potted_plant_0{k}', x, YV - .55, .024, t, _q.uniform(0, 360))
 # ---------- dời cảnh về gốc máy, trời, nắng ----------
 for o in list(S.objects):
     if o.parent is None: o.location.y += DY

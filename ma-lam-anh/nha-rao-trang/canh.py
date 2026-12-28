@@ -105,6 +105,7 @@ for s in (-1, 1):   # cổng hai cánh mở ra ngoài khép hờ
     for i in range(18): x = s * (.09 + i * .133); hop((x - .02, x + .02), (SY0 - .02, SY0 + .02), (.08, 1.85 + .12 * math.sin(i / 17 * math.pi / 2)), 'son', .004)
 # ---------- cây ----------
 exec(cat2('def dat(ten', "K.cay('xoai'")); exec(cat2("K.cay('xoai'", '# cây lớn trong vườn'))
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'nha-chung', 'cay-that.py'), encoding='utf-8').read())
 def dua(ten, cao, seed):   # cây dừa: thân cong có vòng sẹo, tàu lá dài rủ
     L = K.Luoi(); s = np.linspace(0, 1, 60); g = seed * 1.7; P = np.c_[math.cos(g) * .9 * s ** 1.8, math.sin(g) * .9 * s ** 1.8, cao * s]; R_ = .15 - .055 * s + .10 * np.exp(-s * 22) + .006 * (np.arange(60) % 2); D = K.dv(np.gradient(P, axis=0)); K.ong(L, P[:-1], P[1:], R_[:-1], R_[1:], D[:-1], D[1:], K.VO2, 16)
     for i in range(24): u = (i + .5) / 24; K.la_long(L, P[-1] + [0, 0, .12 * (1 - u)], i * 2.4 + K.Rn.normal(0, .12), math.radians(80 - 82 * u) + K.Rn.normal(0, .06), K.Rn.uniform(2.7, 3.4), math.radians(58 + 26 * u), .70, .050, 84, ((.040, .10, .016), (.15, .25, .035)), u * .9, K.CL, .12)
