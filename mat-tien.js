@@ -249,7 +249,9 @@ function veKhung(c, x, ds, chon, anh, s) {
 function ve360(canh, chon, kieu, P, loai, s) {
   // P.kho (tường, bậc), P.khoN (nền sân): máy ảnh của cảnh thật ra thấp hay cao hơn mức đang tính bao nhiêu lần (đo theo cánh cửa 2,35 m), để viên gạch đúng cỡ thật so với cửa, bậc, chậu
   var kv = P.kho ? (loai === 'nen' ? (P.khoN || P.kho) / (P.sanK || 1) : P.kho * (P.gk || 1)) : 1; if (kv !== 1) { var c0 = chon; chon = {}; Object.keys(c0).forEach(function (v) { if (c0[v]) chon[v] = Object.assign({}, c0[v], { rong: c0[v].rong * kv, dai: c0[v].dai * kv, tyLe360: kv }); }); }
-  chuan(canh); var m = matSan(canh), k = m ? kieuMat(m, kieu) : 'goc', ten = function (v) { return chon[v] ? v : chon.tuong ? 'tuong' : Object.keys(chon)[0]; };
+  chuan(canh); var m = matSan(canh);
+  if (P.tam && m && m.phu) m = Object.assign({}, m, { phu: null }); // nền lát lặp 12 m: hoa văn giữa sân (khung viền, quả trám) đã khai ở P.mat, vẽ thêm ở đây là lặp ra khắp sân
+  var k = m ? kieuMat(m, kieu) : 'goc', ten = function (v) { return chon[v] ? v : chon.tuong ? 'tuong' : Object.keys(chon)[0]; };
   var can = loai === 'nen' ? [m.vung, hai(k) ? 'dam' : k === 'goc' ? m.caro : null].concat(k === 'goc' ? (m.phu || []).map(function (p) { return p.vung; }) : []).concat((P.khung || []).map(function (o) { return o[0]; }))
     : loai === 'tuong' ? [ten('tuong')].concat((P.dai || []).map(function (d) { return d[0]; })) : (P.mat || []).map(function (r) { return ten(r[0]); });
   can = can.filter(function (v, i) { return v && chon[v] && can.indexOf(v) === i; });
