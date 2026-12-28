@@ -1,6 +1,6 @@
 # Khai phòng, màu và hoa văn của từng phong cách cho phần đồ trang trí
 import numpy as np
-PHONG=dict(khach=((5.6,2.8,5.6),(3.15,1.45,3.0)),ngu=((4.6,2.8,5.6),(2.7,1.45,3.5)))
+PHONG=dict(khach=((5.6,2.8,5.6),(3.15,1.45,3.0)),ngu=((4.6,2.8,5.6),(2.7,1.45,3.5)),bep=((4.2,2.7,3.9),(2.75,1.45,2.45)),tam=((2.8,2.6,3.2),(1.5,1.45,2.0)))
 h=lambda s:tuple(((int(s[i:i+2],16)/255+.055)/1.055)**2.4 for i in(0,2,4))
 VANG=(.83,.60,.30);DEN=(.035,.035,.038);MO=(.62,.60,.57)
 CACH=dict(
@@ -12,6 +12,14 @@ CACH=dict(
  heritage=dict(kim=h('8a6a3a'),go=h('2e1c13'),vai=h('c9b48f'),mat=h('3a251a'),ban='go',den='bachan',tham=('co','9a4a38','dcc08c','3d5a4e'),tranh=('e2cf9f','23514a','a8452a','2e1c13'),sach=(h('23514a'),h('a8452a'),h('c8a467'))),
  indochine=dict(kim=h('9a7440'),go=h('35200f'),vai=h('d8c6a0'),mat=h('4a2f1c'),ban='go',den='bachan',tham=('co','3f6f5a','dcc79a','ddd0b2'),tranh=('e8dbb9','2f6b4f','c98a3a','35200f'),sach=(h('2f6b4f'),h('c98a3a'),h('e8dbb9'))),
  tancodien=dict(kim=VANG,go=h('7a5a3c'),vai=h('e2d2b8'),mat=h('4a342c'),ban='kim',den='thang',tham=('van','e4d8c6','b39a80','c9b190'),tranh=('efe6d6','b08a55','8d3f35','6b5a4a'),sach=(h('8d3f35'),h('efe6d6'),h('b08a55'))))
+# Bếp, phòng tắm: màu cánh tủ, kiểu cánh (phang: trơn; khung: có khung nổi), màu tủ lạnh, độ bóng kim loại của tủ lạnh, khăn
+TU=dict(
+ modern=(h('7d7d7b'),'phang',h('4b4d4f'),.9,(h('8b8a88'),h('dcd8d0'))),
+ scandinavian=(h('be9a66'),'go',h('e9e4d9'),0,(h('a9bd92'),h('ece6da'))),
+ luxury=(h('e6ddcf'),'khung',h('b9ad9a'),.9,(h('b08d6c'),h('eee6da'))),
+ indochine=(h('1f4a35'),'khung',h('2b2d2c'),.8,(h('1f5a3d'),h('e6dcc4'))),
+ heritage=(h('3a2418'),'khung',h('2a2523'),.8,(h('c98f2c'),h('e6dcc4'))),
+ tancodien=(h('e8dfcd'),'khung',h('c9b596'),.9,(h('a87f5a'),h('f0e8da'))))
 def hoa_tham(T,dx,dz,tron=0):
     k,*M=T;A,B,C=[np.array(h(m),np.float32) for m in M];W,H=int(dx*420),int(dz*420);y,x=np.mgrid[0:H,0:W].astype(np.float32);x=(x+.5)/420;y=(y+.5)/420;r=np.random.default_rng(7)
     mep=np.maximum(dx/2-np.hypot(x-dx/2,y-dz/2),0) if tron else np.minimum(np.minimum(x,dx-x),np.minimum(y,dz-y));o=np.zeros((H,W,3),np.float32)+A;q=lambda m,c,t=1.:o.__setitem__(m,o[m]*(1-t)+c*t)
