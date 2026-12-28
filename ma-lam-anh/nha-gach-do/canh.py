@@ -16,4 +16,4 @@ for x in (XM + 1.35, X1 - .35):
     z = chauTrang(x, YT - .45, F, .22, .46)
     for i in range(9): g = i * 2.4; t = .16 * math.sqrt((i + .3) / 9); dat('hoa_cam', x + t * math.cos(g), YT - .45 + t * math.sin(g), z - .02, R.uniform(.85, 1.1))
     dat('trang', x, YT - .45, z - .12, .55)
-vuonBen(SX, -5.6, 20.0, nr=1.0); rang(); ket()
+vuonBen(SX, -5.6, 20.0, nr=1.0); rang(); doSan(4.2, -3.0, 25, ((-3.0, -6.2, 1.15, 1), (3.0, -6.2, 1.15, 1), (5.4, -5.6, 1.2, 2), (-5.4, -6.0, 1.1, 1)), [(s * 5.95, y, 0) for s in (-1, 1) for y in (-3.2, .8, 4.8, 8.2)]); ket()

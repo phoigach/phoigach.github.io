@@ -28,6 +28,7 @@ hop((XP - BX + .006, XP + BX - .006), (YH + .006, YW + .1), (-.05, F - .006), 'd
 for i in range(SB):
     y, z = YB + i * DB, (i + 1) * HB; e = (SB - 1 - i) * .0; app('bac', 2, y, XP - BX - e, XP + BX + e, z - HB, z)
     if i < SB - 1: hop((XP - BX + .006, XP + BX - .006), (y + .006, y + DB + .02), (-.05, z - .006), 'da', 0); app('bac', 1, z, XP - BX, XP + BX, y, y + DB)
+for i in range(SB): [hop((XP - BX + .05, XP + BX - .05), (YB + i * DB + .035 + k * .022, YB + i * DB + .047 + k * .022), ((i + 1) * HB - .004, (i + 1) * HB + .0025), 'den', 0) for k in (0, 1)]  # hai nẹp chống trượt mỗi bậc
 app('bac', 1, F, XP - BX, XP + BX, YH, YW - .02); [app('bac', 0, XP + s * BX, YH, YW - .02, 0, F) for s in (-1, 1) if s > 0 or XP - BX > 0]
 for s in (-1, 1):
     x = XP + s * CX; hop((x - P2 + .006, x + P2 - .006), (CY - P2 + .006, CY + P2 - .006), (F, ZT - .42), 'da', 0); app('cot', 2, CY - P2, x - P2, x + P2, F, ZT - .74); app('cot', 0, x + (P2 if x < 0 else -P2), CY - P2, CY + P2, F, ZT - .74)
@@ -44,7 +45,7 @@ D0, D1, ZD = XP - 1.42, XP + 1.42, F + 2.72; W0, W1, Z0, Z1 = 1.55, 4.25, F + .4
 t = hop((X0, X1), (YW, YW + .2), (-.05, ZT), 'tuong', 0); khoet(t, (D0, D1), (YW - .3, YW + .5), (F - .02, ZD)); khoet(t, (W0, W1), (YW - .3, YW + .5), (Z0, Z1))
 app('nhan', 2, YW - .012, X0, X1, 0, ZC, [(X0, D0, 0, ZC), (D1, W0, 0, ZC), (W1, X1, 0, ZC), (W0, W1, 0, Z0)]); hop((X0, D0 - .1), (YW - .008, YW), (0, ZC), 'da', 0); hop((D1 + .1, W0), (YW - .008, YW), (0, ZC), 'da', 0); hop((W0, X1), (YW - .008, YW), (0, Z0), 'da', 0)
 app('tuong', 2, YW - .008, X0, X1, ZC + .05, ZT - .12, [(X0, D0, ZC + .05, ZT - .12), (D1, W0, ZC + .05, ZT - .12), (W1, X1, ZC + .05, ZT - .12), (D0, D1, ZD, ZT - .12), (W0, W1, Z1, ZT - .12)])
-for a, b in ((X0, D0 - .1), (D1 + .1, W0 - .06), (W1 + .06, X1)): hop((a, b), (YW - .035, YW), (ZC, ZC + .05), 'son', .006); hop((a, b), (YW - .022, YW), (F + 2.74, F + 2.775), 'nhom', .003)
+for a, b in ((X0, D0 - .1), (D1 + .1, W0 - .06), (W1 + .06, X1)): hop((a, b), (YW - .035, YW), (ZC, ZC + .05), 'son', .006)
 for x, s in ((X0, 1), (X1, -1)): hop(sorted((x, x + s * .2)), (YW + .01, 20.0), (0, ZT), 'tuong', 0)
 exec(open(os.path.join(H_, '..', 'nha-chung', 'noi-that.py'), encoding='utf-8').read()); noiThat('D', X0 + .35, .62, YW + .16, F, 2.95, 6.0, None, '', XP); noiThat('S2', .78, X1 - .35, YW + .16, F, 2.95, 3.6, None, '', 2.9); hop((X0, X1), (19.9, 20.1), (0, ZT), 'tuong', 0); hop((X0 + .2, X1 - .2), (YW + .2, 19.9), (F - .1, F - .02), 'goX', 0)
 # cửa gỗ: hai cánh pano, hai ô kính hông, ô kính trên
@@ -90,6 +91,8 @@ for s in (-1, 1):
     for y, c, t in ((-3.8, 'sao', .8), (2.0, 'hoaHong', .85), (6.6, 'sao', .85), (11.9, 'hoaVang', .9)): dat(c, s * (SX - .55), y, .36, t)
     for y in np.arange(-5.2, 19.7, .5): dat(R.choice(['trang', 'bui', 'lanY', 'huyetDu', 'duongXi', 'buiNhat']), s * (SX - R.uniform(.35, .6)), y, .36, R.uniform(.55, .8)); dat(R.choice(['hoa_hong', 'hoa_trang', 'hoa_cam', 'la_thap']), s * (SX - .93), y + .2, .36, R.uniform(.7, 1.0))
     for i in range(24): dat(R.choice(['xoai', 'sao', 'xoai', 'hoaVang', 'cau', 'hoaHong']), s * R.uniform(11, 17), -9 + i * 1.25, -.3, R.uniform(.85, 1.2))
+RAO = [(False, -SX, SY0, SY1, 1, HT, .6, round((SY1 - SY0) / 3.1)), (False, SX, SY0, SY1, -1, HT, .6, round((SY1 - SY0) / 3.1)), (True, SY0, -SX, -2.5, 1, HT, .6, 2), (True, SY0, 2.5, SX, 1, HT, .6, 2)]
+exec(compile(open(os.path.join(H_, '..', 'nha-chung', 'cay-that.py'), encoding='utf-8').read(), 'cay-that.py', 'exec')); doSan(5.4, -2.7, 25, ((-3.0, -6.2, 1.15, 1), (3.0, -6.2, 1.15, 1), (7.0, -5.2, 1.2, 2), (-6.9, -5.9, 1.1, 1)), [(s * 7.55, y, 0) for s in (-1, 1) for y in (-3.2, .8, 4.8, 8.2)])
 for i in range(84): g = 6.2832 * i / 84; r_ = 26 + R.uniform(-2, 6); x, y = math.sin(g) * r_, 5 + math.cos(g) * r_; dat(R.choice(['xoai', 'sao']), x, y, -.3, R.uniform(1.1, 1.6))
 for i in range(90): g = 6.2832 * i / 90; r_ = 20.5 + R.uniform(-.5, 1.5); x, y = math.sin(g) * r_, 5 + math.cos(g) * r_; dat(R.choice(['bui', 'caoLa', 'buiNhat']), x, y, -.2, R.uniform(1.9, 3.1))
 # ---------- trời, nắng ----------

@@ -64,12 +64,14 @@ def bac3(x0, x1, y1, ytr, F, n=3, d=.34, no=.0, ben=(0, 0), vung='bac'):   # tam
         if ben[s > 0]:
             for i in range(n): e = no * (n - 1 - i); app(vung, 0, x + s * e, ytr - (n - 1 - i) * d, y1, i * h, (i + 1) * h); e and app(vung, 1, (i + 1) * h, *sorted((x + s * e, x + s * (e - no))), ytr - (n - 2 - i) * d, y1)
 def nen(SX, SY0, SY1): them('san', [(-SX, SY0, 0), (SX, SY0, 0), (SX, SY1, 0), (-SX, SY1, 0)], [(0, 1, 2, 3)], 'nenApp'); them('ngoai', [(-160, -160, -.12), (160, -160, -.12), (160, 160, -.12), (-160, 160, -.12)], [(0, 1, 2, 3)], 'co')
+RAO = []
 def tuongRao(ngang, k, a0, a1, h, HT=1.95, chan=.60):   # h: +-1 phía sân; chân ốp gạch
     P = lambda t0, t1, d0, d1, z, m, b=0: hop((t0, t1), sorted((k + h * d0, k + h * d1)), z, m, b) if ngang else hop(sorted((k + h * d0, k + h * d1)), (t0, t1), z, m, b)
     P(a0, a1, -.2, -.012, (-.1, HT), 'raoX'); P(a0, a1, -.008, -.002, (-.1, chan), 'da'); app('chan', 2 if ngang else 0, k, a0, a1, 0, chan); P(a0, a1, -.05, .035, (chan, chan + .045), 'son', .006); P(a0, a1, -.25, .05, (HT, HT + .07), 'son', .012); n = max(1, round((a1 - a0) / 3.1))
     for i in range(n + 1): t = a0 + (a1 - a0) * i / n; P(max(a0, t - .17), min(a1, t + .17), -.02, .05, (chan + .045, HT), 'raoX', .008); P(max(a0, t - .22), min(a1, t + .22), -.25, .09, (HT + .07, HT + .13), 'son', .01)
+    RAO.append((ngang, k, a0, a1, h, HT, chan, n))   # cay-that.py treo đèn, nan gỗ lên sau
 def cong(SY0, g=2.5): [hop(sorted((s * (g - .04), s * .03)), (SY0 - .12, SY0 - .08), (z, z + .05), 'den', .004) for s in (-1, 1) for z in (.12, .95, 1.80)]; [hop((s * (.07 + i * .125) - .011, s * (.07 + i * .125) + .011), (SY0 - .111, SY0 - .089), (.08, 1.95), 'den', 0) for s in (-1, 1) for i in range(int((g - .1) / .125) + 1)]; hop((-g - .1, g + .1), (SY0 - 2, SY0 - .1), (-.12, -.01), 'da', 0); hop((-60, 60), (SY0 - 7.5, SY0 - 1.8), (-.14, -.06), 'duong', 0)
-def cayCo(): exec(cat2('def dat(ten', "K.cay('xoai'"), globals()); exec(cat2("K.cay('xoai'", '# cây lớn trong vườn'), globals()); exec(cat2("def chau(x, y", "for x, y in ((-3.55"), globals())
+def cayCo(): exec(cat2('def dat(ten', "K.cay('xoai'"), globals()); exec(cat2("K.cay('xoai'", '# cây lớn trong vườn'), globals()); exec(cat2("def chau(x, y", "for x, y in ((-3.55"), globals()); exec(compile(open(os.path.join(H_, '..', 'nha-chung', 'cay-that.py'), encoding='utf-8').read(), 'cay-that.py', 'exec'), globals())
 def hangBui(x0, x1, y, z, k=('trang', 'lanY', 'bui', 'huyetDu'), t=(.42, .58), b=.36, hoa=-.42):
     for x in np.arange(x0, x1, b): dat(R.choice(k), x, y, z, R.uniform(*t)); hoa and dat(R.choice(['hoa_cam', 'hoa_hong', 'hoa_trang', 'la_thap']), x + .1, y + hoa, z, R.uniform(.7, .95))
 def vuonBen(SX, y0, y1, cay=((-3.8, 'sao', .8), (2.0, 'hoaHong', .85), (6.6, 'sao', .85), (11.9, 'hoaVang', .9)), nr=1.15):   # hai bồn cây dọc tường rào

@@ -19,4 +19,4 @@ cayCo(); bon(X0 - .02, XM - .55, YT - 1.05, YT - .03, .42, (('chan', 't'), ('cha
 z = chauTrang(XM + .45, YT - .1, F, .22, .46); dat('trang', XM + .45, YT - .1, z - .05, .75); [dat('hoa_tim', XM + .45 + .13 * math.cos(g), YT - .1 + .13 * math.sin(g), z, 1.1) for g in (0, 1.3, 2.5, 3.8, 5)]
 bon(3.85, X1 - .06, YT - .15, YT + .65, .62, (('chan', 't'), ('chan', 'g')), F); [dat('lanY', 4.4, YT + .25, F + .62, t) for t in (1.35, 1.1, .8)]
 z = chauTrang(X1 + .85, YT - .8, 0, .36, .72); [dat('lanY', X1 + .85, YT - .8, z, t) for t in (1.1, .8)]
-vuonBen(SX, -5.6, 20.0); rang(); ket()
+vuonBen(SX, -5.6, 20.0); rang(); doSan(5.4, -2.7, 25, ((-3.0, -6.2, 1.15, 1), (3.0, -6.2, 1.15, 1), (7.0, -5.2, 1.2, 2), (-6.9, -5.9, 1.1, 1)), [(s * 7.55, y, 0) for s in (-1, 1) for y in (-3.2, .8, 4.8, 8.2)]); ket()

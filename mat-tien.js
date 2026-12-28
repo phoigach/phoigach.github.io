@@ -259,7 +259,9 @@ function ve360(canh, chon, kieu, P, loai, s) {
     if (loai === 'nen') {
       if (P.tam) { var o = oLap(chon[m.vung]); c.oLap = [o[0] / 1000, o[1] / 1000]; P = Object.assign({}, P, { san: [0, c.oLap[1]] }); R = [c.oLap[0], R[1], c.oLap[1]]; }
       var W = R[0] * 1000, H = R[2] * 1000, X0 = P.san[0] * 1000, Z0 = P.san[1] * 1000;
-      c.width = Math.round(W * s); c.height = Math.round(H * s); x = c.getContext('2d'); x.scale(s, s); x.translate(X0, Z0);
+      // sân lát lặp: cạnh tấm là bội của 256 điểm để các cỡ thu nhỏ luôn chẵn, không thì giữa tấm hiện một vệt sáng dọc sân
+      var tron = function (v) { return P.tam ? Math.max(256, Math.round(v * s / 256) * 256) : Math.round(v * s); };
+      c.width = tron(W); c.height = tron(H); x = c.getContext('2d'); x.scale(P.tam ? c.width / W : s, P.tam ? c.height / H : s); x.translate(X0, Z0);
       var kk = P.sanK || 1;
       if (P.san[2] === 1) { x.scale(kk, kk); phuMat(x, m, chon, anh, k, -X0 / kk, -Z0 / kk, (W - X0) / kk, (H - Z0) / kk); } else { x.scale(kk, -kk); phuMat(x, m, chon, anh, k, -X0 / kk, (Z0 - H) / kk, (W - X0) / kk, Z0 / kk); }
       if (P.khung) veKhung(c, x, P.khung, chon, anh, s); return c;
