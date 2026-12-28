@@ -7,7 +7,7 @@ W = (-3.95, -2.1, F + .85, F + 2.75); D = (.55, 3.95, F, F + 2.75); ZX = F + 2.0
 tuong(X0, X1, -.05, ZT, YW, (W, D)); op('nhan', 2, YW - .014, X0, XM - .45, 0, F + 2.80, (W,)); op('tuong', 2, YW - .008, X0, XM - .45, F + 2.80, ZT); op('tuong', 2, YW - .009, XM - .45, X1, 0, ZT, (D,))
 for x, s in ((X0, 1), (X1, -1)): hop(sorted((x, x + s * .2)), (YW + .01, 20.0), (-.05, ZT), 'tuong', 0); app('tuong', 0, x - s * .008, YW, 19.9, 0, ZT)
 hop((X0, X1), (19.9, 20.1), (-.05, ZT), 'tuong', 0); hop((X0 + .2, X1 - .2), (YW + .1, 19.9), (F - .08, F - .02), 'da', 0)
-cua(*W, YW, 4, .5, False, True, 9); cua(*D, YW, 4, .5); phong(XM + .1, X1 - .3, YW + .2, YW + 5.6, F, ZT - .25); phong(X0 + .3, XM, YW + .2, YW + 3.2, F, ZT - .25, False)
+cua(*W, YW, 4, .5, False, True, 9); cua(*D, YW, 4, .5); phong(XM + .1, X1 - .3, YW + .2, YW + 5.6, F, ZT - .25); phong(X0 + .3, XM, YW + .2, YW + 3.2, F, ZT - .25, 2)
 bac3(XM + .1, X1 + .1, YW - .02, CY - .62, F, 3, .36, .30, (1, 1))
 for x in (XM + .75, X1 - .65):
     p = .29; hop((x - p + .006, x + p - .006), (CY - p + .006, CY + p - .006), (F, ZT - .5), 'da', 0); app('cot', 2, CY - p, x - p, x + p, F, ZT - .62); app('cot', 0, x + p if x < 0 else x - p, CY - p, CY + p, F, ZT - .62)

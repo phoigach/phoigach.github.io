@@ -9,7 +9,7 @@ tuong(X0, XM, -.05, ZT, YT, (W,)); op('cot', 2, YT - .010, X0, XM, 0, ZT - .10, 
 tuong(XM + .95, X1, -.05, ZT, YW, (D,)); op('tuong', 2, YW - .010, XM + .96, X1, F, ZM, (D,)); op('tuong', 2, YT - .008, XM + .95, X1 + .1, ZM + .40, ZT - .10); hop((XM + .95, X1 + .1), (YT, YW + .1), (ZM + .3, ZT), 'da', 0)
 hop((X1, X1 + .22), (YT - 1.5, 20.0), (-.05, ZM), 'son', .008); app('chan', 0, X1 - .006, YT - 1.48, YW, F, F + .30); hop((X0, X0 + .2), (YT + .01, 20), (-.05, ZT), 'tuong', 0); app('tuong', 0, X0 - .008, YT, 19.9, 0, ZT - .1); hop((X0, X1 + .2), (19.9, 20.1), (-.05, ZT), 'tuong', 0); hop((X0 - .06, X1 + .28), (YT - .06, 20.1), (ZT - .10, ZT + .04), 'son', .012); hop((X0 + .2, X1), (YT + .2, 19.9), (F - .08, F - .02), 'da', 0)
 hop((XM - .35, X1 + .34), (YT - 1.65, YW + .1), (ZM, ZM + .42), 'son', .012); tien('denO', [(0, 0), (.20, 0), (.21, .02), (0, .02)], 'denAm', (1.38, YW - 1.1, ZM - .02), 48); [denTran(x, YW - 1.1, ZM) for x in (-.6, 3.1)]
-cua(*W, YT, 2, .55, False); cua(*D, YW, 4, .52); phong(XM + 1.1, X1, YW + .2, YW + 5.6, F, 3.6); phong(X0 + .3, XM + .8, YT + .2, YT + 3.2, F, 3.6, False); den(-4.3, YT - .010, F + 1.95); den(XM + .47, YT - .010, F + 1.95)
+cua(*W, YT, 2, .55, False); cua(*D, YW, 4, .52); phong(XM + 1.1, X1, YW + .2, YW + 5.6, F, 3.6); phong(X0 + .3, XM + .8, YT + .2, YT + 3.2, F, 3.6, 2); den(-4.3, YT - .010, F + 1.95); den(XM + .47, YT - .010, F + 1.95)
 bac3(XM + 1.0, X1 - .02, YW - .02, YT - .75, F, 3, .34, .0, (1, 0))
 cayCo(); bon(X0 - .02, XM - .02, YT - 1.10, YT - .03, .58, (('chan', 't'), ('chan', 'p'), ('chan', 'g'))); hangBui(X0 + .3, XM - .2, YT - .40, .58); dat('lanY', -4.35, YT - .5, .58, 1.5); dat('lanY', -4.35, YT - .5, .58, 1.2)
 for x in (XM + 1.35, X1 - .35):
