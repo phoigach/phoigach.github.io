@@ -60,7 +60,9 @@ function matVien(i, j, n) {
 }
 // Mặt bậc thấp hơn viên gạch là một dải cắt từ viên: trả về chỗ cắt (mm tính từ mép viên), mỗi bậc một chỗ, không cắt trúng ron
 function choCat(so, cao, g, ngang) { var h = ngang ? Math.min(g.rong, g.dai) : Math.max(g.rong, g.dai), du = h - cao; return du > 4 ? Math.round((so * 0.618034 % 1) * du) : 0; }
-function mauRon(g) { return 'rgb(' + (g.rgb || [200, 200, 200]).map(function (v) { return Math.round(v * 0.72); }).join(',') + ')'; }
+// RON_DAM: 360° mặt tiền dựng 3D, viên màu đậm chít ron sẫm hẳn để đứng xa vẫn thấy từng viên
+var RON_DAM = false;
+function mauRon(g) { var c = g.rgb || [200, 200, 200], dam = RON_DAM && (c[0] + c[1] + c[2]) / 3 < 130; return 'rgb(' + c.map(function (v) { return Math.round(v * (dam ? 0.36 : 0.72)); }).join(',') + ')'; }
 
 // Lát gạch g lên ngữ cảnh c (đơn vị mm, đã scale), phủ hình chữ nhật [x0,y0,x1,y1]. ngang: viên chữ nhật nằm ngang.
 // lech: true = hàng lẻ dịch nửa viên; số f = hàng thứ i dịch i×f viên (so le bậc thang)
@@ -252,7 +254,7 @@ function ve360(canh, chon, kieu, P, loai, s) {
     : loai === 'tuong' ? [ten('tuong')].concat((P.dai || []).map(function (d) { return d[0]; })) : (P.mat || []).map(function (r) { return ten(r[0]); });
   can = can.filter(function (v, i) { return v && chon[v] && can.indexOf(v) === i; });
   var mn = loai === 'phu' ? s * 1.8 : s; return Promise.all(can.map(function (v) { return taiGach(chon[v], s > 0.24 ? Math.max(0.5, mn) * kv : 0); })).then(function (a) {
-    THAT = /^m(0[1-9]|1[0-5])-anh/.test(P.ma || ''); try { return veTam(a); } finally { THAT = false; }
+    THAT = /^m(0[1-9]|1[0-5])-anh/.test(P.ma || ''); RON_DAM = /^m(0[1-9]|1[0-5])-net/.test(P.ma || ''); try { return veTam(a); } finally { THAT = RON_DAM = false; }
   });
   function veTam(a) {
     var anh = {}, R = P.R, c = document.createElement('canvas'), x; can.forEach(function (v, i) { anh[v] = a[i]; });
