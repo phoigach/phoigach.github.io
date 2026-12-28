@@ -67,6 +67,7 @@ def chauDep(x, y, t=1.0, k=1, z=0):   # chậu cây lớn: 1, 2 đất nung qué
     if k < 3: return monPH(f'potted_plant_0{k}', x, y, z, t, _q.uniform(0, 360))
     if k == 3: b, h = .26 * t, .46 * t; hop((x - b, x + b), (y - b, y + b), (z, z + h), 'nhom', .012); hop((x - b + .025, x + b - .025), (y - b + .025, y + b - .025), (z + h - .002, z + h + .004), 'dat', 0); dat0('bui', x, y, z + h, .72 * t); [dat0('hoa_trang', x + i * .13, y + j * .13, z + h, .5) for i in (-1, 1) for j in (-1, 1)]
     else: r, h = .23 * t, .62 * t; tien('chauTru', [(0, 0), (r * .74, 0), (r * .78, .02), (r, h - .03), (r, h), (r - .03, h), (r - .035, h - .05), (0, h - .05)], 'son', (x, y, z), 48); tien('datTru', [(r - .03, h - .06), (0, h - .035)], 'dat', (x, y, z), 32); dat0('cauNho', x, y, z + h - .05, .75 * t)
+def gheDa(x, y, w=.85): [hop((x + a * w * .72 - .09, x + a * w * .72 + .09), (y - .21, y + .21), (0, .40), 'da', .01) for a in (-1, 1)]; [hop((x - w, x + w), (y - .23 + i * .094, y - .23 + i * .094 + .084), (.40, .445), 'goX', .006) for i in range(5)]   # ghế đá mặt gỗ
 def doSan(x, y, xoay=0, chau=(), den=(), coDu=True):   # bộ bàn ghế sân, dù; chau: [(x, y, tỉ lệ, 1|2)] chậu cây lớn; den: [(x, y, z)] đèn vườn thấp
     if not THAT: return
     if _o.environ.get('NHA') in ('m11', 'm12', 'm13'): x = -x; xoay = 180 - xoay; chau = [(-c[0],) + tuple(c[1:]) for c in chau]   # đổi bên
