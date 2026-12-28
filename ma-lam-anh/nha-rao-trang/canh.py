@@ -4,7 +4,12 @@ import os
 os.environ.setdefault('DL', 'D:/pg-net/ren/m19'); DO_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'nha-mai-do', 'canh.py'); _f = __file__; __file__ = DO_; t_ = open(DO_, encoding='utf-8').read()
 exec(compile(t_[:t_.index('# ---------- sân ----------')].replace("ngoi=ngoi('ngoi', (.200, .036, .026))", "ngoi=ngoi('ngoi', (.012, .040, .150))"), DO_, 'exec')); __file__ = _f
 M['tuong'] = mat('tuongT', (.80, .81, .83), .75, bump=.3, bs=95, bd=.001, loang=.04); M['nhom'] = mat('nhom', (.035, .037, .042), .32, .6); M['son'] = mat('son', (.86, .86, .85), .38, bump=.12, bs=70, bd=.0006, loang=.03); M['duong'] = mat('duong', (.36, .34, .31), .92, bump=.8, bs=60, bd=.004, loang=.25, ls=2)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'nha-chung', 'nen-that.py'), encoding='utf-8').read())
 cat2 = lambda a, b: t_[t_.index(a):t_.index(b)]
+M['goX'] = go('goX', 0, (.20, .070, .026), (.36, .150, .060))
+for n in M['kinh'].node_tree.nodes:   # kính trong hơn, thấy phòng khách bên trong
+    if n.type == 'BSDF_TRANSPARENT': n.inputs[0].default_value = (.90, .93, .92, 1)
+    if n.type == 'FRESNEL': n.inputs['IOR'].default_value = 1.5
 # ---------- sân, đất ngoài rào ----------
 SX, SY0, SY1, F = 11.0, -9.0, 22.0, .75
 them('san', [(-SX, SY0, 0), (SX, SY0, 0), (SX, SY1, 0), (-SX, SY1, 0)], [(0, 1, 2, 3)], 'nenApp')
@@ -39,7 +44,8 @@ khoet(t, (D0, D1), (YW - .2, YW + .5), (F - .1, F + 2.95))
 XC = XP + BX + .8
 app('tuong', 2, YW - .008, XP - XC, XP + XC, F, ZT - .1, [(XP - XC, D0, F, ZT - .1), (D1, XP + XC, F, ZT - .1), (D0, D1, F + 2.95, ZT - .1)])
 for a, b_, (u, v) in ((X0, XP - XC, WL), (XP + XC, X1, WR)): app('tuong', 2, YW - .008, a, b_, F, ZT - .05, [(a, u, F, ZT - .05), (v, b_, F, ZT - .05), (u, v, F, Z0), (u, v, Z1, ZT - .05)]); app('chan', 2, YW - .06, a, b_, 0, F - .06); hop((a, b_), (YW - .054, YW), (0, F - .062), 'da', 0); hop((a, b_), (YW - .085, YW + .01), (F - .06, F), 'son', .008)
-hop((X0, X0 + .2), (YW + .01, 21.5), (0, ZT), 'tuong', 0); hop((X1 - .2, X1), (YW + .01, 21.5), (0, ZT), 'tuong', 0); hop((X0 + .3, X1 - .3), (YW + 2.4, YW + 2.5), (0, 4.3), 'toi', 0); hop((X0, X1), (21.3, 21.5), (0, ZT), 'tuong', 0); hop((X0 + .2, X1 - .2), (YW + .2, 21.3), (F - .1, F - .02), 'toi', 0)
+hop((X0, X0 + .2), (YW + .01, 21.5), (0, ZT), 'tuong', 0); hop((X1 - .2, X1), (YW + .01, 21.5), (0, ZT), 'tuong', 0); hop((X0, X1), (21.3, 21.5), (0, ZT), 'tuong', 0); hop((X0 + .2, X1 - .2), (YW + .2, 21.3), (F - .1, F - .02), 'goX', 0)
+H_ = os.path.dirname(os.path.abspath(__file__)); exec(open(os.path.join(H_, '..', 'nha-chung', 'noi-that.py'), encoding='utf-8').read()); noiThat('A', -2.9, 2.9, YW + .16, F, 3.1, 6.0, None, '', XP); noiThat('S2', X0 + .3, -3.0, YW + .16, F, 2.95, 3.6, None, '', -4.15); noiThat('S2', 3.0, X1 - .3, YW + .16, F, 2.95, 3.6, None, '', 4.2)   # trong nhà sáng đèn, nhìn thấy qua kính
 def khungCua(a, b_, z0, z1, r=.13):   # phào trắng quanh ô cửa, đỉnh có gờ và khoá
     for p, q in (((a - r, a), (z0, z1)), ((b_, b_ + r), (z0, z1)), ((a - r, b_ + r), (z1, z1 + r))): hop(p, (YW - .05, YW + .01), q, 'son', .008)
     hop((a - r - .05, b_ + r + .05), (YW - .09, YW + .01), (z1 + r, z1 + r + .06), 'son', .012); c = (a + b_) / 2; da_dien('khoa', [(c - .06, z1 - .02), (c + .06, z1 - .02), (c + .09, z1 + r + .10), (c - .09, z1 + r + .10)], YW - .10, YW - .02, 'son')
@@ -135,6 +141,9 @@ exec(cat2("def chau(x, y", "for x, y in ((-3.55"))
 for s in (-1, 1):
     x, y = s * 3.05, 8.75; lon, d, r, k = chau(x, y, .78, .60); n17['vantue'](lon, d, k * .9, 'c', dai=.95); phuChau(x, y, r, k)
     for x, t in ((3.5, .95), (4.3, .85), (5.1, .95)): dat(['trang', 'bui', 'buiNhat'][int(x * 10) % 3], s * x, YW - .55, 0, t)
+if THAT:   # đồ sân, đèn, hè đường (28/12/2026)
+    doSan(-6.9, 1.4, 25, ((-9.9, 4.2, 1.2, 1), (9.9, 3.2, 1.2, 2), (9.8, -1.2, 1.1, 1), (-9.9, -1.6, 1.1, 2)), [(s * 10.3, y, 0) for s in (-1, 1) for y in (-7, -3, 1, 5.4)])
+    monPH('street_lamp_01', -6.4, SY0 - 1.7, -.1, 1.1, -90); monPH('street_lamp_01', 6.4, SY0 - 1.7, -.1, 1.1, -90)
 # ---------- trời, nắng: nắng chếch từ trước mặt nhà bên trái ----------
 exec(cat2('w = bpy.data.worlds.new', 'import json; json.dump'))
 import json; json.dump(MAT, open(f'{DL}/mat.json', 'w')); print('MAT', len(MAT)); print('XONGCANH', len(bpy.data.objects), flush=True)

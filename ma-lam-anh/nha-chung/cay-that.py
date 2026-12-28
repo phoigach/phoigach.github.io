@@ -11,6 +11,9 @@ def sangLa(m, k, s=1.0):   # lá quét 3D trong nắng gắt bị đen: nâng m�
     a = b.inputs['Alpha']
     if a.links: p = N.new('ShaderNodeBsdfTransparent'); y = N.new('ShaderNodeMixShader'); Lk.new(a.links[0].from_socket, y.inputs[0]); Lk.new(p.outputs[0], y.inputs[1]); Lk.new(x.outputs[0], y.inputs[2]); Lk.remove(a.links[0]); a.default_value = 1; x = y
     Lk.new(x.outputs[0], out.inputs[0])
+def sangBat(m, k=4.5):   # bạt phủ xe đen sẫm thành xám bạc
+    N, Lk = m.node_tree.nodes, m.node_tree.links; b = next((v for v in N if v.type == 'BSDF_PRINCIPLED'), None)
+    if b and b.inputs['Base Color'].links: c = b.inputs['Base Color'].links[0].from_socket; v = N.new('ShaderNodeVectorMath'); v.operation = 'SCALE'; v.inputs['Scale'].default_value = k; Lk.new(c, v.inputs[0]); Lk.new(v.outputs[0], b.inputs['Base Color'])
 def napPH(a, la=1.0, s=1.0):   # trả [(mesh, chiều cao)] theo tên
     truoc = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'/tmp/ph/m/{a}/{a}.gltf'); ra = {}
     for o in [o for o in bpy.data.objects if o not in truoc and o.type == 'MESH']:
