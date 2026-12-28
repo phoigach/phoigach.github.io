@@ -23,7 +23,7 @@ def napPH(a, la=1.0, s=1.0):   # trả [(mesh, chiều cao)] theo tên
     [bpy.data.objects.remove(o) for o in set(bpy.data.objects) - truoc]; return [ra[k] for k in sorted(ra)]
 THAT = _o.environ.get('CAY_THAT', '1') == '1'
 if THAT:
-    CT = {a: napPH(a, k, s) for a, k, s in (('tree_small_02', 4.4, 1.0), ('island_tree_02', 2.0, 1.05), ('jacaranda_tree', 1.75, .84), ('searsia_lucida', 1.9, 1.05), ('calathea_orbifolia_01', 1.5, 1), ('anthurium_botany_01', 1.5, 1), ('fern_02', 1.6, 1), ('pachira_aquatica_01', 1.6, 1))}
+    CT = {a: napPH(a, k, s) for a, k, s in (('tree_small_02', 6.0, 1.0), ('island_tree_02', 2.0, 1.05), ('jacaranda_tree', 1.1, .72), ('searsia_lucida', 1.9, 1.05), ('calathea_orbifolia_01', 1.5, 1), ('anthurium_botany_01', 1.5, 1), ('fern_02', 1.6, 1), ('pachira_aquatica_01', 1.6, 1))}
     # tên cũ: (chiều cao gốc, tỉ lệ thay, [(bộ, số thứ tự các cây dùng được)])
     DOI = {'sao': (6.4, 1, [('tree_small_02', (0,)), ('jacaranda_tree', (0,)), ('jacaranda_tree', (0,))]), 'xoai': (6.8, .85, [('tree_small_02', (0,)), ('jacaranda_tree', (0,)), ('jacaranda_tree', (0,)), ('island_tree_02', (0,))]),
            'bui': (1.15, .6, [('searsia_lucida', (0, 1, 2, 3))]), 'buiNhat': (1.1, .5, [('searsia_lucida', (0, 1, 2, 3))]), 'caoLa': (2.6, .8, [('searsia_lucida', (0, 1, 2))]),
