@@ -59,5 +59,12 @@ def hoa_tranh(M,so,tl):
     g=sum(np.sin(x*f*6*np.cos(a)+y*f*6*np.sin(a)+p)/f for f,a,p in zip((1,2,3.3,5,9),r.uniform(0,6.28,5),r.uniform(0,6.28,5)))
     def hinh(m,c):o[m]=c*(1+.10*g[m][...,None])
     k=min(tl,1);s=1 if so%2 else -1
+    if so%2==0:   # tranh đi cặp: bức thứ hai là khung vòm lồng nhau, không lặp lại hình của bức đầu
+        vom=lambda x0,r,d:(np.abs(x-x0)<r)&((y>d)|(np.hypot(x-x0,y-d)<r))
+        hinh(np.hypot(x-.2*k,y+.27)<.085*k,D)
+        for r_,m in((.27,C),(.205,A),(.15,B),(.09,A)):hinh(vom(-.06*k,r_*k,-.02),m)
+        hinh(y>.27+.03*np.sin(x*5/k+so),D);v=np.minimum(tl/2-np.abs(x),.5-np.abs(y));o[v<.07]=np.array((.86,.84,.8));return np.clip(o*(1+r.normal(0,.035,(H,W,1)).astype(np.float32)),0,1)
     hinh(np.hypot(x-.13*s*k,y+.17)<.2*k,C);hinh(y>.08+.09*np.sin(x*4.2/k+so),B);hinh(y>.24+.07*np.sin(x*5/k+2+so),D);hinh(np.abs(np.hypot((x+.16*s*k)*1.2,y-.02)-.24*k)<.006,D)
     v=np.minimum(tl/2-np.abs(x),.5-np.abs(y));o[v<.07]=np.array((.86,.84,.8));return np.clip(o*(1+r.normal(0,.035,(H,W,1)).astype(np.float32)),0,1)
+# Đồ treo cạnh cửa phòng tắm: ao (áo choàng), vong (thanh inox, khăn phẳng), non (nón lá, khăn phẳng)
+TREO=dict(sangam='ao',luxury='ao',tancodien='ao',modern='vong',marblekim='vong',scandinavian='ao',indochine='non',heritage='vong')

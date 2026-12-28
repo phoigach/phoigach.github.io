@@ -58,18 +58,53 @@ def thot(x,y,cao,r,m,nghi,nhom='tren'):   # thớt dựng vào tường z0
     o=hop(r,cao,.018,x,y,.045,m,0,.008,nhom);o.rotation_euler=(-nghi,0,0);return o
 def den_tuong(t,a,y):   # đèn hắt cạnh gương
     x,z=V(t,a,.012);B(t,a,y-.05,0,.05,.1,.014,KIM);x,z=V(t,a,.075);o=V(t,a,.012);ong([(o[0],y,o[1]),((o[0]+x)/2,y,(o[1]+z)/2),(x,y,z)],.006,KIM);tru(.03,.012,x,y-.006,z,KIM);tru(.04,.2,x,y+.006,z,CHAO,.04);tru(.041,.01,x,y+.2,z,KIM)
-def vai_treo(t,a,y,d,rong,dai,m,nep=5,lech=0):   # khăn, áo choàng treo móc: vải chụm ở móc, xoè và gợn nếp xuống dưới
-    nx,ny=90,70;V_=[];F=[]
-    for j in range(ny+1):
-        k=j/ny;w=rong*(.16+.84*min(1,(k/.34))**.62);g=.012+.02*min(1,k*2.2)
-        for i in range(nx+1):
-            u=i/nx-.5;p=u*nep*2*math.pi+lech;s_=a+u*w+.004*math.sin(k*7+u*9+lech);dd=d+.035+g*math.sin(p+.5*math.sin(k*3+lech))+.008*math.sin(p*2.3+k*4)
-            yy=y-dai*k-.05*abs(u)*(1-k)-.012*math.sin(p*.5+lech)*k;x,z=V(t,s_,dd);V_.append(tuple(P(x,yy,z)))
-    for j in range(ny):
-        for i in range(nx):q=j*(nx+1)+i;F.append((q,q+1,q+nx+2,q+nx+1))
+def luoi(f,nu,nv,m,day=.006,vong=False):   # mặt vải: f(u,v) -> (x,y,z), u và v từ 0 tới 1
+    V_=[tuple(P(*f(i/nu,j/nv))) for j in range(nv+1) for i in range(nu+1)];F=[(q,q+1,q+nu+2,q+nu+1) for j in range(nv) for i in range(nu) for q in(j*(nu+1)+i,)]
     me=bpy.data.meshes.new('v');me.from_pydata(V_,[],F);o=bpy.data.objects.new('v',me);S.collection.objects.link(o)
     for p in me.polygons:p.use_smooth=True
-    b=o.modifiers.new('s','SOLIDIFY');b.thickness=.007;b=o.modifiers.new('b','SUBSURF');b.levels=b.render_levels=1;return gan(o,m,'do')
+    b=o.modifiers.new('s','SOLIDIFY');b.thickness=day;b.offset=0;b=o.modifiers.new('b','SUBSURF');b.levels=b.render_levels=1;return gan(o,m,'do')
+def khan_phang(t,a,y,d,rong,dai,m,vien=None):   # khăn gấp phẳng vắt qua thanh ngang ở (y, d): mặt trước dài, mặt sau ngắn
+    r=.014;L1,L2=dai,dai*.72;tong=L1+L2+math.pi*r
+    def f(u,v):
+        s_=v*tong;w=.0035*math.sin(u*9+1+v*2)*min(1,abs(s_-L1)/.1)*min(1,max(0,(L1-s_ if s_>L1 else s_-.1)/.08) if s_<L1 else 1)
+        if s_<L1:k=L1-s_;yy,dd=y-k,d+r+.004*k/L1+w
+        elif s_<L1+math.pi*r:q=(s_-L1)/r;yy,dd=y+r*math.sin(q),d+r*math.cos(q)
+        else:yy,dd=y-(s_-L1-math.pi*r),d-r+w*.4
+        x,z=V(t,a+(u-.5)*rong*(1+.012*math.sin(v*11)),dd);return x,yy,z
+    luoi(f,30,90,m,.011)
+    if vien:   # hai sọc dệt gần mép dưới
+        for k in(.05,.075):B(t,a,y-dai+k,d+r+.0095,rong*.985,.009,.003,vien,.001)
+def thanh(t,a,y,rong,d=.07):   # thanh treo khăn
+    p=lambda s_,dd:(V(t,a+s_,dd)[0],y,V(t,a+s_,dd)[1]);q=rong/2;tk=INOX if c=='modern' else KIM
+    ong([p(-q,d),p(0,d),p(q,d)],.008,tk);[(ong([p(s_*(q-.012),0),p(s_*(q-.012),d*.5),p(s_*(q-.012),d)],.007,tk),B(t,a+s_*(q-.012),y-.02,0,.04,.04,.008,tk)) for s_ in(-1,1)]
+def ao_choang(t,a,y,m,mc):   # áo choàng tắm treo móc: thân, cổ choàng, tay áo, đai lưng
+    H=.98;W=lambda k:np.interp(k,(0,.03,.09,.16,.40,.47,.75,1),(.035,.06,.125,.15,.122,.118,.142,.155));T=lambda k:np.interp(k,(0,.1,.3,.45,.7,1),(.02,.045,.062,.05,.06,.062))
+    def than(u,k,them=0):   # điểm trên mặt trước thân áo: u từ -1 tới 1
+        nep=.006*math.sin(u*7.5+1.1)*min(1,max(0,k-.1)*2)+.004*math.sin(u*15+k*5)*max(0,k-.35);dd=.022+T(k)*math.sqrt(max(0,1-(u*.97)**2))+nep+them
+        yy=y-H*k-.045*abs(u)*max(0,1-k*4)+(.006*math.sin(u*6) if k>.9 else 0);x,z=V(t,a+u*W(k),dd);return x,yy,z
+    luoi(lambda u,v:than(2*u-1,v),64,90,m,.007)
+    for s_ in(-1,1):   # tay áo buông hai bên
+        def tay(u,v):
+            q=u*2*math.pi;r=np.interp(v,(0,.12,.6,1),(.030,.046,.043,.052));lx=s_*np.interp(v,(0,.15,.5,1),(.105,.152,.178,.186));ld=.045+.012*v;g=1+.05*math.sin(v*26+q)+.03*math.sin(v*41)
+            x,z=V(t,a+lx+r*.92*g*math.cos(q),ld+r*.62*g*math.sin(q));return x,y-.075-.54*v+.01*math.cos(q)*s_,z
+        luoi(tay,28,60,m,.006);luoi(lambda u,v:tuple(np.array(tay(u,.88+.12*v))+np.array((0,0,0)))if False else tay2(tay,u,v,t,a+s_*.186),28,8,mc,.007)
+    for s_ in(-1,1):   # cổ choàng bắt chéo xuống đai
+        def co(u,v):
+            k=.004+.43*v;tam=s_*np.interp(v,(0,.25,1),(.62,.40,.02))*1.0;rg=np.interp(v,(0,.2,.8,1),(.30,.34,.30,.18));return than(max(-1,min(1,tam+(u-.5)*rg)),k,.010+(.004 if s_>0 else 0)+.004*math.sin(u*math.pi))
+        luoi(co,14,50,mc,.009)
+    luoi(lambda u,v:than((2*u-1)*1.0,.425+.042*v,.009),60,6,mc,.007)
+    x,z=V(t,a+.012,.022+.05+.018);hop(.05,.045,.03,x,y-H*.468,z,mc,0,.012)
+    for s_,L_ in((-1,.27),(1,.22)):
+        luoi(lambda u,v:(lambda q:(q[0],y-H*.455-L_*v,q[1]))(V(t,a+.012+s_*(.012+.03*v)+(u-.5)*.036,.022+.052+.02+.008*math.sin(v*5+s_))),8,30,mc,.006)
+def tay2(tay,u,v,t,am):   # cổ tay áo gấp ngược, rộng hơn tay áo một chút
+    p=tay(u,.88+.12*v);cx,cz=V(t,am,.057);return cx+(p[0]-cx)*1.07,p[1],cz+(p[2]-cz)*1.07
+def non_la(t,a,y):   # nón lá treo tường
+    r=.2;m=chat('la_non',h('cdb98c'),.95);N=m.node_tree.nodes;L=m.node_tree.links   # sọc lá chạy từ chóp ra vành
+    k=N.new('ShaderNodeTexCoord');g=N.new('ShaderNodeTexGradient');g.gradient_type='RADIAL';q_=N.new('ShaderNodeMath');q_.operation='MULTIPLY';q_.inputs[1].default_value=46;n_=N.new('ShaderNodeTexNoise');n_.noise_dimensions='1D';n_.inputs['Scale'].default_value=1;r_=N.new('ShaderNodeMix');r_.data_type='RGBA';r_.inputs[6].default_value=(*h('a98f5c'),1);r_.inputs[7].default_value=(*h('eadcb4'),1)
+    L.new(k.outputs['Object'],g.inputs[0]);L.new(g.outputs[0],q_.inputs[0]);L.new(q_.outputs[0],n_.inputs['W']);L.new(n_.outputs[0],r_.inputs[0]);L.new(r_.outputs[2],N['Principled BSDF'].inputs['Base Color']);N['Principled BSDF'].inputs['Specular IOR Level'].default_value=.15
+    o=xoay([(r*q,(1-q)*.15) for q in(1,.9,.75,.6,.45,.3,.15,.05,.0)],0,0,0,m,seg=96);bv=o.modifiers.new('s','SOLIDIFY');bv.thickness=.003;vn=chat('vanh',h('bfa873'),.9)
+    v=[xoay([(r*q-.0008,(1-q)*.15+.0008),(r*q+.0008,(1-q)*.15+.0022),(r*q+.0018,(1-q)*.15-.0004),(r*q-.0008,(1-q)*.15+.0008)],0,0,0,vn,seg=96) for q in[.99-.062*i for i in range(15)]]
+    for k in[o]+v:x,z=V(t,a,.02);k.rotation_euler=(-math.pi/2,0,0);k.location=P(x,y,z)
 def cong_tac(t,a,y):B(t,a,y,0,.075,.12,.009,SU,.004);[B(t,a+s*.017,y+.03,.009,.03,.06,.004,SU,.002) for s in(-1,1)]
 def tuong_phai():   # tủ thấp pha cà phê, pha trà và đồ treo trên tường phải của bếp
     t='x1';b0,b1=(1.3 if CU else 1.9),3.2;g=(b0+b1)/2;n=4 if CU else 3;w=(b1-b0)/n;B(t,g,.09,0,b1-b0,.69,.34,THUNG if KC!='go' else CANH);B(t,g,0,.03,b1-b0-.06,.09,.27,TOI)
@@ -123,11 +158,16 @@ def ben_cua():   # mảng tường cạnh cửa ra vào
         for q,L_,w in((-.95,.1,.009),(1.05,.145,.006)):o=B(t,a+math.sin(q)*L_/2,y+math.cos(q)*L_/2-L_/2,.035,w,L_,.002,TOI,.0005);o.rotation_euler=(0,-q,0)
         tron(.01,.032,.008,KIM)
     else:
-        # thanh móc treo áo choàng, khăn; cân sức khoẻ; công tắc
-        B(t,1.3,1.68,0,.56,.07,.02,GOV)
-        for a in(1.1,1.3,1.5):
-            p=lambda d,y:(V(t,a,d)[0],y,V(t,a,d)[1]);ong([p(.018,1.715),p(.06,1.712),p(.07,1.725),p(.072,1.75)],.006,KIM)
-        vai_treo(t,1.17,1.725,.012,.34,1.02,KB,5,.4);vai_treo(t,1.47,1.725,.012,.24,.4,KA,4,2.1)   # khăn tay ngắn, không che công tắc bên dưới
+        # đồ treo cạnh cửa: áo choàng, khăn phẳng hoặc nón lá; cân sức khoẻ; công tắc
+        K=TREO[c]
+        if K!='vong':
+            B(t,1.3,1.68,0,.56,.07,.02,GOV)
+            for a in(1.1,1.3,1.5):
+                p=lambda d,y:(V(t,a,d)[0],y,V(t,a,d)[1]);ong([p(.018,1.715),p(.06,1.712),p(.07,1.725),p(.072,1.75)],.006,KIM)
+        if K=='ao':ao_choang(t,1.2,1.735,KB,KB if c in('sangam','scandinavian') else KA);thanh(t,1.5,1.52,.2,.05);khan_phang(t,1.5,1.52,.05,.15,.24,KA,KB)
+        elif K=='non':non_la(t,1.17,1.56);thanh(t,1.5,1.52,.2,.05);khan_phang(t,1.5,1.52,.05,.15,.24,KA,KB)
+        else:   # thanh dài: một khăn lớn, một khăn nhỏ gấp phẳng
+            thanh(t,1.31,1.62,.6);khan_phang(t,1.18,1.62,.07,.27,.52,KB,KA);khan_phang(t,1.47,1.62,.07,.17,.3,KA,KB)
         x,z=1.32,2.92;hop(.3,.026,.3,x,.006,z,SU,.12,.012);hop(.07,.002,.035,x+.005,.0325,z-.1,TOI,.12,.0008);c!='sangam' and cong_tac(t,1.62,1.2)
 CHI=os.environ.get('CHI_MOI')
 GS=van_go('gs',h('b98a56'))
@@ -157,7 +197,7 @@ if ph=='bep' and not CHI and not CU:
     xoay([(0,0),(.08,0),(.084,.01),(.075,.1),(.052,.165),(.05,.172),(.012,.186),(.012,.2),(.016,.21),(0,.216)],.3,CAO_BEP,.3,SUM if c!='modern' else INOX,nh);ong([(.225,.96+.09,.3),(.17,.96+.08,.3),(.17,.96,.3),(.22,.945,.3)],.009,GOV if c!='modern' else TOI,nh);ong([(.36,.97,.32),(.4,1.0,.335),(.425,1.05,.345)],.012,SUM if c!='modern' else INOX,nh)
     for i,(r,k) in enumerate(((.045,.15),(.042,.12),(.038,.09))):lo(.5+.1*i,CAO_BEP,.2,SU if i%2==0 else SUM,GS,r,k,nh)
     # tủ lạnh hai cánh, tủ phía trên
-    t='x1';B(t,1.15,1.95,0,.84,.42,.52,THUNG if KC!='go' else CANH);[canh(t,1.15+q*.21,1.95,.52,.42,.42,-q) for q in(-1,1)]
+    t='x1';B(t,1.15,1.835,0,.86,.55,.6,THUNG if KC!='go' else CANH);[canh(t,1.15+q*.215,1.835,.6,.43,.55,-q) for q in(-1,1)]
     TM=chat('tulanh',TL,.3 if KTL else .35,KTL);a0,a1=.74,1.56;t='x1';B(t,1.15,.02,0,.82,1.8,.6,TM,.006);
     for s in(-1,1):B(t,1.15+s*.205,.66,.602,.404,1.155,.05,TM,.01);B(t,1.15+s*.03,.8,.68,.014,.8,.014,TAY if c!='modern' else INOX);[B(t,1.15+s*.03,y,.65,.012,.012,.035,TAY if c!='modern' else INOX,.001) for y in(.84,1.55)]
     for y in(.06,.36):B(t,1.15,y,.602,.812,.29,.05,TM,.01);B(t,1.15,y+.24,.68,.6,.014,.014,TAY if c!='modern' else INOX);[B(t,1.15+s*.27,y+.241,.65,.012,.012,.035,TAY if c!='modern' else INOX,.001) for s in(-1,1)]
