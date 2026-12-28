@@ -39,7 +39,7 @@ var CUA_360 = {
 // LOP_MOI: lớp ánh sáng, phản chiếu đã sửa thì đổi tên tệp để máy khách khỏi lấy bản cũ
 var LOP_MOI = { 'm05-anh8-nang': 2, 'm05-anh8-phan': 2, 'm06-anh2-nang': 2, 'm03-anh7-phan': 2, 'm11-anh2-nang': 2, 'm14-anh2-nang': 2, 'm18-anh4-sang-san': 2 };
 // NET_360: lớp dựng lại nét hơn. 1 = phản chiếu (tệp -phan2, -phan2-nho), 2 = ánh sáng trên gạch (tệp -sang2, chỉ máy tính tải)
-var NET_360 = { 'vs-tugo360c': 3, 'wc-go360': 3, 'wc-gotrong360': 3, 'm16-net3': 3, 'm16-net3s': 3, 'm19-net2': 3, 'm17-net2': 3, 'm16-net2': 3, 'm16-net2s': 3, 'canho-jega360': 3, 'nhago-jega360': 3, 'khach-trong360': 3, 'ngu-trong360': 3, 'bep-trong360': 3, 'tam-trong360': 3, 'bep-heritage360u': 3, 'bep-indochine360u': 3, 'bep-luxury360u': 3, 'bep-marblekim360u': 3, 'bep-modern360u': 3, 'bep-sangam360u': 3, 'bep-scandinavian360u': 3, 'bep-tancodien360u': 3, 'khach-heritage360t': 3, 'khach-indochine360t': 3, 'khach-luxury360t': 3, 'khach-marblekim360t': 3, 'khach-modern360t': 3, 'khach-sangam360t': 3, 'khach-scandinavian360t': 3, 'khach-tancodien360t': 3, 'ngu-heritage360t': 3, 'ngu-indochine360t': 3, 'ngu-luxury360t': 3, 'ngu-marblekim360t': 3, 'ngu-modern360t': 3, 'ngu-sangam360t': 3, 'ngu-scandinavian360t': 3, 'ngu-tancodien360t': 3, 'tam-heritage360u': 3, 'tam-indochine360u': 3, 'tam-luxury360u': 3, 'tam-marblekim360u': 3, 'tam-modern360u': 3, 'tam-sangam360u': 3, 'tam-scandinavian360u': 3, 'tam-tancodien360u': 3 };
+var NET_360 = { 'vs-tugo360d': 3, 'wc-go360b': 3, 'wc-gotrong360b': 3, 'm16-net3': 3, 'm16-net3s': 3, 'm19-net2': 3, 'm17-net2': 3, 'm16-net2': 3, 'm16-net2s': 3, 'canho-jega360': 3, 'nhago-jega360': 3, 'khach-trong360': 3, 'ngu-trong360': 3, 'bep-trong360': 3, 'tam-trong360': 3, 'bep-heritage360u': 3, 'bep-indochine360u': 3, 'bep-luxury360u': 3, 'bep-marblekim360u': 3, 'bep-modern360u': 3, 'bep-sangam360u': 3, 'bep-scandinavian360u': 3, 'bep-tancodien360u': 3, 'khach-heritage360t': 3, 'khach-indochine360t': 3, 'khach-luxury360t': 3, 'khach-marblekim360t': 3, 'khach-modern360t': 3, 'khach-sangam360t': 3, 'khach-scandinavian360t': 3, 'khach-tancodien360t': 3, 'ngu-heritage360t': 3, 'ngu-indochine360t': 3, 'ngu-luxury360t': 3, 'ngu-marblekim360t': 3, 'ngu-modern360t': 3, 'ngu-sangam360t': 3, 'ngu-scandinavian360t': 3, 'ngu-tancodien360t': 3, 'tam-heritage360u': 3, 'tam-indochine360u': 3, 'tam-luxury360u': 3, 'tam-marblekim360u': 3, 'tam-modern360u': 3, 'tam-sangam360u': 3, 'tam-scandinavian360u': 3, 'tam-tancodien360u': 3 };
 ['m01', 'm03', 'm04'].forEach(function (m) { NET_360[m + '-net1'] = 3; }); // mặt tiền dựng 3D (ma-lam-anh/nha-*)
 // NANG_360: nhà mẫu có lớp nắng, bóng cây, bóng chậu thật trên gạch (tệp -nang, làm bằng ma-lam-anh/nang-360.py); trị 0,8 trong ảnh = gạch đúng màu viên thật
 var NANG_360 = /^m(0[1-9]|1[0-5])-anh\d+$/;
@@ -51,9 +51,10 @@ var CACH_360 = ['sangam', 'marblekim', 'heritage', 'luxury', 'modern', 'scandina
   bep: { ten: 'Phòng bếp', R: [4.2, 2.7, 3.9], may: [2.75, 1.45, 2.45], nhin: [-0.35, -0.1] },
   tam: { ten: 'Phòng tắm', R: [2.8, 2.6, 3.2], may: [1.5, 1.45, 2.0], nhin: [-0.1, -0.1] },
   // wc: dựng lại 27/12/2026 cho đủ đồ như phòng thật (canh_wc.py), chỗ đứng gần cửa nên mở ra thấy trọn bồn cầu
-  wc: { ten: 'WC nhỏ', R: [1.4, 2.6, 2.2], may: [0.84, 1.42, 1.93], nhin: [-0.2, -0.3], cua: 'tam', guong: [0.034, 0.985, 1.585, 1.14, 1.96] },
+  wc: { ten: 'WC nhỏ', R: [1.4, 2.6, 2.2], may: [0.84, 1.42, 1.93], nhin: [-0.2, -0.3], cua: 'tam', guong: [0.034, 0.985, 1.585, 1.14, 1.96], toi: [1.12, 1.06] },
+  // toi: [nền, tường] dịu sáng bao nhiêu lần, để gạch trắng trong phòng nhỏ không gần cháy (28/12/2026)
   // vs: nhà vệ sinh tủ gỗ theo mẫu Yến gửi 25/12/2026, dựng Blender (ma-lam-anh/nha-ve-sinh/). vach: trụ cạnh vòi sen. guong: mặt gương [x, z từ, đến, y từ, đến], gạch trong gương đổi theo mã đang chọn
-  vs: { ten: 'Nhà vệ sinh tủ gỗ', R: [1.84, 2.6, 2.95], may: [1.17, 1.28, 2.6], nhin: [-0.74, -0.24], ma: 'vs-tugo360c', cua: 'tam', vach: [[2, 0.8, 0, 0.24], [0, 0.24, 0, 0.8]], guong: [0.15, 0.815, 2.935, 1.385, 2.27] },
+  vs: { ten: 'Nhà vệ sinh tủ gỗ', R: [1.84, 2.6, 2.95], may: [1.17, 1.28, 2.6], nhin: [-0.74, -0.24], ma: 'vs-tugo360d', cua: 'tam', vach: [[2, 0.8, 0, 0.24], [0, 0.24, 0, 0.8]], guong: [0.15, 0.815, 2.935, 1.385, 2.27], toi: [1.12, 1.06] },
   // rong: phòng khách + bếp ăn liền nhau còn trống (ảnh 360° thiết kế JEGA của Yến, 23/12/2026), chỉ mở từ "Tạo Dự Án Riêng", không nằm trong hàng chuyển phòng
   rong: { ten: 'Phòng khách + bếp ăn', R: [4.117, 2.817, 9.967], may: [1.733, 1.04, 8.667], nhin: [0, -0.12], ma: 'rong-jega360', rieng: 1 },
   // canho, nhago: hai căn mẫu JEGA có nội thất (24/12/2026), chỉ mở từ "Tạo Dự Án Riêng". vach: tường không nằm trên vỏ hộp phòng [trục, vị trí, từ, đến] (mét)
@@ -183,7 +184,7 @@ function tep360(ma) {
   var dg = 'phong-360/' + ma + '-', td = DO_MOI_360[ma] ? 'do' + (DO_MOI_360[ma] + 1) : 'do', net = NET_360[ma] || 0;
   return { dg: dg, td: td, net: net, dau: [dg + (NANG_360.test(ma) ? 'nang' + (LOP_MOI[ma + '-nang'] || '') + '.webp' : /^m\d+-anh\d+$/.test(ma) ? 'sang-san' + (LOP_MOI[ma + '-sang-san'] || '') + '.webp' : 'sang.webp'), dg + (net & 1 ? 'phan2-nho.webp' : 'phan' + (LOP_MOI[ma + '-phan'] || '') + '.webp'), dg + td + '-nho.webp'] };
 }
-function maPhong(phong, cach) { if (PHONG_360[phong] && PHONG_360[phong].ma) return PHONG_360[phong].ma; var rieng = CACH_360.indexOf(cach) >= 0, ma = phong + '-' + (rieng ? cach : 'sangam') + '360'; ma = DOI_TEP_360[ma] || ma; if (phong === 'wc') ma = 'wc-go360'; if (TRONG && CO_TRONG[phong]) ma = phong === 'wc' ? 'wc-gotrong360' : phong + '-trong360'; return ma; }
+function maPhong(phong, cach) { if (PHONG_360[phong] && PHONG_360[phong].ma) return PHONG_360[phong].ma; var rieng = CACH_360.indexOf(cach) >= 0, ma = phong + '-' + (rieng ? cach : 'sangam') + '360'; ma = DOI_TEP_360[ma] || ma; if (phong === 'wc') ma = 'wc-go360b'; if (TRONG && CO_TRONG[phong]) ma = phong === 'wc' ? 'wc-gotrong360b' : phong + '-trong360'; return ma; }
 // Nhạc nhẹ trong link gửi khách, như link Jega (Yến 24/12/2026). Trình duyệt chỉ cho phát tiếng sau khi khách chạm màn hình,
 // nên nhạc tự vào ở lần chạm đầu tiên. Khách tắt thì máy nhớ, lần sau không tự phát. Đổi phòng nhạc vẫn chạy tiếp.
 // Tệp nhạc do ma-lam-anh/nhac-nen.py tạo: lặp từ giây 1 tới giây 61 để không hở tiếng ở chỗ nối.
@@ -392,7 +393,7 @@ Xem.prototype.tai = function () {
     }
     // ảnh 360° chỉ có gạch nền (tường là ảnh thật): mặt đứng như bậc, trụ lấy ánh sáng của nền
     if (!n[1][3]) n[1] = n[0].slice(); if (!n[0][3]) n[0] = n[1].slice();
-    var gl = self.gl; n.forEach(function (T, i) { gl.uniform3fv(self.U['s' + i], [0, 1, 2].map(function (e) { return Math.pow(T[e] / T[3], 1 / DEU); })); });
+    var gl = self.gl; n.forEach(function (T, i) { gl.uniform3fv(self.U['s' + i], [0, 1, 2].map(function (e) { return Math.pow(T[e] / T[3], 1 / DEU) * (self.P.toi ? self.P.toi[i] : 1); })); });
     // mở phòng bằng ảnh nhẹ trước, máy tính thì thay ảnh nét sau khi đã xem được
     var them = function (i, t) { return function () { return self.dong || self.P.ma !== maT ? Promise.resolve() : taiAnh(dg + t + '.webp').then(function (im) { return self.ranh().then(function () { return im; }); }).then(function (im) { if (!self.dong && self.P.ma === maT) { self.nap(i, im); if (i === 2) self.toMai(im); self.ve(); } }, function () {}); }; };
     var cua = function () { // ảnh cửa nét, chỉ máy khoẻ và sau khi lớp ảnh nét đã lên

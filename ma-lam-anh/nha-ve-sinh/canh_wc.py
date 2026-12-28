@@ -12,7 +12,7 @@ for a,b,z in (((x0,x1),(y0,y0+k),0),((x0,x1),(y1-k,y1),0),((x0,x0+k),(y0+k+.0005
 q=k+.028
 for a,b in (((x0+k,x1-k),(y0+k,y0+q)),((x0+k,x1-k),(y1-q,y1-k)),((x0+k,x0+q),(y0+q+.0005,y1-q-.0005)),((x1-q,x1-k),(y0+q+.0005,y1-q-.0005))): hop(a,b,(-.075,-.030),'nauden',.0025)
 tam(2,-.055,(x0,x1),(y0,y1),'kinh'); hop(((x0+x1)/2-.045,(x0+x1)/2+.045),(y0+k+.008,y0+k+.020),(-.030,-.012),'den',.003)
-tam(2,-2.2,(-3,5),(-1.5,6),'troi')
+ngoai(-.45)
 DO=len(S.objects)
 # ---- bồn cầu một khối: a = xa tường trong, b = lệch hai bên tâm
 xc=.95
@@ -65,19 +65,30 @@ sen(0,.40); hop((.001,.115),(1.205,1.213),(.70,.90),'den',.002); hop((.107,.115)
 chai(.055,1.2132,.745,'trang',.024,.145,'den','reu'); chai(.055,1.2132,.808,'nauc',.022,.125,'den','trang'); hop((.03,.085),(1.2132,1.236),(.845,.885),'khan',.008,n=3)
 hop((.23,.33),(.0005,.003),(.30,.40),'crom',.0008); [hop((.242,.318),(.003,.0033),(.312+i*.011,.316+i*.011),'den',0) for i in range(7)]
 # ---- tường phải: khăn treo, giấy vệ sinh, vòi xịt; thùng rác
-khantreo(W,(.98,1.46),1.30,.40,.28)
+khantreo(W,(.80,1.17),1.30,.32,.24)
 pz,py=.60,.72; hop((W-.010,W-.001),(py+.012,py+.052),(pz-.07,pz+.07),'crom',.003,n=3); ong(bo([(W-.008,py+.032,pz+.058),(W-.070,py+.032,pz+.058),(W-.070,py,pz+.058)],.012),.0045,'crom'); ong([(W-.070,py,pz+.061),(W-.070,py,pz-.070)],.0055,'crom')
 o=xoay([(.021,0),(.054,0),(.0555,.0015),(.0555,.0985),(.054,.100),(.021,.100),(.021,0)],(0,0,0),'giay'); o.rotation_euler=(math.radians(90),0,0); o.location=P(W-.070,py-.014,pz-.055)
 hop((W-.070-.0560,W-.070-.0553),(py-.10,py-.012),(pz-.055,pz+.045),'giay',0)
 vz,vy=.27,.62; hop((W-.022,W-.001),(vy-.022,vy+.022),(vz-.022,vz+.022),'crom',.005,n=3); ong([(W-.034,vy-.060,vz),(W-.040,vy+.070,vz)],.0095,'crom'); ong([(W-.040,vy+.070,vz),(W-.066,vy+.095,vz)],.0125,'crom'); hop((W-.040,W-.018),(vy-.012,vy+.012),(vz-.010,vz+.010),'crom',.003)
 ong([(W-.034-.012*math.sin(math.pi*u),vy-.060-.36*math.sin(math.pi*u)**.8-.02*u,vz-.150*u) for u in [i/50 for i in range(51)]],.0052,'crom'); hop((W-.040,W-.001),(vy-.105,vy-.065),(vz-.170,vz-.130),'crom',.006,n=3)
 rx,rz=.625,.115; xoay([(0,0),(.082,0),(.084,.003),(.084,.235),(.081,.238)],(rx,.001,rz),'thep'); xoay([(.0845,.238),(.0855,.241),(.0855,.258),(.080,.266),(.05,.273),(0,.275)],(rx,.001,rz),'den')
+# ---- phía cửa: tranh lá, kệ khung sắt ba tầng bên trái; tường phải hai tranh, kệ gỗ mảnh
+tranh(W,1.64,1.50,.30,.40,'tranh1.png'); tranh(W,1.64,1.86,.30,.40,'tranh3.png')
+ke(W-.115,W-.001,1.22,(1.36,2.00)); cay(W-.060,1.22,1.90,.038,.072,28,.046,5); khangap(W-.110,1.22,1.49,3,.20,.100,.028)
+chai(W-.060,1.22,1.67,'nauc',.021,.110,'den','trang'); xoay([(0,0),(.028,0),(.029,.003),(.029,.056),(.027,.058),(.025,.054),(.025,.043),(0,.043)],(W-.060,1.22,1.765),'trang'); ong([(W-.060,1.262,1.765),(W-.060,1.274,1.765)],.0010,'den')
+k0,k1=1.78,2.13
+for z in (k0,k1):
+    for x in (.006,.176): hop((x,x+.010),(.60,1.98),(z-.005,z+.005),'den',.001)
+    for y in (.60,1.97): hop((.0162,.1758),(y,y+.010),(z-.005,z+.005),'den',.001)
+for y in (.72,1.10,1.50,1.88): ke(.004,.188,y,(k0+.0055,k1-.0055))
+cay(.095,1.50,1.86,.046,.088,34,.058,9); chai(.10,1.50,1.98,'nauc',.026,.135,'den','trang'); chai(.10,1.50,2.05,'trang',.024,.115,'den','reu'); khangap(.180,1.10,1.955,4,.25,-.155,.032); khangap(.180,.72,1.955,3,.25,-.155,.036,('khan',))
+xoay([(0,0),(.030,0),(.031,.003),(.031,.070),(.029,.072),(.027,.068),(.027,.052),(0,.052)],(.10,1.88,1.88),'nauc'); xoay([(0,0),(.040,0),(.046,.030),(.050,.09),(.034,.135),(.022,.150),(.022,.168),(.019,.168),(.019,.150),(0,.145)],(.10,1.88,2.02),'lo')
 if os.environ.get('TRONG'): [bpy.data.objects.remove(o) for o in list(S.objects)[DO:]]
 cua(D,CUA)
 # ---- đèn
 for x,z,e in ((.95,.42,21),(.27,.42,18),(.24,1.28,20),(.92,1.35,18)):
     xoay([(.030,.0),(.036,-.003),(.042,-.003),(.043,.004)],(x,H-.001,z),'trang'); xoay([(0,.0),(.030,0)],(x,H-.0015,z),'den2',24)
-    l=bpy.data.lights.new('roi','SPOT'); l.energy=e; l.color=(1,.82,.62); l.spot_size=math.radians(78); l.spot_blend=.75; l.shadow_soft_size=.03; o=bpy.data.objects.new('roi',l); S.collection.objects.link(o); o.location=P(x,H-.01,z)
+    l=bpy.data.lights.new('roi','SPOT'); l.energy=e; l.color=(1,.82,.62); l.spot_size=math.radians(78); l.spot_blend=.75; l.shadow_soft_size=.06; o=bpy.data.objects.new('roi',l); S.collection.objects.link(o); o.location=P(x,H-.01,z)
 for s,e,m,p,r in (((CS[1]-CS[0]-.06,CSY[1]-CSY[0]-.06),16,(.86,.93,1),((x0+x1)/2,(y0+y1)/2,.03),(math.radians(-90),0,0)),((.5,.9),4.6,(1,.955,.90),(.75,H-.03,1.05),(0,0,0))):
     l=bpy.data.lights.new('mang','AREA'); l.shape='RECTANGLE'; l.size,l.size_y=s; l.energy=e; l.color=m; o=bpy.data.objects.new('mang',l); S.collection.objects.link(o); o.location=P(*p); o.rotation_euler=r; o.visible_camera=False; o.visible_glossy=False
 MAY=may(CAM)

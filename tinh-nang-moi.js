@@ -13,10 +13,10 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 256, ten: 'Hai nhà vệ sinh đủ đồ, quay hướng nào cũng đẹp', chu: 'Thêm cửa gỗ sồi, tranh, kệ khăn, giỏ mây, cây xanh ngoài cửa sổ. Gạch bóng soi êm hơn, nền sáng nhìn rõ vân.',
+    hinh: ['phong-cach-lon/mau-wc.webp', 'phong-cach-lon/mau-vs.webp'], nut: 'Xem nhà vệ sinh', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }, { bam: '#tv-ds [data-ap="wc/wc"]', loi: 'Bấm đây để phối gạch cho phòng này' }] },
   { ban: 254, ten: 'Bếp, phòng tắm 360° đủ đồ như nhà thật', chu: 'Cả 8 phong cách, xoay hướng nào cũng có đồ: góc cà phê, bộ trà, kệ, tranh, tủ treo, khăn. Gạch tường vẫn thấy rõ.',
     hinh: ['phong-cach-lon/mau-bep-sangam.webp', 'phong-cach-lon/mau-tam-marblekim.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
-  { ban: 249, ten: 'Hai nhà vệ sinh thật hơn', chu: 'Nhà vệ sinh nhỏ dựng mới: tủ chậu gỗ, gương, vòi sen, kệ, khăn. Mở ra thấy trọn phòng, gương soi đúng mã gạch đang chọn.',
-    hinh: ['phong-cach-lon/mau-wc.webp', 'phong-cach-lon/mau-vs.webp'], nut: 'Xem nhà vệ sinh', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }, { bam: '#tv-ds [data-ap="wc/wc"]', loi: 'Bấm đây để phối gạch cho phòng này' }] },
   { ban: 245, ten: 'Phòng khách, phòng ngủ 360° đầy đặn hơn', chu: 'Cả 8 phong cách có thêm thảm, đèn cây, ghế đọc sách, tranh treo tường. Muốn khách nhìn trọn nền gạch thì bấm Bỏ nội thất.',
     hinh: ['phong-cach-lon/mau-khach-luxury.webp', 'phong-cach-lon/mau-ngu-indochine.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },
   { ban: 244, nv: 1, ten: 'Bé bot đọc file doanh thu, trả lời và làm báo cáo', chu: 'Gửi file SAP một lần là bé nhớ. Hỏi "doanh thu kv27 tháng 11 là bao nhiêu" bé cộng ngay, cần file Excel thì bé xuất đúng mẫu',

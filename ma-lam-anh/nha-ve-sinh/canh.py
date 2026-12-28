@@ -94,7 +94,7 @@ for x,z in ((.24,2.5),(.24,1.95),(.24,1.37),(.46,.42)):
     xoay([(.030,.0),(.036,-.003),(.042,-.003),(.043,.004)],(x,H-.001,z),'trang'); xoay([(0,.0),(.030,0)],(x,H-.0015,z),'den2',24)
     l=bpy.data.lights.new('roi','SPOT'); l.energy=22 if z>.5 else 18; l.color=(1,.78,.54); l.spot_size=math.radians(74); l.spot_blend=.75; l.shadow_soft_size=.025; o=bpy.data.objects.new('roi',l); S.collection.objects.link(o); o.location=P(x,H-.01,z)
 # trời ngoài cửa sổ + nắng dịu
-tam(2,-2.2,(-3,5),(-1.5,6),'troi'); l=bpy.data.lights.new('cs','AREA'); l.shape='RECTANGLE'; l.size=.70; l.size_y=1.33; l.energy=30; l.color=(.86,.93,1); o=bpy.data.objects.new('cs',l); S.collection.objects.link(o); o.location=P(xm,(y0+y1)/2,.03); o.rotation_euler=(math.radians(-90),0,0) ; o.visible_camera=False; o.visible_glossy=False
+ngoai(); l=bpy.data.lights.new('cs','AREA'); l.shape='RECTANGLE'; l.size=.70; l.size_y=1.33; l.energy=30; l.color=(.86,.93,1); o=bpy.data.objects.new('cs',l); S.collection.objects.link(o); o.location=P(xm,(y0+y1)/2,.03); o.rotation_euler=(math.radians(-90),0,0) ; o.visible_camera=False; o.visible_glossy=False
 l=bpy.data.lights.new('tr','AREA'); l.shape='RECTANGLE'; l.size=.55; l.size_y=1.1; l.energy=6.2; l.color=(1,.955,.90); o=bpy.data.objects.new('tr',l); S.collection.objects.link(o); o.location=P(1.02,H-.03,1.5); o.visible_camera=False; o.visible_glossy=False
 # ---- đồ nhỏ
 for z,y in ((2.80,yn),(2.733,yn),(2.766,yn+.055)): khan(z,y)
@@ -116,4 +116,9 @@ for ds,n in (([(0,.02,0),(.01,.16,-.03),(.03,.25,-.09),(.04,.31,-.17),(.04,.35,-
 # kệ hộc âm: vài chai
 for y,z,m,h in ((1.022,.28,'trang',.12),(1.022,.36,'xanhla',.10),(1.374,.25,'trang',.09),(1.374,.33,'nauc',.08),(1.692,.42,'trang',.11)): chai(.15,y,z,m,.022,h,'den')
 hop((.10,.20),(1.374,1.40),(.43,.52),'khan',.008,n=3)
+# ---- tường phải, phía cửa: hai tranh lá, kệ gỗ mảnh, giỏ mây
+tranh(W,1.62,1.99,.34,.46,'tranh1.png'); tranh(W,1.62,2.40,.34,.46,'tranh3.png')
+ke(W-.135,W-.001,1.20,(1.80,2.60)); cay(W-.070,1.20,2.47,.042,.080,30,.050,5); khangap(W-.128,1.20,1.955,3,.22,.118,.030)
+chai(W-.070,1.20,2.17,'nauc',.022,.115,'den','trang'); xoay([(0,0),(.030,0),(.031,.003),(.031,.062),(.029,.064),(.027,.060),(.027,.048),(0,.048)],(W-.070,1.20,2.265),'trang'); ong([(W-.070,1.246,2.265),(W-.070,1.259,2.265)],.0010,'den')
+mauph('wicker_basket_02',W-.20,0,2.30,.36,.4)
 MAY=may(CAM)

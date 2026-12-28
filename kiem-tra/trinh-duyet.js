@@ -197,7 +197,7 @@ const GOC = path.resolve(__dirname, '..');
   });
   // Mạng đứng hoặc hỏng giữa chừng: màn 360° hiện ảnh phòng, báo rõ, bấm "Thử lại" là mở được (Yến 25/12/2026 gặp màn đen chờ mãi)
   for (const [ten, kieu] of [['đứng', 'treo'], ['mất', 'hong']]) await viec('Máy tính: 360° khi mạng ' + ten + ' thì có nút Thử lại', async () => {
-    const p = await mo('Mạng ' + ten, mt, true); let chan = true; await p.context().route(/phong-360\/vs-tugo360c-|anh-gach\/(?!nho).*3060NOBLE005/, q => !chan || kieu === 'treo' && /[?&]l=/.test(q.request().url()) ? q.fallback() : kieu === 'treo' ? undefined : q.abort());
+    const p = await mo('Mạng ' + ten, mt, true); let chan = true; await p.context().route(/phong-360\/vs-tugo360d-|anh-gach\/(?!nho).*3060NOBLE005/, q => !chan || kieu === 'treo' && /[?&]l=/.test(q.request().url()) ? q.fallback() : kieu === 'treo' ? undefined : q.abort());
     await p.goto(may.url); await xong(p); await p.evaluate(() => document.querySelector('#phong [data-wc=vs]').click()); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('nut-360').click());
     await p.waitForSelector('#x360 .x-lai', { state: 'visible', timeout: 25000 }); can(await p.evaluate(() => /mau-vs-nho/.test(document.querySelector('#x360 .x-hinh').style.background) && !Xem360.dang().x.san), 'chờ mạng mà không hiện ảnh phòng');
     if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'thu-lai-' + kieu + '.png') });
