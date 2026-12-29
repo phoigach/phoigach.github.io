@@ -6,6 +6,8 @@ for (const f of fs.readdirSync(GOC).filter(f => f.endsWith('.js'))) { try { exec
 
 const sw = doc('sw.js'), tep = [...sw.match(/var TEP = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
 tep.filter(f => f !== './' && !co(f)).forEach(f => loi.push('sw.js giữ tệp không có thật (app sẽ không cài được bản mới): ' + f));
+// Đổi số bản bằng thay chữ hàng loạt dễ dính luôn dòng dọn kho (bản 252, 253 bị), máy khách sẽ giữ mãi kho của các bản cũ
+if (!sw.includes("indexOf('phoi-gach-') === 0")) loi.push("sw.js: dòng dọn kho cũ phải là indexOf('phoi-gach-'), không kèm số bản");
 const trang = doc('index.html');
 [...trang.matchAll(/(?:src|href)="([^":#?]+\.(?:js|css|webp|png|webmanifest))"/g)].map(m => m[1]).forEach(f => { if (!co(f)) loi.push('index.html gọi tệp không có: ' + f); if (/\.(js|css)$/.test(f) && !tep.includes(f)) loi.push('Thiếu trong TEP của sw.js: ' + f); });
 
