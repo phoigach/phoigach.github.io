@@ -14,7 +14,12 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'nha-ch
 v_ = open(os.path.join(H_, '..', 'nha-vuon', 'canh.py'), encoding='utf-8').read(); catv = lambda a, b: v_[v_.index(a):v_.index(b)]
 F, ZE = .45, 3.80; NX, NY = 6.2, 9.0; SX, SY0, SY1 = 8.6, -11.2, 3.5; TX = 10.0; PX, PY = 2.35, -2.45
 def latMat(*a, **k): pass   # gạch do app tự lát
-exec(catv('# ---------- thân nhà ----------', '# ---------- tường rào, bồn hoa ----------'))
+nha_ = catv('# ---------- thân nhà ----------', '# ---------- tường rào, bồn hoa ----------'); q_ = nha_.index("hop((-NX, NX), (3.4, 3.5), (0, ZE), 'toi', 0)")
+exec(nha_[:q_] + nha_[nha_.index('\n', q_):])   # bỏ hộp tối sau cửa sổ, thay bằng phòng sáng đèn
+for n in M['kinh'].node_tree.nodes:   # kính trong hơn, thấy phòng sáng đèn bên trong
+    if n.type == 'BSDF_TRANSPARENT': n.inputs[0].default_value = (.90, .93, .92, 1)
+    if n.type == 'FRESNEL': n.inputs['IOR'].default_value = 1.5
+exec(open(os.path.join(H_, '..', 'nha-chung', 'noi-that.py'), encoding='utf-8').read()); noiThat('S2', -6.0, -2.0, .38, F, 2.95, 2.7, None, '', -4.3); noiThat('S2', 2.0, 6.0, .38, F, 2.95, 2.7, None, '', 4.35)
 # ---------- mặt ốp gạch của nhà ----------
 for s in (-1, 1):
     a, b = sorted((s * (PX + .66), s * (NX + .1))); hop((a, b), (-.045, .01), (0, .438), 'da', 0); app('chan', 2, -.052, a, b, 0, .44); hop((a, b), (-.085, .01), (.44, .485), 'son', .008)
@@ -66,7 +71,9 @@ for i in range(n_(8000)): a, b = V_[i % 2]; dat(f'co{i % 3}', R.uniform(*a), R.u
 if THAT:
     doSan(-5.7, -5.4, 20, ((-7.9, -7.6, 1.2, 1), (7.8, -8.4, 1.25, 2), (7.7, -3.6, 1.1, 1), (-7.8, -2.6, 1.1, 2)), [(s * 8.35, y, 0) for s in (-1, 1) for y in (-10, -7, -4, -1)])
     [rao_(False, s * TX, SY0, SY1, -s, 2.05, .25, 6) for s in (-1, 1)]
-    monPH('street_lamp_01', -6.6, YV - 3.2, .024, 1.1, -90); monPH('street_lamp_01', 6.6, YV - 3.2, .024, 1.1, -90); monPH('modular_street_seating', 5.0, YV - .9, .024, .8, 0)
+    monPH('street_lamp_01', -6.6, YV - 3.2, .024, 1.1, -90); monPH('street_lamp_01', 6.6, YV - 3.2, .024, 1.1, -90); gheDa(6.1, YV - .6)
+    for y in (-6.6, -4.4):   # hai ghế gỗ chân đá sát bồn hoa bên phải trong sân
+        [hop((7.0, 7.42), (y + a * .61 - .09, y + a * .61 + .09), (0, .40), 'da', .01) for a in (-1, 1)]; [hop((6.98 + i * .094, 6.98 + i * .094 + .084), (y - .85, y + .85), (.40, .445), 'goX', .006) for i in range(5)]
     for x, t, k in ((-3.6, 1.2, 1), (3.6, 1.2, 1), (-8.4, 1.1, 2), (8.6, 1.1, 2)): chauDep(x, YV - .55, t, k, .024)
 # ---------- dời cảnh về gốc máy, trời, nắng ----------
 for o in list(S.objects):

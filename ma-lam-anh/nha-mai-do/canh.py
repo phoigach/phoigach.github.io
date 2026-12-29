@@ -103,7 +103,11 @@ for x in (XP - .07, XP + .07): tien('tay', [(0, -.2), (.012, -.2), (.012, .2), (
 # cánh phải: đầu hồi lớn, tường kem, ô đỏ, hoa tròn, cửa sổ gỗ, mái ngói nhỏ trên cửa sổ, bồn cây sát tường
 XR, YR, HR, ZR = 6.35, 12.2, 4.75, 5.05; TR = math.tan(math.radians(35)); zd = ZR + HR * TR; X0, X1 = 2.15, 10.55
 t = da_dien('tuongPhai', [(X0, 0), (X1, 0), (X1, ZR + (HR - (X1 - XR)) * TR - .12), (XR, zd - .12), (X0, ZR + (HR - (XR - X0)) * TR - .12)], YR, YR + .22, 'tuong'); khoet(t, (4.95, 7.95), (YR - .2, YR + .5), (F + .85, F + 3.0))
-app('tuong', 2, YR - .008, X0, X1, F, ZR - .05, [(X0, 4.95, F - .1, ZR - .05), (7.95, X1, F - .1, ZR - .05), (4.95, 7.95, F - .1, F + .85), (4.95, 7.95, F + 3.0, ZR - .05)]); hop((X0, X0 + .22), (YR + .005, 14), (0, 5.4), 'tuong', 0); hop((X1 - .22, X1), (YR + .005, 21), (0, 5.2), 'tuong', 0); hop((X0 + .3, X1 - .3), (YR + 2.6, YR + 2.7), (0, 5), 'toi', 0); hop((X0, X1), (YR + .25, YR + 2.6), (4.2, 4.25), 'trang', 0)
+app('tuong', 2, YR - .008, X0, X1, F, ZR - .05, [(X0, 4.95, F - .1, ZR - .05), (7.95, X1, F - .1, ZR - .05), (4.95, 7.95, F - .1, F + .85), (4.95, 7.95, F + 3.0, ZR - .05)]); hop((X0, X0 + .22), (YR + .005, 14), (0, 5.4), 'tuong', 0); hop((X1 - .22, X1), (YR + .005, 21), (0, 5.2), 'tuong', 0); hop((X0, X1), (YR + .25, YR + 4.2), (4.2, 4.25), 'trang', 0)
+for n in M['kinh'].node_tree.nodes:   # kính trong hơn, thấy phòng sáng đèn bên trong
+    if n.type == 'BSDF_TRANSPARENT': n.inputs[0].default_value = (.90, .93, .92, 1)
+    if n.type == 'FRESNEL': n.inputs['IOR'].default_value = 1.5
+H_ = os.path.dirname(os.path.abspath(__file__)); exec(open(os.path.join(H_, '..', 'nha-chung', 'noi-that.py'), encoding='utf-8').read()); noiThat('S2', 3.6, 9.3, YR + .16, F, 3.15, 3.6, None, '', 6.45)   # phòng sau cửa sổ sáng đèn
 zg = ZR - .05   # gờ ngang chân đầu hồi
 for d, z0, z1 in ((.05, zg, zg + .06), (.10, zg + .06, zg + .13), (.07, zg + .13, zg + .20)): hop((X0 - .02, X1 + .02), (YR - d, YR + .01), (z0, z1), 'trang', .01)
 w_ = 1.12; da_dien('mangVang', [(X0 + .12, zg + .2), (X1 - .12, zg + .2), (X1 - .12, ZR + (HR - (X1 - .12 - XR)) * TR - .30), (XR, zd - .30), (X0 + .12, ZR + (HR - (XR - X0 - .12)) * TR - .30)], YR - .018, YR + .005, 'vang')
@@ -140,7 +144,7 @@ c31, s31 = math.cos(math.radians(31)), math.sin(math.radians(31)); maiNgoi('oVan
 YT = 10.9; hop((2.1, X1), (YT + .006, YT + .2), (0, F + .02), 'da', 0); app('chan', 2, YT, 2.1, X1, 0, F + .02); hop((2.1, X1 + .04), (YT - .04, YT + .24), (F + .02, F + .085), 'trang', .012); hop((X1 - .2, X1), (YT + .1, YR), (0, F + .02), 'da', 0); hop((X1 - .24, X1 + .04), (YT + .2, YR), (F + .02, F + .085), 'trang', .012)
 matB = [(x, y, F - .06 + .02 * math.sin(x * 5)) for y in (YT + .15, YR + .05) for x in np.linspace(2.05, X1 - .1, 40)]; them('datBon', matB, [(i, i + 1, i + 41, i + 40) for i in range(39)], 'dat')
 # thân nhà sau, đầu hồi thứ hai cao hơn
-hop((-2.5, X1 - .3), (13.4, 21), (0, 5.3), 'tuong', 0); XS, HS, ZS = 2.7, 4.3, 5.7; zs = ZS + HS * TR; da_dien('hoiSau', [(XS - 3.9, 5.0), (XS + 3.9, 5.0), (XS + 3.9, ZS + .4 * TR - .12), (XS, zs - .12), (XS - 3.9, ZS + .4 * TR - .12)], 14.0, 14.2, 'tuong')
+hop((-2.5, X0 + .1), (13.4, 21), (0, 5.3), 'tuong', 0); hop((X0 + .1, X1 - .3), (16.6, 21), (0, 5.3), 'tuong', 0); XS, HS, ZS = 2.7, 4.3, 5.7; zs = ZS + HS * TR; da_dien('hoiSau', [(XS - 3.9, 5.0), (XS + 3.9, 5.0), (XS + 3.9, ZS + .4 * TR - .12), (XS, zs - .12), (XS - 3.9, ZS + .4 * TR - .12)], 14.0, 14.2, 'tuong')
 da_dien('hoiSauDo', [(XS - .95, 5.9), (XS + .95, 5.9), (XS + .95, zs - .32 - .95 * TR), (XS, zs - .32), (XS - .95, zs - .32 - .95 * TR)], 13.965, 14.0, 'doGo'); ngoi2doc('sau', XS, HS, ZS, TR, 13.3, 21); [conSon(XS + x, 13.98, zs - .22 - abs(x) * TR, 1.1) for x in (-3.3, -1.3, 1.3, 3.3)]
 # ---------- tường rào quanh vườn ----------
 RX, RY0, RY1 = 15.6, -15.6, 23
@@ -170,7 +174,7 @@ K.bui_hoa('la_thap', 'trang', .15, 80, 0, .05); [K.khom_co(f'co{i}') for i in ra
 # cây lớn trong vườn
 M.setdefault('nhom', mat('nhom', (.035, .037, .042), .32, .6)); M.setdefault('goX', go('goX', 0, (.20, .070, .026), (.36, .150, .060))); M.setdefault('son', M['trang'])
 exec(open(os.path.join(HERE, '..', 'nha-chung', 'cay-that.py'), encoding='utf-8').read())   # cây quét thật (28/12/2026)
-for k, x, y, t in (('xoai', -13.0, 6.6, 1.05), ('xoai', 13.2, -5.2, 1.0), ('xoai', -4.8, -13.8, 1.05), ('xoai', -8.2, 17.6, 1.15), ('sao', -13.4, -9.2, 1.05), ('sao', 6.8, -13.6, 1.05), ('sao', 13.4, 4.4, 1.0), ('sao', -4.6, 14.6, .95), ('hoaHong', -12.6, -.6, 1.1), ('hoaHong', 1.0, -13.0, 1.1), ('hoaHong', 12.9, 9.2, 1.0), ('hoaVang', -10.4, -13.2, 1.05), ('hoaVang', 12.8, -10.8, 1.1), ('hoaVang', -10.2, 13.4, 1.05)): dat(k, x, y, .05, t)
+for k, x, y, t in (('xoai', -13.0, 6.6, 1.05), ('xoai', 13.2, -5.2, 1.0), ('xoai', -4.8, -13.8, 1.05), ('xoai', -8.2, 17.6, 1.15), ('sao', -13.4, -9.2, 1.05), ('sao', 6.8, -13.6, 1.05), ('sao', 13.4, 4.4, 1.0), ('sao', -7.6, 16.4, .85), ('hoaHong', -12.6, -.6, 1.1), ('hoaHong', 1.0, -13.0, 1.1), ('hoaHong', 12.9, 9.2, 1.0), ('hoaVang', -10.4, -13.2, 1.05), ('hoaVang', 12.8, -10.8, 1.1), ('hoaVang', -10.2, 13.4, 1.05)): dat(k, x, y, .05, t)
 for x, y, t in ((-13.0, 2.9, 1), (-12.6, -13.0, 1.05), (10.6, -13.6, 1.0)): dat('tre', x, y, .05, t)
 for x, y, t in ((-12.0, 9.8, 1.0), (13.4, 0.2, 1.1), (-14.0, -4.8, 1.05), (3.9, -14.0, 1.05), (-6.9, 12.7, .9), (13.0, 12.4, 1)): dat('cau', x, y, .05, t)
 for x, y, t in ((-11.7, -3.4, 1.0), (12.0, -2.5, .95), (-1.8, -12.2, 1.0)): dat('nam', x, y, .05, t)

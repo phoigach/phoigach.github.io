@@ -13,7 +13,7 @@
 (function () {
 'use strict';
 var DS = [
-  { ban: 261, ten: 'Hai nhà vệ sinh đủ đồ, quay hướng nào cũng đẹp', chu: 'Thêm cửa gỗ sồi, tranh, kệ khăn, giỏ mây, cây xanh ngoài cửa sổ. Gạch bóng soi êm hơn, nền sáng nhìn rõ vân.',
+  { ban: 279, ten: 'Hai nhà vệ sinh đủ đồ, quay hướng nào cũng đẹp', chu: 'Thêm cửa gỗ sồi, tranh, kệ khăn, giỏ mây, cây xanh ngoài cửa sổ. Gạch bóng soi êm hơn, nền sáng nhìn rõ vân.',
     hinh: ['phong-cach-lon/mau-wc.webp', 'phong-cach-lon/mau-vs.webp'], nut: 'Xem nhà vệ sinh', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }, { bam: '#tv-ds [data-ap="wc/wc"]', loi: 'Bấm đây để phối gạch cho phòng này' }] },
   { ban: 254, ten: 'Bếp, phòng tắm 360° đủ đồ như nhà thật', chu: 'Cả 8 phong cách, xoay hướng nào cũng có đồ: góc cà phê, bộ trà, kệ, tranh, tủ treo, khăn. Gạch tường vẫn thấy rõ.',
     hinh: ['phong-cach-lon/mau-bep-sangam.webp', 'phong-cach-lon/mau-tam-marblekim.webp'], nut: 'Xem trong Thư viện', thu: [{ bam: '#buoc-dt [data-b="2"]', dt: 1 }, { bam: '#m-tv, #xem-tv', loi: 'Mẫu mới nằm đầu Thư viện nha' }] },

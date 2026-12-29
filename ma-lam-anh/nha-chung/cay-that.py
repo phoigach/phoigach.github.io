@@ -23,7 +23,7 @@ def napPH(a, la=1.0, s=1.0):   # trả [(mesh, chiều cao)] theo tên
     [bpy.data.objects.remove(o) for o in set(bpy.data.objects) - truoc]; return [ra[k] for k in sorted(ra)]
 THAT = _o.environ.get('CAY_THAT', '1') == '1'
 if THAT:
-    CT = {a: napPH(a, k, s) for a, k, s in (('tree_small_02', 3.4, 1.0), ('island_tree_02', 2.0, 1.05), ('jacaranda_tree', 2.0, .95), ('searsia_lucida', 1.9, 1.05), ('calathea_orbifolia_01', 1.5, 1), ('anthurium_botany_01', 1.5, 1), ('fern_02', 1.6, 1), ('pachira_aquatica_01', 1.6, 1))}
+    CT = {a: napPH(a, k, s) for a, k, s in (('tree_small_02', 1.7, .78), ('island_tree_02', 2.0, 1.05), ('jacaranda_tree', 3.6, .95), ('searsia_lucida', 1.9, 1.05), ('calathea_orbifolia_01', 1.5, 1), ('anthurium_botany_01', 1.5, 1), ('fern_02', 1.6, 1), ('pachira_aquatica_01', 1.6, 1))}
     # tên cũ: (chiều cao gốc, tỉ lệ thay, [(bộ, số thứ tự các cây dùng được)])
     DOI = {'sao': (6.4, 1, [('tree_small_02', (0,)), ('jacaranda_tree', (0,)), ('jacaranda_tree', (0,))]), 'xoai': (6.8, .85, [('tree_small_02', (0,)), ('jacaranda_tree', (0,)), ('jacaranda_tree', (0,)), ('island_tree_02', (0,))]),
            'bui': (1.15, .6, [('searsia_lucida', (0, 1, 2, 3))]), 'buiNhat': (1.1, .5, [('searsia_lucida', (0, 1, 2, 3))]), 'caoLa': (2.6, .8, [('searsia_lucida', (0, 1, 2))]),
@@ -67,6 +67,7 @@ def chauDep(x, y, t=1.0, k=1, z=0):   # chậu cây lớn: 1, 2 đất nung qué
     if k < 3: return monPH(f'potted_plant_0{k}', x, y, z, t, _q.uniform(0, 360))
     if k == 3: b, h = .26 * t, .46 * t; hop((x - b, x + b), (y - b, y + b), (z, z + h), 'nhom', .012); hop((x - b + .025, x + b - .025), (y - b + .025, y + b - .025), (z + h - .002, z + h + .004), 'dat', 0); dat0('bui', x, y, z + h, .72 * t); [dat0('hoa_trang', x + i * .13, y + j * .13, z + h, .5) for i in (-1, 1) for j in (-1, 1)]
     else: r, h = .23 * t, .62 * t; tien('chauTru', [(0, 0), (r * .74, 0), (r * .78, .02), (r, h - .03), (r, h), (r - .03, h), (r - .035, h - .05), (0, h - .05)], 'son', (x, y, z), 48); tien('datTru', [(r - .03, h - .06), (0, h - .035)], 'dat', (x, y, z), 32); dat0('cauNho', x, y, z + h - .05, .75 * t)
+def gheDa(x, y, w=.85): [hop((x + a * w * .72 - .09, x + a * w * .72 + .09), (y - .21, y + .21), (0, .40), 'da', .01) for a in (-1, 1)]; [hop((x - w, x + w), (y - .23 + i * .094, y - .23 + i * .094 + .084), (.40, .445), 'goX', .006) for i in range(5)]   # ghế đá mặt gỗ
 def doSan(x, y, xoay=0, chau=(), den=(), coDu=True):   # bộ bàn ghế sân, dù; chau: [(x, y, tỉ lệ, 1|2)] chậu cây lớn; den: [(x, y, z)] đèn vườn thấp
     if not THAT: return
     if _o.environ.get('NHA') in ('m11', 'm12', 'm13'): x = -x; xoay = 180 - xoay; chau = [(-c[0],) + tuple(c[1:]) for c in chau]   # đổi bên

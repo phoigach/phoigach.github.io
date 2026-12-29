@@ -38,10 +38,7 @@ if NHA == 'm11':
 if NHA == 'm12': khung([('khung', 0), ('san', .6), ('tam', 1.8)], 3.0, 1.2, 8.4)
 if NHA == 'm13': khung([('khung', 0), ('san', .6), ('khung', 1.2), ('tam', 1.8)], 3.0, 1.2, 8.4)
 if NHA == 'm14': khung([('khung', 0), ('san', .6), ('khung', 1.2), ('san', 1.8)], 3.0, 1.2, 8.4)
-if NHA == 'm15':
-    for i in range(4):
-        for j in range(4):
-            x = -2.4 + i * 1.2; y = -.6 + j * 3.0; san_('dam', .002, x, x + .3, y, y + 1.8); san_('dam', .002, x + .3, x + 1.2, y + 1.8, y + 3.0)
+# m15: caro do nền sân tự vẽ (oCaro trong mat-tien-canh.js), đừng khai thêm tấm 'dam'
 # ---------- nhà ----------
 D = (*K_['D'], F, F + 2.75); W = K_['W'] and (*K_['W'][:2], F + K_['W'][2], F + K_['W'][3]); lo = [D] + ([W] if W else [])
 if NHA != 'm15':
@@ -61,11 +58,11 @@ else:   # nhà trắng hiện đại, cửa xếp mở rộng
     tuong(X0 - .6, X1 + .6, -.05, ZT, YW, (D,)); op('tuong', 2, YW - .008, X0 - .6, X1 + .6, F, ZT, (D,)); cua(D[0], D[1], D[2], D[3], YW, 4, 0); phong(D[0] - 1.6, D[1] + 1.6, YW + .2, YW + 6.4, F, ZT - .3)
     bac3(X0 - .6, X1 + .6, YW - .02, YW - 1.6, F, 1); [hop(sorted((s * 3.4, s * 3.9)), (YW - 1.5, YW), (F, ZT), 'son', .006) for s in (-1, 1)]; hop((X0 - 1.0, X1 + 1.0), (YW - 1.9, 20), (ZT, ZT + .75), 'son', .012); hop((X0 + 1, X1 - 1.6), (YW + .5, 20), (ZT + .75, ZT + 1.3), 'son', .012); [denTran(x, YW - .9, ZT, .07) for x in (-1.6, 0, 1.6)]
     for s in (-1, 1): hop(sorted((s * (HX + .4), s * (HX + .6))), (YW, 20), (-.05, ZT), 'tuong', 0)
-    # ghế mây cong
+    GX = 2.5   # ghế gỗ cong: sát bồn cây bên phải, không che caro giữa sân
     P = [(-1.25, .62), (-.9, .40), (-.45, .22), (0, .16), (.45, .20), (.9, .36), (1.25, .60)]; T = np.interp
-    for i in range(46): u = -1.25 + 2.5 * i / 45; z = T(u, *zip(*P)); hop((1.55 + u - .013, 1.55 + u + .013), (4.2, 5.05), (z, z + .026), 'may', .006)
-    for y in (4.2, 4.62, 5.03): [hop((1.55 - 1.25 + i * .05, 1.55 - 1.25 + i * .05 + .056), (y - .016, y + .016), (T(-1.225 + i * .05, *zip(*P)) - .035, T(-1.225 + i * .05, *zip(*P)) - .002), 'may', .003) for i in range(50)]
-    for x in (1.2, 1.9): hop((x - .02, x + .02), (4.25, 5.0), (.0, .15), 'may', .004)
+    for i in range(46): u = -1.25 + 2.5 * i / 45; z = T(u, *zip(*P)); hop((GX + u - .013, GX + u + .013), (6.4, 7.25), (z, z + .026), 'may', .006)
+    for y in (6.4, 6.82, 7.23): [hop((GX - 1.25 + i * .05, GX - 1.25 + i * .05 + .056), (y - .016, y + .016), (T(-1.225 + i * .05, *zip(*P)) - .035, T(-1.225 + i * .05, *zip(*P)) - .002), 'may', .003) for i in range(50)]
+    for x in (GX - .35, GX + .35): hop((x - .02, x + .02), (6.45, 7.2), (.0, .15), 'may', .004)
 # ---------- cây ----------
 cayCo()
 for s in (-1, 1):
@@ -79,4 +76,8 @@ for s in (-1, 1):
     if NHA != 'm15':
         x = {'m13': (-1.05, 3.25), 'm14': (-1.2, 3.15)}.get(NHA, (-2.3, 2.3))[s > 0]; zz = chauTrang(x, YW - .75, F, .23, .52); dat('lanY', x, YW - .75, zz, .8); dat('lanY', x, YW - .75, zz, .62); dat('duongXi', x, YW - .75, zz, .38)
     for i in range(22): dat(R.choice(['xoai', 'sao', 'xoai', 'hoaVang', 'cau', 'hoaHong']), s * R.uniform(7.6, 13), -4 + i * 1.3, -.3, R.uniform(.8, 1.15))
-rang(5, 25, 19.5); doSan(-3.85, -.7, 70, ((4.4, -.3, 1.15, 1), (3.7, -3.0, 1.1, 2), (-4.5, -2.9, 1.1, 1)), [(s * 4.15, y, 0) for s in (-1, 1) for y in (.9, 4.6, 8.0)] if NHA != 'm15' else ()); ket()
+rang(5, 25, 19.5); doSan(-3.85, -.7, 70, ((4.4, -.3, 1.15, 1), (3.7, -3.0, 1.1, 2), (-4.5, -2.9, 1.1, 1)), [(s * 4.15, y, 0) for s in (-1, 1) for y in (.9, 4.6, 8.0)] if NHA != 'm15' else ())
+if NHA == 'm15':   # hiên: hai đèn tường, hai chậu cây cạnh cửa
+    for x in (-2.75, 2.75):
+        hop((x - .05, x + .05), (YW - .03, YW - .008), (F + 1.62, F + 2.12), 'den', .003); hop((x - .035, x + .035), (YW - .10, YW - .03), (F + 1.66, F + 2.08), 'denTruAm', .008); chauDep(x, YW - .55, .85, 3, F)
+ket()
