@@ -54,7 +54,7 @@ function bang() {
 
 /* ---------- ngói lợp (chỉ cảnh có mái ngói) ---------- */
 var NGOI = null, xemNgoi = false; // xemNgoi: đang chọn ô "Mái ngói" trong khung Vùng gạch, phần chọn gạch nhường chỗ cho phần chọn ngói
-function layNgoi() { return NGOI ? Promise.resolve(NGOI) : fetch('phu-kien.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (p) { return (NGOI = p.sp.filter(function (x) { return x.loai === 'ngoi' && /NTM NLL/.test(x.hd) && x.hex; })); }); }
+function layNgoi() { return NGOI ? Promise.resolve(NGOI) : fetch('phu-kien.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (p) { return (NGOI = p.sp.filter(function (x) { return x.loai === 'ngoi' && /NTM NLL/.test(x.hd) && x.hex; }).map(function (x) { return Object.assign({}, x, { le: DuLieu.giaPK(x, p.thue) }); })); }); }
 function ngoiCua(c) { var m = c.ngoi && S.ngoi[c.id]; return m && NGOI && NGOI.find(function (x) { return x.ma === m; }) || null; }
 function veNgoi() {
   if (!canh.ngoi) xemNgoi = false; $('#mt-ngoi-the').hidden = !xemNgoi; $('#mt-gach-the').hidden = xemNgoi; if (!canh.ngoi) return;

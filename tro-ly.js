@@ -434,9 +434,17 @@ function hamNong() {
 var SALE = null;
 function laySale() {
   if (SALE && Date.now() - SALE.luc < 600000) return SALE.cho;
-  var m = SALE = { luc: Date.now(), cho: goiKho({ sale: 1 }).then(function (x) { return x.sale === undefined ? { sale: null } : x; }) };
+  var m = SALE = { luc: Date.now(), cho: goiKho({ sale: 1 }).then(function (x) { return x.sale === undefined ? { sale: null } : dangChay(x); }) };
   m.cho.catch(function () { if (SALE === m) SALE = null; });
   return m.cho;
+}
+// Bảng sale dán sớm: dòng chưa tới ngày bắt đầu thì chưa tính là đang sale, chỉ nhắc ngày bắt đầu (k.sap)
+var SALE_MA = {}; // mã có trong bảng sale, để không bị sửa nhầm sang mã khác gần giống (2560WOOD001 khác 2080WOOD001)
+function dangChay(x) {
+  if (!x.sale) return x;
+  x.sale.forEach(function (r) { SALE_MA[chuanTen(r[1]).toLowerCase()] = 1; });
+  var nay = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10).replace(/-/g, ''), sap = x.sale.filter(function (r) { return r[17] && String(r[17]) > nay; });
+  return Object.assign({}, x, { sale: x.sale.filter(function (r) { return !(r[17] && String(r[17]) > nay) && !(r[18] && String(r[18]) < nay); }), sap: sap });
 }
 function hoiSale(cau) { var c = bo(cau); return /\b(sale|sales|khuyen mai|kich cau|vet kho)\b|\bgia (ban )?(cho )?(dai ly|c ?2)\b/.test(c) || /\bgiam gia\b/.test(c) && /\d{4}/.test(c); }
 function chuanTen(m) { return String(m).toUpperCase().replace(/\s+/g, '').replace(/-H\+$/, '').replace(/-?FP$/, '').replace(/^(DTD|DTS|CT|D)(?=\d)/, ''); }
@@ -449,12 +457,14 @@ function vetKho(r) { return /co ban/.test(bo(r[4])); }
 function vietSale(r, xem) {
   var g = gachSap(r[0]), ny = g && g.gia, vet = vetKho(r), hai = xem === 'CA2', ra = tenSale(r) + ' · CÓ SALE' + (xem === 'C2' ? ' · giá đại lý C2' : xem === 'LE' ? ' · giá khách lẻ, công trình' : '');
   function gia(i) { return tien(r[i]) + ' đ/m²' + (ny ? ' (giảm ' + Math.round((1 - r[i] / ny) * 100) + '%)' : '') + ', ' + tien(r[i + 1]) + ' đ/thùng'; }
-  if (ny) ra += '\nNiêm yết: ' + tien(ny) + ' đ/m²';
+  if (ny) ra += '\nNiêm yết: ' + tien(ny) + ' đ/m²' + (g.ngoaiBang ? ' (giá cũ đổi thuế, mã không có trong bảng giá từ ' + g.ngoaiBang + ')' : '');
   if (xem !== 'C2') ra += (hai ? '\n\nKHÁCH LẺ, CÔNG TRÌNH' : '') + '\nGiá' + (vet ? ' khi mua vét kho' : ' sale') + ', đã gồm giao hàng: ' + gia(5);
   if (xem !== 'LE') {
     if (hai) ra += '\n\nĐẠI LÝ C2';
-    if (r[11]) ra += '\nMua vét kho:\n• Nhận tại kho: ' + gia(11) + '\n• Giao hàng: ' + gia(13) + '\nKhông vét kho:';
-    ra += '\n• Nhận tại kho: ' + gia(7) + '\n• Giao hàng: ' + gia(9);
+    var giao = function (i) { return +r[i] ? '\n• Giao hàng: ' + gia(i) : ''; };
+    if (+r[11]) ra += '\nMua vét kho:\n• Nhận tại kho: ' + gia(11) + giao(13) + '\nKhông vét kho:';
+    ra += '\n• Nhận tại kho: ' + gia(7) + giao(9);
+    if (!+r[9]) ra += '\nChương trình này chỉ có giá nhận tại kho, nhà máy; chưa có giá giao hàng.';
   }
   return ra + (hai ? '\n' : '') + (vet ? '\nVét kho là lấy hết hàng của mã này trong miền.' : '\nMua bao nhiêu cũng được, bán theo thùng.');
 }
@@ -717,7 +727,8 @@ function dung() {
     ds.appendChild(w);
   }
   function dongTin(g) { return [Math.round(g.rong / 10) + '×' + Math.round(g.dai / 10) + ' cm', g.mau && dep(g.mau), g.van && dep(g.van), g.men && 'Men ' + dep(g.men).toLowerCase()].filter(Boolean).join(' · '); }
-  function giaTin(g) { return laKhach() ? '' : g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' : g.shop ? 'Chưa có giá' : 'Giá: liên hệ'; }
+  // ngan: hình gửi khách chỉ ghi giá đang áp dụng, không kèm lời nhắc nội bộ
+  function giaTin(g, ngan) { return laKhach() ? '' : g.gia ? 'Giá niêm yết: ' + Math.round(g.gia).toLocaleString('vi-VN') + ' đ/m²' + (ngan ? '' : g.giaSau ? ', từ ' + g.giaSau.ngay + ': ' + Math.round(g.giaSau.gia).toLocaleString('vi-VN') + ' đ/m²' : g.ngoaiBang ? ' (giá cũ đổi thuế, mã không có trong bảng giá từ ' + g.ngoaiBang + ', hỏi lại trước khi báo)' : '') : g.shop ? 'Chưa có giá' : g.giaSau && !ngan ? 'Giá niêm yết từ ' + g.giaSau.ngay + ': ' + Math.round(g.giaSau.gia).toLocaleString('vi-VN') + ' đ/m²' : 'Giá: liên hệ'; }
   function the(g) {
     MA_CUOI = { g: g, luc: Date.now() };
     var d = document.createElement('div'); d.className = 'tl-the';
@@ -734,7 +745,7 @@ function dung() {
       saleCua(g, k.sale).slice(0, 2).forEach(function (r) {
         var vet = vetKho(r), them = function (chu, gia) { var e = document.createElement('em'); e.className = 'tl-sale'; e.textContent = chu + (r[19] && r[19] !== 'AA' ? ' loại ' + r[19] : '') + (vet ? ' vét kho' : '') + ': ' + gia + ' đ/m²'; t.insertBefore(e, t.querySelector('.tl-zalo')); };
         if (k.xem !== 'C2') them('Sale khách lẻ', tien(r[5]));
-        if (k.xem !== 'LE') them('Sale C2', 'nhận ' + tien(r[vet ? 11 : 7]) + ', giao ' + tien(r[vet ? 13 : 9]));
+        if (k.xem !== 'LE') them('Sale C2', 'nhận ' + tien(r[vet ? 11 : 7]) + (+r[vet ? 13 : 9] ? ', giao ' + tien(r[vet ? 13 : 9]) : ''));
       });
       cuon();
     }).catch(function () {});
@@ -779,14 +790,14 @@ function dung() {
       var aw = anh ? Math.round(anh.naturalWidth * k) : 0, ah = anh ? Math.round(anh.naturalHeight * k) : 0;
       kieu(48); var mt = ngat(dong, W - LE * 2);
       var yAnh = 54, yChu = anh ? yAnh + ah + 54 : 0; // hình chỉ có ảnh gạch + mã + thông số + giá (Yến bỏ logo, địa chỉ web, tư vấn)
-      var H = yChu + 120 + 87 + mt.length * 67 + (giaTin(g) ? 16 + 67 : 0);
+      var H = yChu + 120 + 87 + mt.length * 67 + (giaTin(g, 1) ? 16 + 67 : 0);
       c.width = W; c.height = H; // đổi cỡ thì canvas quên kiểu chữ, nên đặt lại ở từng dòng
       x.fillStyle = '#0E1B17'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
       if (anh) { net(x); x.fillStyle = '#25292B'; x.fillRect(0, 0, W, ah + yAnh * 2); x.drawImage(anh, Math.round((W - aw) / 2), yAnh, aw, ah); }
       var y = yChu + 120;
       x.fillStyle = '#F0D9A4'; kieu(80, 700); x.fillText(g.ma.replace(/-.*$/, ''), LE, y); y += 87;
       x.fillStyle = '#EEE6D3'; kieu(48); mt.forEach(function (d) { x.fillText(d, LE, y); y += 67; });
-      x.fillStyle = '#D7B57B'; kieu(58, 700); y += 16; x.fillText(giaTin(g), LE, y);
+      x.fillStyle = '#D7B57B'; kieu(58, 700); y += 16; x.fillText(giaTin(g, 1), LE, y);
       return new Promise(function (ok, loi) { c.toBlob(function (b) { c.width = 1; b ? ok(b) : loi(new Error('PNG')); }, jpg ? 'image/jpeg' : 'image/png', 0.95); });
     });
   }
@@ -1024,7 +1035,8 @@ function dung() {
       cho.remove();
       var k = kq[0], ds2 = k.sale, xem = k.xem, c2 = xem === 'C2', hai = xem === 'CA2', chuGia = c2 ? 'giá đại lý C2' : hai ? 'giá khách lẻ và giá đại lý C2' : 'giá khách lẻ, công trình';
       if (!ds2) { tin('Bảng giá sale đang được nối thêm, mình chưa trả lời được. Bạn thử lại sau nhé.'); cuon(); return; }
-      if (!ds2.length) { tin(k.het ? 'Chương trình sale gần nhất đã hết hạn ngày ' + ngayVN(k.het) + '. Mình chưa có bảng sale mới.' : 'Hiện chưa có chương trình sale nào đang chạy.'); cuon(); return; }
+      var sapTxt = k.sap && k.sap.length ? 'Chương trình sale mới chạy từ ' + ngayVN(String(k.sap.map(function (y) { return y[17]; }).sort()[0])) + ', có ' + k.sap.length + ' mã. Tới ngày đó bạn hỏi lại mình nhé.' : '';
+      if (!ds2.length) { tin(k.het ? 'Chương trình sale gần nhất đã hết hạn ngày ' + ngayVN(k.het) + '. ' + (sapTxt || 'Mình chưa có bảng sale mới.') : 'Hiện chưa có chương trình sale nào đang chạy.' + (sapTxt ? ' ' + sapTxt : '')); cuon(); return; }
       if (hoiMa.length) {
         var co = [], khong = [];
         r.ma.forEach(function (g) { var x = saleCua(g, ds2); if (x.length) x.forEach(function (y) { if (co.indexOf(y) < 0) co.push(y); }); else khong.push(goc(g)); });
@@ -1052,8 +1064,8 @@ function dung() {
       if (!loc.length) { tin('Không có mã ' + chu + '.' + (ro ? '\n' + ro + ' mã chưa rõ bóng hay mờ.' : '')); cuon(); return; }
       var tn = loc.filter(function (y) { return !vetKho(y); }), cb = loc.filter(vetKho);
       tin('Có ' + loc.length + ' mã ' + chu + ', ' + chuGia + ' (đ/m²).' + (ro ? '\n' + ro + ' mã chưa rõ bóng hay mờ nên không đưa vào.' : ''));
-      var le = function (y) { return tien(y[5]); }, thuong = function (y) { return tien(y[7]) + ' / ' + tien(y[9]); }, vetC2 = function (y) { return tien(y[11]) + ' / ' + tien(y[13]) + ' (' + thuong(y) + ')'; };
-      var ca = function (f) { return c2 ? f : hai ? function (y) { return 'lẻ ' + le(y) + '; C2 ' + f(y); } : le; }, chuC2 = ' Giá C2 ghi: nhận tại kho / giao hàng';
+      var le = function (y) { return tien(y[5]); }, coGiao = loc.some(function (y) { return +y[9]; }), cap = function (y, i, j) { return tien(y[i]) + (coGiao ? ' / ' + (+y[j] ? tien(y[j]) : 'chưa có') : ''); }, thuong = function (y) { return cap(y, 7, 9); }, vetC2 = function (y) { return cap(y, 11, 13) + ' (' + thuong(y) + ')'; };
+      var ca = function (f) { return c2 ? f : hai ? function (y) { return 'lẻ ' + le(y) + '; C2 ' + f(y); } : le; }, chuC2 = coGiao ? ' Giá C2 ghi: nhận tại kho / giao hàng' : ' Giá C2 là giá nhận tại kho, nhà máy';
       if (tn.length) keBang(tn, 'Giỏ Tiềm năng, mua bao nhiêu cũng được.' + (c2 || hai ? chuC2 + '.' : ' Giá đã gồm giao hàng.'), ca(thuong));
       if (cb.length) keBang(cb, 'Giỏ Cơ bản, giá khi mua vét kho (lấy hết hàng của mã trong miền).' + (c2 || hai ? chuC2 + '; trong ngoặc là giá không vét kho.' : ' Giá đã gồm giao hàng.'), ca(vetC2));
       tin(dieuKien(loc)); cuon();
@@ -1115,6 +1127,7 @@ function dung() {
     }
     // Mã chưa có trong app nhưng có trong kế hoạch sản xuất: hỏi gì cũng báo tồn kho và lịch nhập
     if (!laKhach() && r.khong && r.khong.some(function (t) { return KH_MA[maERP(t).toLowerCase().replace(/-.*$/, '')]; })) { traTon(cau, r); return true; }
+    if (!laKhach() && r.khong && r.khong.some(function (t) { return SALE_MA[chuanTen(t).toLowerCase()]; })) { traSale(cau); return true; } // mã không có trong app nhưng đang sale
     if (r.khong) { tin('Mình chưa có mã ' + r.khong.join(', ') + ' trong app. Bạn xem lại mã, hoặc gõ phần đầu của mã (ví dụ 4080SNOW) để mình tìm gần đúng.'); goi([8], 1); return true; }
     if (r.co) {
       var ds2 = dsGach().filter(function (g) { return g.ma.indexOf(r.co) === 0 && (!beMat(cau).be || MEN[g.men] === beMat(cau).be); });
@@ -1162,6 +1175,7 @@ function dung() {
   var MA_CUOI = null;
   function noiTiep(cau) {
     if (!MA_CUOI || Date.now() - MA_CUOI.luc > 900000) return cau;
+    if (hoiPK(cau)) return cau; // hỏi keo, ron, gạch kính, ngói: không phải hỏi tiếp mã gạch
     var c = bo(cau), r = timMa(boSoKho(cau));
     if (r.ma.length || r.co || (r.khong || []).length || /\b\d{4}\b/.test(bo(boSoKho(cau)))) return cau;
     var hoiMa = /\b(ma nay|ma do|ma tren|mau nay|cai nay|loai nay|no)\b/.test(c), ngan = c.split(' ').length <= 8;
@@ -1255,7 +1269,7 @@ function dung() {
   }
   function traPK(cau) {
     layPK().then(function (k) {
-      var r = locPK(cau, k.sp.map(function (x) { return Object.assign({}, x, { le: DuLieu.theoThue(x.le, k.thue) }); })); // k.thue: mức thuế đã nằm trong giá của tệp
+      var r = locPK(cau, k.sp.map(function (x) { return Object.assign({}, x, { le: DuLieu.giaPK(x, k.thue) }); })); // k.thue: mức thuế đã nằm trong giá của tệp
       if (laKhach() && !r.length) { tin('Mình chưa có hình loại ngói đó. App có ngói tráng men TITAN và ALPHA, bạn ghi giúp mình dòng và màu, ví dụ: ngói TITAN005, ngói ALPHA xanh lá.'); cuon(); return; }
       if (!r.length && /xi mang/.test(bo(cau))) { tin('Bảng giá niêm yết mình có hiện chỉ có ngói tráng men TITAN và ALPHA. Ngói xi măng thì bạn hỏi "ngói xi măng còn hàng không" để mình xem tồn kho, giá thì liên hệ {lh} nha.'); cuon(); return; }
       if (!r.length) { tin('Mình chưa thấy mã ngói đó. Bạn ghi giúp mình dòng (TITAN hay ALPHA) và màu, ví dụ: ngói TITAN005, ngói ALPHA xanh lá.'); cuon(); return; }
@@ -1465,7 +1479,7 @@ function suaGo(cau) {
     if (TAT.hasOwnProperty(b) && !/[\u00C0-\u1EF9]/i.test(t.replace(/đ/gi, ''))) return TAT[b];
     // mã gõ liền mà sai: 4080snwo001 → tách ra để khopTen sửa
     var m = b.match(/^(\d{3,6})([a-z]{3,})(\d{1,3})?$/);
-    if (KH_MA[b]) return t;
+    if (KH_MA[b] || SALE_MA[b]) return t;
     if (m && !dsGach().some(function (g) { return g.ma.replace(/-.*$/, '').toLowerCase() === b; })) { return m[1] + ' ' + m[2] + (m[3] ? ' ' + m[3] : ''); }
     var m2 = b.match(/^([a-z]{4,})(\d{3})$/); if (m2) return m2[1] + ' ' + m2[2]; // alpah001 → alpah 001
     if (/\d/.test(b) || b.length < 4 || biet[b] || KH_TEN[b] || b.indexOf(' ') >= 0 || (laTieng(b) && !/[a-z]{9,}/.test(b))) return t;

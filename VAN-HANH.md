@@ -37,7 +37,9 @@ Nhân viên thì đừng đặt tên đăng nhập bắt đầu bằng `daily`. 
 Giá trên Sheet `MaGach` và giá keo, ron, ngói (`phu-kien.json`) đang gồm thuế 8%. Từ 0 giờ ngày 1/1/2027 app và bé bot **tự** đổi sang giá gồm 10% (giá ÷ 1,08 × 1,10, làm tròn 100 đ), không phải sửa Sheet.
 
 - **Khi dán bảng giá mới của công ty đã gồm 10%:** đổi tên cột giá thành `Giá niêm yết VAT 10% (đ/m²)`. Có chữ "10%" thì app lấy đúng số trên Sheet (dán sớm trước 1/1 cũng được, app tự quy về giá 8% tới hết 31/12); quên đổi thì app cộng thuế thêm lần nữa.
+- **Dán bảng giá mới trước ngày áp dụng (cách nên dùng):** giữ nguyên cột B, thêm một cột ở cuối bảng, tên cột ghi đúng kiểu `Giá niêm yết từ 01/01/2027, VAT 10% (đ/m²)`. Tới 0 giờ ngày đó app và bé bot tự dùng cột này; trước ngày đó thẻ mã của bé ghi thêm giá sắp áp dụng. Ô để trống nghĩa là mã không có trong bảng giá mới: app vẫn hiện giá cũ đổi thuế và bé nhắc hỏi lại trước khi báo.
 - Cột giá chỉ theo một mức thuế: đổi tên cột thì mọi dòng trong bảng phải là giá 10%.
+- Bảng sale dán sớm được: thêm dòng mới ngay dưới bảng cũ, ghi đúng Từ ngày, Đến ngày. Chưa tới ngày thì bé không tính là đang sale.
 - Bảng sale không tự đổi: dán bảng tháng mới là dùng đúng số trong bảng. Báo giá đã lưu giữ nguyên giá lúc báo.
 - Mức thuế và ngày nằm ở dòng `thue` trong `cau-hinh.js`.
 
