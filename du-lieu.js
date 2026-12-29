@@ -48,7 +48,10 @@ function hoi() {
   return dangTai;
 }
 // Khách đại lý: bỏ cột giá ngay khi nhận, giá không lưu vào máy và không tới màn nào
-function khongGia(t) { if (t && window.DangNhap && DangNhap.khach()) t.forEach(function (r, i) { if (i) r[1] = ''; }); return t; }
+function khongGia(t) {
+  if (t && window.DangNhap && DangNhap.khach()) { var co = (t[0] || []).map(function (x, i) { return i === 1 || /^giá/i.test(String(x).trim().normalize('NFC')); }); t.forEach(function (r, i) { if (i) co.forEach(function (c, j) { if (c && j < r.length) r[j] = ''; }); }); }
+  return t;
+}
 function ghiLuc(t) { TT.luc = Date.now(); try { localStorage.setItem('pg_gia', JSON.stringify({ ma: t, nv: NV, luc: TT.luc })); localStorage.removeItem('pg_sheet'); } catch (e) {} }
 // Mở app: trả ngay bản lưu trên máy (hoặc null khi máy chưa có) để vẽ phòng liền, không chờ mạng. Bảng giá tải phía sau, xong thì gọi xong(dòng hoặc null)
 function moDau(xong) { var cu = luuCu(); TT.luc = cu.luc; TT.may = !!cu.t; hoi().then(xong); return khongGia(cu.t); }
@@ -71,11 +74,19 @@ function mucThue() { var c = window.CAU_HINH && CAU_HINH.thue; return c ? Date.n
 // gia đang gồm thuế mức cũ → giá theo mức thuế hôm nay. mucGoc: mức thuế đã nằm trong gia, nếu khác mức cũ
 function theoThue(gia, mucGoc) { var c = window.CAU_HINH && CAU_HINH.thue, m = mucThue(), g = mucGoc || (c ? c.cu : 0); return !gia || !m || m === g ? gia : Math.round(gia * (100 + m) / (100 + g) / 100) * 100; }
 // Tên cột giá trên Sheet có ghi mức thuế ("VAT 10%") thì theo mức đó, không ghi thì là mức cũ
+// Cột giá có ngày áp dụng: "Giá niêm yết từ 01/01/2027, VAT 10% (đ/m²)". Tới ngày (giờ Việt Nam) thì dùng cột này thay cột B.
+// Dòng để trống ở cột này: mã không có trong bảng giá mới, vẫn hiện giá cũ đổi thuế và đánh dấu g.ngoaiBang để bé bot nói rõ.
+function cotMoi(dau) {
+  var k = null;
+  dau.forEach(function (x, i) { var m = i > 1 && /^giá niêm yết từ (\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(x.normalize('NFC')); if (m) { var t = Date.parse(m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) + 'T00:00:00+07:00'); if (!k || t > k.t) k = { i: i, t: t, ngay: ('0' + m[1]).slice(-2) + '/' + ('0' + m[2]).slice(-2) + '/' + m[3], muc: mucCot(x) }; } });
+  return k;
+}
 function mucCot(ten) { var m = /(\d+)\s*%/.exec(ten || ''); return m ? +m[1] : 0; }
 // goc: mọi mã app đã có ảnh. Trả { ds, an: mã đang ẩn, thieu: mã trên Sheet chưa đủ kích thước }, hoặc null khi nội dung Sheet không đọc được
 function ap(goc, t) {
   var h = t || [], theo = {}, ds = [], an = {}, thieu = {}, co = {}, n = 0, gon = function (x) { return (x || '').trim().replace(/\s+/g, '_'); };
   var mucSheet = mucCot((h[0] || [])[1]), dau = (h[0] || []).map(function (x) { return x.trim().toLowerCase(); }), cV = dau.findIndex(function (x) { return /^(số )?viên ?\/ ?thùng/.test(x); });
+  var moi = cotMoi(dau), toi = moi && Date.now() >= moi.t, soTien = function (x) { return +String(x || '').replace(/[^\d]/g, '') || 0; };
   goc.forEach(function (g) { theo[g.ma] = g; });
   // Mẫu mới tự lấy từ web Đồng Tâm (g.shop, xem kiem-tra/cap-nhat-mau-moi.py): chưa có trên Sheet vẫn hiện, ghi "Chưa có giá".
   // Khi Yến thêm mã đó vào Sheet (đuôi -FP, -H+ có thể khác) thì theo Sheet.
@@ -89,7 +100,10 @@ function ap(goc, t) {
     var c = { rong: +r[2], dai: +r[3], men: gon(r[4]), mau: gon(r[5]), van: gon(r[6]), xuong: (r[7] || '').trim() };
     var s = shop[cat(ma)]; if (!theo[ma] && s && !co[s.ma]) { delete theo[s.ma]; s.ma = ma; theo[ma] = s; }
     var g = theo[ma] || THEM[ma] || (THEM[ma] = gachMoi(ma, c)); if (!g) { delete THEM[ma]; thieu[ma.toUpperCase()] = 1; return; }
-    g.gia = theoThue(+String(r[1] || '').replace(/[^\d]/g, '') || 0, mucSheet); if (c.rong > 0) g.rong = c.rong; if (c.dai > 0) g.dai = c.dai;
+    var gMoi = moi ? soTien(r[moi.i]) : 0;
+    g.gia = toi && gMoi ? theoThue(gMoi, moi.muc) : theoThue(soTien(r[1]), mucSheet);
+    g.giaSau = moi && !toi && gMoi ? { gia: gMoi, ngay: moi.ngay } : null; g.ngoaiBang = toi && !gMoi && g.gia ? moi.ngay : '';
+    if (c.rong > 0) g.rong = c.rong; if (c.dai > 0) g.dai = c.dai;
     if (r[4] !== undefined) g.men = c.men; if (r[5] !== undefined) g.mau = c.mau; if (r[6] !== undefined) g.van = c.van; if (c.xuong) g.xuong = c.xuong;
     if (cV >= 0 && +r[cV] > 0) g.vien = +r[cV];
     ds.push(g);
@@ -106,5 +120,7 @@ function tinhTrang() {
   if (TT.luc) return { cu: true, chu: 'Chưa lấy được bảng giá mới. Đang dùng giá lưu lúc ' + gio(TT.luc) + ', có thể đã cũ.' };
   return { cu: true, chu: 'Chưa lấy được bảng giá mới. ' + (TT.may ? 'Đang dùng giá lưu trong máy, không rõ ngày, có thể đã cũ.' : 'Các mã tạm ghi giá Liên hệ.') };
 }
-window.DuLieu = { mucThue: mucThue, mocThue: mocThue, theoThue: theoThue, moDau: moDau, ngaySap: ngaySap, hoiDap: function () { return hoiTk('dsHD').then(function (k) { return k && k.hd || null; }); }, dangTai: function () { return dangTai; }, hoi: hoi, ap: ap, nhanMoi: function (t) { TT.may = false; ghiLuc(t); }, tinhTrang: tinhTrang, moi: moi, nv: function () { return NV; } };
+// Phụ kiện (phu-kien.json): moi = giá niêm yết theo bảng giá có hiệu lực từ ngày đổi thuế, khi khác số tự đổi
+function giaPK(x, goc) { return x.moi && Date.now() >= mocThue() ? x.moi : theoThue(x.le, goc); }
+window.DuLieu = { giaPK: giaPK, mucThue: mucThue, mocThue: mocThue, theoThue: theoThue, moDau: moDau, ngaySap: ngaySap, hoiDap: function () { return hoiTk('dsHD').then(function (k) { return k && k.hd || null; }); }, dangTai: function () { return dangTai; }, hoi: hoi, ap: ap, nhanMoi: function (t) { TT.may = false; ghiLuc(t); }, tinhTrang: tinhTrang, moi: moi, nv: function () { return NV; } };
 })();

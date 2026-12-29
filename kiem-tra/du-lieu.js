@@ -31,6 +31,7 @@ fs.readdirSync(path.join(GOC, 'xem')).filter(f => f.endsWith('.html')).forEach(f
 
 // Báo cáo Excel của bé bot, thử bằng số liệu bịa
 try { execFileSync(process.execPath, [path.join(__dirname, 'bao-cao.js')], { stdio: 'pipe' }); } catch (e) { loi.push('bao-cao-tinh.js: ' + String(e.stderr || e).trim()); }
+try { execFileSync(process.execPath, [path.join(__dirname, 'gia-moi.js')], { stdio: 'pipe' }); } catch (e) { loi.push('Giá mới theo ngày: ' + String(e.stderr || e).trim()); }
 
 if (loi.length) { console.error('KHÔNG ĐẠT, ' + loi.length + ' lỗi:\n- ' + loi.slice(0, 40).join('\n- ')); process.exit(1); }
 console.log('Đạt: ' + ds.length + ' mã gạch, ' + tep.length + ' tệp app.');
