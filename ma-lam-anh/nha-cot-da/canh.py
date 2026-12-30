@@ -1,4 +1,4 @@
-# Nhà cấp 4 mái Thái, cột đá nâu (m04), dựng mới 27/12/2026 thay ảnh ghép bị kéo nhoè. Mét, máy ở (0, 0, 1.5), nhìn +Y. Toạ độ app: x = 15 + X, z = 15,15 - Y.
+# Nhà cấp 4 mái Thái, cột đá nâu (m04), dựng mới 27/12/2026 thay ảnh ghép bị kéo nhoè. Mét, máy ở (-2.15, 0, 1.5) (chạy với MX=-2.15 để đứng giữa hai cột), nhìn +Y. Toạ độ app: x = 15 + X, z = 15,15 - Y.
 # Vật liệu, cây từng lá: nha-mai-do/canh.py; mái bốn dốc: nha-rao-trang/canh.py
 import os
 os.environ.setdefault('DL', 'D:/pg-net/ren/m04'); H_ = os.path.dirname(os.path.abspath(__file__)); DO_ = os.path.join(H_, '..', 'nha-mai-do', 'canh.py'); _f = __file__; __file__ = DO_; t_ = open(DO_, encoding='utf-8').read()

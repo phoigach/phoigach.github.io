@@ -17,7 +17,7 @@ if lop == 'ngoi':
 if lop == 'do':   # nền trong suốt: trời là vòm chỉ máy ảnh thấy
     v = bpy.data.materials.new('vom'); v.use_nodes = True; N, L = v.node_tree.nodes, v.node_tree.links; N.clear(); e = nut(N, 'TexEnvironment'); e.image = bpy.data.images['troi.png']; g = nut(N, 'NewGeometry'); q = nut(N, 'VectorMath', operation='SUBTRACT'); q.inputs[1].default_value = (0, 0, 1.5); mp = nut(N, 'Mapping'); mp.inputs['Rotation'].default_value[2] = math.radians(-90); E = nut(N, 'Emission'); o = nut(N, 'OutputMaterial'); L.new(g.outputs['Position'], q.inputs[0]); L.new(q.outputs[0], mp.inputs[0]); L.new(mp.outputs[0], e.inputs[0]); L.new(e.outputs[0], E.inputs[0]); L.new(E.outputs[0], o.inputs[0])
     bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=170, location=(0, 0, 1.5)); k = bpy.context.object; k.data.materials.append(v); k.visible_diffuse = k.visible_glossy = k.visible_transmission = k.visible_shadow = k.visible_volume_scatter = False
-c = bpy.data.cameras.new('c'); c.clip_end = 1000; o = bpy.data.objects.new('c', c); S.collection.objects.link(o); S.camera = o; o.location = (0, 0, 1.5); r = S.render
+c = bpy.data.cameras.new('c'); c.clip_end = 1000; o = bpy.data.objects.new('c', c); S.collection.objects.link(o); S.camera = o; o.location = (float(os.environ.get('MX', 0)), 0, 1.5); r = S.render
 NH = sys.argv[5].split(';') if len(sys.argv) > 5 else ['']   # nhiều góc cách nhau dấu ;
 def nhin(v): yw, pi_, gg, H_ = map(float, v.split(',')); c.sensor_width = 36; c.angle = math.radians(gg); o.rotation_euler = (math.pi / 2 + math.radians(pi_), 0, -math.radians(yw)); r.resolution_x, r.resolution_y = W_, int(H_)
 if NH[0]: pass
