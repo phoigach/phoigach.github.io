@@ -113,6 +113,14 @@ const GOC = path.resolve(__dirname, '..');
     can(await p.evaluate(() => { const h = [['Mã gạch', 'Giá niêm yết VAT 10% (đ/m²)']].concat(DS_GACH.map(g => [g.ma, '305.000', String(g.rong), String(g.dai)])); return DuLieu.ap(DS_GACH.map(g => Object.assign({}, g)), h).ds.every(g => g.gia === 305000); }), 'bảng giá đã ghi VAT 10% mà app còn cộng thêm');
     await p.context().close();
   });
+  // Mức đồ đạc trong 360° (Yến 30/12/2026): Tối giản đổi đúng bộ ảnh, giữ khi chuyển phòng, link gửi đi mở ra cũng Tối giản, bấm Đủ đồ thì về như cũ
+  await viec('360° Tối giản', async () => {
+    const p = await mo('Tối giản', { viewport: { width: 800, height: 420 } }, true), ma = m => p.waitForFunction(m => { const d = window.Xem360 && Xem360.dang(); return d && d.x && d.x.san && new RegExp(m).test(d.x.P.ma); }, m), bam = s => p.evaluate(s => document.querySelector('#x360 ' + s).click(), s);
+    await p.goto(may.url); await xong(p); await p.evaluate(() => document.getElementById('nut-360').click()); await ma('^khach-.*360t$'); await bam('[data-bay=gon]'); await ma('^khach-.*360[en]$');
+    await bam('[data-p=bep]'); await ma('^bep-.*(gon360v|360n)$'); goiLink = null; await bam('.x-link'); await p.waitForSelector('#hop-link textarea'); can(/~gon$/.test(goiLink.h), 'link gửi đi không mang Tối giản: ' + goiLink.h);
+    const q = await mo('Mở link Tối giản', dt, false); await q.goto(may.url + 'xem/' + goiLink.p + '-' + goiLink.c + '.html#' + goiLink.h); await q.waitForFunction(() => { const d = window.Xem360 && Xem360.dang(); return d && d.x && d.x.san && /^bep-.*(gon360v|360n)$/.test(d.x.P.ma); }); await q.context().close();
+    await p.evaluate(() => { const h = document.getElementById('hop-link'); h.close ? h.close() : h.remove(); }); await bam('[data-bay=du]'); await ma('^bep-(?!.*gon).*360v$'); await p.context().close();
+  });
   await viec('Gửi link 360° từ trong app', async () => {
     const p = await mo('Gửi link 360°', { viewport: { width: 800, height: 420 } }, true); await p.goto(may.url); await xong(p); await p.evaluate(() => document.getElementById('nut-360').click()); await p.waitForSelector('.x-link', { state: 'attached' });
     // Bấm trước khi phòng vẽ xong thì link không kèm ảnh: thử lại tới khi có link kèm ảnh
