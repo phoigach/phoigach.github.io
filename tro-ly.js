@@ -540,6 +540,25 @@ function maCon(g, can) {
   ra.tom.sort(function (a, b) { return a.h - b.h || b.tong - a.tong; });
   return ra;
 }
+// Hỏi tồn theo vân, màu (Yến 30/12/2026: "8080 đá màu vàng kem nào có hàng"). Lấy vân, màu từ gach.json theo mã SAP. Gõ thiếu dấu, "đã" thay "đá" vẫn hiểu.
+var VAN_HOI = [[/\bvan da\b|\bda (?=(mau|marble|cam thach|vang|kem|xam|trang|den|nau|xanh|bong|mo|nao|loai|con|co)\b)|\bgach da\b|\bda$/, 'van da', 'vân đá'], [/\bmarble\b|\bcam thach\b/, 'marble', 'vân đá marble'], [/\bvan go\b|\bgo (?=(mau|nao|con|co)\b)|\bgo$/, 'van go', 'vân gỗ'], [/\bvan cat\b/, 'van cat', 'vân cát'], [/\bxi mang\b/, 'xi mang', 'xi măng'], [/\bterrazzo\b/, 'terrazzo', 'terrazzo'], [/\btravertine\b/, 'travertine', 'travertine'], [/\bhoa la\b|\bhoa van\b/, 'hoa la', 'hoa lá'], [/\bmuoi tieu\b/, 'muoi tieu', 'muối tiêu'], [/\bvan may\b/, 'van may', 'vân mây']];
+var MAU_HOI = [[/\bvang kem\b|\bkem vang\b/, ['kem', 'vang'], 'kem hoặc vàng'], [/\bkem\b/, ['kem'], 'kem'], [/\bvang\b/, ['vang'], 'vàng'], [/\bxam\b|\bghi\b/, ['xam'], 'xám'], [/\btrang\b/, ['trang'], 'trắng'], [/\bden\b/, ['den'], 'đen'], [/\bnau\b/, ['nau'], 'nâu'], [/\bxanh\b/, ['xanh'], 'xanh'], [/\bcam\b(?! thach)/, ['cam'], 'cam'], [/\bdo\b(?= ?$| nao| con| co)/, ['do'], 'đỏ']];
+function locMau(cau) {
+  var c = bo(cau), van = [], mau = [], chu = [], tm = [];
+  VAN_HOI.forEach(function (v) { if (v[0].test(c)) { van.push(v[1]); chu.push(v[2]); } });
+  if (van.length > 1 && van.indexOf('marble') >= 0) { van = ['marble']; chu = ['vân đá marble']; }
+  var c2 = c;
+  MAU_HOI.forEach(function (x) { if (x[0].test(c2)) { c2 = c2.replace(x[0], ' '); x[1].forEach(function (y) { if (mau.indexOf(y) < 0) mau.push(y); }); tm.push(x[2]); } });
+  if (!van.length && !mau.length) return null;
+  var tenMau = tm.length ? 'màu ' + tm.join(' hoặc ') : '';
+  return {
+    chu: chu.concat(tenMau ? [tenMau] : []).join(', '),
+    hop: function (g) {
+      var gv = bo(String(g.van || '').replace(/_/g, ' ')), gm = bo(String(g.mau || '').replace(/_/g, ' ')).split(' ');
+      return (!van.length || van.some(function (v) { return gv.indexOf(v) >= 0; })) && (!mau.length || mau.some(function (x) { return gm.indexOf(x) >= 0; }));
+    }
+  };
+}
 function vietTon(k, cau, maHoi, moiCo, ep) {
   var bm = beMat(cau), be = ep || bm.be, can = soCan(cau), ra = [], g = gomMa(k, be), theoMa = g.theoMa, thuTu = g.thuTu, chuaRo = g.chuaRo;
   if (!g.co) return ['Hiện không thấy hàng khả dụng cho ' + maHoi.join(', ') + '.'];
@@ -1226,11 +1245,19 @@ function dung() {
         else tin('Kho ' + tenK + ' hiện không có hàng khả dụng cho ' + maHoi.join(', ') + '. Các kho khác:');
       }
       var nhieu = r.co && !r.ma.length && !(r.khong || []).length, bm = beMat(cau);
+      var lm = !r.ma.length && !(r.khong || []).length && (r.co || moiCo) ? locMau(cau) : null;
+      if (lm) {
+        var chuaRoMau = {}, coMau = {};
+        k = Object.assign({}, k, { dong: k.dong.filter(function (x) { var g = gachSap(x[2]); if (!g) { chuaRoMau[x[2]] = 1; return false; } if (lm.hop(g)) { coMau[x[2]] = 1; return true; } return false; }) });
+        maHoi = maHoi.concat([lm.chu]);
+        var nChua = Object.keys(chuaRoMau).length;
+        tin('Mình lọc ' + (r.co ? 'cỡ ' + tenCo(r.co) + ', ' : '') + lm.chu + ' (theo vân, màu ghi trong danh mục app).' + (nChua ? ' Có ' + nChua + ' mã trong kho chưa có trong danh mục nên chưa biết vân, màu, mình không đưa vào.' : ''));
+      }
       // Hỏi cả bóng lẫn mờ trong một câu: trả hai danh sách riêng.
       if (nhieu && bm.hai) tin(vietTon(k, cau, maHoi, moiCo, 'bóng')[0]);
       vietTon(k, cau, maHoi, moiCo, nhieu && bm.hai ? 'mờ' : '').forEach(function (t) { tin(t, 0, r.ma.length + (r.khong || []).length === 1 && !r.co && / · còn hàng: /.test(t) ? 'con-hang+' : 0); }); // một mã thật sự còn hàng: giọng Yến "mẫu này còn hàng" rồi giọng máy đọc lô
       if (nhieu && !bm.hai && !bm.be && !bm.nhac && !soCan(cau)) {
-        var w = hangNut(), ten = r.co === '100' ? 'Gạch 1 mét' : 'Mã ' + tenCo(r.co).replace('×', 'x');
+        var w = hangNut(), ten = r.co === '100' ? 'Gạch 1 mét' : 'Mã ' + tenCo(r.co).replace('×', 'x'); if (lm) ten += ' ' + lm.chu;
         ['bóng', 'mờ'].forEach(function (b) { nutBam(w, ten + ' ' + b + ' nào có hàng?', function () { hoi(ten + ' ' + b + ' nào có hàng?'); }, 1); });
       }
       if (r.ma.length === 1) the(r.ma[0]);
