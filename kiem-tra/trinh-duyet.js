@@ -263,6 +263,11 @@ const GOC = path.resolve(__dirname, '..');
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': Gạch nổi bật', async () => {
     const p = await mo('Gạch nổi bật', kho, true), chup = async n => { if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'noibat-' + kho.viewport.width + '-' + n + '.png') }); }; await p.emulateMedia({ reducedMotion: 'reduce' });
     await p.goto(may.url); await xong(p); await p.waitForTimeout(600); await chup('app');
+    if (kho === mt) { // hàng mục phải vừa màn, cả khi máy dùng phông chữ rộng hơn
+      const t = await p.addStyleTag({ content: 'body>header *{letter-spacing:.5px!important}' });
+      for (const w of [1041, 1100, 1200, 1300, 1366, 1440, 1536, 1640]) { await p.setViewportSize({ width: w, height: 768 }); can(await p.evaluate(() => Math.max(...[...document.querySelectorAll('body>header>*')].map(e => e.getBoundingClientRect().right)) <= innerWidth), 'hàng mục đầu trang tràn ở màn rộng ' + w); }
+      await t.evaluate(e => e.remove()); await p.setViewportSize(kho.viewport);
+    }
     if (kho === dt) { await p.click('#nut-them-dt'); await p.click('#menu-dt [data-n=m-nb]'); } else await p.click('#m-nb');
     const k = p.frameLocator('#nb iframe'); await k.locator('.canh h2').waitFor(); can(/^1 \/ 8$/.test(await k.locator('#so').innerText()), 'không đủ 8 mẫu: ' + await k.locator('#so').innerText());
     await k.locator('#ds button').nth(1).click(); await k.locator('.canh h2', { hasText: 'Gạch bông' }).waitFor(); await p.waitForTimeout(300); await chup('mau');
