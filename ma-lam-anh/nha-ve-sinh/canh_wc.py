@@ -1,5 +1,5 @@
 # Nhà vệ sinh nhỏ 1,4 x 2,2 x 2,6 m: bồn cầu một khối, tủ chậu gỗ treo, gương đèn hắt, góc tắm vòi sen (0 = tường trong cùng, chỗ đặt bồn cầu)
-# TRONG=1: chỉ vỏ phòng, cửa, đèn (nút Bỏ nội thất)
+# TRONG=1: chỉ vỏ phòng, cửa, đèn (nút Phòng trống)
 from chung import *; import os
 W,H,D=1.4,2.6,2.2; CAM=(.84,1.42,1.93); KHUNG=(92,.34)
 CS=(.20,.62); CSY=(1.52,2.14); CUA=(.50,1.24,2.10)
