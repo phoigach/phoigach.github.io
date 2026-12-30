@@ -13,7 +13,7 @@
 (function () {
 'use strict';
 var DS = [
-  { ban: 287, ten: 'Gạch nổi bật: hơn 90 mã, gửi video cho khách', chu: 'Chọn theo loại gạch hoặc tìm mã. Ưng mẫu nào bấm Gửi video: gạch xoay vào, phòng lát dần hiện ra, khách xem ngay trong Zalo.',
+  { ban: 288, ten: 'Gạch nổi bật: hơn 90 mã, gửi video cho khách', chu: 'Chọn theo loại gạch hoặc tìm mã. Ưng mẫu nào bấm Gửi video: gạch xoay vào, phòng lát dần hiện ra, khách xem ngay trong Zalo.',
     hinh: ['gioi-thieu/noi-bat-1.webp', 'gioi-thieu/noi-bat-2.webp'], nut: 'Xem gạch nổi bật', thu: [{ bam: '#nut-them-dt', loi: 'Trên điện thoại, nằm trong nút này', dt: 1 }, { bam: '#menu-dt [data-n="m-nb"], #m-nb, #xem-nb', loi: 'Gạch nổi bật ở đây nha' }] },
   { ban: 282, ten: 'Chế độ Tối giản trong 360°', chu: 'Bớt thảm, đèn cây, tranh, kệ, vẫn giữ sofa, giường, bàn ăn, bồn rửa. Phòng thoáng, khách nhìn rõ gạch hơn.',
     hinh: ['gioi-thieu/toi-gian-1.webp', 'gioi-thieu/toi-gian-2.webp'], nut: 'Thử Tối giản', thu: [{ bam: '#nut-360', loi: 'Vào xem 360° trước nha' }, { bam: '#x360 [data-bay="gon"]', loi: 'Bấm Tối giản để bớt đồ, bấm Đủ đồ là hiện lại nha', chi: 1 }] },
