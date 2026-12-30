@@ -312,9 +312,9 @@
 @media(max-width:1960px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu button svg,.cao-cap body>header:has(#nut-bg:not([hidden])) #menu button svg{display:none}}
 .cao-cap body>header .logo{flex-shrink:0}
 /* "Tạo Dự Án Riêng" dài hơn tên cũ: tài khoản có Báo giá, Phiếu giao trên màn dưới 1400 thì các nút bên phải gọn lại để không tràn (24/12/2026) */
-@media(min-width:1041px) and (max-width:1400px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #nut-bg svg,.cao-cap body>header:has(#nut-pgh:not([hidden])) #nut-pgh svg{display:none}}
+@media(min-width:1041px) and (max-width:1760px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #nut-bg svg,.cao-cap body>header:has(#nut-pgh:not([hidden])) #nut-pgh svg{display:none}}
 @media(max-width:1360px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #nut-tk span{display:none}}
-@media(min-width:1041px) and (max-width:1380px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu button{padding:8px 3px;font-size:12.5px}.cao-cap body>header:has(#nut-pgh:not([hidden])) .tron,.cao-cap body>header:has(#nut-pgh:not([hidden])) #chu-tk{width:34px;height:34px}}
+@media(min-width:1041px) and (max-width:1500px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu button{padding:8px 3px;font-size:12.5px}.cao-cap body>header:has(#nut-pgh:not([hidden])) .tron,.cao-cap body>header:has(#nut-pgh:not([hidden])) #chu-tk{width:34px;height:34px}}
 @media(max-width:1400px){.cao-cap body>header:has(#nut-pgh:not([hidden])) .logo span,.cao-cap body>header:has(#nut-bg:not([hidden])) .logo span{display:none}}
 
 /* Giao diện sáng: nút phụ trong hộp thoại (vd "1. Lưu ảnh phối") bị chữ trắng trên nền trắng; nút liên kết dài tràn khung trên điện thoại */
@@ -324,4 +324,4 @@
 /* Có thêm mục Gạch nổi bật (bản 286): màn dưới 1880 (từ bản 287, có thêm mục Hiệu ứng) ẩn "Trang chủ" (chỉ cuộn lên đầu trang, đang ở sẵn đó) để hàng mục không tràn */
 @media(max-width:1880px){.cao-cap #m-chu{display:none}}
 @media(min-width:1241px) and (max-width:1600px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu button{padding:8px 6px;gap:5px;font-size:13px}.cao-cap body>header:has(#nut-pgh:not([hidden])) #m-bst i{display:none}}
-@media(min-width:1041px) and (max-width:1380px){.cao-cap body>header:has(#nut-pgh:not([hidden])){gap:6px}.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu{gap:2px}.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu button{font-size:12px}.cao-cap body>header:has(#nut-pgh:not([hidden])) :is(#nut-bg,#nut-pgh,#nut-tk,#nut-cai){padding-left:9px;padding-right:9px;font-size:12px}}
+@media(min-width:1041px) and (max-width:1500px){.cao-cap body>header:has(#nut-pgh:not([hidden])){gap:6px}.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu{gap:2px}.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu button{font-size:12px}.cao-cap body>header:has(#nut-pgh:not([hidden])) :is(#nut-bg,#nut-pgh,#nut-tk,#nut-cai){padding-left:9px;padding-right:9px;font-size:12px}}

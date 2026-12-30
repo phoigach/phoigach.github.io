@@ -265,7 +265,7 @@ const GOC = path.resolve(__dirname, '..');
     await p.goto(may.url); await xong(p); await p.waitForTimeout(600); await chup('app');
     if (kho === mt) { // hàng mục phải vừa màn, cả khi máy dùng phông chữ rộng hơn
       const t = await p.addStyleTag({ content: 'body>header *{letter-spacing:.5px!important}' });
-      for (const w of [1041, 1100, 1200, 1300, 1366, 1381, 1440, 1536, 1640, 1700, 1800, 1881, 1920]) { await p.setViewportSize({ width: w, height: 768 }); can(await p.evaluate(() => Math.max(...[...document.querySelectorAll('body>header>*')].map(e => e.getBoundingClientRect().right)) <= innerWidth), 'hàng mục đầu trang tràn ở màn rộng ' + w); }
+      for (const w of [1041, 1100, 1200, 1300, 1366, 1440, 1501, 1536, 1640, 1641, 1761, 1881, 1920]) { await p.setViewportSize({ width: w, height: 768 }); can(await p.evaluate(() => Math.max(...[...document.querySelectorAll('body>header>*')].map(e => e.getBoundingClientRect().right)) <= innerWidth), 'hàng mục đầu trang tràn ở màn rộng ' + w); }
       await t.evaluate(e => e.remove()); await p.setViewportSize(kho.viewport);
     }
     if (kho === dt) { await p.click('#nut-them-dt'); await p.click('#menu-dt [data-n=m-nb]'); } else await p.click('#m-nb');
