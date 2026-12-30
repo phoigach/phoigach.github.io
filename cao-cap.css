@@ -324,3 +324,4 @@
 /* Có thêm mục Gạch nổi bật (bản 286): màn dưới 1640 ẩn "Trang chủ" (chỉ cuộn lên đầu trang, đang ở sẵn đó) để hàng mục không tràn */
 @media(max-width:1640px){.cao-cap #m-chu{display:none}}
 @media(min-width:1241px) and (max-width:1600px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu button{padding:8px 6px;gap:5px;font-size:13px}.cao-cap body>header:has(#nut-pgh:not([hidden])) #m-bst i{display:none}}
+@media(min-width:1041px) and (max-width:1240px){.cao-cap body>header:has(#nut-pgh:not([hidden])){gap:6px}.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu{gap:2px}.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu button{font-size:12px}.cao-cap body>header:has(#nut-pgh:not([hidden])) :is(#nut-bg,#nut-pgh,#nut-tk,#nut-cai){padding-left:9px;padding-right:9px;font-size:12px}}
