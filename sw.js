@@ -1,9 +1,9 @@
 // Ảnh phối sẵn (anh-phoi/), ảnh mặt gạch (anh-gach/), ảnh phong cách: giữ lại sau lần xem đầu, mỗi ngày hỏi lại mạng một lần xem ảnh có được sửa không.
 // Đổi số bản mỗi khi sửa app. Trang và dữ liệu: mở từ bản đã lưu, không chờ mạng. Ảnh gạch: giữ lại sau lần xem đầu.
-var BAN = 'phoi-gach-285', ANH = 'phoi-gach-anh';
+var BAN = 'phoi-gach-286', ANH = 'phoi-gach-anh';
 // Ảnh phòng để riêng, ra bản mới không phải tải lại. Thay ảnh phòng trùng tên tệp thì tăng số ở cuối.
 var ANH_PHONG = 'phoi-gach-phong-1';
-var TEP = ['./', 'index.html', 'cao-cap.css', 'bo-chon.css', 'dien-thoai.css', 'dien-thoai.js', 'chuyen-app.js', 'tinh-nang-moi.js', 'thong-ke.css', 'thong-ke.js', 'cau-hinh.js', 'du-lieu.js', 'tai-khoan.js', 'dang-nhap.js', 've-phong.js', 'dai-vien.js', 'kieu-lat.js', 'bao-gia.js', 'phieu-giao.js', 'goi-y.js', 'xem-360.js', 'xem.html', 'mat-tien.js', 'mat-tien-canh.js', 'mat-tien-man.js', 'xem-mt.html', 'app.js', 'tro-ly.js', 'bao-cao.js', 'bao-cao-tinh.js', 'tro-ly.webp', 'gach.json', 'anh-phoi.json', 'anh-gui.json', 'icon-192.png', 'manifest.webmanifest'];
+var TEP = ['./', 'index.html', 'cao-cap.css', 'bo-chon.css', 'dien-thoai.css', 'dien-thoai.js', 'chuyen-app.js', 'tinh-nang-moi.js', 'thong-ke.css', 'thong-ke.js', 'cau-hinh.js', 'du-lieu.js', 'tai-khoan.js', 'dang-nhap.js', 've-phong.js', 'dai-vien.js', 'kieu-lat.js', 'bao-gia.js', 'phieu-giao.js', 'goi-y.js', 'xem-360.js', 'xem.html', 'mat-tien.js', 'mat-tien-canh.js', 'mat-tien-man.js', 'xem-mt.html', 'gach-noi-bat.js', 'gach-noi-bat.css', 'app.js', 'tro-ly.js', 'bao-cao.js', 'bao-cao-tinh.js', 'tro-ly.webp', 'gach.json', 'anh-phoi.json', 'anh-gui.json', 'icon-192.png', 'manifest.webmanifest'];
 // Cloudflare Pages chuyển index.html sang / (và bỏ đuôi .html): trình duyệt không cho mở trang từ bản lưu đã qua chuyển hướng, nên chép lại thành bản sạch
 function sach(m) { return m.redirected ? new Response(m.body, { status: m.status, statusText: m.statusText, headers: m.headers }) : m; }
 // Chỉ giữ đúng ảnh: máy chủ trả trang chữ thay cho ảnh thiếu thì không lưu
@@ -59,7 +59,7 @@ self.addEventListener('fetch', function (e) {
   // Ảnh phòng dựng sẵn: giữ lại sau lần xem đầu, khỏi hỏi mạng mỗi lần đổi phòng
   if (u.origin === location.origin && /\/phong(-360)?\/[^/]+\.webp$/.test(u.pathname)) {
     e.respondWith(anhLuu(e, ANH_PHONG, 600, true));
-  } else if (u.origin === location.origin && /\/(anh-phoi|anh-gach|anh-gach-hd|phong-cach|phong-cach-lon|mat-tien)\//.test(u.pathname)) {
+  } else if (u.origin === location.origin && /\/(anh-phoi|anh-gach|anh-gach-hd|phong-cach|phong-cach-lon|mat-tien)\/|\/noi-bat\/[^/]+\.webp$/.test(u.pathname)) {
     e.respondWith(anhLuu(e, ANH, 2500, false));
   } else if (u.pathname.indexOf('/anh/face/') >= 0) {
     e.respondWith(caches.open(ANH).then(function (c) { return c.match(u.href).then(function (r) { return r || fetch(u.href, { mode: 'cors' }).then(function (m) { if (m.ok) c.put(u.href, m.clone()); return m; }); }); }));
