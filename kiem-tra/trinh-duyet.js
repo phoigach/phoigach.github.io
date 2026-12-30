@@ -260,6 +260,21 @@ const GOC = path.resolve(__dirname, '..');
     await p.evaluate(() => localStorage.removeItem('pg_moi_kiemtra')); await p.reload(); await p.click('#gt .gt-mo'); await p.waitForSelector('#gt .gt-the'); await p.keyboard.press('Escape'); await p.waitForSelector('#gt', { state: 'detached' });
     can(await p.evaluate(() => +localStorage.getItem('pg_moi_kiemtra') > 0), 'bỏ qua mà không nhớ'); await p.context().close();
   });
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': Gạch nổi bật', async () => {
+    const p = await mo('Gạch nổi bật', kho, true), chup = async n => { if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'noibat-' + kho.viewport.width + '-' + n + '.png') }); }; await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.goto(may.url); await xong(p); await p.waitForTimeout(600); await chup('app');
+    if (kho === dt) { await p.click('#nut-them-dt'); await p.click('#menu-dt [data-n=m-nb]'); } else await p.click('#m-nb');
+    const k = p.frameLocator('#nb iframe'); await k.locator('.canh h2').waitFor(); can(/^1 \/ 8$/.test(await k.locator('#so').innerText()), 'không đủ 8 mẫu: ' + await k.locator('#so').innerText());
+    await k.locator('#ds button').nth(1).click(); await k.locator('.canh h2', { hasText: 'Gạch bông' }).waitFor(); await p.waitForTimeout(300); await chup('mau');
+    const R = await p.evaluate(() => { const w = document.querySelector('#nb iframe').contentWindow, d = w.document, r = []; if (d.documentElement.scrollWidth > w.innerWidth) r.push('tràn ngang'); d.querySelectorAll('.nut,#dong').forEach(b => { const x = b.getBoundingClientRect(); if (x.height < 44 || x.left < 0 || x.right > w.innerWidth || x.bottom > d.querySelector('footer').getBoundingClientRect().top + 8) r.push('nút ' + (b.innerText || b.id) + ' bị cắt'); }); return r; }); can(!R.length, R.join(', '));
+    await k.locator('[data-l="360"]').click(); await k.frameLocator('#lop-360 iframe').locator('#x360').waitFor(); await k.locator('#lop-360 button').click(); can(!(await k.locator('#lop-360').count()), 'không đóng được 360°');
+    await k.locator('[data-l=phoi]').click(); await p.waitForSelector('#nb', { state: 'detached' }); await xong(p); can(await p.evaluate(() => PG.BO.bep.nen.g.ma === 'T3GB1322QAB00' && document.documentElement.style.overflow === ''), 'phối mã này không ra đúng gạch'); await p.waitForTimeout(500); await chup('phoi');
+    // Khách mở link: đúng mẫu được gửi, không có nút phối, không tự chuyển; bấm Gửi Zalo ra link của mẫu đang xem
+    const c = await mo('Link gạch nổi bật', kho, false); await c.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: d => { window.GUI = d.text; return Promise.resolve(); }, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.GUI = t; return Promise.resolve(); } }, configurable: true }); });
+    await c.goto(may.url + 'noi-bat/den.html'); await c.waitForSelector('.canh h2'); can(/đen/.test(await c.innerText('.canh h2')) && !(await c.locator('[data-l=phoi]').count()) && await c.getAttribute('#dung', 'aria-label') === 'Tự chạy', 'link không mở đúng mẫu');
+    await c.waitForTimeout(2600); await c.keyboard.press('ArrowRight'); await c.locator('.canh h2', { hasText: 'Hoa Mỹ' }).waitFor(); await c.waitForTimeout(kho === mt ? 2500 : 0); await c.locator('.canh:last-child [data-l=gui]').click(); await c.waitForFunction(() => window.GUI);
+    can(/2020HOAMY006[^]*noi-bat\/sao\.html$/.test(await c.evaluate(() => window.GUI)) && /noi-bat\/sao\.html$/.test(c.url()), 'link gửi Zalo sai: ' + await c.evaluate(() => window.GUI)); await c.context().close(); await p.context().close();
+  });
   // Gửi file doanh thu (số liệu bịa) cho bé bot, bé tóm tắt rồi giao file Excel mở lại được
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': bé bot làm báo cáo Excel', async () => {
     const p = await mo('Báo cáo', kho, true), BC = require('./bao-cao'), fs = require('fs'), dau = daGui.length, chup = async n => { if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'baocao-' + kho.viewport.width + '-' + n + '.png') }); };

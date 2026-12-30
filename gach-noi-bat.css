@@ -1,0 +1,74 @@
+/* Màn Gạch nổi bật (gach-noi-bat.js) */
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:16px/1.45 "Be Vietnam Pro","Segoe UI",Roboto,system-ui,sans-serif;color:var(--chu,#fff);background:var(--nen,#263c78);overflow:hidden;color-scheme:dark;transition:color .5s;-webkit-tap-highlight-color:transparent}
+button,a{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#san{position:relative;height:100%;min-height:500px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column}
+#nen,#nen i,#bui{position:absolute;inset:0;width:100%;height:100%}
+#bui{pointer-events:none;z-index:1}
+header{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 16px 8px}
+header img{width:32px;height:32px;border-radius:8px}
+h1{font-size:17px;font-weight:600;margin:0;flex:1}
+#so{font-size:15px;font-variant-numeric:tabular-nums}
+#khung{position:relative;flex:1;z-index:2;perspective:1300px}
+.canh{position:absolute;inset:0;display:grid;padding:0 16px;grid-template:minmax(0,1fr) auto auto/minmax(118px,36%) minmax(0,1fr);column-gap:18px}
+.chu{position:absolute;left:0;right:0;top:24%;text-align:center;font-weight:800;line-height:1;white-space:nowrap;opacity:0;pointer-events:none}
+.phong{grid-area:1/1/2/3;position:relative;overflow:hidden;border-radius:6px;box-shadow:0 18px 40px #0005}
+.phong img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phong b{position:absolute;background-repeat:no-repeat}
+.o-gach{grid-area:2/1;position:relative;height:clamp(150px,25vh,220px);display:grid;place-items:end center;transform-style:preserve-3d;perspective:1100px}
+.gach,.nghieng{transform-style:preserve-3d}
+.nghieng{transition:transform .25s ease-out}
+.gach{--d:12px;position:relative;width:var(--w);height:var(--h);transform:rotateX(6deg) rotateY(-24deg)}
+.gach i{position:absolute;display:block;backface-visibility:hidden}
+.gach .mat{inset:0;background-size:cover;background-position:center;transform:translateZ(calc(var(--d)/2));box-shadow:inset 0 0 0 1px #ffffff26}
+.gach .mat::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff0 34%,#ffffff70 47%,#fff0 60%) no-repeat 180% 0/260% 100%;opacity:var(--bong,.4)}
+.gach .lung{inset:0;background:repeating-linear-gradient(0deg,#cfc4b4 0 9px,#bdb09e 9px 12px);transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
+.gach .trai,.gach .phai{top:0;bottom:0;width:var(--d);left:calc(50% - var(--d)/2);background:#d9cfc1}
+.gach .phai{transform:rotateY(90deg) translateZ(calc(var(--w)/2));background:#e9e1d5}
+.gach .trai{transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}
+.gach .tren,.gach .duoi{left:0;right:0;height:var(--d);top:calc(50% - var(--d)/2);background:#f1ebe1}
+.gach .tren{transform:rotateX(90deg) translateZ(calc(var(--h)/2))}
+.gach .duoi{transform:rotateX(-90deg) translateZ(calc(var(--h)/2));background:#a99d8c}
+.bong{position:absolute;bottom:-14px;left:10%;width:80%;height:22px;background:radial-gradient(closest-side,#0007,#0000)}
+.tin{position:relative;z-index:2;grid-area:2/2;padding:16px 0 0;align-self:start}
+.tin h2{font-size:clamp(23px,6.6vw,30px);line-height:1.12;font-weight:800;margin:0 0 6px;text-wrap:balance}
+.tin p{margin:0;font-size:15px}
+.tin .ma{font-weight:600;white-space:nowrap;font-size:clamp(13px,3.55vw,16px)}
+.tin .cung{font-size:13px;opacity:.85;margin-top:4px;overflow-wrap:anywhere}
+.hang-nut{grid-area:3/1/4/3;position:relative;z-index:2;display:flex;gap:8px;margin-top:16px}
+.nut{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 10px;border-radius:6px;border:1.5px solid var(--chu);font-weight:600;font-size:14.5px;white-space:nowrap}
+.nut.chinh{background:var(--chu);color:var(--nen)}
+[hidden]{display:none!important}
+#dong{width:44px;height:44px;margin:-6px -8px -6px 0;display:grid;place-items:center}
+#dong svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#tin-nho{position:absolute;z-index:9;left:16px;right:16px;bottom:92px;margin:0 auto;width:fit-content;max-width:calc(100% - 32px);padding:11px 16px;border-radius:6px;background:#14110eee;color:#fff;font-size:15px;overflow-wrap:anywhere}
+#lop-360{position:absolute;inset:0;z-index:8;background:#15161a;color:#fff;display:flex;flex-direction:column}
+#lop-360 div{display:flex;align-items:center;gap:12px;padding:4px 8px 4px 16px;min-height:50px;font-size:15px;font-weight:600}
+#lop-360 span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lop-360 button{min-height:44px;padding:0 14px;font-weight:600}
+#lop-360 iframe{flex:1;width:100%;border:0}
+footer{position:relative;z-index:5;padding:14px 12px 14px;display:flex;align-items:center;gap:6px}
+footer>button{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:6px}
+footer svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#ds{flex:1;display:flex;gap:6px;justify-content:center}
+#ds button{flex:0 1 52px;height:52px;border-radius:5px;background-size:cover;background-position:center;position:relative;opacity:.62;transition:opacity .3s,transform .3s;box-shadow:0 0 0 1px #ffffff40}
+#ds button[aria-current=true]{opacity:1;transform:translateY(-5px);box-shadow:0 0 0 2px var(--chu)}
+#ds s{position:absolute;left:0;right:0;bottom:-9px;height:3px;background:var(--chu);transform:scaleX(0);transform-origin:0 0}
+@media(max-width:759px){#lui,#toi{display:none}#ds{justify-content:flex-start}}
+@media(min-width:760px){
+ header{padding:18px 32px 10px}h1{font-size:19px}
+ .canh{padding:6px 32px 0;grid-template:minmax(0,1fr) auto auto/minmax(0,38fr) minmax(0,62fr);column-gap:32px}
+ .hang-nut{grid-area:3/1;margin:10px 0 4px}.nut{flex:0 1 auto;padding:0 14px}
+ .phong{grid-area:1/2/4/3}
+ .o-gach{grid-area:1/1;height:auto;place-items:center end;z-index:2;margin-right:-84px}
+ .tin{grid-area:2/1;padding:20px 70px 8px 0}
+ .tin h2{font-size:clamp(30px,3.6vw,50px);line-height:1.05}
+ .tin p{font-size:16px}
+ .gach{--d:20px}
+ .chu{top:30%}.bong{display:none}
+ footer{padding:20px 32px 22px}
+ #ds button{flex-basis:60px;height:60px}#ds{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

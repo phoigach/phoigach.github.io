@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 286, ten: 'Màn Gạch nổi bật', chu: 'Vuốt qua từng mẫu: nền đổi theo màu gạch, viên gạch xoay vào, phòng lát đúng mã hiện ra. Ưng mẫu nào gửi Zalo cho khách mẫu đó.',
+    hinh: ['og/nb-xanh-duong.jpg', 'og/nb-hoa-xanh.jpg'], nut: 'Xem gạch nổi bật', thu: [{ bam: '#nut-them-dt', loi: 'Trên điện thoại, nằm trong nút này', dt: 1 }, { bam: '#menu-dt [data-n="m-nb"], #m-nb, #xem-nb', loi: 'Gạch nổi bật ở đây nha' }] },
   { ban: 282, ten: 'Chế độ Tối giản trong 360°', chu: 'Bớt thảm, đèn cây, tranh, kệ, vẫn giữ sofa, giường, bàn ăn, bồn rửa. Phòng thoáng, khách nhìn rõ gạch hơn.',
     hinh: ['gioi-thieu/toi-gian-1.webp', 'gioi-thieu/toi-gian-2.webp'], nut: 'Thử Tối giản', thu: [{ bam: '#nut-360', loi: 'Vào xem 360° trước nha' }, { bam: '#x360 [data-bay="gon"]', loi: 'Bấm Tối giản để bớt đồ, bấm Đủ đồ là hiện lại nha', chi: 1 }] },
   { ban: 280, ten: 'Hai nhà vệ sinh đủ đồ, quay hướng nào cũng đẹp', chu: 'Thêm cửa gỗ sồi, tranh, kệ khăn, giỏ mây, cây xanh ngoài cửa sổ. Gạch bóng soi êm hơn, nền sáng nhìn rõ vân.',
@@ -182,7 +184,7 @@ function dan(buoc) {
 }
 
 // Đợi đăng nhập và phòng hiện xong mới mở. Đang bận màn khác (hộp thoại, báo giá, 360°, link người khác gửi) thì để lần mở app sau
-function ban() { return [].some.call(document.querySelectorAll('dialog[open],#ch-man,#x360,#mt,#bg,#pgh'), hien) || location.hash.indexOf('#b=') === 0; }
+function ban() { return [].some.call(document.querySelectorAll('dialog[open],#ch-man,#x360,#mt,#bg,#pgh,#nb'), hien) || location.hash.indexOf('#b=') === 0; }
 (function cho() {
   var dang = document.getElementById('dang');
   if (!document.documentElement.classList.contains('da-vao') || !window.PG || !dang || !dang.hidden || document.hidden) return setTimeout(cho, 300);
