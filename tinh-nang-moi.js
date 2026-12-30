@@ -13,14 +13,14 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 288, ten: 'Gạch nổi bật: hơn 90 mã, gửi video cho khách', chu: 'Chọn theo loại gạch hoặc tìm mã. Ưng mẫu nào bấm Gửi video: gạch xoay vào, phòng lát dần hiện ra, khách xem ngay trong Zalo.',
+    hinh: ['gioi-thieu/noi-bat-1.webp', 'gioi-thieu/noi-bat-2.webp'], nut: 'Xem gạch nổi bật', thu: [{ bam: '#nut-them-dt', loi: 'Trên điện thoại, nằm trong nút này', dt: 1 }, { bam: '#menu-dt [data-n="m-nb"], #m-nb, #xem-nb', loi: 'Gạch nổi bật ở đây nha' }] },
   { ban: 287, ten: 'Hiệu ứng: vuốt tới đâu, nhà xây tới đó', chu: 'Phòng thô được lát nền, ốp tường, bày nội thất theo tay vuốt, với đúng mã bạn đang phối. Gửi Zalo để khách tự xem.',
     hinh: ['gioi-thieu/xay-nha-1.webp', 'gioi-thieu/xay-nha-2.webp'], nut: 'Xem hiệu ứng', thu: [{ bam: '#nut-them-dt', loi: 'Trên điện thoại, nằm trong nút này', dt: 1 }, { bam: '#menu-dt [data-n="m-hu"], #m-hu', loi: 'Mục Hiệu ứng ở đây nha' }] },
   { ban: 287, ten: 'Thử mưa ngoài sân', chu: 'Khách hỏi gạch sân lúc mưa ra sao? Bấm một cái là trời mưa, gạch sẫm lại, bóng nước, soi hình căn nhà.',
     hinh: ['gioi-thieu/mua-1.webp', 'gioi-thieu/mua-2.webp'], nut: 'Thử mưa', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m17"]' }, { bam: '#mt-360', loi: 'Vào 360° rồi bấm Thử mưa nha', chi: 1 }] },
   { ban: 287, ten: 'Đổi mã là thấy lát từng viên', chu: 'Trong 360°, gạch mới tự lát lan ra khắp nền hoặc tường. Khách thấy rõ mình vừa đổi gì.',
     hinh: ['gioi-thieu/lat-lan.webp'], nut: 'Đổi thử một mã', thu: [{ bam: '#nut-360', loi: 'Vào 360° rồi chọn mã khác nha' }] },
-  { ban: 286, ten: 'Màn Gạch nổi bật', chu: 'Vuốt qua từng mẫu: nền đổi theo màu gạch, viên gạch xoay vào, phòng lát đúng mã hiện ra. Ưng mẫu nào gửi Zalo cho khách mẫu đó.',
-    hinh: ['gioi-thieu/noi-bat-1.webp', 'gioi-thieu/noi-bat-2.webp'], nut: 'Xem gạch nổi bật', thu: [{ bam: '#nut-them-dt', loi: 'Trên điện thoại, nằm trong nút này', dt: 1 }, { bam: '#menu-dt [data-n="m-nb"], #m-nb, #xem-nb', loi: 'Gạch nổi bật ở đây nha' }] },
   { ban: 282, ten: 'Chế độ Tối giản trong 360°', chu: 'Bớt thảm, đèn cây, tranh, kệ, vẫn giữ sofa, giường, bàn ăn, bồn rửa. Phòng thoáng, khách nhìn rõ gạch hơn.',
     hinh: ['gioi-thieu/toi-gian-1.webp', 'gioi-thieu/toi-gian-2.webp'], nut: 'Thử Tối giản', thu: [{ bam: '#nut-360', loi: 'Vào xem 360° trước nha' }, { bam: '#x360 [data-bay="gon"]', loi: 'Bấm Tối giản để bớt đồ, bấm Đủ đồ là hiện lại nha', chi: 1 }] },
   { ban: 280, ten: 'Hai nhà vệ sinh đủ đồ, quay hướng nào cũng đẹp', chu: 'Thêm cửa gỗ sồi, tranh, kệ khăn, giỏ mây, cây xanh ngoài cửa sổ. Gạch bóng soi êm hơn, nền sáng nhìn rõ vân.',

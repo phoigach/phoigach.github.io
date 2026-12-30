@@ -33,9 +33,11 @@ const trang = d => `<!doctype html>
 <body style="--nen:${d.nen};--chu:${d.chu}">
 <main id="san" aria-roledescription="trình chiếu">
 <div id="nen"></div>
-<header><img src="icon-192.png" alt=""><h1>Gạch nổi bật</h1><span id="so" aria-live="polite"></span><button id="dong" aria-label="Đóng" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<header><img src="icon-192.png" alt=""><h1>Gạch nổi bật</h1><span id="so" aria-live="polite"></span><button id="nut-tim"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Tìm mã</button><button id="dong" aria-label="Đóng" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<div id="loc" role="group" aria-label="Lọc theo loại gạch"></div>
 <div id="khung"></div>
 <canvas id="bui" aria-hidden="true"></canvas>
+<form id="tim" role="search" hidden><div><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="o-tim" type="search" placeholder="Gõ mã, tên hoặc khổ, ví dụ 60x120" aria-label="Tìm mã gạch" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><button type="button" id="dong-tim">Đóng</button></div><div id="kq-tim"></div></form>
 <p id="tin-nho" role="status" hidden></p>
 <footer>
 <button id="lui" aria-label="Mẫu trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -49,29 +51,36 @@ const trang = d => `<!doctype html>
 </html>
 `;
 (async () => {
-  const may = await require(x('kiem-tra/may-chu.js'))(GOC), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
-  const c = await b.newContext({ serviceWorkers: 'block' }); await c.route(u => !u.href.startsWith(may.url) && !/^fonts\./.test(u.host), r => r.abort());
+  const may = await require(x('kiem-tra/may-chu.js'))(GOC), trinhDuyet = [];
+  const moC = async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] }); trinhDuyet.push(b); const c = await b.newContext({ serviceWorkers: 'block' }); await c.route(u => !u.href.startsWith(may.url) && !/^fonts\./.test(u.host), r => r.abort()); return c; };
   // đổi cỡ và lưu ảnh ngay trong Chrome
-  const luu = async (p, nguon, rong, cao, kieu, chat, ra) => { const d = await p.evaluate(async ([n, w, h, k, q]) => { const a = new Image(); a.src = n; await a.decode(); const t = Math.min(w / a.width, h / a.height, 1), v = document.createElement('canvas'); v.width = Math.round(a.width * t); v.height = Math.round(a.height * t); const g = v.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(a, 0, 0, v.width, v.height); return v.toDataURL(k, q).split(',')[1]; }, [nguon, rong, cao, kieu, chat]); fs.writeFileSync(x(ra), Buffer.from(d, 'base64')); };
-  for (const d of DS) {
+  const luu = async (p, nguon, rong, cao, kieu, chat, ra, dung) => { const d = await p.evaluate(async ([n, w, h, k, q, dung]) => { const a = new Image(); a.src = n; await a.decode(); const t = Math.min(w / a.width, h / a.height, 1), W = Math.round(a.width * t), H = Math.round(a.height * t), xoay = dung && W > H * 1.2, v = document.createElement('canvas'); v.width = xoay ? H : W; v.height = xoay ? W : H; const g = v.getContext('2d'); g.imageSmoothingQuality = 'high'; if (xoay) { g.translate(H, 0); g.rotate(Math.PI / 2); } g.drawImage(a, 0, 0, W, H); /* gạch dài thì dựng đứng */ return v.toDataURL(k, q).split(',')[1]; }, [nguon, rong, cao, kieu, chat, dung]); fs.writeFileSync(x(ra), Buffer.from(d, 'base64')); };
+  const viec = DS.slice(), lamMau = async (d, c) => {
     fs.writeFileSync(x(`noi-bat/${d.f}.html`), trang(d));
     const lai = lam.includes(d.f), thieu = f => lai || !fs.existsSync(x(f)), p = await c.newPage(); await p.goto(may.url + '404.html');
-    if (thieu(`noi-bat/${d.f}.webp`)) await luu(p, `/anh-gach-hd/${d.anh}.webp`, 1000, 1000, 'image/webp', .86, `noi-bat/${d.f}.webp`);
+    if (thieu(`noi-bat/${d.f}.webp`)) await luu(p, `/anh-gach-hd/${d.anh}.webp`, 900, 900, 'image/webp', .82, `noi-bat/${d.f}.webp`, d.kt[0] < d.kt[1]);
     if (thieu(`noi-bat/${d.f}-phong.webp`)) {
       const q = await c.newPage(); await q.setViewportSize({ width: 1500, height: 1300 });
-      await q.goto(may.url + 'xem.html#' + encodeURIComponent(JSON.stringify({ p: d.h[0], c: d.h[1], z: 1, b: { nen: [d.h[2], 'thang', 0, 'cung'], tuong: [d.h[3], 'thang', 0, 'cung'] } }))); await q.waitForTimeout(20000); // chờ ảnh nét
+      await q.goto(may.url + 'xem.html#' + encodeURIComponent(JSON.stringify({ p: d.h[0] === 'vuon' ? 'san' : d.h[0], c: d.h[1], z: 1, b: { nen: [d.h[2], 'thang', 0, 'cung'], tuong: [d.h[3], 'thang', 0, 'cung'] } }))); await q.waitForTimeout(20000); // chờ ảnh nét
+      if (d.noi.startsWith('Lát') && !/vuon|canho/.test(d.h[0])) { // cúi xuống cho thấy rõ nền
+        const k = await q.locator('#x360 canvas').first().boundingBox(), X = k.x + k.width / 2, Y = k.y + k.height / 2, dy = d.h[0] === 'khach' ? 210 : 160; await q.mouse.move(X, Y); await q.mouse.down(); await q.mouse.move(X, Y - dy / 2, { steps: 4 }); await q.mouse.move(X, Y - dy, { steps: 4 }); await q.waitForTimeout(300); await q.mouse.up(); await q.waitForTimeout(6000);
+      }
       await q.addStyleTag({ content: '#x360 *:not(canvas){visibility:hidden!important}#x360 canvas{visibility:visible!important}' });
       const o = await q.locator('#x360 canvas').first().boundingBox(), a = await q.screenshot({ clip: { x: o.x + 4, y: o.y + 4, width: o.width - 8, height: o.height - 8 } }); await q.close();
-      await luu(p, 'data:image/png;base64,' + a.toString('base64'), 1280, 1280, 'image/webp', .84, `noi-bat/${d.f}-phong.webp`);
+      await luu(p, 'data:image/png;base64,' + a.toString('base64'), 1100, 1100, 'image/webp', .8, `noi-bat/${d.f}-phong.webp`);
     }
     if (thieu(`og/nb-${d.f}.jpg`)) { // khung Zalo: ảnh phòng, viên gạch, tên, logo
       await p.setViewportSize({ width: 1200, height: 630 });
       const cao = d.kt[0] === d.kt[1] ? 300 : 430; await p.goto(may.url + '404.html');
       await p.setContent(`<base href="${may.url}"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800&display=swap" rel="stylesheet"><body style="margin:0;background:${d.nen};color:${d.chu};font:600 30px/1.3 'Be Vietnam Pro',sans-serif;width:1200px;height:630px;position:relative;overflow:hidden"><img src="noi-bat/${d.f}-phong.webp" style="position:absolute;right:0;top:0;width:760px;height:630px;object-fit:cover"><img src="noi-bat/${d.f}.webp" style="position:absolute;left:${d.kt[0] === d.kt[1] ? 200 : 300}px;top:40px;height:${cao}px;box-shadow:0 18px 40px #0008;border:5px solid #fff"><img src="icon-192.png" style="position:absolute;left:40px;top:40px;width:84px;border-radius:18px"><div style="position:absolute;left:40px;bottom:34px;width:${d.kt[0] === d.kt[1] ? 390 : 240}px;font-size:38px;line-height:1.15">${d.ten}</div></body>`, { waitUntil: 'load' });
-      await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500); await p.screenshot({ path: x(`og/nb-${d.f}.jpg`), type: 'jpeg', quality: 86 });
+      await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500); await p.screenshot({ path: x(`og/nb-${d.f}.jpg`), type: 'jpeg', quality: 80 });
     }
     await p.close(); console.log(d.f);
-  }
+  };
+  // mỗi luồng một trình duyệt, vì vẽ 3D dùng chung một luồng trong mỗi trình duyệt
+  await Promise.all([0, 1, 2, 3].map(async () => { const c = await moC(); while (viec.length) await lamMau(viec.shift(), c); }));
+  // Ảnh nhỏ dưới màn: gộp một tấm, 12 ô mỗi hàng, đúng thứ tự danh sách
+  { const p = await (await moC()).newPage(), W = 120; await p.setViewportSize({ width: 12 * W, height: Math.ceil(DS.length / 12) * W }); await p.goto(may.url + '404.html'); await p.setContent(`<base href="${may.url}"><body style="margin:0;display:flex;flex-wrap:wrap">${DS.map(d => `<img src="noi-bat/${d.f}.webp" style="width:${W}px;height:${W}px;object-fit:cover">`).join('')}`, { waitUntil: 'load' }); await luu(p, 'data:image/png;base64,' + (await p.screenshot()).toString('base64'), 9999, 9999, 'image/webp', .8, 'noi-bat/nho.webp'); await p.close(); }
   // Gỡ mẫu khỏi danh sách thì vẫn giữ trang noi-bat/<f>.html cũ: khách còn giữ link, bấm vào sẽ thấy mẫu đầu tiên
-  await b.close(); may.dong();
+  for (const b of trinhDuyet) await b.close(); may.dong();
 })();

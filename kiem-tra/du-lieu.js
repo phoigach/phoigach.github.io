@@ -30,9 +30,12 @@ fs.readdirSync(path.join(GOC, 'xem')).filter(f => f.endsWith('.html')).forEach(f
 [...new Set([...doc('xem-360.js').matchAll(/^\s*(m\d\d): \{/gm)].map(m => m[1]))].forEach(m => { if (!co('xem/' + m + '-sangam.html')) loi.push('Nhà mẫu ' + m + ' chưa có trang link 360°'); });
 
 // Gạch nổi bật: mã có thật, đủ ảnh, đủ trang link và khung Zalo; ảnh cũ hơn danh sách thì chạy lại ma-lam-anh/gach-noi-bat/tao.js
-require(path.join(GOC, 'gach-noi-bat.js')).forEach(d => {
+if (/(tồn|ton|gia|giá)\s*[:=]\s*\d/i.test(doc('gach-noi-bat.js'))) loi.push('gach-noi-bat.js: tệp công khai, không ghi giá hay tồn kho');
+if (!co('noi-bat/nho.webp')) loi.push('Gạch nổi bật: thiếu noi-bat/nho.webp');
+require(path.join(GOC, 'gach-noi-bat.js')).forEach((d, i, a) => {
+  if (a.findIndex(x => x.f === d.f) !== i) loi.push('Gạch nổi bật: trùng tên tệp ' + d.f);
   [d.ma, d.h[2], d.h[3]].forEach(m => { if (!ds.some(g => g.ma === m)) loi.push('Gạch nổi bật ' + d.f + ': không có mã ' + m); });
-  ['noi-bat/' + d.f + '.webp', 'noi-bat/' + d.f + '-phong.webp', 'noi-bat/' + d.f + '.html', 'og/nb-' + d.f + '.jpg', 'xem/' + d.h[0] + '-' + d.h[1] + '.html'].forEach(f => { if (!co(f)) loi.push('Gạch nổi bật ' + d.f + ': thiếu ' + f); });
+  ['noi-bat/' + d.f + '.webp', 'noi-bat/' + d.f + '-phong.webp', 'noi-bat/' + d.f + '.html', 'og/nb-' + d.f + '.jpg', 'xem/' + (d.h[0] === 'vuon' ? 'san' : d.h[0]) + '-' + d.h[1] + '.html'].forEach(f => { if (!co(f)) loi.push('Gạch nổi bật ' + d.f + ': thiếu ' + f); });
   if (co('noi-bat/' + d.f + '.html') && !doc('noi-bat/' + d.f + '.html').includes('og/nb-' + d.f + '.jpg')) loi.push('noi-bat/' + d.f + '.html: sai ảnh xem trước');
 });
 
