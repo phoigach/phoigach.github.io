@@ -13,6 +13,12 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 287, ten: 'Hiệu ứng: vuốt tới đâu, nhà xây tới đó', chu: 'Phòng thô được lát nền, ốp tường, bày nội thất theo tay vuốt, với đúng mã bạn đang phối. Gửi Zalo để khách tự xem.',
+    hinh: ['gioi-thieu/xay-nha-1.webp', 'gioi-thieu/xay-nha-2.webp'], nut: 'Xem hiệu ứng', thu: [{ bam: '#nut-them-dt', loi: 'Trên điện thoại, nằm trong nút này', dt: 1 }, { bam: '#menu-dt [data-n="m-hu"], #m-hu', loi: 'Mục Hiệu ứng ở đây nha' }] },
+  { ban: 287, ten: 'Thử mưa ngoài sân', chu: 'Khách hỏi gạch sân lúc mưa ra sao? Bấm một cái là trời mưa, gạch sẫm lại, bóng nước, soi hình căn nhà.',
+    hinh: ['gioi-thieu/mua-1.webp', 'gioi-thieu/mua-2.webp'], nut: 'Thử mưa', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m17"]' }, { bam: '#mt-360', loi: 'Vào 360° rồi bấm Thử mưa nha', chi: 1 }] },
+  { ban: 287, ten: 'Đổi mã là thấy lát từng viên', chu: 'Trong 360°, gạch mới tự lát lan ra khắp nền hoặc tường. Khách thấy rõ mình vừa đổi gì.',
+    hinh: ['gioi-thieu/lat-lan.webp'], nut: 'Đổi thử một mã', thu: [{ bam: '#nut-360', loi: 'Vào 360° rồi chọn mã khác nha' }] },
   { ban: 286, ten: 'Màn Gạch nổi bật', chu: 'Vuốt qua từng mẫu: nền đổi theo màu gạch, viên gạch xoay vào, phòng lát đúng mã hiện ra. Ưng mẫu nào gửi Zalo cho khách mẫu đó.',
     hinh: ['gioi-thieu/noi-bat-1.webp', 'gioi-thieu/noi-bat-2.webp'], nut: 'Xem gạch nổi bật', thu: [{ bam: '#nut-them-dt', loi: 'Trên điện thoại, nằm trong nút này', dt: 1 }, { bam: '#menu-dt [data-n="m-nb"], #m-nb, #xem-nb', loi: 'Gạch nổi bật ở đây nha' }] },
   { ban: 282, ten: 'Chế độ Tối giản trong 360°', chu: 'Bớt thảm, đèn cây, tranh, kệ, vẫn giữ sofa, giường, bàn ăn, bồn rửa. Phòng thoáng, khách nhìn rõ gạch hơn.',
@@ -184,7 +190,7 @@ function dan(buoc) {
 }
 
 // Đợi đăng nhập và phòng hiện xong mới mở. Đang bận màn khác (hộp thoại, báo giá, 360°, link người khác gửi) thì để lần mở app sau
-function ban() { return [].some.call(document.querySelectorAll('dialog[open],#ch-man,#x360,#mt,#bg,#pgh,#nb'), hien) || location.hash.indexOf('#b=') === 0; }
+function ban() { return [].some.call(document.querySelectorAll('dialog[open],#ch-man,#x360,#mt,#bg,#pgh,#nb,#hu'), hien) || location.hash.indexOf('#b=') === 0; }
 (function cho() {
   var dang = document.getElementById('dang');
   if (!document.documentElement.classList.contains('da-vao') || !window.PG || !dang || !dang.hidden || document.hidden) return setTimeout(cho, 300);

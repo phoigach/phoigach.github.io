@@ -55,6 +55,11 @@ Mở app lên, mỗi tài khoản thấy màn giới thiệu **một lần** cho
 - Sửa lỗi nhỏ, thêm ảnh hay mã gạch thì không cần thêm mục, khách sẽ không bị hỏi.
 - Xem lại bất cứ lúc nào: mở https://phoigach.github.io/#gioi-thieu
 
+## Hiệu ứng xây nhà, gạch lát lan, Thử mưa
+- Mục **Hiệu ứng** (máy tính: đầu trang; điện thoại: nút ⋯) mở `xay-nha.html?app` trong khung `#hu`. Khách mở thẳng `xay-nha.html#phòng.phongcách.nền.tường`, không cần đăng nhập, không có giá. Chỉ dùng cho khach, ngu, bep, tam.
+- Đổi mã gạch trong 360°: gạch tự lát lan ra từng viên (`lam`, `xinLan`, `chayLan` trong `xem-360.js`, thời gian là `LAN_GIAY`). Máy bật giảm chuyển động thì đổi ngay.
+- Nút **Thử mưa** (`.x-mua`) chỉ hiện ở cảnh sân vườn, mặt tiền.
+
 ## Gạch nổi bật
 
 Màn vuốt qua 8 mẫu gạch, mở từ nút **Gạch nổi bật** trong app; "Gửi Zalo" gửi link `noi-bat/<mẫu>.html`, khách mở không cần đăng nhập. Đổi mẫu: sửa danh sách ở đầu `gach-noi-bat.js` rồi chạy `node ma-lam-anh/gach-noi-bat/tao.js` (tự chụp phòng 360° với đúng mã, làm khung Zalo và trang link). Mã bị ẩn trên Sheet thì tự biến khỏi màn này trong app.
