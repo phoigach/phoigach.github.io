@@ -1035,6 +1035,26 @@ function moBaoGia(ghiDe) {
   }).catch(function () { bao('Chưa mở được báo giá. Kiểm tra mạng rồi thử lại.'); });
 }
 
+// Gạch nổi bật: cùng một trang với link gửi khách (noi-bat/<mẫu>.html), mở trong khung phủ kín app; trang đó gọi lại NOI_BAT qua PG.noiBat
+function moNoiBat() {
+  if ($('nb')) return; var o = document.createElement('div'); o.id = 'nb'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Gạch nổi bật');
+  o.style.cssText = 'position:fixed;inset:0;z-index:250;background:#263c78'; o.innerHTML = '<iframe title="Gạch nổi bật" allow="web-share; clipboard-write; accelerometer; gyroscope; autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>';
+  var k = o.firstChild; k.onload = function () { k.contentWindow.focus(); }; k.src = 'noi-bat/xanh-duong.html?app'; document.body.appendChild(o); document.documentElement.style.overflow = 'hidden';
+}
+var NOI_BAT = {
+  co: function (ma) { return !!THEO[ma]; }, // mã đã ẩn khỏi bảng giá thì không giới thiệu
+  dong: function () { var o = $('nb'); if (o) o.remove(); document.documentElement.style.overflow = ''; },
+  // d.h = [phòng, phong cách, mã nền, mã tường]: mở đúng phòng trong hình, gạch được giữ lại như khi khách tự chọn
+  phoi: function (d) {
+    var p = d.h[0], st = d.h[1], t = TUONG_CHINH[p], n = THEO[d.h[2]], w = THEO[d.h[3]]; NOI_BAT.dong();
+    veGocGiua(); WCX = ''; phong = p; CACH[p] = st; BO[p] = boCach(st, p); M2[p] = {}; vong = 0; iAnh = 0; cheDo = 'phong';
+    if (n) BO[p].nen = dat(n, 'nen', null); if (w) { BO[p][t] = dat(w, t, null); if (p === 'tam') { delete BO[p].tren; delete BO[p].nhan; } }
+    vung = d.ma === d.h[2] ? 'nen' : t; if (THEO[d.ma]) demPhoi(THEO[d.ma], p); ghimBo(p);
+    doi(true); bao('Đã đưa ' + d.ten + ' vào ' + tenPhong(p).toLowerCase() + '. Bạn đổi tiếp gạch khác nếu muốn.');
+    if (window.innerWidth < 1100) $('khung').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+};
+
 // Mặt tiền & sân vườn: phối trên ảnh nhà mẫu (tải phần riêng khi bấm lần đầu)
 function napJS(ds) { return ds.reduce(function (p, u) { return p.then(function () { if (document.querySelector('script[src="' + u + '"]')) return; return new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = function () { s.remove(); loi(); }; document.head.appendChild(s); }); }); }, Promise.resolve()); }
 var xongRa = null; // "Ra mặt tiền" từ phòng khách 360°: lớp chuyển cảnh chờ mặt tiền hiện xong mới tắt
@@ -1173,6 +1193,7 @@ function gan() {
   $('nut-ct').onclick = function () { if (!tinhTien && !KHACH) { tinhTien = true; nho('tinhTien', true); veBang(); } $('d-tien').showModal(); };
   $('m-tien').onclick = $('nut-ct').onclick;
   $('m-tv').onclick = function () { moThuVien(); };
+  $('m-nb').onclick = $('xem-nb').onclick = moNoiBat;
   $('m-bst').onclick = function () { $('nut-luu').click(); };
   $('m-thich').onclick = function () { veThich(); $('d-thich').showModal(); };
   $('m-phoi').onclick = function () { $('tim').focus(); };
@@ -1304,7 +1325,7 @@ DangNhap.cho().then(function (tk) {
   Object.keys(BO_CACH.sangam).forEach(function (p) { if (!CACH[p]) CACH[p] = 'sangam'; });
   try { lk = location.hash.indexOf('#b=') === 0 && JSON.parse(decodeURIComponent(location.hash.slice(3))); } catch (e) { lk = null; }
   if (lk && VUNG[lk.p]) { var m = mo1(lk.b, lk.p, true); if (m.nen) { phong = lk.p; BO[phong] = m; M2[phong] = {}; if (PHONG_CACH[lk.c]) CACH[phong] = lk.c; WCX = WC_TV[lk.w] ? lk.w : ''; ghimBo(phong); } }
-  bv = new VePhong.BoVe($('cv')); gan(); ganDaChon(); veLuu(); window.PG = { bv: bv, BO: BO, tinh: tinh, thuVien: { muc: Object.keys(NHOM_TV).concat(Object.keys(VUNG)), nhat: MOI_NHAT, mau: mauTV } }; if (SHEET_TRE) nhanGia(SHEET_TRE[0]); else veGiaCu(); return doi(true);
+  bv = new VePhong.BoVe($('cv')); gan(); ganDaChon(); veLuu(); window.PG = { noiBat: NOI_BAT, bv: bv, BO: BO, tinh: tinh, thuVien: { muc: Object.keys(NHOM_TV).concat(Object.keys(VUNG)), nhat: MOI_NHAT, mau: mauTV } }; if (SHEET_TRE) nhanGia(SHEET_TRE[0]); else veGiaCu(); return doi(true);
 }).catch(function (e) { console.error(e); $('dang').textContent = 'Chưa tải được dữ liệu gạch. Kiểm tra mạng rồi mở lại.'; });
 // App mở ngay từ bản đã lưu trong máy (sw.js). Có bản mới: khách chưa chạm gì thì tự mở lại bằng bản mới, đang dùng thì chỉ báo, lần mở sau sẽ là bản mới
 if ('serviceWorker' in navigator && /^http/.test(location.protocol)) {

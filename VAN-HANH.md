@@ -55,6 +55,10 @@ Mở app lên, mỗi tài khoản thấy màn giới thiệu **một lần** cho
 - Sửa lỗi nhỏ, thêm ảnh hay mã gạch thì không cần thêm mục, khách sẽ không bị hỏi.
 - Xem lại bất cứ lúc nào: mở https://phoigach.github.io/#gioi-thieu
 
+## Gạch nổi bật
+
+Màn vuốt qua 8 mẫu gạch, mở từ nút **Gạch nổi bật** trong app; "Gửi Zalo" gửi link `noi-bat/<mẫu>.html`, khách mở không cần đăng nhập. Đổi mẫu: sửa danh sách ở đầu `gach-noi-bat.js` rồi chạy `node ma-lam-anh/gach-noi-bat/tao.js` (tự chụp phòng 360° với đúng mã, làm khung Zalo và trang link). Mã bị ẩn trên Sheet thì tự biến khỏi màn này trong app.
+
 ## Thư viện: mẫu mới nào cũng đưa vào, nằm trên đầu
 
 Thư viện mở ra ở mục **Mới nhất**. Mỗi lần có mẫu phòng, mẫu nhà mới (Yến dặn 25/12/2026):
