@@ -1039,14 +1039,17 @@ function moBaoGia(ghiDe) {
 function moNoiBat() {
   if ($('nb')) return; var o = document.createElement('div'); o.id = 'nb'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Gạch nổi bật');
   o.style.cssText = 'position:fixed;inset:0;z-index:250;background:#263c78'; o.innerHTML = '<iframe title="Gạch nổi bật" allow="web-share; clipboard-write; accelerometer; gyroscope; autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>';
-  var k = o.firstChild; k.onload = function () { k.contentWindow.focus(); }; k.src = 'noi-bat/xanh-duong.html?app'; document.body.appendChild(o); document.documentElement.style.overflow = 'hidden';
+  var k = o.firstChild; k.onload = function () { k.contentWindow.focus(); }; k.src = 'noi-bat/xanh-la.html?app'; document.body.appendChild(o); document.documentElement.style.overflow = 'hidden';
 }
 var NOI_BAT = {
   co: function (ma) { return !!THEO[ma]; }, // mã đã ẩn khỏi bảng giá thì không giới thiệu
+  // ô tìm mã trong màn: mọi mã của app, không kèm giá
+  tim: function (q) { return timNhanh(q, 30).filter(function (g) { return anhCua(g).length; }).map(function (g) { return { ma: g.ma, ten: GoiY.dong(g), kt: cm(g), men: chuMen(g) || '', anh: VePhong.anhNho(g) }; }); },
+  moMa: function (ma) { NOI_BAT.dong(); moTimNhanh(); $('tt-o').value = ma; veTimNhanh(); }, // mã chưa có trong màn: mở ô tìm của app để chọn chỗ lát
   dong: function () { var o = $('nb'); if (o) o.remove(); document.documentElement.style.overflow = ''; },
   // d.h = [phòng, phong cách, mã nền, mã tường]: mở đúng phòng trong hình, gạch được giữ lại như khi khách tự chọn
   phoi: function (d) {
-    var p = d.h[0], st = d.h[1], t = TUONG_CHINH[p], n = THEO[d.h[2]], w = THEO[d.h[3]]; NOI_BAT.dong();
+    var p = d.h[0] === 'canho' ? 'khach' : d.h[0], st = d.h[1], t = TUONG_CHINH[p], n = THEO[d.h[2]], w = THEO[d.h[3]]; NOI_BAT.dong();
     veGocGiua(); WCX = ''; phong = p; CACH[p] = st; BO[p] = boCach(st, p); M2[p] = {}; vong = 0; iAnh = 0; cheDo = 'phong';
     if (n) BO[p].nen = dat(n, 'nen', null); if (w) { BO[p][t] = dat(w, t, null); if (p === 'tam') { delete BO[p].tren; delete BO[p].nhan; } }
     vung = d.ma === d.h[2] ? 'nen' : t; if (THEO[d.ma]) demPhoi(THEO[d.ma], p); ghimBo(p);

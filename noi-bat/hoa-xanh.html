@@ -26,9 +26,11 @@
 <body style="--nen:#1f6b4d;--chu:#fff">
 <main id="san" aria-roledescription="trình chiếu">
 <div id="nen"></div>
-<header><img src="icon-192.png" alt=""><h1>Gạch nổi bật</h1><span id="so" aria-live="polite"></span><button id="dong" aria-label="Đóng" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<header><img src="icon-192.png" alt=""><h1>Gạch nổi bật</h1><span id="so" aria-live="polite"></span><button id="nut-tim"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Tìm mã</button><button id="dong" aria-label="Đóng" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<div id="loc" role="group" aria-label="Lọc theo loại gạch"></div>
 <div id="khung"></div>
 <canvas id="bui" aria-hidden="true"></canvas>
+<form id="tim" role="search" hidden><div><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="o-tim" type="search" placeholder="Gõ mã, tên hoặc khổ, ví dụ 60x120" aria-label="Tìm mã gạch" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><button type="button" id="dong-tim">Đóng</button></div><div id="kq-tim"></div></form>
 <p id="tin-nho" role="status" hidden></p>
 <footer>
 <button id="lui" aria-label="Mẫu trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
