@@ -399,3 +399,8 @@ dialog.anh-lon img{aspect-ratio:4/3}dialog.anh-lon img.nho{max-width:560px;margi
 .x-nhac{pointer-events:auto;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(15,16,18,.72);color:#fff;border:1px solid rgba(255,255,255,.35)}
 .x-nhac svg{width:20px;height:20px}.x-nhac[aria-pressed=true]{color:#d9b678;border-color:#d9b678}.x-nhac[aria-pressed=true] .gach{display:none}
 @media(max-width:620px){.x-nhac{width:40px;height:40px}}
+/* Thử mưa ngoài sân: lớp vệt mưa không chặn tay kéo, nút bật tắt */
+.x-hinh canvas.x-giot{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.x-mua{pointer-events:auto;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:24px;background:rgba(15,16,18,.72);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+.x-mua svg{width:19px;height:19px}.x-mua[aria-pressed=true]{background:#dfe9f2;color:#16293a}
+@media(max-width:620px){.x-mua{min-height:40px;padding:0 13px;font-size:13px}}

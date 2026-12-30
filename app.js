@@ -1058,6 +1058,18 @@ var NOI_BAT = {
   }
 };
 
+// Mục Hiệu ứng (Yến 30/12/2026): cuộn tới đâu, căn phòng xây tới đó, với đúng phòng, phong cách và gạch đang phối. Cùng một trang với link gửi khách (xay-nha.html)
+var HIEU_UNG = {
+  dong: function () { var o = $('hu'); if (o) o.remove(); document.documentElement.style.overflow = ''; },
+  mo: function (p) {
+    p = TUONG_CHINH[p] && p !== 'vuon' ? p : 'khach'; HIEU_UNG.dong(); var t = TUONG_CHINH[p], b = BO[p] || {}, z = function (v) { return b[v] || dat(tim(BO_CACH.sangam[p][v]), v, null); }, m = nen1({ nen: z('nen'), tuong: z(t) }), o = document.createElement('div');
+    o.id = 'hu'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Hiệu ứng xây nhà'); o.style.cssText = 'position:fixed;inset:0;z-index:250;background:#1b1a18';
+    o.innerHTML = '<iframe title="Hiệu ứng xây nhà" allow="web-share; clipboard-write; accelerometer; gyroscope; autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>';
+    var k = o.firstChild; k.onload = function () { k.contentWindow.focus(); }; k.src = 'xay-nha.html?app#' + [p, CACH[p] || 'sangam'].concat([m.nen, m.tuong].map(function (a) { return a.slice(0, 4).join('_').replace(/\+/g, 'c'); })).join('.');
+    document.body.appendChild(o); document.documentElement.style.overflow = 'hidden';
+  }
+};
+
 // Mặt tiền & sân vườn: phối trên ảnh nhà mẫu (tải phần riêng khi bấm lần đầu)
 function napJS(ds) { return ds.reduce(function (p, u) { return p.then(function () { if (document.querySelector('script[src="' + u + '"]')) return; return new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = function () { s.remove(); loi(); }; document.head.appendChild(s); }); }); }, Promise.resolve()); }
 var xongRa = null; // "Ra mặt tiền" từ phòng khách 360°: lớp chuyển cảnh chờ mặt tiền hiện xong mới tắt
@@ -1197,6 +1209,7 @@ function gan() {
   $('m-tien').onclick = $('nut-ct').onclick;
   $('m-tv').onclick = function () { moThuVien(); };
   $('m-nb').onclick = $('xem-nb').onclick = moNoiBat;
+  $('m-hu').onclick = function () { HIEU_UNG.mo(phong); };
   $('m-bst').onclick = function () { $('nut-luu').click(); };
   $('m-thich').onclick = function () { veThich(); $('d-thich').showModal(); };
   $('m-phoi').onclick = function () { $('tim').focus(); };
@@ -1328,7 +1341,7 @@ DangNhap.cho().then(function (tk) {
   Object.keys(BO_CACH.sangam).forEach(function (p) { if (!CACH[p]) CACH[p] = 'sangam'; });
   try { lk = location.hash.indexOf('#b=') === 0 && JSON.parse(decodeURIComponent(location.hash.slice(3))); } catch (e) { lk = null; }
   if (lk && VUNG[lk.p]) { var m = mo1(lk.b, lk.p, true); if (m.nen) { phong = lk.p; BO[phong] = m; M2[phong] = {}; if (PHONG_CACH[lk.c]) CACH[phong] = lk.c; WCX = WC_TV[lk.w] ? lk.w : ''; ghimBo(phong); } }
-  bv = new VePhong.BoVe($('cv')); gan(); ganDaChon(); veLuu(); window.PG = { noiBat: NOI_BAT, bv: bv, BO: BO, tinh: tinh, thuVien: { muc: Object.keys(NHOM_TV).concat(Object.keys(VUNG)), nhat: MOI_NHAT, mau: mauTV } }; if (SHEET_TRE) nhanGia(SHEET_TRE[0]); else veGiaCu(); return doi(true);
+  bv = new VePhong.BoVe($('cv')); gan(); ganDaChon(); veLuu(); window.PG = { noiBat: NOI_BAT, hieuUng: HIEU_UNG, bv: bv, BO: BO, tinh: tinh, thuVien: { muc: Object.keys(NHOM_TV).concat(Object.keys(VUNG)), nhat: MOI_NHAT, mau: mauTV } }; if (SHEET_TRE) nhanGia(SHEET_TRE[0]); else veGiaCu(); return doi(true);
 }).catch(function (e) { console.error(e); $('dang').textContent = 'Chưa tải được dữ liệu gạch. Kiểm tra mạng rồi mở lại.'; });
 // App mở ngay từ bản đã lưu trong máy (sw.js). Có bản mới: khách chưa chạm gì thì tự mở lại bằng bản mới, đang dùng thì chỉ báo, lần mở sau sẽ là bản mới
 if ('serviceWorker' in navigator && /^http/.test(location.protocol)) {
