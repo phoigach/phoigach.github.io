@@ -1138,6 +1138,7 @@ function dung() {
     if (hoiSale(cau)) { traSale(cau); return true; }
     var r = timMa(boSoKho(cau));
     if (!r.ma.length && !r.co && !r.khong && beMat(cau).be && hoiTon(cau)) { traTon(cau, r, true); return true; }
+    if (!laKhach() && !r.ma.length && !r.co && !r.khong && hoiTon(cau) && locMau(cau)) { traTon(cau, r, true); return true; } // không ghi cỡ mà có vân, màu: lọc mọi cỡ (Yến 30/12)
     if (!laKhach() && (r.ma.length || r.co || r.khong) && (hoiTon(cau) || (r.ma.length || r.co) && soCan(cau) && !/gia|tien|tinh|hinh|anh/.test(bo(cau)))) { traTon(cau, r); return true; }
     if (r.ma.length) {
       var n = r.ma.length;
