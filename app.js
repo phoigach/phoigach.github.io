@@ -395,7 +395,7 @@ function gomAnh() {
 }
 function veAnhThat() {
   dsAnh = gomAnh(); var n = dsAnh.length, vuon = phong === 'vuon', hien = vuon || (cheDo === 'anh' && n > 0);
-  $('so-anh').textContent = n || ''; $('cd-anh').disabled = !n; $('che-do').hidden = vuon; $('nut-360').hidden = !CO_360[phong];
+  $('so-anh').textContent = n || ''; $('cd-anh').disabled = !n; $('che-do').hidden = vuon; $('nut-360').hidden = $('nut-hu').hidden = !CO_360[phong];
   var nutAnh = $('cd-anh').querySelector('.ah'); nutAnh.hidden = !n; if (n) { nutAnh.style.backgroundImage = 'url(anh-phoi/nho/' + dsAnh[0].f + ')'; $('cd-anh').title = 'Ảnh thật của ' + dsAnh[0].ma; }
   $('che-do').querySelectorAll('[data-c]').forEach(function (b) { b.setAttribute('aria-selected', String((b.dataset.c === 'anh') === hien)); });
   $('anh-that').hidden = !hien; $('cv').hidden = hien; $('g-trai').hidden = $('g-phai').hidden = hien; $('meo').hidden = hien || !!$('meo').dataset.tat;
@@ -1063,14 +1063,31 @@ var NOI_BAT = {
   }
 };
 
-// Mục Hiệu ứng (Yến 30/12/2026): cuộn tới đâu, căn phòng xây tới đó, với đúng phòng, phong cách và gạch đang phối. Cùng một trang với link gửi khách (xay-nha.html)
+// Hiệu ứng tự lát nhà (Yến 30/12/2026; 31/12/2026 dời về thanh nút trên khung phối): phòng thô tự lát nền, ốp tường, bày nội thất, đúng phòng, phong cách và gạch đang phối.
+// Cùng một trang với link gửi khách (xay-nha.html), phần sau dấu # viết như link xem.html: phòng.phongcách.nền.tường[.viền.trên[.kiểu dải]]
 var HIEU_UNG = {
-  dong: function () { var o = $('hu'); if (o) o.remove(); document.documentElement.style.overflow = ''; },
+  dong: function () { var o = $('hu'); if (o) o.remove(); document.documentElement.style.overflow = ''; if ($('nut-hu').offsetParent) $('nut-hu').focus({ preventScroll: true }); },
+  // Gạch của phòng: phòng đang phối lấy đúng bộ đang chọn; bấm sang phòng khác trong màn Hiệu ứng thì mang theo mẫu đã chọn, như khi đổi phòng ở khung phối
+  gach: function (p) {
+    var t = TUONG_CHINH[p], b = Object.assign({}, BO[p]);
+    if (p !== phong) [['nen', 'nen'], ['tuong', t]].forEach(function (k) { var g = GHIM[k[0]] && (THEO[GHIM[k[0]]] || tim(GHIM[k[0]])), cu = b[k[1]]; if (!g || cu && cu.g.ma === g.ma) return; b[k[1]] = dat(g, k[1], cu); if (k[1] === 'duoi') { delete b.tren; delete b.nhan; } });
+    var z = function (v) { return b[v] || dat(tim(BO_CACH.sangam[p][v]), v, null); }, r = { nen: z('nen'), tuong: z(t) }, d = b.dai;
+    if (d && d.cfg && d.cfg.kieu !== 'chia3' && window.DaiVien) return Object.assign(r, { vien: d, tren: r.tuong, cfg: d.cfg });
+    if (p !== 'tam') return r;
+    // phòng tắm ốp nhiều mã: có viền thì ba phần; chỉ hai mã thì tường dưới thành các hàng đậm từ sàn lên
+    if (b.vien) return Object.assign(r, { vien: b.vien, tren: b.tren || r.tuong });
+    if (b.tren && b.tren.g !== r.tuong.g && window.DaiVien) return { nen: r.nen, tuong: b.tren, vien: r.tuong, tren: b.tren, cfg: DaiVien.mac({ kieu: 'tudo', t: -4, n: Math.max(1, Math.round(1200 / Math.min(r.tuong.g.rong, r.tuong.g.dai))), k: 0, tran: 0 }) };
+    return r;
+  },
   mo: function (p) {
-    p = TUONG_CHINH[p] && p !== 'vuon' ? p : 'khach'; HIEU_UNG.dong(); var t = TUONG_CHINH[p], b = BO[p] || {}, z = function (v) { return b[v] || dat(tim(BO_CACH.sangam[p][v]), v, null); }, m = nen1({ nen: z('nen'), tuong: z(t) }), o = document.createElement('div');
-    o.id = 'hu'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Hiệu ứng xây nhà'); o.style.cssText = 'position:fixed;inset:0;z-index:250;background:#1b1a18';
-    o.innerHTML = '<iframe title="Hiệu ứng xây nhà" allow="web-share; clipboard-write; accelerometer; gyroscope; autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>';
-    var k = o.firstChild; k.onload = function () { k.contentWindow.focus(); }; k.src = 'xay-nha.html?app#' + [p, CACH[p] || 'sangam'].concat([m.nen, m.tuong].map(function (a) { return a.slice(0, 4).join('_').replace(/\+/g, 'c'); })).join('.');
+    var wc = WC_TV[p] ? p : ''; if (wc) p = 'tam'; if (!CO_360[p]) return;
+    var r = HIEU_UNG.gach(p), v = ['nen', 'tuong'].concat(r.vien ? ['vien', 'tren'] : []), ca = v.map(function (k) { return r[k]; }).find(function (z) { return !z.g.anh.length || z.g.chuaAnh; });
+    if (ca) return bao('Mã ' + ca.g.ma + ' chưa có ảnh trong app nên chưa xem hiệu ứng được. Bạn chọn mã khác nha.');
+    HIEU_UNG.dong(); var o = document.createElement('div');
+    o.id = 'hu'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Hiệu ứng tự lát gạch'); o.style.cssText = 'position:fixed;inset:0;z-index:250;background:#1b1a18';
+    o.innerHTML = '<iframe title="Hiệu ứng tự lát gạch" allow="web-share; clipboard-write; accelerometer; gyroscope; autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>';
+    var k = o.firstChild; k.onload = function () { k.contentWindow.focus(); };
+    k.src = 'xay-nha.html?app#' + [wc || p, CACH[p] || 'sangam'].concat(v.map(function (x) { return nen1({ z: r[x] }).z.slice(0, 4).join('_').replace(/\+/g, 'c'); }), r.cfg ? [DaiVien.ma(r.cfg)] : []).join('.');
     document.body.appendChild(o); document.documentElement.style.overflow = 'hidden';
   }
 };
@@ -1196,6 +1213,7 @@ function gan() {
   $('chi-anh').onclick = function () { chiAnh = !chiAnh; this.setAttribute('aria-pressed', chiAnh); hien = 9; veGach(); };
   $('che-do').onclick = function (e) { var b = e.target.closest('[data-c]'); if (!b || b.disabled) return; cheDo = b.dataset.c; iAnh = 0; dungHinh(); };
   $('nut-360').onclick = mo360;
+  $('nut-hu').onclick = function () { HIEU_UNG.mo(hinhP(phong)); };
   $('at-trai').onclick = function () { doiAnh(-1); }; $('at-phai').onclick = function () { doiAnh(1); };
   $('at-ma').onclick = function (e) { var b = e.target.closest('[data-v]'); if (b && b.dataset.v !== vAnh) { vAnh = b.dataset.v; iAnh = 0; veAnhThat(); } };
   $('at-nho').onclick = function (e) { var b = e.target.closest('[data-a]'); if (b) { iAnh = +b.dataset.a; veAnhThat(); } };
@@ -1214,7 +1232,6 @@ function gan() {
   $('m-tien').onclick = $('nut-ct').onclick;
   $('m-tv').onclick = function () { moThuVien(); };
   $('m-nb').onclick = $('xem-nb').onclick = moNoiBat;
-  $('m-hu').onclick = function () { HIEU_UNG.mo(phong); };
   $('m-bst').onclick = function () { $('nut-luu').click(); };
   $('m-thich').onclick = function () { veThich(); $('d-thich').showModal(); };
   $('m-phoi').onclick = function () { $('tim').focus(); };
@@ -1225,6 +1242,8 @@ function gan() {
   $('m-da').onclick = $('nut-da').onclick;
   // Mục mới có bé bot chỉ cho từng tài khoản (Yến 24/12/2026): thêm mục mới thì gọi beChi(id nút, khoá, lời)
   setTimeout(function () { beChi(['m-da', 'nut-them-dt', 'nut-da'], 'du-an', 'Tạo dự án phối riêng khác biệt mới ở đây nha!'); }, 2500);
+  // Đang có lời chỉ khác hay hộp thoại che thì chờ rồi thử lại, mỗi lần mở app chỉ hiện một lần
+  setTimeout(function chi(n) { n = n || 0; var ban = document.querySelector('.be-chi'); beChi('nut-hu', 'hieu-ung', 'Chọn gạch, chọn phòng xong bấm đây: phòng tự lát đúng gạch đó cho bạn xem!', 12000); if (n < 20 && (ban || !document.querySelector('.be-chi'))) setTimeout(chi, 4000, n + 1); }, 3500);
   $('da-mau').onclick = function (e) { var b = e.target.closest('button'); if (b) { mauDa = b.dataset.p; veMauDa(); $('da-mau').querySelector('[data-p=' + mauDa + ']').focus(); } };
   $('da-tao').onclick = function () { taoDuAn($('da-ten').value); };
   $('da-ten').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); taoDuAn($('da-ten').value); } };

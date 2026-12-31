@@ -1129,21 +1129,23 @@ function xiMang(w, h, mau, ke) {
   return c;
 }
 function xayNha(o, cv, buoc) {
-  var P = Object.assign({}, PHONG_360[o.phong]), cu = BAY, ten = {}; ['trong', 'gon', 'du'].forEach(function (b) { BAY = b; ten[b] = maPhong(o.phong, o.cach); }); BAY = cu; P.ma = ten.trong; P.guong = null; P.nhin = o.nhin || P.nhin;
+  var P = Object.assign({}, PHONG_360[o.phong]), cu = BAY, ten = {}; ['trong', 'gon', 'du'].forEach(function (b) { BAY = b; ten[b] = maPhong(o.phong, o.cach); }); BAY = cu; if (MUC_BAY[o.phong].indexOf('trong') < 0) { ten.trong = ten.gon; ten.gon = ten.du; } /* nhà vệ sinh tủ gỗ không có ảnh phòng trống: tủ, bồn có sẵn từ đầu */ P.ma = ten.trong; var guong = P.guong; if (o.phong !== 'vs') P.guong = null; P.nhin = o.nhin || P.nhin;
   var x = new Xem(P, cv), anh = [], n = 0, tong = 7, R = P.R, xong1 = function () { buoc && buoc(++n / tong); }, W = Math.max(R[0], R[2]); x.san = 1; x.ve = function () {}; if (o.mo) { x.dauDoc = 0; x.mo = o.mo; }
   var ve = function () { x.cho = 0; x.chamMay = 0; Xem.prototype.ve.call(x); return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(ok); }); }); };
   var chup = function () { return ve().then(function () { var c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); return c; }); }, giu = function () { return chup().then(function (c) { anh.push(c); xong1(); }); };
   var canh = function (b) { P.ma = ten[b]; var t = tep360(P.ma); return x.tai().then(function () { return taiAnh(t.dg + t.td + '.webp'); }).then(function (im) { x.nap(2, im); }, function () {}); };
-  var lop = function (san) { var z = san ? o.B.nen : o.B.tuong; return x.lat(san, [{ z: z }]).then(function () { clearTimeout(x.hen2); var f = x.cho2 && x.cho2[san]; if (f) { x.cho2[san] = null; return f().catch(function () {}); } }); };
+  var lop = function (san) { return x.lat(san, san ? [{ z: o.B.nen }] : tuong).then(function () { clearTimeout(x.hen2); var f = x.cho2 && x.cho2[san]; if (f) { x.cho2[san] = null; return f().catch(function () {}); } }); };
+  // tường ốp nhiều mã: dải viền, hai mã, hoặc ba phần (cùng cách chia với latTuong)
+  var c3 = o.chia3, hv = c3 && (c3.vien.ngang ? c3.vien.g.rong : c3.vien.g.dai), hc = R[1] * 1000 - CAO_DUOI, tuong = !c3 ? [{ z: o.B.tuong }] : c3.cfg ? DaiVien.lop360(c3.cfg, R[1] * 1000, o.B.tuong, c3.vien) : [{ z: o.B.tuong, y: hc, h: CAO_DUOI }, { z: c3.vien, y: hc - hv, h: hv }, { z: c3.tren, y: 0, h: hc - hv }];
   var phang = function (i) { var c = document.createElement('canvas'); c.width = c.height = 16; var k = c.getContext('2d'); k.fillStyle = 'rgb(128,128,10)'; k.fillRect(0, 0, 16, 16); x.nap(i, c, true); };
   return canh('trong').then(function () {
     xong1(); x.nap(3, xiMang(R[0], R[2], [150, 146, 139], [0.5, 0.5]), true); x.nap(4, xiMang(W, R[1], [176, 172, 164]), true); phang(6); phang(7); x.gl.uniform1f(x.U.coM, 1); return giu();
   }).then(function () { return lop(true); }).then(function () { phang(7); return giu(); }).then(function () { return lop(false); }).then(giu).then(function () {
     // bản đồ thứ tự đặt viên, cùng cách chia viên với hiệu ứng lát lan
-    x.lan = { cho: 1, G: [0, 0, 0, 0], M: [0, 0, 0, 0] }; x.batLan(true, [{ z: o.B.nen }]); x.batLan(false, [{ z: o.B.tuong }]); x.lan.t = -1; return chup();
+    x.lan = { cho: 1, G: [0, 0, 0, 0], M: [0, 0, 0, 0] }; x.batLan(true, [{ z: o.B.nen }]); x.batLan(false, tuong); x.lan.t = -1; return chup();
   }).then(function (c) { // chỉ tính những viên thấy được trên hình, để viên đầu và viên cuối rơi đúng đầu và cuối đoạn cuộn
     var q = doc(c, 160, 160), M = [[255, 0], [255, 0]]; for (var i = 0; i < q.length; i += 4) { var m = M[q[i + 1] > 127 ? 1 : 0]; if (q[i + 1] > 5 && q[i + 1] < 250) continue; m[0] = Math.min(m[0], q[i]); m[1] = Math.max(m[1], q[i]); } x.muc = M.map(function (m) { return m[1] > m[0] ? [m[0] / 255, 255 / (m[1] - m[0])] : [0, 1]; });
-    x.banDo = c; x.boLan(); xong1(); return canh('gon'); }).then(giu).then(function () { return canh('du'); }).then(giu).then(function () {
+    x.banDo = c; x.boLan(); xong1(); if (guong && !P.guong) { x.gl.uniform1f(x.U.gX, guong[0]); x.gl.uniform4f(x.U.gO, guong[1], guong[2], guong[3], guong[4]); } return canh('gon'); }).then(giu).then(function () { return canh('du'); }).then(giu).then(function () {
     var kq = { anh: anh, banDo: x.banDo, muc: x.muc, nhin: [x.yaw, x.pit] }; x.dong = 1; var g = x.gl.getExtension('WEBGL_lose_context'); if (g) g.loseContext(); return kq;
   });
 }

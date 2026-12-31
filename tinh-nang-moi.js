@@ -13,12 +13,12 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 296, ten: 'Hiệu ứng tự lát nhà ngay trên khung phối', chu: 'Chọn gạch, chọn phòng rồi bấm Hiệu ứng: phòng tự lát nền, ốp tường, bày nội thất với đúng mã bạn đang phối. Gửi Zalo để khách tự xem.',
+    hinh: ['gioi-thieu/xay-nha-1.webp', 'gioi-thieu/xay-nha-2.webp'], nut: 'Xem hiệu ứng', thu: [{ bam: '#nut-hu', loi: 'Nút Hiệu ứng ở đây nha' }] },
   { ban: 295, ten: 'Tự tạo và theo dõi tài khoản đại lý', chu: 'Gõ tên là có tài khoản, chép gửi Zalo. Đại lý tự phối gạch, không thấy giá. Bạn xem được ai đang dùng, hay chọn mã nào.',
     hinh: ['gioi-thieu/dai-ly.webp'], nut: 'Tạo thử', khi: '#nut-dl:not([hidden])', thu: [{ bam: '#nut-them-dt', loi: 'Trên điện thoại, nằm trong nút này', dt: 1 }, { bam: '#menu-dt [data-n="nut-dl"], #nut-dl', loi: 'Tạo tài khoản đại lý ở đây nha' }] },
   { ban: 288, ten: 'Gạch nổi bật: hơn 90 mã, gửi video cho khách', chu: 'Chọn theo loại gạch hoặc tìm mã. Ưng mẫu nào bấm Gửi video: gạch xoay vào, phòng lát dần hiện ra, khách xem ngay trong Zalo.',
     hinh: ['gioi-thieu/noi-bat-1.webp', 'gioi-thieu/noi-bat-2.webp'], nut: 'Xem gạch nổi bật', thu: [{ bam: '#nut-them-dt', loi: 'Trên điện thoại, nằm trong nút này', dt: 1 }, { bam: '#menu-dt [data-n="m-nb"], #m-nb, #xem-nb', loi: 'Gạch nổi bật ở đây nha' }] },
-  { ban: 287, ten: 'Hiệu ứng: vuốt tới đâu, nhà xây tới đó', chu: 'Phòng thô được lát nền, ốp tường, bày nội thất theo tay vuốt, với đúng mã bạn đang phối. Gửi Zalo để khách tự xem.',
-    hinh: ['gioi-thieu/xay-nha-1.webp', 'gioi-thieu/xay-nha-2.webp'], nut: 'Xem hiệu ứng', thu: [{ bam: '#nut-them-dt', loi: 'Trên điện thoại, nằm trong nút này', dt: 1 }, { bam: '#menu-dt [data-n="m-hu"], #m-hu', loi: 'Mục Hiệu ứng ở đây nha' }] },
   { ban: 287, ten: 'Thử mưa ngoài sân', chu: 'Khách hỏi gạch sân lúc mưa ra sao? Bấm một cái là trời mưa, gạch sẫm lại, bóng nước, soi hình căn nhà.',
     hinh: ['gioi-thieu/mua-1.webp', 'gioi-thieu/mua-2.webp'], nut: 'Thử mưa', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-mt]', loi: 'Vào Mặt tiền & sân vườn nè' }, { bam: '#mt-ds [data-c="m17"]' }, { bam: '#mt-360', loi: 'Vào 360° rồi bấm Thử mưa nha', chi: 1 }] },
   { ban: 287, ten: 'Đổi mã là thấy lát từng viên', chu: 'Trong 360°, gạch mới tự lát lan ra khắp nền hoặc tường. Khách thấy rõ mình vừa đổi gì.',

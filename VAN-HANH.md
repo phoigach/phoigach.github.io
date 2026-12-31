@@ -58,7 +58,7 @@ Mở app lên, mỗi tài khoản thấy màn giới thiệu **một lần** cho
 - Xem lại bất cứ lúc nào: mở https://phoigach.github.io/#gioi-thieu
 
 ## Hiệu ứng xây nhà, gạch lát lan, Thử mưa
-- Mục **Hiệu ứng** (máy tính: đầu trang; điện thoại: nút ⋯) mở `xay-nha.html?app` trong khung `#hu`. Khách mở thẳng `xay-nha.html#phòng.phongcách.nền.tường`, không cần đăng nhập, không có giá. Chỉ dùng cho khach, ngu, bep, tam.
+- Nút **Hiệu ứng** (`nut-hu`, trên thanh nút của khung phối, cạnh 360°) mở `xay-nha.html?app` trong khung `#hu` và tự chạy, đúng phòng, phong cách, gạch đang phối (`HIEU_UNG` trong `app.js`). Khách mở thẳng `xay-nha.html#phòng.phongcách.nền.tường[.viền.trên[.kiểu dải]]`, không cần đăng nhập, không có giá. Dùng cho khach, ngu, bep, tam, wc, vs (vs không có ảnh phòng trống nên tủ, bồn hiện từ đầu).
 - Đổi mã gạch trong 360°: gạch tự lát lan ra từng viên (`lam`, `xinLan`, `chayLan` trong `xem-360.js`, thời gian là `LAN_GIAY`). Máy bật giảm chuyển động thì đổi ngay.
 - Nút **Thử mưa** (`.x-mua`) chỉ hiện ở cảnh sân vườn, mặt tiền.
 
