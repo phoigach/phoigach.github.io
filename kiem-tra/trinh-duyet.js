@@ -149,7 +149,14 @@ const GOC = path.resolve(__dirname, '..');
     await bam('.x-troi'); for (const k of ['nang', 'chieu', 'mua', 'toi']) { await bam('.x-hang-troi [data-t=' + k + ']'); await troi(k); can(lech(h0, await hinh()) > 3, 'bấm ' + k + ' mà hình không đổi'); }
     await bam('.x-chu-troi'); await troi(''); await p.waitForTimeout(2500); can(lech(h0, await hinh()) < 1.5, 'về ban ngày mà hình khác lúc đầu');
     await bam('.x-hang-troi [data-t=toi]'); await troi('toi'); await bam('.x-luu'); await troi('');
-    await bam('.x-hang-troi [data-t=mua]'); await troi('mua'); await bam('.x-link'); await p.waitForSelector('#hop-link textarea'); await troi(''); await p.context().close();
+    await bam('.x-hang-troi [data-t=mua]'); await troi('mua'); await bam('.x-link'); await p.waitForSelector('#hop-link textarea'); await troi(''); await p.evaluate(() => { const n = document.querySelector('#hop-link .dong, #hop-link [data-dong], #hop-link button'); if (n) n.click(); });
+    // phòng ngủ, bếp, tắm: đổi được cả 4 kiểu, về ban ngày hình y như lúc đầu; đang tối mà sang phòng khác thì phòng mới mở ở ban ngày
+    for (const q of ['ngu', 'bep', 'tam']) {
+      await p.evaluate(q => document.querySelector('#x360 [data-p=' + q + ']').click(), q); await p.waitForFunction(q => { const d = window.Xem360 && Xem360.dang(), n = document.querySelector('#x360 .x-phong [aria-pressed=true]'); return d && d.x && d.x.san && n && n.dataset.p === q; }, q, { timeout: 15000 }); await troi(''); await p.waitForTimeout(2500); const h = await hinh();
+      for (const k of ['nang', 'chieu', 'mua', 'toi']) { await bam('.x-hang-troi [data-t=' + k + ']'); await troi(k); can(lech(h, await hinh()) > 2, q + ': bấm ' + k + ' mà hình không đổi'); }
+      await bam('.x-chu-troi'); await troi(''); await p.waitForTimeout(2500); can(lech(h, await hinh()) < 1.5, q + ': về ban ngày mà hình khác lúc đầu'); await bam('.x-hang-troi [data-t=toi]'); await troi('toi');
+    }
+    await p.context().close();
   });
   // Chuyển phòng trong 360°: bếp sang nhà vệ sinh nhỏ từng đứng 12 giây rồi rơi về trang chính (Yến gặp 31/12/2026)
   await viec('360° chuyển qua lại mọi phòng', async () => {
