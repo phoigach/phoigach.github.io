@@ -46,11 +46,16 @@ function layMay(x) {
   var u = taiKhoan(); if (!u || !C.may || MAY_DA[u]) return Promise.resolve(null); MAY_DA[u] = 1;
   var p = x ? null : C.viet('Đang tải dữ liệu bán hàng…'); if (p) C.cuon();
   return C.may({ banHang: 1, luc: x && x.mayLuc || 0 }).then(function (k) {
-    if (p) p.remove(); if (!k.b64) return null;
+    if (p) p.remove();
+    // Báo rõ vì sao chưa có dữ liệu, để Yến biết sửa chỗ nào (máy chủ cũ không biết banHang nên không trả luc, khong)
+    if (!x && k.khong && k.ly === 'quyen') C.viet('Tài khoản ' + (k.tk || u) + (k.ten ? ' (tên hiển thị "' + k.ten + '")' : '') + ' chưa có trong danh sách được xem dữ liệu bán hàng trên máy chủ.');
+    else if (!x && k.khong && k.ly === 'chuaco') C.viet('Máy chủ của bé chưa có link file dữ liệu bán hàng (BAN_HANG_ID).');
+    else if (!x && !k.khong && !('luc' in k)) C.viet('Máy chủ của bé chưa chạy bản mới có dữ liệu bán hàng (cần Triển khai → Phiên bản mới).');
+    if (!k.b64) return null;
     var bin = atob(k.b64), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
     var tep = new File([a], k.ten || 'ban-hang.xlsx'), m = { tep: tep, ten: tep.name, luc: Date.now(), nguon: 'may', mayLuc: k.luc };
     return kho(true, function (s) { s.put(m, u + '|so'); }).then(function () { return m; }, function () { return m; });
-  }).catch(function () { if (p) p.remove(); return null; });
+  }).catch(function (e) { if (p) p.remove(); if (!x && e && e.message !== 'KHACH') C.viet('Chưa tải được dữ liệu bán hàng (' + e.message + ').'); return null; });
 }
 function khach() { return !!(window.DangNhap && DangNhap.khach()); }
 
