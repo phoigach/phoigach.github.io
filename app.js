@@ -1022,7 +1022,7 @@ function moPhieuGiao(bg) {
   napJS(window.PhieuGiao ? [] : ['phieu-giao.js']).then(function () { PhieuGiao.mo({ tk: TK, ds: DS, tim: function (m) { return THEO[m] || null; }, timGan: tim, dongPhoi: dongPhoiBG, thuGia: thuGia, bg: bg && bg.dong ? bg : null }); })
     .catch(function (e) { console.error(e); bao('Chưa mở được phiếu giao hàng. Kiểm tra mạng rồi thử lại.'); });
 }
-// Tự tạo tài khoản khách đại lý: máy chủ tài khoản (bản 6) trả dl = 1 cho người được phép, máy chủ bản cũ không trả thì nút ẩn
+// Tự tạo tài khoản khách đại lý: máy chủ tài khoản (bản 7) trả dl = 1 cho người được phép, máy chủ bản cũ không trả thì nút ẩn
 function moDaiLy() { napJS(window.DaiLy ? [] : ['dai-ly.js']).then(function () { DaiLy.mo(TK); }).catch(function () { bao('Chưa mở được. Kiểm tra mạng rồi thử lại.'); }); }
 function quyenDaiLy(dl) { TK.dl = dl; $('nut-dl').hidden = KHACH || !dl || !TK.h; }
 function moThongKe() { ThongKe.mo({ theo: THEO }); }

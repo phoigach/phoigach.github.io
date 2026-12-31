@@ -1,5 +1,5 @@
-// Tài khoản đại lý: Yến, Thạch, Nhật Lam tự tạo tài khoản cho khách đại lý ngay trong app (Yến 31/12/2026).
-// Ai được tạo do máy chủ tài khoản quyết định (TAO_DAI_LY trong Apps Script bản 6, lúc đăng nhập trả dl = 1). Tài khoản tạo ra luôn là khách đại lý:
+// Tài khoản đại lý: nhân viên tự tạo tài khoản cho khách đại lý và theo dõi đại lý có dùng app không (Yến 31/12/2026).
+// Ai được tạo do máy chủ tài khoản quyết định (duocTaoDL trong Apps Script bản 7, lúc đăng nhập trả dl = 1). Tài khoản tạo ra luôn là khách đại lý:
 // tên đăng nhập bắt đầu bằng "daily", chỉ phối gạch, không có giá, tồn kho, báo giá, phiếu giao. Mật khẩu chỉ hiện một lần lúc tạo hoặc đổi, không lưu trên máy.
 (function () {
 'use strict';
@@ -20,7 +20,7 @@ function mo(tk) {
   d.innerHTML = '<header><b>Tài khoản đại lý</b><button class="dl-x" aria-label="Đóng">×</button></header><div class="dl-than">'
     + '<section><h3>Tạo tài khoản mới</h3><form><label>Tên đại lý<input name="ten" maxlength="60" autocomplete="off" placeholder="Ví dụ: Minh Phát" required></label><label>Mật khẩu <small>(để trống thì app tự đặt)</small><input name="mk" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button class="dl-chinh" type="submit">Tạo tài khoản</button></form>'
     + '<p class="dl-chu">Đại lý phối gạch, xem 360°, lưu mẫu, gửi link và hỏi bé bot cách dùng app. Không thấy giá, tồn kho, báo giá, phiếu giao.</p></section>'
-    + '<p class="dl-tin" role="status"></p><div class="dl-moi"></div><section><h3>Đã tạo</h3><div class="dl-ds"></div></section></div>';
+    + '<p class="dl-tin" role="status"></p><div class="dl-moi"></div><section><h3>Theo dõi đại lý</h3><div class="dl-ds"></div></section></div>';
   document.body.appendChild(d); d.addEventListener('click', bam); d.querySelector('form').onsubmit = tao; document.addEventListener('keydown', phim); d.querySelector('[name=ten]').focus(); tai();
 }
 function dong() { document.removeEventListener('keydown', phim); if (d) d.remove(); d = null; MOI = null; lan++; var n = document.getElementById('nut-dl'); if (n) n.focus(); }
@@ -29,13 +29,23 @@ function tai() {
   var l = ++lan; veDs();
   return goi('dlDs').then(function (k) { if (!d || l !== lan) return; if (k && k.dl === 1 && k.ds) DS = k.ds; else { DS = DS || false; tin(k ? loiCua(k) : 'Chưa tải được danh sách. Kiểm tra mạng rồi thử lại.', true); } veDs(); });
 }
+// Giờ máy chủ ghi: dd/MM/yyyy HH:mm, giờ Việt Nam
+function luc(t) { var m = /^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)/.exec(t || ''); return m ? Date.UTC(+m[3], m[2] - 1, +m[1], m[4] - 7, +m[5]) : 0; }
+function cachDay(t) {
+  var x = luc(t); if (!x) return 'Chưa vào app'; var ngay = function (y) { return Math.floor((y + 7 * 36e5) / 864e5); }, n = ngay(Date.now()) - ngay(x);
+  return 'Vào app gần nhất: ' + (n <= 0 ? 'hôm nay ' + t.slice(11, 16) : n === 1 ? 'hôm qua ' + t.slice(11, 16) : n <= 30 ? n + ' ngày trước' : t.slice(0, 10));
+}
+function theoDoi(x) {
+  if (x.lan == null) return '';
+  return '<p class="dl-td"><span' + (luc(x.vao) ? '' : ' class="chua"') + '>' + esc(cachDay(x.vao)) + (x.lan ? ', tổng ' + x.lan + ' lần' : '') + '</span><span>30 ngày qua: ' + (x.luot ? 'chọn gạch ' + x.luot + ' lượt' : 'chưa chọn gạch') + '</span>' + ((x.ma || []).length ? '<span>Hay chọn: ' + x.ma.map(function (m) { return esc(m[0]) + (m[1] > 1 ? ' (' + m[1] + ')' : ''); }).join(', ') + '</span>' : '') + '</p>';
+}
 function veDs() {
   var o = d.querySelector('.dl-ds');
   if (DS === null) { o.innerHTML = '<p class="dl-chu">Đang tải danh sách…</p>'; return; }
   if (DS === false) { o.innerHTML = '<button data-v="tai">Tải lại</button>'; return; }
-  var ql = TK.quyen === 'quan-ly';
-  o.innerHTML = DS.length ? '<ul>' + DS.map(function (x, i) {
-    return '<li' + (x.khoa ? ' class="khoa"' : '') + '><div><b>' + esc(x.ten || x.id) + '</b><span>' + esc(x.id) + (x.khoa ? ' · Đang khoá' : '') + '</span>' + (x.ngay || (ql && x.nguoi) ? '<small>' + esc([x.ngay && 'Tạo ' + x.ngay, ql && x.nguoi && 'bởi ' + x.nguoi].filter(Boolean).join(' ')) + '</small>' : '') + '</div><button data-v="mk" data-i="' + i + '">Đổi mật khẩu</button><button data-v="khoa" data-i="' + i + '">' + (x.khoa ? 'Mở khoá' : 'Khoá') + '</button></li>';
+  var ql = TK.quyen === 'quan-ly', dung = DS.filter(function (x) { return Date.now() - luc(x.vao) < 30 * 864e5; }).length;
+  o.innerHTML = DS.length ? (DS[0].lan == null ? '' : '<p class="dl-chu dl-tong">' + DS.length + ' đại lý, ' + dung + ' có vào app trong 30 ngày qua.</p>') + '<ul>' + DS.map(function (x, i) {
+    return '<li' + (x.khoa ? ' class="khoa"' : '') + '><div><b>' + esc(x.ten || x.id) + '</b><span>' + esc(x.id) + (x.khoa ? ' · Đang khoá' : '') + '</span>' + (x.ngay || (ql && x.nguoi) ? '<small>' + esc([x.ngay && 'Tạo ' + x.ngay, ql && x.nguoi && 'bởi ' + x.nguoi].filter(Boolean).join(' ')) + '</small>' : '') + theoDoi(x) + '</div><button data-v="mk" data-i="' + i + '">Đổi mật khẩu</button><button data-v="khoa" data-i="' + i + '">' + (x.khoa ? 'Mở khoá' : 'Khoá') + '</button></li>';
   }).join('') + '</ul>' : '<p class="dl-chu">Chưa có tài khoản nào.</p>';
 }
 function veMoi() {
@@ -77,7 +87,7 @@ s.textContent = '#dl{text-align:left;position:fixed;inset:0;z-index:96;backgroun
   + '#dl form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}#dl label{display:block;font-size:14px;color:#5A4C36}#dl label small{font-size:13px}#dl input{display:block;width:100%;margin-top:5px;min-height:44px;padding:0 12px;border:1px solid #D9CBAE;border-radius:10px;background:#fff;color:#2A2218;font:inherit;font-size:16px}'
   + '#dl button{min-height:44px;padding:0 16px;border:1px solid #D9CBAE;border-radius:999px;background:#fff;color:#5A4C36;font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}#dl button.dl-chinh{background:#8C5F1E;border-color:#8C5F1E;color:#fff}#dl button:disabled{opacity:.6;cursor:default}#dl button:focus-visible,#dl input:focus-visible{outline:2px solid #8C5F1E;outline-offset:2px}'
   + '#dl .dl-chu{margin:10px 0 0;font-size:14px;color:#6B5D45}#dl .dl-tin{margin:0 0 14px;font-weight:600;color:#24693A}#dl .dl-tin.xau{color:#A83232}#dl .dl-tin:empty{display:none}#dl .dl-moi section{border:2px solid #8C5F1E}#dl dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 14px}#dl dt{color:#6B5D45}#dl dd{margin:0;font-weight:700;font-size:18px;overflow-wrap:anywhere;user-select:all}#dl .dl-nut{display:flex;flex-wrap:wrap;gap:8px}'
-  + '#dl ul{list-style:none;margin:0;padding:0}#dl li{display:flex;align-items:center;gap:8px;padding:12px 0;border-top:1px solid #F0E8D8}#dl li:first-child{border-top:0;padding-top:0}#dl li div{flex:1;min-width:0;overflow-wrap:anywhere}#dl li b,#dl li span,#dl li small{display:block}#dl li span{color:#5A4C36}#dl li small{font-size:13px;color:#6B5D45}#dl li.khoa b{color:#6B5D45}#dl li.khoa span{color:#A83232}'
+  + '#dl ul{list-style:none;margin:0;padding:0}#dl li{display:flex;align-items:center;gap:8px;padding:12px 0;border-top:1px solid #F0E8D8}#dl li:first-child{border-top:0;padding-top:0}#dl li div{flex:1;min-width:0;overflow-wrap:anywhere}#dl li b,#dl li span,#dl li small{display:block}#dl li span{color:#5A4C36}#dl li small{font-size:13px;color:#6B5D45}#dl .dl-tong{margin:0 0 12px}#dl .dl-td{margin:6px 0 0;font-size:14px}#dl .dl-td .chua{color:#A8501E;font-weight:600}#dl li.khoa b{color:#6B5D45}#dl li.khoa div>span{color:#A83232}'
   + '@media(max-width:700px){#dl form{grid-template-columns:1fr}#dl li{flex-wrap:wrap}#dl li div{flex:1 0 100%}}';
 document.head.appendChild(s);
 window.DaiLy = { mo: mo };

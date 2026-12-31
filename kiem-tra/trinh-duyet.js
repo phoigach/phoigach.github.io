@@ -13,7 +13,7 @@ const GOC = path.resolve(__dirname, '..');
     if (k.lenh === 'dsMa') return { ok: true, nv: [], ma: [COT].concat(G.map(g => [g.ma, '300000', String(g.rong), String(g.dai), g.men || '', g.mau || '', g.van || '', g.xuong || '', '', ''])) };
     if (k.lenh === 'dsHD') return { ok: true, hd: [['Câu hỏi', 'Từ khoá', 'Trả lời', 'Hiện đầu (X)'], ['Xưởng mở cửa mấy giờ?', 'may gio mo cua', 'Mở từ 7 giờ 30.', 'X']] };
     if (/^dl/.test(k.lenh || '') && !quyenDL) return { ok: true, loi: 'KHONG_DU_QUYEN' };
-    if (k.lenh === 'dlDs') return { ok: true, dl: 1, ds: DL.map(x => ({ id: x.id, ten: x.ten, khoa: x.khoa, nguoi: 'nhật lam', ngay: '31/12/2026' })) };
+    if (k.lenh === 'dlDs') return { ok: true, dl: 1, ds: DL.map(x => ({ id: x.id, ten: x.ten, khoa: x.khoa, nguoi: 'nhật lam', ngay: '31/12/2026', vao: x.vao || '', lan: x.vao ? 4 : 0, luot: x.vao ? 9 : 0, ma: x.vao ? [['3060DATANLA002', 5], ['6060VICTORIA005', 1]] : [] })) };
     if (k.lenh === 'dlTao') { const x = { id: 'dailythu' + (DL.length + 1), ten: k.ten, khoa: 0, mk: k.mk || 'abcd1234' }; DL.unshift(x); return Object.assign({ ok: true, dl: 1 }, x); }
     if (k.lenh === 'dlKhoa') { DL.find(x => x.id === k.id).khoa = k.khoa; return { ok: true, dl: 1 }; }
     if (k.lenh === 'dlMk') { const x = DL.find(x => x.id === k.id); x.mk = 'moi98765'; return Object.assign({ ok: true, dl: 1 }, x); }
@@ -358,6 +358,9 @@ const GOC = path.resolve(__dirname, '..');
       await p.waitForSelector('#dl .dl-ds'); await p.waitForFunction(() => /Chưa có tài khoản/.test(document.querySelector('#dl .dl-ds').innerText));
       await p.fill('#dl [name=ten]', 'Minh Phát <img src=x onerror=alert(1)>'); await p.fill('#dl [name=mk]', 'có dấu'); await p.click('#dl form button'); can(/Mật khẩu cần/.test(await p.innerText('#dl .dl-tin')) && !DL.length, 'nhận mật khẩu sai');
       await p.fill('#dl [name=mk]', ''); await p.click('#dl form button'); await p.waitForSelector('#dl .dl-moi dl'); can(/dailythu1[\s\S]*abcd1234/.test(await p.innerText('#dl .dl-moi')), 'không hiện tên, mật khẩu mới'); can(!(await p.locator('#dl img').count()), 'tên đại lý chạy thành mã'); await p.waitForSelector('#dl li'); await chup('tao');
+      can(/Chưa vào app/.test(await p.innerText('#dl li')), 'đại lý mới tạo mà không ghi chưa vào app');
+      DL[0].vao = new Date(Date.now() + 7 * 36e5).toISOString().replace(/(\d+)-(\d+)-(\d+)T(\d+:\d+).*/, '$3/$2/$1 $4'); await p.click('#dl .dl-x'); await p.evaluate(() => document.getElementById('nut-dl').click()); await p.waitForSelector('#dl li');
+      can(/hôm nay \d\d:\d\d, tổng 4 lần[\s\S]*chọn gạch 9 lượt[\s\S]*3060DATANLA002 \(5\), 6060VICTORIA005/.test(await p.innerText('#dl li')) && /1 đại lý, 1 có vào app/.test(await p.innerText('#dl .dl-ds')), 'phần theo dõi sai: ' + await p.innerText('#dl .dl-ds')); await p.locator('#dl li').scrollIntoViewIfNeeded(); await chup('theodoi');
       await p.click('#dl li [data-v=mk]'); await p.waitForFunction(() => /moi98765/.test(document.querySelector('#dl .dl-moi').innerText));
       await p.click('#dl li [data-v=khoa]'); await p.waitForFunction(() => /Đang khoá/.test(document.querySelector('#dl li').innerText)); can(DL[0].khoa === 1, 'chưa khoá trên máy chủ');
       await p.click('#dl li [data-v=khoa]'); await p.waitForFunction(() => !/Đang khoá/.test(document.querySelector('#dl li').innerText));
