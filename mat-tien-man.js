@@ -206,7 +206,7 @@ function baoGia() {
 
 /* ---------- hiệu ứng tự lát nhà ---------- */
 // Nhà đã có đủ hình lúc còn thô (xay-mt-canh.js). Mở xay-mt.html với đúng gạch, kiểu lát và ngói đang phối, cùng cách ghi với link gửi khách
-var CO_XAY = { m16: 1 };
+var CO_XAY = {}; for (var iX = 1; iX < 20; iX++) CO_XAY['m' + (iX < 10 ? '0' : '') + iX] = 1; // mọi nhà trong XAY_MT (xay-mt-canh.js)
 function dongXay() { var o = document.getElementById('mt-xay-khung'); if (o) o.remove(); }
 function moXay() {
   dongXay(); var o = document.createElement('div'); o.id = 'mt-xay-khung'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Hiệu ứng tự lát nhà'); o.style.cssText = 'position:fixed;inset:0;z-index:250;background:#1b1a18';

@@ -2,7 +2,7 @@
 # Cây, chậu, bầu trời: Poly Haven (CC0), tải vào thư mục PH bằng tai.py. Gạch lấy đúng ảnh mặt gạch của app.
 import bpy, bmesh, math, random, os
 from mathutils import Vector, Matrix
-HERE = os.path.dirname(os.path.abspath(__file__)); APP = os.environ.get('APP') or os.path.join(HERE, '..', '..'); PH = os.environ.get('PH', '/tmp/ph')
+HERE = os.path.dirname(os.path.abspath(__file__)); APP = os.environ.get('APP') or os.path.join(HERE, '..', '..'); PH = os.environ.get('PH', 'D:/pg-net/ren/ph')
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; R = random.Random(7)
 F, ZE = .45, 3.80          # cốt nền nhà, cao độ diềm mái
 NX, NY = 6.2, 9.0          # nửa rộng nhà, sâu nhà
@@ -257,6 +257,22 @@ if os.environ.get('NGOI') == 'lito':   # mái chưa lợp cho hiệu ứng tự 
             for co, no in cat: phang(q, co, no)
     def upNoc(ten, a, b, r0=.115):
         a, b = Vector(a), Vector(b); T = (b - a).normalized(); X = T.cross(Vector((0, 0, 1))).normalized(); Z = X.cross(T); them(ten, [tuple(p + X * x + Z * z) for p in (a, b) for x, z in ((-.03, -.10), (.03, -.10), (.03, -.045), (-.03, -.045))], [(0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0), (0, 1, 2, 3), (7, 6, 5, 4)], 'me')
+if os.environ.get('NGOI') == 'thutu':   # bản đồ thứ tự lợp cho hiệu ứng tự lát: vẫn từng viên thật, mỗi viên mang đỏ = tới lượt lúc nào, lục = có ngói, lam = cách tâm viên bao xa
+    _m = bpy.data.materials.new('tt'); _m.use_nodes = True; _n = _m.node_tree.nodes; _n.clear(); _a = _n.new('ShaderNodeAttribute'); _a.attribute_name = 'tt'; _e = _n.new('ShaderNodeEmission'); _o = _n.new('ShaderNodeOutputMaterial'); _m.node_tree.links.new(_a.outputs['Color'], _e.inputs[0]); _m.node_tree.links.new(_e.outputs[0], _o.inputs[0]); M['tt'] = _m
+    maiThat, upThat, themThat = maiNgoi, upNoc, them
+    def _voi(mau, f, *a):   # chạy hàm dựng thật nhưng gắn màu thứ tự vào từng đỉnh ngay lúc tạo lưới, trước khi cắt
+        global them
+        def them(ten, V, Fa, vl, *k):
+            o = themThat(ten, V, Fa, 'tt' if vl == 'ngoi' else vl, *k)
+            if vl == 'ngoi': c = o.data.color_attributes.new('tt', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', [x for i in range(len(V)) for x in mau(i, len(V))])
+            return o
+        try: f(*a)
+        finally: them = themThat
+    def maiNgoi(ten, goc, U, D, rong, dai, cat):
+        i0, i1 = math.floor(rong[0] / B), math.ceil(rong[1] / B); ni, nj = i1 - i0, math.ceil(dai / L_); a0, a1 = (0, .14) if ten.startswith('oVang') else (.14, .84); r = random.Random(5); ng = [r.random() for _ in range(ni * nj)]; giua = (i0 + i1) / 2
+        def mau(k, n): v, d = divmod(k, 75); j, i = divmod(v, ni); e, a = divmod(d, 15); q = (j + .75 * (1 - abs(i0 + i + .5 - giua) / (ni / 2)) + .18 * ng[v]) / nj; return (a0 + (a1 - a0) * min(1, q), 1, max(abs(a / 7 - 1), 0 if e == 3 else 1), 1)
+        _voi(mau, maiThat, ten, goc, U, D, rong, dai, cat)
+    def upNoc(ten, a, b, *k): _voi(lambda i, n: (.86 + .135 * (i // 68 + 1) / (n // 68), 1, (abs((i % 17) / 8 - 1)), 1), upThat, ten, a, b, *k)
 HM = (EY1 - EY0) / 2; ZN = ZE + HM * TAN; YM = (EY0 + EY1) / 2; c31, s31 = math.cos(math.atan(TAN)), math.sin(math.atan(TAN)); dd = HM / c31
 G1, G2 = (EX, EY0, 0), (-EX, EY0, 0); q2 = math.sqrt(.5); ZT = ZE + .10
 maiNgoi('maiTruoc', (0, EY0, ZT), (1, 0, 0), (0, c31, s31), (-EX, EX), dd, [(G1, (q2, -q2, 0)), (G2, (-q2, -q2, 0))][:0] + [(G1, (q2, q2, 0)), (G2, (-q2, q2, 0))])
