@@ -129,6 +129,16 @@ const GOC = path.resolve(__dirname, '..');
     const q = await mo('Mở link Tối giản', dt, false); await q.goto(may.url + 'xem/' + goiLink.p + '-' + goiLink.c + '.html#' + goiLink.h); await q.waitForFunction(() => { const d = window.Xem360 && Xem360.dang(); return d && d.x && d.x.san && /^bep-.*(gon360v|360n)$/.test(d.x.P.ma); }); await q.context().close();
     await p.evaluate(() => { const h = document.getElementById('hop-link'); h.close ? h.close() : h.remove(); }); await bam('[data-bay=du]'); await ma('^bep-(?!.*gon).*360v$'); await p.context().close();
   });
+  // Ánh sáng theo thời tiết (Yến 31/12/2026): đổi đủ 4 kiểu có chú thích màu gạch chuẩn, về ban ngày hình y như cũ, lưu mẫu và gửi link luôn dùng hình ban ngày
+  await viec('360° Ánh sáng', async () => {
+    const p = await mo('Ánh sáng 360', { viewport: { width: 800, height: 420 } }, true), bam = s => p.evaluate(s => document.querySelector('#x360 ' + s).click(), s), troi = k => p.waitForFunction(k => { const d = window.Xem360 && Xem360.dang(), c = document.querySelector('#x360 .x-chu-troi'), n = document.querySelector('#x360 .x-hang-troi [data-t="' + k + '"]'); return d && d.x && d.x.san && (d.x.troi || '') === k && c && c.hidden === !k && n.getAttribute('aria-pressed') === 'true'; }, k);
+    const hinh = () => p.evaluate(() => { const x = Xem360.dang().x; x.hk = 0; x.yaw = 0.6; x.pit = -0.13; x.mo = 1; const c = document.createElement('canvas'); c.width = 32; c.height = 20; const g = c.getContext('2d'); g.drawImage(x.khung(320, 200), 0, 0, 32, 20); return [...g.getImageData(0, 0, 32, 20).data]; }), lech = (a, b) => a.reduce((t, v, i) => t + Math.abs(v - b[i]), 0) / a.length;
+    await p.goto(may.url); await xong(p); await p.evaluate(() => document.getElementById('nut-360').click()); await p.waitForSelector('#x360 .x-troi', { state: 'attached' }); await troi(''); await p.waitForTimeout(2500); const h0 = await hinh();
+    await bam('.x-troi'); for (const k of ['nang', 'chieu', 'mua', 'toi']) { await bam('.x-hang-troi [data-t=' + k + ']'); await troi(k); can(lech(h0, await hinh()) > 3, 'bấm ' + k + ' mà hình không đổi'); }
+    await bam('.x-chu-troi'); await troi(''); await p.waitForTimeout(2500); can(lech(h0, await hinh()) < 1.5, 'về ban ngày mà hình khác lúc đầu');
+    await bam('.x-hang-troi [data-t=toi]'); await troi('toi'); await bam('.x-luu'); await troi('');
+    await bam('.x-hang-troi [data-t=mua]'); await troi('mua'); await bam('.x-link'); await p.waitForSelector('#hop-link textarea'); await troi(''); await p.context().close();
+  });
   // Chuyển phòng trong 360°: bếp sang nhà vệ sinh nhỏ từng đứng 12 giây rồi rơi về trang chính (Yến gặp 31/12/2026)
   await viec('360° chuyển qua lại mọi phòng', async () => {
     const p = await mo('Chuyển phòng 360', { viewport: { width: 800, height: 420 } }, true), bam = q => p.evaluate(q => document.querySelector('#x360 [data-p=' + q + ']').click(), q), den = q => p.waitForFunction(q => { const d = window.Xem360 && Xem360.dang(), n = document.querySelector('#x360 .x-phong [aria-pressed=true]'); return d && d.x && d.x.san && n && n.dataset.p === q; }, q, { timeout: 9000 });

@@ -401,6 +401,21 @@ dialog.anh-lon img{aspect-ratio:4/3}dialog.anh-lon img.nho{max-width:560px;margi
 @media(max-width:620px){.x-nhac{width:40px;height:40px}}
 /* Thử mưa ngoài sân: lớp vệt mưa không chặn tay kéo, nút bật tắt */
 .x-hinh canvas.x-giot{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* Ánh sáng theo thời tiết trong 360°: nút, hàng 5 kiểu, chú thích màu gạch chuẩn */
+.x-troi{pointer-events:auto;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px 0 12px;border-radius:24px;background:rgba(15,16,18,.72);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+.x-troi svg{width:21px;height:21px}.x-troi[aria-expanded=true],#x360.co-troi .x-troi{background:#f0d7a6;color:#1b1710}
+#x360 .x-hang-troi{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);display:flex;gap:8px;max-width:calc(100% - 24px);padding:8px;border-radius:16px;background:rgba(15,16,18,.78);overflow-x:auto;scrollbar-width:none;z-index:3}
+#x360 .x-hang-troi[hidden],#x360 .x-chu-troi[hidden]{display:none}#x360 .x-hang-troi::-webkit-scrollbar{display:none}
+#x360 .x-hang-troi button{flex:none;width:96px;padding:0;border:0;background:none;color:#fff;font-size:13px;font-weight:600;text-align:center}
+#x360 .x-hang-troi i{display:block;height:58px;margin-bottom:5px;border-radius:10px;border:2px solid rgba(255,255,255,.45);background:#333 center/cover}
+#x360 .x-hang-troi span{display:block;white-space:nowrap}
+#x360 .x-hang-troi [aria-pressed=true]{color:#f0d7a6;cursor:default}#x360 .x-hang-troi [aria-pressed=true] i,#x360 .x-hang-troi button:hover i,#x360 .x-hang-troi button:focus-visible i{border-color:#d9b678}
+#x360 .x-hang-troi.ban{cursor:progress}#x360 .x-hang-troi .cho i{animation:x-cho .8s ease-in-out infinite alternate}@keyframes x-cho{to{opacity:.45}}
+#x360 .x-chu-troi{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);width:max-content;min-height:40px;padding:7px 16px;border:0;border-radius:20px;background:rgba(15,16,18,.82);color:#fff;font-size:13.5px;line-height:1.35;text-align:left;z-index:3;cursor:pointer}
+#x360 .x-chu-troi b{color:#f0d7a6}#x360 .x-chu-troi u{flex:none;font-weight:600;color:#f0d7a6}
+#x360.mo-troi .x-hai-mau{display:none}#x360.co-troi .x-hang-troi,#x360.co-troi .x-hai-mau{bottom:136px}
+@media(max-width:620px){.x-troi{min-height:40px;padding:0 12px 0 10px;font-size:13px}#x360 .x-hang-troi{left:12px;right:12px;transform:none;gap:6px;justify-content:space-between}#x360 .x-hang-troi button{width:62px;font-size:11.5px}#x360 .x-hang-troi i{height:46px}#x360 .x-chu-troi{bottom:72px;font-size:12.5px;padding:6px 14px}#x360 .x-hang-troi{bottom:74px}#x360.co-troi .x-hang-troi,#x360.co-troi .x-hai-mau{bottom:130px}}
+@media(max-height:480px){#x360 .x-chu-troi{bottom:54px}#x360 .x-hang-troi{bottom:56px}#x360.co-troi .x-hang-troi,#x360.co-troi .x-hai-mau{bottom:100px}}
 .x-mua{pointer-events:auto;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:24px;background:rgba(15,16,18,.72);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
 .x-mua svg{width:19px;height:19px}.x-mua[aria-pressed=true]{background:#dfe9f2;color:#16293a}
 @media(max-width:620px){.x-mua{min-height:40px;padding:0 13px;font-size:13px}}

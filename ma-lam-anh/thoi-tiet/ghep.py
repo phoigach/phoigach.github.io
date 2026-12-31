@@ -1,0 +1,111 @@
+# ghep.py <thu muc npz/> <rong lop do> <thu muc ra> [kieu,kieu] : nhan ti le anh sang moi / mac dinh len anh net dang co
+import sys,os,numpy as np
+from PIL import Image
+from concurrent.futures import ThreadPoolExecutor as TP
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from ngoai import mo,em,lin,srgb
+from hinhhoc import uvbien,lay,huong,M,R
+V,W,RA=sys.argv[1],int(sys.argv[2]),sys.argv[3];os.makedirs(RA,exist_ok=True)
+LW=np.array([.2126,.7152,.0722],'f4');K=lambda *v:np.array(v,'f4')
+NH=['ngay','nang','tran','chum','roi','ban','bien']
+KIEU={ # trong so tung nhom den; pho = phoi sang; nen = gio 'bien' tinh bang canh ngoai
+ 'nang':dict(ngay=K(1.12,1.14,1.18),nang=K(4,3.8,3.44),tran=.15,chum=.12,roi=.35,ban=0,bien=K(.9,1,1.15),pho=1.08,ngoai=1.0),
+ 'chieu':dict(ngay=K(.44,.35,.27),nang=K(4,2.56,1.34),tran=.55,chum=.6,roi=1,ban=K(1.6,1.28,.92),bien=1,pho=1.0,ngoai=1.0,sac=.62,cay=.55),
+ 'mua':dict(ngay=K(.42,.46,.50),nang=0,tran=.40,chum=.45,roi=.7,ban=K(1.7,1.38,1.0),bien=K(.6,.65,.7),pho=1.0,ngoai=.92,sac=.8,cay=.7,soi=.035),
+ 'toi':dict(ngay=K(.010,.014,.022),nang=0,tran=.78,chum=.75,roi=3,ban=K(4,3.2,2.3),bien=.03,pho=1.08,ngoai=1.7,sac=.55,cay=1,soi=.07)}
+# duong cong xam cua lop1.py, bang tra xuoi nguoc
+_x=np.concatenate([[0],np.geomspace(1e-4,12,8000)]);_f=np.where(_x<.45,_x,.45+.55*(1-np.exp(-(np.maximum(_x,.45)-.45)/.62)));_s=srgb(_f);_t=_s*_s*(3-2*_s);_y=np.clip(_s+(_t-_s)*.45+.012*(1-_s)**4,0,1);_y[0]=0;_y=np.maximum.accumulate(_y)+np.arange(len(_x))*1e-9
+g=lambda x:np.interp(x,_x,_y).astype('f4');gi=lambda y:np.interp(y,_y,_x).astype('f4')
+def nap(f):
+    d=np.load(V+f+'.npz');return{k:np.maximum(np.nan_to_num(d[k][...,:3]),0) for k in NH},(d['goc'][...,3:] if d['goc'].shape[2]>3 else None)
+def tron(D,k):return sum(D[n]*np.asarray(KIEU[k][n],'f4') for n in NH)*KIEU[k]['pho']
+def bv(x,k):l=(x@LW)[...,None];return l+(x-l)*k
+def tile(a,b,k=1.,r=6):   # ti le muot, cho trong thi lay tu quanh
+    a,b=bv(a,k),bv(b,k);e=.004;na,nb=mo(a,r),mo(b,r);fa,fb=mo(a,r*8)+1e-5,mo(b,r*8)+1e-5
+    na=na+fa*.02;nb=nb+fb*.02;return ((a+na*.02)/(b+nb*.02)).astype('f4')
+def sac(r,k):l=(r@LW)[...,None];return np.maximum(l+(r-l)*KIEU[k].get('sac',1),0)
+def cham(w):   # tia nhin cham mat nao cua phong
+    d=[a.astype('f4') for a in huong(w)];t=np.full(d[0].shape,9e9,'f4');ax=np.zeros(d[0].shape,'i1')
+    for a in range(3):
+        with np.errstate(divide='ignore',invalid='ignore'):s=np.where(d[a]>0,(R[a]-M[a])/d[a],-M[a]/d[a])
+        c=s<t;t=np.where(c,s,t);ax=np.where(c,a,ax)
+    return d,[M[a]+d[a]*t for a in range(3)],ax
+def den_cay(w):   # quang sang den cay (.32, 5.25), chup o cao 1.5 m: len tran, xuong san, vai den toa nhe
+    d,P,ax=cham(w);q=[P[0]-.32,P[1]-1.5,P[2]-5.25];r2=q[0]**2+q[1]**2+q[2]**2;r=np.sqrt(r2);n=np.where(ax==0,np.abs(q[0]),np.where(ax==1,np.abs(q[1]),np.abs(q[2])))/r;c=np.abs(q[1])/r
+    e=n/(r2+.05)*(.30+1.5*em(.50,.86,c));return (e[...,None]*.052*K(1.0,.80,.56)).astype('f4')
+def to(a,w,h=None,o=None):  # phong to theo kinh do vong tron
+    h=h or w//2;n=8;H0,W0=a.shape[:2];q=np.concatenate([a[:,-n:],a,a[:,:n]],1);c=[np.asarray(Image.fromarray(q[...,i]).resize((round(w*(W0+2*n)/W0),h),Image.BICUBIC)) for i in range(a.shape[2])]
+    m=round(w*n/W0);return np.dstack(c)[:,m:m+w]
+def ap(y0,r):   # y0 anh sRGB 0..1
+    o=np.empty_like(y0);B=128
+    def f(i):   # cho gan chay sang: tranh nhieu mau bi khuech dai
+        a=y0[i:i+B];b=np.minimum(a,.965);q=np.maximum(r[i:i+B],0);o[i:i+B]=np.minimum(g(gi(b)*q)+(a-b)*np.clip(q,0,1)**2,1)
+    with TP(4) as t:list(t.map(f,range(0,y0.shape[0],B)))
+    return o
+def anh(f,w=None):
+    i=Image.open(f);i=i.resize((w,w//2),Image.LANCZOS) if w and i.size[0]!=w else i;return np.asarray(i).astype('f4')/255
+def luu(a,f,q=84):Image.fromarray((np.clip(a,0,1)*255+.5).astype('u1')).save(RA+f,'WEBP',quality=q,method=4)
+S=os.environ.get('S','')   # noi de lop goc
+def cua(w):   # T: do trong cua kinh, rem; dat vao khung w
+    import json
+    q=np.load(S+'ren/cua.npz')['T'][...,0];k=w/6144;h,b=q.shape;return np.asarray(Image.fromarray(q).resize((round(b*k),round(h*k)),Image.BICUBIC))[...,None],round(3700*k),round(1050*k)
+def mua_kinh(w,h,mau=7):  # giot nuoc tren kinh: ban do lech tia va do sang
+    r=np.random.default_rng(mau);H=np.zeros((h,w),'f4')
+    def giot(x,y,a,b):
+        x0,x1,y0,y1=int(max(x-a-1,0)),int(min(x+a+2,w)),int(max(y-b-1,0)),int(min(y+b+2,h))
+        if x1<=x0 or y1<=y0:return
+        yy,xx=np.mgrid[y0:y1,x0:x1];d=1-((xx-x)/a)**2-((yy-y)/b)**2;H[y0:y1,x0:x1]=np.maximum(H[y0:y1,x0:x1],np.sqrt(np.maximum(d,0))*a)
+    k=w/1750
+    for _ in range(2600):s=(.7+r.pareto(2.6)*.9)*k;s=min(s,5.2*k);giot(r.uniform(0,w),r.uniform(0,h),s*r.uniform(.85,1.1),s*r.uniform(.95,1.35))
+    for _ in range(26):   # vet nuoc chay
+        x,y=r.uniform(0,w),r.uniform(0,h*.7);n=r.uniform(.08,.3)*h;s=r.uniform(1.6,2.8)*k
+        for t in np.arange(0,n,s*.9):x+=r.normal(0,.22*k);giot(x,y+t,s*(.35+.25*r.random()),s*.9)
+        giot(x,y+n,s*1.5,s*2)
+    return H
+def san_moi(k,Sg,s0,co,al):   # anh sang tren gach: lay thang ban dung (bong khung cua mat khi het nang), can theo ban dang co
+    w=s0.shape[1];a=bv(tron(Sg,k)+den_cay(Sg['ngay'].shape[1])*KIEU[k].get('cay',0),.35);b=bv(sum(Sg.values()),.35);w1=512;x0=gi(np.minimum(s0,.985));nho=lambda q:np.dstack([np.asarray(Image.fromarray(q[...,i]).resize((w1,w1//2),Image.BOX)) for i in range(3)])
+    C=mo(nho(x0.astype('f4')),9)/mo(nho(b.astype('f4')),9);C=(C@LW)[...,None]*np.array([1,1,1],'f4')*.0+C;y=np.maximum(to(a,w)*to(C,w),0)
+    if co is not None and np.ndim(KIEU[k]['nang']):   # bong tiep xuc cua tham, den cay (them sau, khong co trong ban dung)
+        W2=2048;th=np.asarray(Image.fromarray(al[...,0]).resize((W2,W2//2),Image.BOX))-np.asarray(Image.fromarray(np.clip(co[...,0],0,1).astype('f4')).resize((W2,W2//2),Image.BOX));m=np.clip(mo(np.clip(mo(th,2)-.25,0,1),14)*5,0,1)[...,None];det=np.clip((x0@LW)/np.maximum((to(b,w)*to(C,w))@LW,1e-3),.35,1)[...,None];y=y*(1+(det-1)*to(m,w))
+    return g(y)
+def S0(w):return anh(S+'sang.webp',w)
+def lam_do(k,D,co,Sg,ng,do):
+    w=W;h=w//2;y0,al=do[...,:3],do[...,3:]
+    r=to(sac(tile(tron(D,k),sum(D.values()),1,1.5),k),w);rs=to(sac(tile(tron(Sg,k)+den_cay(Sg['ngay'].shape[1])*KIEU[k].get('cay',0),sum(Sg.values()),.8,2),k),w)
+    # tham, den cay them sau: khong co trong canh dung -> theo anh sang cua san, tuong
+    if co is not None:c=to(co,w);c=np.clip(c,0,1);r=r*c+rs*(1-c)
+    y=ap(y0,r)
+    T,x0,yt=cua(w);bh,bw=T.shape[:2];sl=(slice(yt,yt+bh),slice(x0,x0+bw));u,v=[a[sl] for a in UV];cg=((u>0)&(u<1)&(v>0)&(v<1))[...,None]
+    Tm=np.clip(T/.90,0,1)*cg;u2,v2=u,v
+    if k=='mua':
+        H=mua_kinh(bw,bh);gy,gx=np.gradient(H);lt=(H>0)*np.clip(T[...,0]/.8,0,1);f=.055;u2=np.clip(u+gx*f*lt,0,1);v2=np.clip(v+gy*f*1.6*lt,0,.98)
+    B1=lay(ng[k],u2,v2);B0=lay(ng['goc'],u,v)
+    if k=='mua':B1=B1*(1-.22*em(.4,1.5,np.hypot(gx,gy))*lt)[...,None]+(.16*np.clip(-(gx*.5+gy),0,1.2)*lt)[...,None]
+    E0=gi(y0[sl]);b0=lin(B0)*T*BS;b1=lin(np.clip(B1,0,1))*T*BS*KIEU[k]['ngoai']
+    kk=em(.55,.88,T);khung=np.maximum(E0-b0*cg,0)*r[sl]*(1-kk)+kk*np.clip(E0-b0,0,.03)*np.minimum(r[sl],1.5)
+    if KIEU[k].get('soi'):   # kinh soi mo lai can phong: ban soi guong cua nua phong doi dien
+        lat=np.asarray(Image.fromarray((np.clip(y*al+(1-al)*g(gi(S0(w))*rs*.55),0,1)*255).astype('u1')).resize((w//2,h//2),Image.LANCZOS)).astype('f4')/255
+        lat2=mo(lat,2*w/6144);xx=(np.arange(x0,x0+bw)*-1+w-1+w)%w;so=gi(lat2[(np.arange(yt,yt+bh)//2)[:,None],(xx//2)[None]]);b1=b1+so*KIEU[k]['soi']*np.clip(T/.85,0,1)
+    y[sl]=np.where(cg,g(khung+b1),y[sl]);return np.concatenate([y,al],-1)
+def dich(ng,k,w):  # ti le canh ngoai moi / cu nhin qua phan chieu tren gach (san, tuong)
+    d,P,ax=cham(w);q=[np.where(ax==a,-d[a],d[a]) for a in range(3)];s=np.where(q[0]>1e-3,(R[0]+3-P[0])/np.maximum(q[0],1e-3),-1)
+    z=P[2]+q[2]*s;y=P[1]+q[1]*s;cb=13.8/3;u=(z+3.7)/13.8;v=1-(y-(1.40-.445*cb))/cb;co=(s>0)&(u>0)&(u<1)&(v>0)&(v<1)
+    a,b=[mo(lin(np.clip(ng[n],0,1)),6) for n in(k,'goc')];q=(lay(a,u,v)+.004)/(lay(b,u,v)+.004)*KIEU[k]['ngoai'];tb=a.mean((0,1))/b.mean((0,1));return np.where(co[...,None],q,tb).astype('f4')
+if __name__=='__main__':
+    ks=sys.argv[4].split(',') if len(sys.argv)>4 else list(KIEU);import time;t0=time.time();ng=dict(np.load(S+'ngoai.npz'));ng['goc']=np.asarray(Image.open('D:/DungPhong/vuon_bien/canh-bien-yen-rong.jpg').convert('RGB')).astype('f4')/255
+    D,co=nap('do');Sg,_=nap('sang');Ph=nap('phan')[0] if os.path.exists(V+'phan.npz') else None
+    UV=[a.astype('f4') for a in uvbien(W)];do=anh(S+'do.webp',W)
+    T,x0,yt=cua(W);bh,bw=T.shape[:2];sl=(slice(yt,yt+bh),slice(x0,x0+bw));b0=lin(lay(ng['goc'],UV[0][sl],UV[1][sl]))*T;m=(T[...,0]>.8)&(b0[...,1]>.08)&(b0[...,1]<.4)&(UV[1][sl]<.98)&(UV[1][sl]>.02);BS=float(np.median((gi(do[sl][...,:3])[m]/b0[m])));print('BS',BS,m.mean(),flush=True)
+    N='khach-sangam360t-';s0,p0,gu=anh(S+'sang2.webp',min(4096,W)),anh(S+'phan2.webp',min(3072,W)),anh(S+'guong.webp')
+    LP=os.environ.get('LOP','do,sang,phan')
+    for k in ks:
+        if 'do' in LP:
+            y=lam_do(k,D,co,Sg,ng,do);luu(y,N+k+'-do.webp',82)
+            i=Image.fromarray((np.clip(y,0,1)*255+.5).astype('u1'))
+            if W>3072:i.resize((3072,1536),Image.LANCZOS).save(RA+N+k+'-do-nho.webp','WEBP',quality=80,method=4)
+        rs=tile(tron(Sg,k)+den_cay(Sg['ngay'].shape[1])*KIEU[k].get('cay',0),sum(Sg.values()),.35,1);s=san_moi(k,Sg,s0,co,do[...,3:]) if 'sang' in LP else s0;'sang' in LP and luu(s,N+k+'-sang2.webp',84);'sang' in LP and luu(np.asarray(Image.fromarray((s*255).astype('u1')).resize((2560,1280),Image.LANCZOS)).astype('f4')/255,N+k+'-sang.webp',82)
+        if Ph is not None and 'phan' in LP:
+            b=sum(Ph.values());w1=b.shape[1];K1=KIEU[k];a=(sum(Ph[n]*np.asarray(K1[n],'f4') for n in NH if n!='bien')+Ph['bien']*dich(ng,k,w1))*K1['pho'];p=ap(p0,to(tile(a,b,.7,1),p0.shape[1]))
+            luu(p,N+k+'-phan2.webp',84);Image.fromarray((p*255).astype('u1')).resize((1280,640),Image.LANCZOS).save(RA+N+k+'-phan2-nho.webp','WEBP',quality=80)
+        rg=np.median(rs[int(.35*rs.shape[0]):int(.55*rs.shape[0])],(0,1));gu2=gu.copy();gu2[...,:3]=ap(gu[...,:3],np.broadcast_to(rg.astype('f4'),gu[...,:3].shape));luu(gu2,N+k+'-guong.webp',88)
+        print(k,'san',np.median(rs[int(.7*rs.shape[0]):],(0,1)).round(2),'tuong',rg.round(2),round(time.time()-t0),'s',flush=True)

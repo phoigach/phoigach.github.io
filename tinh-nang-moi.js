@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 297, ten: 'Xem phòng lúc nắng, chiều, mưa, tối', chu: 'Trong 360° phòng khách, bấm Ánh sáng để đổi nắng sáng, chiều vàng, trời mưa, buổi tối bật đèn. Màu gạch chuẩn là lúc Ban ngày.',
+    hinh: ['gioi-thieu/anh-sang-1.webp', 'gioi-thieu/anh-sang-2.webp'], nut: 'Thử đổi ánh sáng', thu: [{ bam: '#buoc-dt [data-b="3"]', dt: 1 }, { bam: '#phong [data-p="khach"]', loi: 'Chọn phòng khách trước nha' }, { bam: '#nut-360', loi: 'Vào 360°, mẫu Sang trọng ấm nha' }, { bam: '#x360 .x-troi', loi: 'Bấm Ánh sáng ở đây nè' }, { bam: '#x360 .x-hang-troi', loi: 'Chọn nắng, chiều, mưa hay tối. Muốn xem đúng màu gạch thì bấm Ban ngày nha', chi: 1 }] },
   { ban: 296, ten: 'Hiệu ứng tự lát nhà ngay trên khung phối', chu: 'Chọn gạch, chọn phòng rồi bấm Hiệu ứng: phòng tự lát nền, ốp tường, bày nội thất với đúng mã bạn đang phối. Gửi Zalo để khách tự xem.',
     hinh: ['gioi-thieu/xay-nha-1.webp', 'gioi-thieu/xay-nha-2.webp'], nut: 'Xem hiệu ứng', thu: [{ bam: '#nut-hu', loi: 'Nút Hiệu ứng ở đây nha' }] },
   { ban: 295, ten: 'Tự tạo và theo dõi tài khoản đại lý', chu: 'Gõ tên là có tài khoản, chép gửi Zalo. Đại lý tự phối gạch, không thấy giá. Bạn xem được ai đang dùng, hay chọn mã nào.',
