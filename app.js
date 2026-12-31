@@ -207,7 +207,7 @@ function mo360(chuyen) {
         // Đang xem nhà vệ sinh nhỏ (dùng chung gạch phòng tắm): link vẫn qua trang phòng tắm, phần sau dấu # mới là phòng khách sẽ thấy
         var dangO = document.querySelector('#x360 .x-phong [aria-pressed="true"]'), q = dangO && WC_TV[dangO.dataset.p] ? dangO.dataset.p : p;
         var k = CACH[p] || 'sangam', u = location.origin + location.pathname.replace(/[^/]*$/, '') + 'xem/' + p + '-' + k + '.html#' + q + '.' + k + '.';
-        return guiLink360(u + (hai ? doan(hai[0].B, hai[0].chia3) + '~' + doan(hai[1].B, hai[1].chia3) : doan(B, c)) + (Xem360.bay() === 'gon' ? '~gon' : ''), p, B, chup, k, null, hai); },
+        return guiLink360(u + (hai ? doan(hai[0].B, hai[0].chia3) + '~' + doan(hai[1].B, hai[1].chia3) : doan(B, c)) + Xem360.linkBay(), p, B, chup, k, null, hai); },
       chuyen: doiRoi, xong: chuyen && chuyen.xong, tour: chuyen && chuyen.tour, raNgoai: chuyen && chuyen.raNgoai, chia3: chuyen && chuyen.chia3 || (BO[p].dai && BO[p].dai.cfg ? { bat: true, vien: BO[p].dai, tren: lay(t), cfg: BO[p].dai.cfg, kt: KT[p] } : undefined), tin: chuyen && chuyen.tin, hao: HAO.thang, tien: tinhTien,
       daiVien: function (c) { if (c && c.bat && c.cfg && c.cfg.kieu !== 'chia3') { BO[p].dai = Object.assign({}, c.vien, { cfg: c.cfg }); if (c.kt) { KT[p] = c.kt; nho('kt', KT); } } else delete BO[p].dai; doiRoi = true; },
       // Chuyển phòng trong 360°: phòng mới dùng đúng gạch và phong cách đang xem (mẫu không hợp phòng mới thì giữ mẫu của phòng đó)
