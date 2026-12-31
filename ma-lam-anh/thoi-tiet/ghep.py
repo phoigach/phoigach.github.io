@@ -24,6 +24,11 @@ if PHG=='bep':KIEU={   # phong bep: khong co den chum, den cay; 'ban' la hai den
  'chieu':dict(ngay=K(.72,.575,.44),nang=K(2.6,1.67,.87),tran=.48,chum=0,roi=1,ban=K(1.7,1.4,1.05),bien=0,pho=1.05,ngoai=1.0,sac=.62,cay=0),
  'mua':dict(ngay=K(.72,.785,.85),nang=0,tran=.34,chum=0,roi=1,ban=K(2.2,1.8,1.35),bien=0,pho=1.15,ngoai=.92,sac=.8,cay=0,soi=.035),
  'toi':dict(ngay=K(.008,.0113,.018),nang=0,tran=.50,chum=0,roi=2.6,ban=K(4,3.2,2.4),bien=0,pho=1.12,ngoai=1.7,sac=.55,cay=0,soi=.06)}
+if PHG=='tam':KIEU={   # phong tam: 'nang' = sang troi qua o cua cao, 'ban' = sang hat chung trong phong, 'chum' = vien den guong
+ 'nang':dict(ngay=1,nang=K(3.9,3.8,3.62),tran=.36,chum=.8,roi=.4,ban=K(.56,.60,.66),bien=0,pho=1.1,ngoai=1.0,cay=0),
+ 'chieu':dict(ngay=1,nang=K(2.7,1.85,1.1),tran=.66,chum=1.2,roi=1,ban=K(.42,.37,.32),bien=0,pho=1.05,ngoai=1.0,sac=.75,cay=0),
+ 'mua':dict(ngay=.6,nang=K(1.15,1.28,1.42),tran=.62,chum=1.5,roi=1.1,ban=K(.34,.375,.42),bien=0,pho=1.1,ngoai=.92,sac=.85,cay=0,soi=.03),
+ 'toi':dict(ngay=0,nang=0,tran=.82,chum=2.2,roi=1.7,ban=.10,bien=0,pho=1.1,ngoai=1.7,sac=.6,cay=0,soi=.05)}
 # duong cong xam cua lop1.py, bang tra xuoi nguoc
 _x=np.concatenate([[0],np.geomspace(1e-4,12,8000)]);_f=np.where(_x<.45,_x,.45+.55*(1-np.exp(-(np.maximum(_x,.45)-.45)/.62)));_s=srgb(_f);_t=_s*_s*(3-2*_s);_y=np.clip(_s+(_t-_s)*.45+.012*(1-_s)**4,0,1);_y[0]=0;_y=np.maximum.accumulate(_y)+np.arange(len(_x))*1e-9
 g=lambda x:np.interp(x,_x,_y).astype('f4');gi=lambda y:np.interp(y,_y,_x).astype('f4')
@@ -84,7 +89,7 @@ def lam_do(k,D,co,Sg,ng,do):
     w=W;h=w//2;y0,al=do[...,:3],do[...,3:]
     r=to(sac(tile(tron(D,k),sum(D.values()),1,1.5),k),w);rs=to(sac(tile(tron(Sg,k)+den_cay(Sg['ngay'].shape[1])*KIEU[k].get('cay',0),sum(Sg.values()),.8,2),k),w)
     # tham, den cay them sau: khong co trong canh dung -> theo anh sang cua san, tuong
-    if PHG=='bep':   # quay, ke them sau dung truoc tuong: lay sang tuong da lam muot, khong de vet nang cua tuong in lam len mat quay
+    if PHG in('bep','tam'):   # quay, ke them sau dung truoc tuong: lay sang tuong da lam muot, khong de vet nang cua tuong in lam len mat quay
         Q=Sg['ngay'].shape[1];kn=((Sg['tran']@LW)>.004).astype('f4');sg=.03*Q
         lm=lambda L:np.dstack([mo(L[...,i]*kn,sg) for i in range(3)]);A,Bm=lm(tron(Sg,k)),lm(sum(Sg.values()));kv=float((Bm@LW).mean())*.05;rs=to(sac((A+kv*.6)/(Bm+kv),k).astype('f4'),w)
     if co is not None:c=to(co,w);c=np.clip(c,0,1);r=r*c+rs*(1-c)
@@ -92,6 +97,10 @@ def lam_do(k,D,co,Sg,ng,do):
     if PHG=='bep' and np.ndim(KIEU[k]['nang'])==0:   # vet nang loa tren mat ban (1515, 1950 o co 6144) khi khong con nang: lay mau mat da quanh do
         f=w/6144;a,b,c2,d2=[round(q*f) for q in(1340,1820,1700,2080)];yy,xx=np.mgrid[b:d2,a:c2];d=np.hypot((xx/f-1516)/44,(yy/f-1951)/25);m=em(1.35,.85,d)[...,None].astype('f4');o=y[b:d2,a:c2];g2=((d>1.4)&(d<2.6)&(xx/f>1500)&(yy/f>1915)&(yy/f<1995)&(al[b:d2,a:c2,0]>.9))[...,None].astype('f4');bu=np.dstack([mo((o*g2)[...,i],34*f) for i in range(3)])/np.maximum(mo(g2[...,0],34*f),1e-3)[...,None];dx2=round(120*f);van=y[b:d2,a+dx2:c2+dx2];van=van-np.dstack([mo(van[...,i],10*f) for i in range(3)])
         y[b:d2,a:c2]=o*(1-m)+np.clip(bu+van*.8,0,1)*m
+    if PHG=='tam':   # bong o cua so soi trong vach kinh tam (o co 6144): doi theo troi ben ngoai
+        f=w/6144;xa,xb,ya,yb=[round(q*f) for q in(3330,3475,1150,1315)];yy,xx=np.mgrid[ya:yb,xa:xb]/f;q=(xx-3339)/127
+        m=em(3338,3340,xx)*em(3467,3465,xx);m1=m*em(1181,1183,yy-11*q)*em(1297,1295,yy-11*q);h1={'nang':K(1.25,1.3,1.32),'chieu':K(1.35,.95,.62),'mua':K(.72,.76,.78),'toi':K(.05,.06,.09)}[k]
+        o=y[ya:yb,xa:xb];y[ya:yb,xa:xb]=o*(1-m1[...,None])+g(np.clip(gi(y0[ya:yb,xa:xb])*h1,0,1))*m1[...,None]
     if k=='nang' and PHG!='khach':   # khe den hat tran da chay sang: mau tung kenh lech nhau thanh vet cau vong khi ha sang -> lay sac mau tu ban dung
         t=tron(D,k)*np.array([.94,1,1.14],'f4');t=np.dstack([mo(t[...,i],2) for i in range(3)])+1e-4;ct=to(t/(t@LW)[...,None],w);n=h//2;e=gi(np.minimum(y[:n],.999));q=em(.74,.92,y0[:n].max(-1))*(al[:n,:,0]>.5)*(c[:n,:,0]>.5 if co is not None else 1);q=mo(q,3*w/6144)[...,None]
         y[:n]=y[:n]*(1-q)+g((e@LW)[...,None]*ct[:n])*q
@@ -116,7 +125,7 @@ def dich(ng,k,w):  # ti le canh ngoai moi / cu nhin qua phan chieu tren gach (sa
     z=P[2]+q[2]*s;y=P[1]+q[1]*s;cb=13.8/3;u=(z+3.7)/13.8;v=1-(y-(1.40-.445*cb))/cb;co=(s>0)&(u>0)&(u<1)&(v>0)&(v<1)
     a,b=[mo(lin(np.clip(ng[n],0,1)),6) for n in(k,'goc')];q=(lay(a,u,v)+.004)/(lay(b,u,v)+.004)*KIEU[k]['ngoai'];tb=a.mean((0,1))/b.mean((0,1));return np.where(co[...,None],q,tb).astype('f4')
 if __name__=='__main__':
-    ks=sys.argv[4].split(',') if len(sys.argv)>4 else list(KIEU);import time;t0=time.time();ng=dict(np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','ngoai_dalat.npz' if PHG=='bep' else 'ngoai.npz')));ng['goc']=np.asarray(Image.open(ANH).convert('RGB')).astype('f4')/255
+    ks=sys.argv[4].split(',') if len(sys.argv)>4 else list(KIEU);import time;t0=time.time();ng=dict(np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','ngoai_dalat.npz' if PHG in('bep','tam') else 'ngoai.npz')));ng['goc']=np.asarray(Image.open(ANH).convert('RGB')).astype('f4')/255
     D,co=nap('do');Sg,_=nap('sang');Ph=nap('phan')[0] if os.path.exists(V+'phan.npz') else None
     UV=[a.astype('f4') for a in uvbien(W)];do=anh(S+'do.webp',W)
     T,x0,yt=cua(W);bh,bw=T.shape[:2];sl=(slice(yt,yt+bh),slice(x0,x0+bw));b0=lin(lay(ng['goc'],UV[0][sl],UV[1][sl]))*T;m=(T[...,0]>.8)&(b0[...,1]>.08)&(b0[...,1]<.4)&(UV[1][sl]<.98)&(UV[1][sl]>.02);BS=float(np.nanmedian((gi(do[sl][...,:3])[m]/b0[m])));print('BS',BS,m.mean(),flush=True)
@@ -132,5 +141,8 @@ if __name__=='__main__':
             b=sum(Ph.values());w1=b.shape[1];K1=KIEU[k];a=(sum(Ph[n]*np.asarray(K1[n],'f4') for n in NH if n!='bien')+Ph['bien']*dich(ng,k,w1))*K1['pho'];p=ap(p0,to(tile(a,b,.7,1),p0.shape[1]))
             luu(p,N+k+'-phan2.webp',84);Image.fromarray((p*255).astype('u1')).resize((1280,640),Image.LANCZOS).save(RA+N+k+'-phan2-nho.webp','WEBP',quality=80)
         rg=np.median(rs[int(.35*rs.shape[0]):int(.55*rs.shape[0])],(0,1));
-        if gu is not None:gu2=gu.copy();gu2[...,:3]=ap(gu[...,:3],np.broadcast_to(rg.astype('f4'),gu[...,:3].shape));luu(gu2,N+k+'-guong.webp',88)
+        if gu is not None:gu2=gu.copy();gu2[...,:3]=ap(gu[...,:3],np.broadcast_to(rg.astype('f4'),gu[...,:3].shape));
+        if gu is not None and PHG=='tam':   # ma tuong trong o cua soi trong guong: toi troi thi het sang
+            yy,xx=np.mgrid[:gu.shape[0],:gu.shape[1]];q=(xx-557)/32;m=(em(556,558,xx)*em(54,56,yy+10*q)*em(146,144,yy+8*q))[...,None];gu2[...,:3]=g(gi(gu2[...,:3])*(1-m*{'toi':.86,'mua':.25}.get(k,0)))
+        if gu is not None:luu(gu2,N+k+'-guong.webp',88)
         print(k,'san',np.median(rs[int(.7*rs.shape[0]):],(0,1)).round(2),'tuong',rg.round(2),round(time.time()-t0),'s',flush=True)

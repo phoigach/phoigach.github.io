@@ -161,7 +161,7 @@ var SAN_360 = { san: { ten: 'Sân trước nhà', R: [8.0, 4.4, 8.0], may: [4.0,
 // cảnh dựng từ ảnh 360° chụp tại cổng: mở rộng tầm nhìn cho thấy trọn mặt tiền, không quay từ dưới chân lên (chỗ chân máy trong ảnh)
 // Ánh sáng theo thời tiết (Yến 31/12/2026): phòng nào có đủ bộ ảnh phong-360/<mã>-<kiểu>-… thì hiện nút "Ánh sáng".
 // Mặc định '' là ban ngày, đúng ảnh gốc, màu gạch chuẩn. Kiểu khác chỉ tải khi bấm. Ảnh do ma-lam-anh/thoi-tiet/ tạo.
-var TROI_360 = { 'khach-sangam360t': 1, 'ngu-sangam360t': 1, 'bep-sangam360v': 1 };
+var TROI_360 = { 'khach-sangam360t': 1, 'ngu-sangam360t': 1, 'bep-sangam360v': 1, 'tam-sangam360v': 1 };
 var TROI = [['', 'Ban ngày', 'Màu gạch chuẩn'], ['nang', 'Nắng sáng', ''], ['chieu', 'Chiều vàng', ''], ['mua', 'Trời mưa', ''], ['toi', 'Buổi tối', '']];
 // Tên các lớp ảnh của một phòng 360°: dau = 3 ảnh nhẹ để mở phòng (ánh sáng, phản chiếu, đồ đạc)
 function tep360(ma) {
