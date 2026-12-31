@@ -211,7 +211,9 @@ function mo360(chuyen) {
       chuyen: doiRoi, xong: chuyen && chuyen.xong, tour: chuyen && chuyen.tour, raNgoai: chuyen && chuyen.raNgoai, chia3: chuyen && chuyen.chia3 || (BO[p].dai && BO[p].dai.cfg ? { bat: true, vien: BO[p].dai, tren: lay(t), cfg: BO[p].dai.cfg, kt: KT[p] } : undefined), tin: chuyen && chuyen.tin, hao: HAO.thang, tien: tinhTien,
       daiVien: function (c) { if (c && c.bat && c.cfg && c.cfg.kieu !== 'chia3') { BO[p].dai = Object.assign({}, c.vien, { cfg: c.cfg }); if (c.kt) { KT[p] = c.kt; nho('kt', KT); } } else delete BO[p].dai; doiRoi = true; },
       // Chuyển phòng trong 360°: phòng mới dùng đúng gạch và phong cách đang xem (mẫu không hợp phòng mới thì giữ mẫu của phòng đó)
+      // Hai nhà vệ sinh (WC_TV) dùng bộ gạch của phòng tắm: app coi là phòng tắm đang hiện mẫu đó
       doiPhong: function (p2, B, c, xong) {
+        var wc = WC_TV[p2] ? p2 : ''; if (wc) p2 = 'tam';
         var st = CACH[p] || 'sangam', t2 = TUONG_CHINH[p2]; if (BO_CACH[st][p2] && CACH[p2] !== st) { BO[p2] = boCach(st, p2); CACH[p2] = st; M2[p2] = {}; }
         // Nhớ mẫu khách muốn: qua phòng không hợp thì tạm dùng mẫu của phòng đó, sang phòng hợp lại hiện đúng mẫu đã chọn
         var kho = chuyen && chuyen.muon || {}, muon = {}, tin = [];
@@ -219,7 +221,7 @@ function mo360(chuyen) {
           var k = kho[a[2]], z = k && k.tam === a[1].g.ma ? k.z : a[1]; muon[a[2]] = { z: z };
           if (GoiY.hopVung(z.g, p2, a[0])) BO[p2][a[0]] = Object.assign({}, z); else if (BO[p2][a[0]]) { muon[a[2]].tam = BO[p2][a[0]].g.ma; tin.push(a[3] + ' ' + z.g.ma); }
         }); if (p2 === 'tam') { delete BO[p2].tren; delete BO[p2].nhan; }
-        phong = p2; WCX = ''; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; mo360({ chia3: c, xong: xong, muon: muon, tour: chuyen && chuyen.tour, raNgoai: chuyen && chuyen.raNgoai, tin: tin.length ? tin.join(', ') + ' không hợp ' + tenPhong(p2).toLowerCase() + ', đang dùng mẫu khác.' : '' });
+        phong = p2; WCX = wc; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; mo360({ chia3: c, xong: xong, muon: muon, tour: chuyen && chuyen.tour, raNgoai: chuyen && chuyen.raNgoai, tin: tin.length ? tin.join(', ') + ' không hợp ' + tenDay(p2).toLowerCase() + ', đang dùng mẫu khác.' : '' });
       },
       dong: function () { if (doiRoi) { cheDo = 'phong'; doi(true); } } });
   }).catch(function (e) { if (e) console.error(e); bao('Chưa mở được xem 360°. Kiểm tra mạng rồi thử lại.'); });
