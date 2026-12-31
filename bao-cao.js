@@ -32,11 +32,11 @@ function nhoLai(c) {
   C = c; if (khach()) return Promise.resolve(false);
   if (CHU !== taiKhoan()) { F = DM = KY = null; } if (F) return Promise.resolve(true); if (dang) return Promise.resolve(false);
   return daCat('so').then(function (x) { return x && x.nguon !== 'may' ? x : layMay(x).then(function (m) { return m || x; }); }).then(function (x) {
-    if (!x) return false; dang = true; var chu = taiKhoan(), p = C.viet('Đang mở lại file ' + x.ten + '…'), ep = nho('pg_bc_cot') || {}, tep = new File([x.tep], x.ten); C.cuon();
+    if (!x) return false; dang = true; var chu = taiKhoan(), p = C.viet(x.nguon === 'may' ? 'Đang mở dữ liệu bán hàng…' : 'Đang mở lại file ' + x.ten + '…'), ep = nho('pg_bc_cot') || {}, tep = new File([x.tep], x.ten); C.cuon();
     return goi('mo', { tep: tep, ep: ep }).then(function (k) {
       if (k.loai !== 'doanhthu' || k.thieu.length) return false; F = k; CHU = chu; tepCu = tep; LUC = x.luc;
       return daCat('gia').then(function (g) { return g ? goi('mo', { tep: new File([g.tep], g.ten), ep: ep }).then(function (d) { if (d.loai === 'danhsach') DM = d; }, function () {}) : 0; }).then(function () { return true; });
-    }).catch(function () { return false; }).then(function (co) { dang = false; p.remove(); if (co) C.viet('Dùng file đã nhớ: ' + F.ten + ' (gửi ngày ' + vn(Math.floor((LUC + 252e5) / 864e5) + 25569) + ', số liệu ' + F.ky + ')'); C.cuon(); return co; });
+    }).catch(function () { return false; }).then(function (co) { dang = false; p.remove(); if (co && x.nguon !== 'may') C.viet('Dùng file đã nhớ: ' + F.ten + ' (gửi ngày ' + vn(Math.floor((LUC + 252e5) / 864e5) + 25569) + ', số liệu ' + F.ky + ')'); C.cuon(); return co; });
   });
 }
 // Dữ liệu bán hàng Yến tải sẵn (31/12/2026): file nằm trên Drive riêng của Yến, máy chủ chỉ gửi cho tài khoản được xem doanh số (Yến, Lam).
@@ -133,7 +133,7 @@ function kyTrong(cau) {
   if (n.length === 1 && !/thang/.test(c)) { var y1 = +n[0][3] || y, d1 = soN(y1, +n[0][2], +n[0][1]); return { tu: d1, den: d1, ten: 'ngày ' + vn(d1) }; }
   if (/\bthang (nay|truoc)\b/.test(c)) { var t1 = new Date(nay.getFullYear(), nay.getMonth() - (/thang truoc/.test(c) ? 1 : 0), 1); return thangKy(t1.getFullYear(), t1.getMonth() + 1, t1.getMonth() + 1); }
   if (/\bnam (nay|truoc|ngoai)\b/.test(c) && !/so voi (cung ky )?nam (truoc|ngoai)|cung ky nam/.test(c)) { y = nay.getFullYear() - (/nam nay/.test(c) ? 0 : 1); return thangKy(y, 1, 12, 'năm ' + y); }
-  if (/\bnam (20\d\d)\b/.test(c)) return thangKy(y, 1, 12, 'năm ' + y);
+  if (/\b(nam )?(20\d\d)\b/.test(c)) return thangKy(y, 1, 12, 'năm ' + y); // "doanh thu 2026": chỉ năm đó (Yến 31/12/2026)
   return null;
 }
 // Câu gõ có chữ "báo cáo": làm luôn dạng được nhắc tới. Trả true là bé đã nhận câu này.
