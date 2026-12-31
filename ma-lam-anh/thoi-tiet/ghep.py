@@ -4,15 +4,21 @@ from PIL import Image
 from concurrent.futures import ThreadPoolExecutor as TP
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ngoai import mo,em,lin,srgb
-from hinhhoc import uvbien,lay,huong,M,R
+from hinhhoc import uvbien,lay,huong,M,R,PHG,KHUNG
 V,W,RA=sys.argv[1],int(sys.argv[2]),sys.argv[3];os.makedirs(RA,exist_ok=True)
 LW=np.array([.2126,.7152,.0722],'f4');K=lambda *v:np.array(v,'f4')
 NH=['ngay','nang','tran','chum','roi','ban','bien']
+CAY=(.32,{'khach':5.25,'ngu':5.2}[PHG])
 KIEU={ # trong so tung nhom den; pho = phoi sang; nen = gio 'bien' tinh bang canh ngoai
  'nang':dict(ngay=K(1.12,1.14,1.18),nang=K(4,3.8,3.44),tran=.15,chum=.12,roi=.35,ban=0,bien=K(.9,1,1.15),pho=1.08,ngoai=1.0),
  'chieu':dict(ngay=K(.44,.35,.27),nang=K(4,2.56,1.34),tran=.55,chum=.6,roi=1,ban=K(1.6,1.28,.92),bien=1,pho=1.0,ngoai=1.0,sac=.62,cay=.55),
  'mua':dict(ngay=K(.42,.46,.50),nang=0,tran=.40,chum=.45,roi=.7,ban=K(1.7,1.38,1.0),bien=K(.6,.65,.7),pho=1.0,ngoai=.92,sac=.8,cay=.7,soi=.035),
  'toi':dict(ngay=K(.010,.014,.022),nang=0,tran=.78,chum=.75,roi=3,ban=K(4,3.2,2.3),bien=.03,pho=1.08,ngoai=1.7,sac=.55,cay=1,soi=.07)}
+if PHG=='ngu':KIEU={   # phong ngu: nang goc manh hon, den hat tran sang hon phong khach
+ 'nang':dict(ngay=K(1.58,1.60,1.64),nang=K(1.25,1.19,1.08),tran=.26,chum=.16,roi=.4,ban=.5,bien=K(.9,1,1.15),pho=1.22,ngoai=1.0),
+ 'chieu':dict(ngay=K(.50,.40,.31),nang=K(1.7,1.09,.57),tran=.50,chum=.35,roi=1,ban=K(3,2.4,1.7),bien=1,pho=1.2,ngoai=1.0,sac=.62,cay=.55),
+ 'mua':dict(ngay=K(.50,.545,.59),nang=0,tran=.32,chum=.30,roi=.9,ban=K(5,4,2.9),bien=K(.6,.65,.7),pho=1.4,ngoai=.92,sac=.8,cay=.7,soi=.035),
+ 'toi':dict(ngay=K(.006,.0085,.0135),nang=0,tran=.62,chum=.35,roi=3,ban=K(14,11,8),bien=.03,pho=1.35,ngoai=1.7,sac=.55,cay=1,soi=.07)}
 # duong cong xam cua lop1.py, bang tra xuoi nguoc
 _x=np.concatenate([[0],np.geomspace(1e-4,12,8000)]);_f=np.where(_x<.45,_x,.45+.55*(1-np.exp(-(np.maximum(_x,.45)-.45)/.62)));_s=srgb(_f);_t=_s*_s*(3-2*_s);_y=np.clip(_s+(_t-_s)*.45+.012*(1-_s)**4,0,1);_y[0]=0;_y=np.maximum.accumulate(_y)+np.arange(len(_x))*1e-9
 g=lambda x:np.interp(x,_x,_y).astype('f4');gi=lambda y:np.interp(y,_y,_x).astype('f4')
@@ -31,7 +37,7 @@ def cham(w):   # tia nhin cham mat nao cua phong
         c=s<t;t=np.where(c,s,t);ax=np.where(c,a,ax)
     return d,[M[a]+d[a]*t for a in range(3)],ax
 def den_cay(w):   # quang sang den cay (.32, 5.25), chup o cao 1.5 m: len tran, xuong san, vai den toa nhe
-    d,P,ax=cham(w);q=[P[0]-.32,P[1]-1.5,P[2]-5.25];r2=q[0]**2+q[1]**2+q[2]**2;r=np.sqrt(r2);n=np.where(ax==0,np.abs(q[0]),np.where(ax==1,np.abs(q[1]),np.abs(q[2])))/r;c=np.abs(q[1])/r
+    d,P,ax=cham(w);q=[P[0]-CAY[0],P[1]-1.5,P[2]-CAY[1]];r2=q[0]**2+q[1]**2+q[2]**2;r=np.sqrt(r2);n=np.where(ax==0,np.abs(q[0]),np.where(ax==1,np.abs(q[1]),np.abs(q[2])))/r;c=np.abs(q[1])/r
     e=n/(r2+.05)*(.30+1.5*em(.50,.86,c));return (e[...,None]*.052*K(1.0,.80,.56)).astype('f4')
 def to(a,w,h=None,o=None):  # phong to theo kinh do vong tron
     h=h or w//2;n=8;H0,W0=a.shape[:2];q=np.concatenate([a[:,-n:],a,a[:,:n]],1);c=[np.asarray(Image.fromarray(q[...,i]).resize((round(w*(W0+2*n)/W0),h),Image.BICUBIC)) for i in range(a.shape[2])]
@@ -48,7 +54,7 @@ def luu(a,f,q=84):Image.fromarray((np.clip(a,0,1)*255+.5).astype('u1')).save(RA+
 S=os.environ.get('S','')   # noi de lop goc
 def cua(w):   # T: do trong cua kinh, rem; dat vao khung w
     import json
-    q=np.load(S+'ren/cua.npz')['T'][...,0];k=w/6144;h,b=q.shape;return np.asarray(Image.fromarray(q).resize((round(b*k),round(h*k)),Image.BICUBIC))[...,None],round(3700*k),round(1050*k)
+    q=np.load(S+'ren/cua.npz')['T'][...,0];k=w/6144;h,b=q.shape;return np.asarray(Image.fromarray(q).resize((round(b*k),round(h*k)),Image.BICUBIC))[...,None],round(KHUNG[0]*k),round(KHUNG[1]*k)
 def mua_kinh(w,h,mau=7):  # giot nuoc tren kinh: ban do lech tia va do sang
     r=np.random.default_rng(mau);H=np.zeros((h,w),'f4')
     def giot(x,y,a,b):
@@ -75,6 +81,9 @@ def lam_do(k,D,co,Sg,ng,do):
     # tham, den cay them sau: khong co trong canh dung -> theo anh sang cua san, tuong
     if co is not None:c=to(co,w);c=np.clip(c,0,1);r=r*c+rs*(1-c)
     y=ap(y0,r)
+    if k=='nang' and PHG!='khach':   # khe den hat tran da chay sang: mau tung kenh lech nhau thanh vet cau vong khi ha sang -> lay sac mau tu ban dung
+        t=tron(D,k)*np.array([.94,1,1.14],'f4');t=np.dstack([mo(t[...,i],2) for i in range(3)])+1e-4;ct=to(t/(t@LW)[...,None],w);n=h//2;e=gi(np.minimum(y[:n],.999));q=em(.74,.92,y0[:n].max(-1))*(al[:n,:,0]>.5)*(c[:n,:,0]>.5 if co is not None else 1);q=mo(q,3*w/6144)[...,None]
+        y[:n]=y[:n]*(1-q)+g((e@LW)[...,None]*ct[:n])*q
     T,x0,yt=cua(w);bh,bw=T.shape[:2];sl=(slice(yt,yt+bh),slice(x0,x0+bw));u,v=[a[sl] for a in UV];cg=((u>0)&(u<1)&(v>0)&(v<1))[...,None]
     Tm=np.clip(T/.90,0,1)*cg;u2,v2=u,v
     if k=='mua':
@@ -88,15 +97,16 @@ def lam_do(k,D,co,Sg,ng,do):
         lat2=mo(lat,2*w/6144);xx=(np.arange(x0,x0+bw)*-1+w-1+w)%w;so=gi(lat2[(np.arange(yt,yt+bh)//2)[:,None],(xx//2)[None]]);b1=b1+so*KIEU[k]['soi']*np.clip(T/.85,0,1)
     y[sl]=np.where(cg,g(khung+b1),y[sl]);return np.concatenate([y,al],-1)
 def dich(ng,k,w):  # ti le canh ngoai moi / cu nhin qua phan chieu tren gach (san, tuong)
+    if PHG=='ngu':return np.ones(3,'f4')   # anh bien cua phong ngu khong soi len gach
     d,P,ax=cham(w);q=[np.where(ax==a,-d[a],d[a]) for a in range(3)];s=np.where(q[0]>1e-3,(R[0]+3-P[0])/np.maximum(q[0],1e-3),-1)
     z=P[2]+q[2]*s;y=P[1]+q[1]*s;cb=13.8/3;u=(z+3.7)/13.8;v=1-(y-(1.40-.445*cb))/cb;co=(s>0)&(u>0)&(u<1)&(v>0)&(v<1)
     a,b=[mo(lin(np.clip(ng[n],0,1)),6) for n in(k,'goc')];q=(lay(a,u,v)+.004)/(lay(b,u,v)+.004)*KIEU[k]['ngoai'];tb=a.mean((0,1))/b.mean((0,1));return np.where(co[...,None],q,tb).astype('f4')
 if __name__=='__main__':
-    ks=sys.argv[4].split(',') if len(sys.argv)>4 else list(KIEU);import time;t0=time.time();ng=dict(np.load(S+'ngoai.npz'));ng['goc']=np.asarray(Image.open('D:/DungPhong/vuon_bien/canh-bien-yen-rong.jpg').convert('RGB')).astype('f4')/255
+    ks=sys.argv[4].split(',') if len(sys.argv)>4 else list(KIEU);import time;t0=time.time();ng=dict(np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','ngoai.npz')));ng['goc']=np.asarray(Image.open('D:/DungPhong/vuon_bien/canh-bien-yen-rong.jpg').convert('RGB')).astype('f4')/255
     D,co=nap('do');Sg,_=nap('sang');Ph=nap('phan')[0] if os.path.exists(V+'phan.npz') else None
     UV=[a.astype('f4') for a in uvbien(W)];do=anh(S+'do.webp',W)
     T,x0,yt=cua(W);bh,bw=T.shape[:2];sl=(slice(yt,yt+bh),slice(x0,x0+bw));b0=lin(lay(ng['goc'],UV[0][sl],UV[1][sl]))*T;m=(T[...,0]>.8)&(b0[...,1]>.08)&(b0[...,1]<.4)&(UV[1][sl]<.98)&(UV[1][sl]>.02);BS=float(np.median((gi(do[sl][...,:3])[m]/b0[m])));print('BS',BS,m.mean(),flush=True)
-    N='khach-sangam360t-';s0,p0,gu=anh(S+'sang2.webp',min(4096,W)),anh(S+'phan2.webp',min(3072,W)),anh(S+'guong.webp')
+    N=PHG+'-sangam360t-';s0,p0,gu=anh(S+'sang2.webp',min(4096,W)),anh(S+'phan2.webp',min(3072,W)),anh(S+'guong.webp')
     LP=os.environ.get('LOP','do,sang,phan')
     for k in ks:
         if 'do' in LP:
