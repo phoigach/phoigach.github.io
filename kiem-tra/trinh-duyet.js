@@ -7,15 +7,23 @@ const GOC = path.resolve(__dirname, '..');
   const loi = [], dat = [], daGui = [];
   // Máy chủ giả: bảng giá (mọi mã 300.000 đ/m²), câu hỏi của bé bot, tồn kho (mã thứ nhất đủ hàng, mã thứ hai thiếu, mã thứ ba hết), kế hoạch sản xuất
   const doc = f => JSON.parse(require('fs').readFileSync(path.join(GOC, f), 'utf8')), G = doc('gach.json').gach.concat(doc('anh-phoi.json').them || []), BA = G.filter(g => g.sap && g.vien && /^3060/.test(g.ma)).slice(0, 3);
+  const DL = []; let quyenDL = 0; // tài khoản đại lý tạo thử; quyenDL = 1: máy chủ cho phép tạo
   const traLoi = t => {
     let k = {}; try { k = JSON.parse(t) || {}; } catch (e) {} daGui.push(k);
     if (k.lenh === 'dsMa') return { ok: true, nv: [], ma: [COT].concat(G.map(g => [g.ma, '300000', String(g.rong), String(g.dai), g.men || '', g.mau || '', g.van || '', g.xuong || '', '', ''])) };
     if (k.lenh === 'dsHD') return { ok: true, hd: [['Câu hỏi', 'Từ khoá', 'Trả lời', 'Hiện đầu (X)'], ['Xưởng mở cửa mấy giờ?', 'may gio mo cua', 'Mở từ 7 giờ 30.', 'X']] };
+    if (/^dl/.test(k.lenh || '') && !quyenDL) return { ok: true, loi: 'KHONG_DU_QUYEN' };
+    if (k.lenh === 'dlDs') return { ok: true, dl: 1, ds: DL.map(x => ({ id: x.id, ten: x.ten, khoa: x.khoa, han: x.han || '', het: x.het || 0, nguoi: 'nhật lam', ngay: '31/12/2026', vao: x.vao || '', lan: x.vao ? 4 : 0, luot: x.vao ? 9 : 0, ma: x.vao ? [['3060DATANLA002', 5], ['6060VICTORIA005', 1]] : [] })) };
+    if (k.lenh === 'dlTao') { const x = { id: 'dailythu' + (DL.length + 1), ten: k.ten, khoa: 0, han: (k.han || '').split('-').reverse().join('/'), mk: k.mk || 'abcd1234' }; DL.unshift(x); return Object.assign({ ok: true, dl: 1 }, x); }
+    if (k.lenh === 'dlHan') { const x = DL.find(x => x.id === k.id); x.han = (k.han || '').split('-').reverse().join('/'); x.het = k.han && k.han <= new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10) ? 1 : 0; return { ok: true, dl: 1, han: x.han, het: x.het }; }
+    if (k.lenh === 'dlKhoa') { DL.find(x => x.id === k.id).khoa = k.khoa; return { ok: true, dl: 1 }; }
+    if (k.lenh === 'dlMk') { const x = DL.find(x => x.id === k.id); x.mk = 'moi98765'; return Object.assign({ ok: true, dl: 1 }, x); }
     if (k.keHoach) return { ok: true, kh: [] };
     if (k.sale) return { ok: true, sale: null };
     if (k.q && k.q.includes('NTMNLL')) return { ok: true, at: new Date().toISOString(), dong: [['1100', 'Dota', '10006497', 'NTM NLL, ALPHA002, AA', 'TG05', 'L01', 'VIE', 2500], ['1100', 'Dota', '10006498', 'NTM NLL, ALPHA003, AA', 'TG05', 'L02', 'VIE', 40], ['1100', 'Dota', '10006700', 'NTM NRK, ALPHA002, AA', 'TG05', 'L03', 'VIE', 900], ['1100', 'Dota', '10006400', 'NTM NLL, TITAN003, AA', 'TG05', 'L04', 'VIE', 1800]] };
     if (k.q) return { ok: true, at: new Date().toISOString(), dong: BA.slice(0, 2).filter(g => k.q.includes(String(g.sap))).map((g, i) => ['2300', 'Dota', String(g.sap), 'POR 300x600, ' + g.ma + ', AA', 'TG01', 'L01', 'TH', g === BA[0] ? 900 : 5]) };
-    return { ok: true, ten: 'Kiểm tra', quyen: 'quan-ly' };
+    if (k.u === 'dailyhethan') return { ok: false, het: 1 };
+    return { ok: true, ten: 'Kiểm tra', quyen: 'quan-ly', dl: quyenDL };
   };
   // Máy chủ link 360° thật chỉ nhận các phòng này, phần sau dấu # bắt đầu bằng đúng phòng, phong cách (thử trên máy chủ thật 26/12/2026)
   let goiLink = null;
@@ -337,7 +345,7 @@ const GOC = path.resolve(__dirname, '..');
     // chữ đang hiện trên màn, không tính phần ẩn
     const GIA = /\d ?(đ(?![a-zà-ỹ])|k\/m)|niêm yết|Giá: liên hệ|Chưa có giá|Tạm tính|chi phí|tính tiền|thành tiền/i, sach = async o => { const t = await p.evaluate(() => document.body.innerText), m = GIA.exec(t); can(!m, o + ' còn thấy giá "' + (m && m[0]) + '": ' + (m && t.replace(/\n/g, ' ').slice(Math.max(0, m.index - 40), m.index + 40))); };
     await p.goto(may.url); await xong(p); await p.waitForTimeout(800);
-    can(await p.evaluate(() => ['nut-bg', 'nut-pgh', 'nut-tk', 'bat-tien'].every(i => !document.getElementById(i).getClientRects().length)), 'còn nút Báo giá, Phiếu giao, Thống kê hoặc Tính tiền');
+    can(await p.evaluate(() => ['nut-bg', 'nut-pgh', 'nut-tk', 'nut-dl', 'bat-tien'].every(i => !document.getElementById(i).getClientRects().length)), 'còn nút Báo giá, Phiếu giao, Thống kê hoặc Tính tiền');
     can(await p.evaluate(() => DS_GACH.length > 100 && DS_GACH.every(g => !g.gia) && !/300000/.test(localStorage.getItem('pg_gia') || '')), 'giá còn trong máy khách');
     await chup('phoi'); await sach('Màn phối gạch');
     if (kho === dt) for (const b of '1234') { await p.evaluate(b => document.querySelector('#buoc-dt [data-b="' + b + '"]').click(), b); await sach('Bước ' + b); } else for (const b of ['pc', 'bp', 'cp', 'vl']) { await p.evaluate(b => { const e = document.querySelector('#tab-cc [data-t="' + b + '"]'); e.click(); }, b); await sach('Thẻ ' + b); if (b === 'cp') await chup('sl'); }
@@ -352,6 +360,37 @@ const GOC = path.resolve(__dirname, '..');
     await p.evaluate(() => document.querySelector('#phong [data-mt]').click()); await p.waitForSelector('#mt-tien table'); await p.waitForTimeout(500);
     can(await p.evaluate(() => document.getElementById('mt-bg').hidden), 'mặt tiền còn nút Báo giá'); const m = await p.evaluate(() => document.getElementById('mt').innerText); can(!GIA.test(m), 'mặt tiền còn thấy giá: ' + GIA.exec(m)); await chup('mattien');
     await p.context().close();
+  });
+  await viec('Đại lý hết hạn dùng không vào được app', async () => {
+    const p = await mo('Hết hạn', dt, false); await p.goto(may.url); await p.evaluate(() => localStorage.setItem('pg_tk', JSON.stringify({ u: 'dailyhethan', h: 'x', ten: 'Hết hạn', quyen: 'khach', sheet: 1, han: Date.now() + 864e5 })));
+    await p.reload(); await p.waitForFunction(() => !localStorage.getItem('pg_tk')); await p.waitForSelector('#f-vao', { state: 'visible' }); await p.fill('#v-ten', 'dailyhethan'); await p.fill('#v-mk', 'abcd1234'); await p.click('#f-vao button[type=submit]');
+    await p.waitForFunction(() => /hết hạn dùng/.test(document.getElementById('v-loi').innerText)); can(!(await p.evaluate(() => document.documentElement.classList.contains('da-vao'))), 'hết hạn vẫn vào được'); await p.context().close();
+  });
+  // Tự tạo tài khoản đại lý: nút chỉ hiện khi máy chủ cho phép; tạo, đổi mật khẩu, khoá; tên lạ không chạy thành mã
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': tự tạo tài khoản đại lý', async () => {
+    const p = await mo('Tạo đại lý', kho, true), chup = async n => { if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'dl-' + kho.viewport.width + '-' + n + '.png') }); }; DL.length = 0; quyenDL = 0;
+    p.on('dialog', h => h.accept()); await p.goto(may.url); await xong(p); can(await p.evaluate(() => document.getElementById('nut-dl').hidden), 'người không được phép vẫn thấy nút');
+    quyenDL = 1; try {
+      await p.reload(); await xong(p); await p.waitForFunction(() => !document.getElementById('nut-dl').hidden); await chup('dau');
+      if (kho === dt) { await p.click('#nut-them-dt'); await p.click('#menu-dt [data-n="nut-dl"]'); } else await p.click('#nut-dl');
+      await p.waitForSelector('#dl .dl-ds'); await p.waitForFunction(() => /Chưa có tài khoản/.test(document.querySelector('#dl .dl-ds').innerText));
+      await p.fill('#dl [name=ten]', 'Minh Phát <img src=x onerror=alert(1)>'); await p.fill('#dl [name=mk]', 'có dấu'); await p.click('#dl form button'); can(/Mật khẩu cần/.test(await p.innerText('#dl .dl-tin')) && !DL.length, 'nhận mật khẩu sai');
+      await p.fill('#dl [name=mk]', ''); await p.click('#dl form button'); await p.waitForSelector('#dl .dl-moi dl'); can(/dailythu1[\s\S]*abcd1234/.test(await p.innerText('#dl .dl-moi')), 'không hiện tên, mật khẩu mới'); can(!(await p.locator('#dl img').count()), 'tên đại lý chạy thành mã'); await p.waitForSelector('#dl li'); await chup('tao');
+      can(/Chưa vào app/.test(await p.innerText('#dl li')), 'đại lý mới tạo mà không ghi chưa vào app');
+      DL[0].vao = new Date(Date.now() + 7 * 36e5).toISOString().replace(/(\d+)-(\d+)-(\d+)T(\d+:\d+).*/, '$3/$2/$1 $4'); await p.click('#dl .dl-x'); await p.evaluate(() => document.getElementById('nut-dl').click()); await p.waitForSelector('#dl li');
+      can(/hôm nay \d\d:\d\d, tổng 4 lần[\s\S]*chọn gạch 9 lượt[\s\S]*3060DATANLA002 \(5\), 6060VICTORIA005/.test(await p.innerText('#dl li')) && /1 đại lý, 1 có vào app/.test(await p.innerText('#dl .dl-ds')), 'phần theo dõi sai: ' + await p.innerText('#dl .dl-ds')); await p.locator('#dl li').scrollIntoViewIfNeeded(); await chup('theodoi');
+      await p.click('#dl li [data-v=mk]'); await p.waitForFunction(() => /moi98765/.test(document.querySelector('#dl .dl-moi').innerText));
+      // Hạn dùng: để trống là không giới hạn; đặt ngày, hết hạn thì báo, bỏ hạn thì trở lại bình thường
+      can(/không giới hạn/.test(await p.innerText('#dl li')), 'không điền hạn mà không ghi không giới hạn'); const sau = n => new Date(Date.now() + 7 * 36e5 + n * 864e5).toISOString().slice(0, 10);
+      await p.click('#dl [data-v=han]'); await p.fill('#dl .dl-han input', sau(-1)); await p.click('#dl [data-v=luuhan]'); can(/sau hôm nay/.test(await p.innerText('#dl .dl-tin')) && !DL[0].han, 'nhận hạn là hôm qua');
+      await p.fill('#dl .dl-han input', sau(30)); await chup('han'); await p.click('#dl [data-v=luuhan]'); await p.waitForFunction(() => /còn 30 ngày/.test(document.querySelector('#dl li').innerText)); can(DL[0].han === sau(30).split('-').reverse().join('/'), 'hạn gửi lên máy chủ sai');
+      await p.click('#dl [data-v=han]'); await p.fill('#dl .dl-han input', sau(0)); await p.click('#dl [data-v=luuhan]'); /* chọn hôm nay là khoá ngay */ await p.waitForFunction(() => /Đã hết hạn từ/.test((document.querySelector('#dl li') || {}).innerText)); await p.click('#dl [data-v=han]'); await p.click('#dl [data-v=bohan]'); await p.waitForFunction(() => /không giới hạn/.test(document.querySelector('#dl li').innerText)); can(DL[0].han === '', 'chưa bỏ hạn');
+      await p.click('#dl li [data-v=khoa]'); await p.waitForFunction(() => /Đang khoá/.test(document.querySelector('#dl li').innerText)); can(DL[0].khoa === 1, 'chưa khoá trên máy chủ');
+      await p.click('#dl li [data-v=khoa]'); await p.waitForFunction(() => !/Đang khoá/.test(document.querySelector('#dl li').innerText));
+      can(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#dl button')].every(b => b.getBoundingClientRect().height >= 43)), 'tràn ngang hoặc nút nhỏ');
+      can(!/abcd1234|moi98765/.test(await p.evaluate(() => JSON.stringify(localStorage))), 'mật khẩu bị lưu trên máy'); await p.click('#dl .dl-x'); can(!(await p.locator('#dl').count()), 'không đóng được');
+      if (kho === mt) for (const w of [1050, 1200, 1280, 1366, 1420, 1536, 1610, 1680, 1770, 1890, 1920, 2010, 2260]) { await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(150); const r = await p.evaluate(() => { const h = document.querySelector('body>header'), l = [...h.children].filter(e => e.getClientRects().length && e.id !== 'menu-dt').map(e => e.getBoundingClientRect()); return Math.max(h.scrollWidth - h.clientWidth, ...l.map(x => x.right - innerWidth), ...l.slice(1).map((x, i) => l[i].right - x.left)); }); await chup('rong' + w); can(await p.evaluate(() => document.querySelector('body>header').offsetHeight) < 90, 'hàng nút trên cùng cao bất thường ở màn ' + w); can(r <= 1, 'hàng nút trên cùng tràn hoặc đè nhau ' + Math.round(r) + 'px ở màn ' + w); }
+    } finally { quyenDL = 0; } await p.context().close();
   });
   // App cũ và app mới đều lấy tệp từ máy kiểm tra, trình duyệt vẫn thấy đúng hai địa chỉ thật
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': link cũ hỏng thì mời chuyển sang app mới, dữ liệu đi theo', async () => {

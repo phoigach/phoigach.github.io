@@ -1024,6 +1024,9 @@ function moPhieuGiao(bg) {
   napJS(window.PhieuGiao ? [] : ['phieu-giao.js']).then(function () { PhieuGiao.mo({ tk: TK, ds: DS, tim: function (m) { return THEO[m] || null; }, timGan: tim, dongPhoi: dongPhoiBG, thuGia: thuGia, bg: bg && bg.dong ? bg : null }); })
     .catch(function (e) { console.error(e); bao('Chưa mở được phiếu giao hàng. Kiểm tra mạng rồi thử lại.'); });
 }
+// Tự tạo tài khoản khách đại lý: máy chủ tài khoản (bản 7) trả dl = 1 cho người được phép, máy chủ bản cũ không trả thì nút ẩn
+function moDaiLy() { napJS(window.DaiLy ? [] : ['dai-ly.js']).then(function () { DaiLy.mo(TK); }).catch(function () { bao('Chưa mở được. Kiểm tra mạng rồi thử lại.'); }); }
+function quyenDaiLy(dl) { TK.dl = dl; $('nut-dl').hidden = KHACH || !dl || !TK.h; }
 function moThongKe() { ThongKe.mo({ theo: THEO }); }
 function moBaoGia(ghiDe) {
   ghiDe = ghiDe && ghiDe.dongPhoi ? ghiDe : null;
@@ -1104,7 +1107,7 @@ function moMatTien(lai) {
 function gan() {
   $('gia-cu').querySelector('button').onclick = thuGia;
   document.addEventListener('visibilitychange', function () { if (!document.hidden) layGia(); });
-  $('nut-bg').onclick = moBaoGia; $('nut-pgh').onclick = moPhieuGiao; $('nut-tk').onclick = moThongKe;
+  $('nut-bg').onclick = moBaoGia; $('nut-pgh').onclick = moPhieuGiao; $('nut-tk').onclick = moThongKe; $('nut-dl').onclick = moDaiLy;
   $('nut-sang').onclick = function () { var h = document.documentElement, on = !h.classList.contains('sang'); h.classList.toggle('sang', on); try { localStorage.setItem('pg_sang', on ? '1' : '0'); } catch (e) {} bao(on ? 'Đã chuyển sang giao diện sáng' : 'Đã chuyển sang giao diện tối'); };
   $('tab-cc').onclick = function (e) { var b = e.target.closest('[data-t]'); if (!b) return; document.querySelector('main').dataset.t = b.dataset.t; $('tab-cc').querySelectorAll('[data-t]').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); };
   $('phong').onclick = function (e) { if (e.target.closest('[data-mt]')) return moMatTien(); var w = e.target.closest('[data-wc]'); if (w) return hinhLaWC(phong) ? 0 : chonWC(w.dataset.wc, true); var b = e.target.closest('[data-p]'); if (!b || b.dataset.p === phong && !hinhLaWC(phong)) return; veGocGiua(); WCX = ''; phong = b.dataset.p; vung = 'nen'; loai = 'tat'; vong = 0; hien = 9; iAnh = 0; var loG = apGhim(phong); if (GHIM.nen || GHIM.tuong) cheDo = 'phong'; doi(true); baoGhim(phong, loG); };
@@ -1318,7 +1321,7 @@ var SHEET_TRE = null; // bảng giá về trong lúc app còn đang dựng
 DangNhap.cho().then(function (tk) {
   TK = tk; KHACH = DangNhap.khach(tk); if (KHACH) giaoDienKhach(); var cc = true; /* giao diện cao cấp cho mọi tài khoản */ document.documentElement.classList.toggle('cao-cap', cc); try { localStorage.setItem('pg_cc', cc ? '1' : ''); } catch (e) {}
   var sg = null; try { sg = localStorage.getItem('pg_sang'); } catch (e) {} document.documentElement.classList.toggle('sang', cc && sg !== '0');
-  $('nut-tk').hidden = KHACH || tk.quyen !== 'quan-ly'; ThongKe.bat(tk);
+  $('nut-tk').hidden = KHACH || tk.quyen !== 'quan-ly'; ThongKe.bat(tk); quyenDaiLy(tk.dl); window.addEventListener('pg-quyen', function (e) { quyenDaiLy(e.detail.dl); });
   $('nut-pgh').hidden = $('nut-bg').hidden = !coBaoGia();
   $('chu-tk').textContent = (tk.ten || tk.u).trim().split(/\s+/).pop().charAt(0).toUpperCase(); $('chu-tk').title = tk.ten || tk.u;
   return Promise.all([lay('gach.json'), lay('anh-phoi.json').catch(function () { return { bo: [], them: [] }; }), DuLieu.moDau(function (t) { SHEET_TRE = [t]; if (bv) nhanGia(t); })]); // bản lưu trên máy có ngay, bảng giá mới về sau

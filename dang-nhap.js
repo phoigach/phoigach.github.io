@@ -18,14 +18,14 @@ function hoi(u, h) {
   var goi = fetch(url, { method: 'POST', body: JSON.stringify({ u: u, h: h }) }).then(function (r) { return r.ok ? r.json() : null; }).then(function (k) { return k && typeof k.ok === 'boolean' && !k.loi ? k : null; }).catch(function () { return null; });
   return Promise.race([goi, new Promise(function (ok) { setTimeout(function () { ok(null); }, 12000); })]);
 }
-function giu(u, h, k) { try { localStorage.setItem(KHOA, JSON.stringify({ u: u, h: h, ten: k ? k.ten : undefined, quyen: k ? k.quyen : undefined, sheet: k ? 1 : undefined, han: Date.now() + NGAY * 864e5 })); } catch (e) {} }
+function giu(u, h, k) { try { localStorage.setItem(KHOA, JSON.stringify({ u: u, h: h, ten: k ? k.ten : undefined, quyen: k ? k.quyen : undefined, dl: k ? k.dl : undefined, sheet: k ? 1 : undefined, han: Date.now() + NGAY * 864e5 })); } catch (e) {} }
 // Máy đã đăng nhập bằng bảng tính: vào ngay, hỏi lại ở phía sau; bị khoá hoặc đổi mật khẩu thì đăng xuất
 function phienSheet() {
   if (!(window.CAU_HINH && CAU_HINH.taiKhoan)) return null;
   var s = null; try { s = JSON.parse(localStorage.getItem(KHOA)); } catch (e) {}
   if (!s || !s.h || !(s.han > Date.now()) || !(s.sheet || timTk(s.u, s.h))) return null;
-  if (s.sheet) hoi(s.u, s.h).then(function (k) { if (!k || k.cho) return; if (k.ok) giu(s.u, s.h, k); else thoat(); });
-  return s.sheet ? { u: s.u, ten: s.ten, quyen: s.quyen, h: s.h } : timTk(s.u, s.h);
+  if (s.sheet) hoi(s.u, s.h).then(function (k) { if (!k || k.cho) return; if (k.ok) { giu(s.u, s.h, k); window.dispatchEvent(new CustomEvent('pg-quyen', { detail: { dl: k.dl } })); } else thoat(); });
+  return s.sheet ? { u: s.u, ten: s.ten, quyen: s.quyen, dl: s.dl, h: s.h } : timTk(s.u, s.h);
 }
 function cho() {
   var tk = window.CAU_HINH && CAU_HINH.taiKhoan ? phienSheet() : phien();
@@ -40,8 +40,8 @@ function cho() {
       var u = document.getElementById('v-ten').value.trim().toLowerCase(), p = document.getElementById('v-mk').value;
       bam(u, p).then(function (h) { return hoi(u, h).then(function (k) {
         // tài khoản có trong tai-khoan.js vẫn vào được khi bảng tính chưa điền mật khẩu cho họ
-        var tk = k && k.ok ? { u: u, ten: k.ten, quyen: k.quyen, h: h } : timTk(u, h); khoa(false);
-        if (!tk) { loi.textContent = k && k.cho ? 'Nhập sai nhiều lần. Đợi 10 phút rồi thử lại.' : !k && CAU_HINH.taiKhoan ? 'Chưa kiểm tra được tài khoản. Xem lại mạng rồi thử lại.' : 'Sai tên đăng nhập hoặc mật khẩu.'; loi.hidden = false; return; }
+        var tk = k && k.ok ? { u: u, ten: k.ten, quyen: k.quyen, dl: k.dl, h: h } : timTk(u, h); khoa(false);
+        if (!tk) { loi.textContent = k && k.het ? 'Tài khoản đã hết hạn dùng. Liên hệ người cấp tài khoản để gia hạn.' : k && k.cho ? 'Nhập sai nhiều lần. Đợi 10 phút rồi thử lại.' : !k && CAU_HINH.taiKhoan ? 'Chưa kiểm tra được tài khoản. Xem lại mạng rồi thử lại.' : 'Sai tên đăng nhập hoặc mật khẩu.'; loi.hidden = false; return; }
         giu(u, h, k && k.ok ? k : null); document.documentElement.classList.add('da-vao'); ok(tk);
       }); }).catch(function (er) { khoa(false); loi.textContent = er.message; loi.hidden = false; });
     };

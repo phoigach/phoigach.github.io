@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 295, ten: 'Tự tạo và theo dõi tài khoản đại lý', chu: 'Gõ tên là có tài khoản, chép gửi Zalo. Đại lý tự phối gạch, không thấy giá. Bạn xem được ai đang dùng, hay chọn mã nào.',
+    hinh: ['gioi-thieu/dai-ly.webp'], nut: 'Tạo thử', khi: '#nut-dl:not([hidden])', thu: [{ bam: '#nut-them-dt', loi: 'Trên điện thoại, nằm trong nút này', dt: 1 }, { bam: '#menu-dt [data-n="nut-dl"], #nut-dl', loi: 'Tạo tài khoản đại lý ở đây nha' }] },
   { ban: 288, ten: 'Gạch nổi bật: hơn 90 mã, gửi video cho khách', chu: 'Chọn theo loại gạch hoặc tìm mã. Ưng mẫu nào bấm Gửi video: gạch xoay vào, phòng lát dần hiện ra, khách xem ngay trong Zalo.',
     hinh: ['gioi-thieu/noi-bat-1.webp', 'gioi-thieu/noi-bat-2.webp'], nut: 'Xem gạch nổi bật', thu: [{ bam: '#nut-them-dt', loi: 'Trên điện thoại, nằm trong nút này', dt: 1 }, { bam: '#menu-dt [data-n="m-nb"], #m-nb, #xem-nb', loi: 'Gạch nổi bật ở đây nha' }] },
   { ban: 287, ten: 'Hiệu ứng: vuốt tới đâu, nhà xây tới đó', chu: 'Phòng thô được lát nền, ốp tường, bày nội thất theo tay vuốt, với đúng mã bạn đang phối. Gửi Zalo để khách tự xem.',
