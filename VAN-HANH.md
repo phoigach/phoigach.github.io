@@ -64,7 +64,7 @@ Mở app lên, mỗi tài khoản thấy màn giới thiệu **một lần** cho
 
 ## Gạch nổi bật
 
-Màn vuốt qua hơn 90 mẫu gạch còn nhiều hàng (Yến dặn 30/12/2026: ưu tiên mã còn hàng nhiều), lọc theo loại, có ô tìm mã. Mở từ nút **Gạch nổi bật** trong app. "Gửi video" làm video MP4 8 giây ngay trên máy rồi gửi thẳng vào Zalo (`gach-noi-bat-video.js`); "Gửi link" gửi `noi-bat/<mẫu>.html`, khách mở không cần đăng nhập. Danh sách này ai cũng mở được nên không ghi giá, không ghi tồn kho. Mẫu hết hàng thì chuyển dòng xuống phần `CU`, link đã gửi vẫn mở đúng. Đổi mẫu: sửa danh sách ở đầu `gach-noi-bat.js` rồi chạy `node ma-lam-anh/gach-noi-bat/tao.js` (tự chụp phòng 360° với đúng mã, làm khung Zalo và trang link). Mã bị ẩn trên Sheet thì tự biến khỏi màn này trong app.
+Màn vuốt qua hơn 100 mẫu gạch. 20 mẫu đầu xếp đúng thứ tự Yến dặn 31/12/2026 (chỉ xếp thứ tự, không ghi số bán vì repo công khai), sau đó là các mẫu còn nhiều hàng (Yến dặn 30/12/2026), lọc theo loại, có ô tìm mã. Mở từ nút **Gạch nổi bật** trong app. "Gửi video" làm video MP4 8 giây ngay trên máy rồi gửi thẳng vào Zalo (`gach-noi-bat-video.js`); "Gửi link" gửi `noi-bat/<mẫu>.html`, khách mở không cần đăng nhập. Danh sách này ai cũng mở được nên không ghi giá, không ghi tồn kho. Mẫu hết hàng thì chuyển dòng xuống phần `CU`, link đã gửi vẫn mở đúng. Đổi mẫu: sửa danh sách ở đầu `gach-noi-bat.js` rồi chạy `node ma-lam-anh/gach-noi-bat/tao.js` (tự chụp phòng 360° với đúng mã, làm khung Zalo và trang link). Mã bị ẩn trên Sheet thì tự biến khỏi màn này trong app.
 
 ## Thư viện: mẫu mới nào cũng đưa vào, nằm trên đầu
 

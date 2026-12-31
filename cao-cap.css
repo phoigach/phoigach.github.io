@@ -326,7 +326,7 @@
 @media(min-width:1241px) and (max-width:1600px){.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu button{padding:8px 6px;gap:5px;font-size:13px}.cao-cap body>header:has(#nut-pgh:not([hidden])) #m-bst i{display:none}}
 @media(min-width:1041px) and (max-width:1500px){.cao-cap body>header:has(#nut-pgh:not([hidden])){gap:6px}.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu{gap:2px}.cao-cap body>header:has(#nut-pgh:not([hidden])) #menu button{font-size:12px}.cao-cap body>header:has(#nut-pgh:not([hidden])) :is(#nut-bg,#nut-pgh,#nut-tk,#nut-cai){padding-left:9px;padding-right:9px;font-size:12px}}
 
-/* Có thêm nút Tài khoản đại lý (bản 289): các nút bên phải gọn lại để tên app không bị ép xuống nhiều dòng */
+/* Có thêm nút Tài khoản đại lý (bản 295): các nút bên phải gọn lại để tên app không bị ép xuống nhiều dòng */
 .cao-cap body>header:has(#nut-dl:not([hidden])) .logo small{display:none}.cao-cap body>header:has(#nut-dl:not([hidden])) .logo b{white-space:nowrap}
 @media(max-width:1760px){.cao-cap body>header:has(#nut-dl:not([hidden])) #nut-cai span,.cao-cap body>header:has(#nut-dl:not([hidden])) #nut-tk span{display:none}}
 @media(max-width:2240px){.cao-cap body>header:has(#nut-dl:not([hidden])) #m-chu,.cao-cap body>header:has(#nut-dl:not([hidden])) #menu button svg{display:none}}

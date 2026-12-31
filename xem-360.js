@@ -734,6 +734,7 @@ function luuP(p, c) { if (!c) return; LUU_DV[p] = c; try { localStorage.setItem(
 var dang = null;
 // o = { phong, B: { nen, tuong }, ds(vùng) -> [gạch], chon(vùng, gạch) -> {g, kieu, ngang, ron}, dong() }. Vùng: nen, tuong, và vien, tren khi chia 3
 // Thứ tự tham quan sau khi vào nhà
+var PHU = null; // tấm hình phòng cũ đang che lúc chuyển phòng
 var TOUR = ['khach', 'ngu', 'bep', 'tam'], NGOAI = null;
 // Cánh cửa trong ảnh 360° từng phòng (theo tệp ảnh): [kinh độ, vĩ độ tâm cửa, nửa rộng, nửa cao] (rad). Chạm vào cửa là sang phòng kế (Yến 23/12/2026)
 var CUA_PHONG = { 'khach-sangam360t': [2.67, -0.11, 0.2, 0.4], 'ngu-sangam360t': [2.61, -0.13, 0.21, 0.46], 'bep-sangam360v': [2.69, -0.16, 0.28, 0.62] };
@@ -914,7 +915,7 @@ function mo(o) {
     var k = tim.value.trim().toUpperCase().replace(/[\s.\-]/g, ''), cm = bk(v).g.ma, gn = o.gan ? o.gan() : [], hg = function (g) { var i = gn.indexOf(g.ma); return g.ma === cm ? -1 : i < 0 || i > 11 ? 99 : i; }, l = dsV().sort(function (a, b) { return hg(a) - hg(b); }).filter(function (g) { return !k || g.ma.replace(/[.\-]/g, '').indexOf(k) >= 0; });
     ds.innerHTML = (v === 'vien' && window.DaiVien && !hai() ? '<button data-khong="1" aria-pressed="' + !ba() + '" class="x-khong"><span>Không<br>dải viền</span></button>' + DaiVien.KIEU.map(function (k) { var on = ba() && !hai() && chia.cfg && chia.cfg.kieu === k[0]; return '<button data-kieu="' + k[0] + '" aria-pressed="' + !!on + '" class="x-khong" title="' + k[2] + '"><span>' + k[1].replace(' + ', '<br>+ ') + '</span></button>'; }).join('') : '') + l.slice(0, hien).map(function (g) { return '<button data-ma="' + g.ma + '" aria-pressed="' + (g.ma === cm) + '"><img src="' + V.anhNho(g) + '" onerror="this.onerror=null;this.src=\'' + g.anh[0] + '\'" alt="" loading="lazy"><span>' + g.ma.replace(/^(\d+)(.*)$/, '$1<br>$2') + '</span></button>'; }).join('') + (l.length > hien ? '<button class="x-them">Xem thêm</button>' : '') || '<p>Không có mã nào khớp.</p>';
   };
-  var dongLai = function (chuyen) { if (!dang) return; dang = null; xoay = 0; NUT_APP = d.querySelector('.x-mo-app') || NUT_APP; if (ngh) removeEventListener('deviceorientation', theoMay); x && (x.dong = 1); removeEventListener('keydown', phim, true); removeEventListener('resize', co); if (x) { var mat = x.gl.getExtension('WEBGL_lose_context'); mat && mat.loseContext(); } d.remove(); document.documentElement.classList.remove('dang-360'); if (chuyen !== true) { cu && cu.focus && cu.focus(); o.dong && o.dong(); } };
+  var dongLai = function (chuyen) { if (!dang) return; dang = null; xoay = 0; NUT_APP = d.querySelector('.x-mo-app') || NUT_APP; if (ngh) removeEventListener('deviceorientation', theoMay); x && (x.dong = 1); removeEventListener('keydown', phim, true); removeEventListener('resize', co); if (x) { var mat = x.gl.getExtension('WEBGL_lose_context'); mat && mat.loseContext(); } d.remove(); document.documentElement.classList.remove('dang-360'); if (chuyen !== true) { if (PHU) { clearTimeout(PHU.hen); PHU.phu.remove(); PHU = null; } cu && cu.focus && cu.focus(); o.dong && o.dong(); } };
   var co = function () { x && x.ve(); };
   var phim = function (e) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return dongLai(); }
@@ -926,9 +927,13 @@ function mo(o) {
   if (o.chiXem) gheNhac(d); else d.querySelector('.x-dong').onclick = dongLai;
   // Hình đang xem giữ trên màn hình, mờ dần khi hình mới đã mở xong
   var phuMo = function () {
-    var phu = document.createElement('canvas'), r = cv.getBoundingClientRect(); phu.className = 'x-phu'; phu.width = cv.width; phu.height = cv.height;
-    phu.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; if (x && x.san) x.ve(), phu.getContext('2d').drawImage(cv, 0, 0); document.body.appendChild(phu);
-    var xong = function () { phu.style.opacity = 0; setTimeout(function () { phu.remove(); }, 500); }; setTimeout(xong, 12000); dongLai(true); return xong;
+    // Bấm sang phòng khác khi phòng này chưa mở xong: giữ tiếp hình đang che, không chồng thêm tấm mới (tấm cũ từng nằm lại 12 giây che mất phòng đã mở)
+    var phu = PHU && !(x && x.san) ? PHU.phu : null, r; if (PHU) { clearTimeout(PHU.hen); if (!phu) PHU.phu.remove(); }
+    if (!phu) {
+      phu = document.createElement('canvas'); r = cv.getBoundingClientRect(); phu.className = 'x-phu'; phu.width = cv.width; phu.height = cv.height;
+      phu.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; if (x && x.san) x.ve(), phu.getContext('2d').drawImage(cv, 0, 0); document.body.appendChild(phu);
+    }
+    var nay = PHU = { phu: phu }, xong = function () { if (PHU !== nay) return; PHU = null; clearTimeout(nay.hen); phu.style.opacity = 0; setTimeout(function () { phu.remove(); }, 500); }; nay.hen = setTimeout(xong, 12000); dongLai(true); return xong;
   };
   // Chụp hình đang xem đè lên khung 360°, để đổi cảnh bên dưới mà khách không thấy màn đen
   var chupHinh = function () { var r = cv.getBoundingClientRect(), phu = document.createElement('canvas'); phu.className = 'x-phu'; phu.width = cv.width; phu.height = cv.height; phu.style.cssText = 'left:0;top:0;width:' + r.width + 'px;height:' + r.height + 'px;position:absolute;z-index:0'; phu.getContext('2d').drawImage(cv, 0, 0); cv.after(phu); return phu; };
@@ -945,7 +950,8 @@ function mo(o) {
     if (CUNG_TAM[p] && CUNG_TAM[o.phong]) { var c2 = ba() ? { bat: true, vien: B.vien, tren: B.tren, cfg: window.DaiVien && chia.cfg && chia.cfg.kieu !== 'chia3' ? cfgP(p) : chia.cfg, kt: null } : null, x2 = phuMo(), ap2 = d.querySelector('.x-mo-app'); if (o.doiMau) o.doiMau(p); mo(Object.assign({}, o, { phong: p, B: { nen: B.nen, tuong: B.tuong }, chia3: c2, chuyen: 1, tin: '', xong: x2 })); if (ap2 && dang) document.querySelector('#x360 .x-tab').appendChild(ap2); return; }
     var app = d.querySelector('.x-mo-app'), c = ba() ? { bat: true, vien: B.vien, tren: B.tren, cfg: chia.cfg, kt: null } : null, xong = phuMo();
     if (c && window.DaiVien && chia.cfg && chia.cfg.kieu !== 'chia3') c.cfg = cfgP(p);
-    if (o.doiPhong) o.doiPhong(p, { nen: B.nen, tuong: B.tuong }, c, xong);
+    // App lỗi giữa chừng thì mở lại phòng đang xem, không để hình cũ đứng yên rồi rơi về trang chính (Yến gặp 31/12/2026)
+    if (o.doiPhong) try { o.doiPhong(p, { nen: B.nen, tuong: B.tuong }, c, xong); } catch (er) { console.error(er); mo(Object.assign({}, o, { B: { nen: B.nen, tuong: B.tuong }, chia3: c, chuyen: 1, tin: 'Chưa mở được phòng đó, mình giữ lại phòng đang xem.', xong: xong })); if (app && dang) document.querySelector('#x360 .x-tab').appendChild(app); }
     else {
       if (o.chiXem && !o.tour && /^#[a-z]+\.[a-z]+\./.test(location.hash)) try { history.replaceState(null, '', location.pathname.replace(/\/xem\/[a-z]+-/, '/xem/' + p + '-') + location.search + location.hash.replace(/^#[a-z]+/, '#' + p)); } catch (er) {}
       mo(Object.assign({}, o, { phong: p, B: { nen: B.nen, tuong: B.tuong }, chia3: c, chuyen: 1, tin: '', xong: xong })); if (app && dang) document.querySelector('#x360 .x-tab').appendChild(app);

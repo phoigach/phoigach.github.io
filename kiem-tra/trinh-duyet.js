@@ -41,7 +41,7 @@ const GOC = path.resolve(__dirname, '..');
     p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(may.url) && !/anh-gach-hd\//.test(r.url())) loi.push(ten + ': không có tệp ' + r.url().slice(may.url.length)); });
     return p;
   };
-  const viec = async (ten, f) => { if (process.env.CHI && !ten.includes(process.env.CHI)) return; /* CHI='chuyển sang app' chạy riêng vài việc */ const t = Date.now(), cu = b.contexts(); console.log('… ' + ten); /* in ngay việc đang chạy: quá giờ thì biết kẹt ở đâu */ try { await f(); dat.push(ten + ' (' + ((Date.now() - t) / 1000).toFixed(1) + 's)'); } catch (e) { const l = ten + ': ' + String(e.message).split('\n').slice(0, 4).join(' | ').slice(0, 500) + String(e.stack || '').split('\n').filter(x => /trinh-duyet/.test(x)).slice(0, 2).join(' '); loi.push(l); console.log('  HỎNG ' + l);
+  const viec = async (ten, f) => { if (process.env.CHI && !ten.includes(process.env.CHI)) return; if (process.env.PHAN && process.env.PHAN !== (/^Điện thoại: /.test(ten) ? 'dien-thoai' : /^Máy tính: /.test(ten) ? 'may-tinh' : 'con-lai')) return; /* GitHub chạy 3 phần cùng lúc, không đặt PHAN thì chạy hết */ /* CHI='chuyển sang app' chạy riêng vài việc */ const t = Date.now(), cu = b.contexts(); console.log('… ' + ten); /* in ngay việc đang chạy: quá giờ thì biết kẹt ở đâu */ try { await f(); dat.push(ten + ' (' + ((Date.now() - t) / 1000).toFixed(1) + 's)'); } catch (e) { const l = ten + ': ' + String(e.message).split('\n').slice(0, 4).join(' | ').slice(0, 500) + String(e.stack || '').split('\n').filter(x => /trinh-duyet/.test(x)).slice(0, 2).join(' '); loi.push(l); console.log('  HỎNG ' + l);
     for (const c of b.contexts()) if (!cu.includes(c)) await Promise.race([c.close().catch(() => {}), new Promise(k => setTimeout(k, 5000))]); } }; // việc hỏng thì đóng trang của nó, không để trang dở làm chậm việc sau
   const xong = p => p.waitForFunction(() => window.PG && document.getElementById('dang').hidden);
   const coHinh = (p, sel) => p.waitForFunction(s => { const c = [...document.querySelectorAll(s)].find(x => x.width > 100); if (!c) return false; const k = document.createElement('canvas'); k.width = k.height = 12; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 12, 12); const d = g.getImageData(0, 0, 12, 12).data, m = new Set(); for (let i = 0; i < d.length; i += 4) m.add(d[i] >> 4); return m.size > 3; }, sel);
@@ -128,6 +128,17 @@ const GOC = path.resolve(__dirname, '..');
     await bam('[data-p=bep]'); await ma('^bep-.*(gon360v|360n)$'); goiLink = null; await bam('.x-link'); await p.waitForSelector('#hop-link textarea'); can(/~gon$/.test(goiLink.h), 'link gửi đi không mang Tối giản: ' + goiLink.h);
     const q = await mo('Mở link Tối giản', dt, false); await q.goto(may.url + 'xem/' + goiLink.p + '-' + goiLink.c + '.html#' + goiLink.h); await q.waitForFunction(() => { const d = window.Xem360 && Xem360.dang(); return d && d.x && d.x.san && /^bep-.*(gon360v|360n)$/.test(d.x.P.ma); }); await q.context().close();
     await p.evaluate(() => { const h = document.getElementById('hop-link'); h.close ? h.close() : h.remove(); }); await bam('[data-bay=du]'); await ma('^bep-(?!.*gon).*360v$'); await p.context().close();
+  });
+  // Chuyển phòng trong 360°: bếp sang nhà vệ sinh nhỏ từng đứng 12 giây rồi rơi về trang chính (Yến gặp 31/12/2026)
+  await viec('360° chuyển qua lại mọi phòng', async () => {
+    const p = await mo('Chuyển phòng 360', { viewport: { width: 800, height: 420 } }, true), bam = q => p.evaluate(q => document.querySelector('#x360 [data-p=' + q + ']').click(), q), den = q => p.waitForFunction(q => { const d = window.Xem360 && Xem360.dang(), n = document.querySelector('#x360 .x-phong [aria-pressed=true]'); return d && d.x && d.x.san && n && n.dataset.p === q; }, q, { timeout: 9000 });
+    await p.goto(may.url); await xong(p); await p.evaluate(() => document.getElementById('nut-360').click()); await den('khach');
+    const di = 'bep wc bep vs khach wc khach vs ngu wc ngu vs tam wc vs tam bep'.split(' '); // từng phòng sang hai nhà vệ sinh và ngược lại
+    for (const q of di) { await bam(q); await den(q).catch(() => { throw new Error('bấm sang ' + q + ' không mở được: ' + di.join(' ')); }); }
+    // bấm liền tay: hình phòng cũ không được nằm lại che phòng mới
+    for (const q of ['khach', 'bep', 'ngu', 'tam', 'wc']) await bam(q); await den('wc'); await p.waitForFunction(() => !document.querySelector('body > .x-phu'), null, { timeout: 4000 }).catch(() => { throw new Error('hình phòng cũ còn che phòng mới sau khi bấm nhanh'); });
+    // đóng lại: trang chính phải đang ở đúng nhà vệ sinh vừa xem
+    await p.evaluate(() => document.querySelector('#x360 .x-dong').click()); await xong(p); can(await p.evaluate(() => PG.bv.phong) === 'wc', 'đóng 360° mà trang chính không ở nhà vệ sinh nhỏ'); await p.context().close();
   });
   await viec('Gửi link 360° từ trong app', async () => {
     const p = await mo('Gửi link 360°', { viewport: { width: 800, height: 420 } }, true); await p.goto(may.url); await xong(p); await p.evaluate(() => document.getElementById('nut-360').click()); await p.waitForSelector('.x-link', { state: 'attached' });

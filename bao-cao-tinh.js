@@ -571,17 +571,28 @@ var CHU_THUA = /\b(cong ty|cty|tnhh|mtv|mot thanh vien|trach nhiem huu han|co ph
 function loiTen(t) { return bo(t).replace(CHU_THUA, ' ').replace(/ +/g, ' ').trim(); }
 var HET_TEN = /\b(mua|ban|lay|doanh|thang|nam|quy|bao|la|duoc|trong|co|nao|nhieu|it|tu|ngay|tong|theo|hoa don|cua|o|thi|may|dat|cao|thap|lon|nhat|so voi|tra|kv\d*|khu vuc|nhan vien|san luong|cung ky)\b.*$/;
 // Câu hỏi nhắc tới khu vực, nhân viên, khách, ngành, mã, cỡ nào thì lọc theo đó. Trả {loc: [{ten, f}], thieu: [câu báo không thấy]}
+// Gõ KV con theo kiểu khác: "kv02-27", "kv 27.02", "kv2702", "kv 27 02" đều hiểu là KV27-02 (Yến 31/12/2026)
+function chuanKVC(ds, q) {
+  [...gop(ds, function (r) { return r.kvc; }).keys()].forEach(function (k) {
+    var m = String(k).match(/^KV\s?(\d+)\s*-\s*(\d+)$/i); if (!m) return;
+    var a = m[1], b = m[2], sep = '[ ./-]?', alt = [a + sep + b, b + sep + a].join('|');
+    q = q.replace(new RegExp('\\b(?:kv|khu vuc) ?(?:' + alt + ')\\b', 'g'), bo(k));
+  });
+  return q;
+}
 function timLoc(ds, cau) {
-  var q = bo(cau).replace(/\b(?:kv|khu vuc) ?(\d+)/g, 'kv$1'), ra = [], thieu = [], m;
+  var q = chuanKVC(ds, bo(cau)).replace(/\b(?:kv|khu vuc) ?(\d+)/g, 'kv$1'), ra = [], thieu = [], m;
   function khacNhau(f) { return [...gop(ds, f).keys()]; }
   function them_(ten, gt, f) { if (gt.length) { var s = new Set(gt); ra.push({ ten: ten, f: function (r) { return s.has(f(r)); }, gt: gt, khoa: f }); } }
   var con = khacNhau(function (r) { return r.kvc; }).filter(function (k) { return k !== '(trống)' && chen(q, bo(k)); }); con = con.filter(function (k) { return !con.some(function (x) { return x !== k && bo(x).indexOf(bo(k) + ' ') === 0; }); });
   var kvs = [...q.matchAll(/\bkv(\d+)\b/g)].map(function (x) { return String(+x[1]); }); if (con.length) them_(con.join(', '), con, function (r) { return r.kvc; });
   else if (kvs.length) { kvs = [...new Set(kvs)]; var coKV = kvs.filter(function (k) { return ds.some(function (r) { return soKV(r) === k; }); }); if (coKV.length) them_(coKV.map(function (k) { return 'KV' + k; }).join(', '), coKV, soKV); if (coKV.length < kvs.length) thieu.push('File này không có ' + kvs.filter(function (k) { return coKV.indexOf(k) < 0; }).map(function (k) { return 'KV' + k; }).join(', ') + (tenKV(ds) ? ', chỉ có ' + tenKV(ds) : '')); }
   // nhân viên: đủ tên, hai chữ cuối, hoặc một chữ cuối khi có chữ "nhân viên", "anh", "chị"... đứng trước
-  var nvs = khacNhau(function (r) { return r.nv; }).filter(function (n) { return n !== '(trống)'; }), hop = nvs.filter(function (n) { return chen(q, bo(n)); });
-  if (!hop.length) hop = nvs.filter(function (n) { var w = bo(n).split(' '); return w.length > 2 && chen(q, w.slice(-2).join(' ')); });
-  if (!hop.length) hop = nvs.filter(function (n) { var w = bo(n).split(' ').pop(); return new RegExp('\\b(nhan vien|nv|nvkd|anh|chi|em|sale) ' + w + '\\b').test(q); }); them_('nhân viên ' + hop.join(', '), hop, function (r) { return r.nv; });
+  // Chữ đã khớp KV con thì không dùng để tìm nhân viên nữa ("kv27-sr cái răng" không lẫn với nhân viên "NVBH -SR CÁI RĂNG")
+  var qNV = con.reduce(function (t, k) { return t.split(bo(k)).join(' '); }, q);
+  var nvs = khacNhau(function (r) { return r.nv; }).filter(function (n) { return n !== '(trống)'; }), hop = nvs.filter(function (n) { return chen(qNV, bo(n)); });
+  if (!hop.length) hop = nvs.filter(function (n) { var w = bo(n).split(' '); return w.length > 2 && chen(qNV, w.slice(-2).join(' ')); });
+  if (!hop.length) hop = nvs.filter(function (n) { var w = bo(n).split(' ').pop(); return new RegExp('\\b(nhan vien|nv|nvkd|anh|chi|em|sale) ' + w + '\\b').test(qNV); }); them_('nhân viên ' + hop.join(', '), hop, function (r) { return r.nv; });
   // khách: mã khách, tên khách nằm trong câu, hoặc cụm chữ sau "khách", "đại lý", "công ty"
   var tenK = {}; ds.forEach(function (r) { tenK[r.maKH] = r.tenKH; }); var ma = Object.keys(tenK), kh = ma.filter(function (k) { return /^\d{4,}$/.test(k) && chen(q, k); });
   if (!kh.length) kh = ma.filter(function (k) { var t = loiTen(tenK[k]); return t.length > 5 && t.indexOf(' ') > 0 && !/^khach( hang)?$/.test(t) && chen(q, t) && !hop.some(function (n) { return bo(n).indexOf(t) >= 0; }); });
@@ -592,8 +603,16 @@ function timLoc(ds, cau) {
   if (!gach.length) { var sap = khacNhau(function (r) { return r.maSP; }).filter(function (g) { return /^\d{6,}$/.test(g) && chen(q, g); }); them_('mã SAP ' + sap.join(', '), sap, function (r) { return r.maSP; });
     if (!sap.length && (m = String(cau).match(/\b(\d{4,6}[A-Za-z]{2,}\d*)/))) thieu.push('Trong file không có mã ' + m[1].toUpperCase());
     var cs = [], re = /\b(\d{2,4}) ?x ?(\d{2,4})\b|\b(30|40|60|80|20|15|10|25)(30|40|60|80|90|100|120)\b/g; while ((m = re.exec(q))) { var a = +(m[1] || m[3]), b = +(m[2] || m[4]), k = a >= 100 && b >= 200 ? 1 : 10; cs.push(a * k + 'x' + b * k); } them_('cỡ ' + cs.map(nhanCo).join(', '), cs, function (r) { return r.kt; }); }
-  var ng = khacNhau(function (r) { return r.nganh; }).filter(function (n) { var t = bo(n); return t.length > 2 && t !== 'gach' && chen(q, t); }); them_('ngành ' + ng.join(', '), ng, function (r) { return r.nganh; });
-  if (!ng.length) { var mg = khacNhau(function (r) { return r.mang; }).filter(function (n) { var t = bo(n); return t.length > 2 && (t === 'gach' ? /\b(mang|nganh) gach\b/.test(q) : chen(q, t)); }); them_('mảng ' + mg.join(', '), mg, function (r) { return r.mang; }); }
+  // "(trống)" bỏ dấu thành "trong", trùng chữ "trong" của câu: không bao giờ lọc theo giá trị trống (Yến 31/12/2026)
+  var dsNg = khacNhau(function (r) { return r.nganh; }).filter(function (n) { return n !== '(trống)'; }), dsMg = khacNhau(function (r) { return r.mang; }).filter(function (n) { return n !== '(trống)'; });
+  var ng = dsNg.filter(function (n) { var t = bo(n); return t.length > 2 && t !== 'gach' && chen(q, t); });
+  // Gõ một phần tên ngành: "ngành keo" → KEO_DÁN_GẠCH, "ngành chà ron" → BỘT_CHÀ_RON. Không nhận ra thì báo, không trả tổng cả khu vực.
+  if (!ng.length && (m = q.match(/\bnganh(?: hang)? (?!(?:cua|nam|thang|quy|trong|tai|o|kv|khu|la|bao|tu|den|nao|nhieu|it|lon|cao|thap)\b)(.+?)(?= (?:cua|nam|thang|quy|trong|tai|o|kv\d*|khu vuc|la|bao nhieu|tu|den|so voi|nhu the nao|the nao|sao)\b|$)/))) {
+    var cum = m[1].trim();
+    if (cum && !dsMg.some(function (n) { return bo(n) === cum; })) { ng = dsNg.filter(function (n) { return (' ' + bo(n) + ' ').indexOf(' ' + cum + ' ') >= 0; }); if (!ng.length) thieu.push('Trong file không có ngành "' + cum + '", chỉ có ' + dsNg.filter(function (n) { return n.charAt(0) !== '('; }).join(', ')); }
+  }
+  them_('ngành ' + ng.join(', '), ng, function (r) { return r.nganh; });
+  if (!ng.length) { var mg = dsMg.filter(function (n) { var t = bo(n); return t.length > 2 && (t === 'gach' ? /\b(mang|nganh|doanh thu|doanh so|san luong|ban) gach\b/.test(q) : chen(q, t)); }); them_('mảng ' + mg.join(', '), mg, function (r) { return r.mang; }); }
   var ke = khacNhau(function (r) { return r.kenh; }).filter(function (n) { var t = bo(n); return t && n !== '(trống)' && (t === 'dai ly' ? /\bkenh dai ly\b/.test(q) : chen(q, t)); }); them_('kênh ' + ke.join(', '), ke, function (r) { return r.kenh; });
   if (/\b(tra hang|hang tra|huy hoa don|bi huy|doi hang)\b/.test(q)) ra.push({ ten: 'trả, hủy, đổi hàng', f: function (r) { return r.nhom === 'tra'; }, gt: [] }); else if (/\b(foc|hang mau)\b/.test(q)) ra.push({ ten: 'hàng mẫu FOC', f: function (r) { return r.nhom === 'foc'; }, gt: [] });
   return { loc: ra, thieu: thieu, q: q };
@@ -605,6 +624,7 @@ var CHIEU = [
 ];
 function chieuCua(q) {
   for (var i = 0; i < CHIEU.length; i++) { var a = '(?:' + CHIEU[i][1] + ')'; if (new RegExp('\\b' + a + ' nao\\b|\\b(?:theo|tung|moi|cac|top|top \\d+' + (/^(thang|nam)$/.test(CHIEU[i][0]) ? '' : '|\\d+') + ') ' + a + '(?! ?\\d)\\b|\\b' + a + ' (?:mua |ban )?(?:nhieu|it|cao|thap|lon) nhat\\b').test(q)) return CHIEU[i]; }
+  if (/\b(?:kv|khu vuc) con\b(?! ?(?:kv)?\d)/.test(q)) return CHIEU[6]; // "doanh thu kv con năm 2026": chia theo KV con (Yến 31/12/2026)
   return /\bban chay\b/.test(q) ? CHIEU[3] : null;
 }
 async function traLoi(y) {

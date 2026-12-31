@@ -12,6 +12,8 @@ jobs:
   kiem-tra:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    # Chạy hết một lượt đã quá 10 phút (31/12/2026) nên chia 3 phần chạy cùng lúc, việc nào cũng nằm trong đúng một phần
+    strategy: { fail-fast: false, matrix: { phan: [dien-thoai, may-tinh, con-lai] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,3 +24,4 @@ jobs:
         run: npm install --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
       - name: Dùng thử app
         run: node kiem-tra/trinh-duyet.js
+        env: { PHAN: "${{ matrix.phan }}" }
