@@ -41,7 +41,7 @@ function cho() {
       bam(u, p).then(function (h) { return hoi(u, h).then(function (k) {
         // tài khoản có trong tai-khoan.js vẫn vào được khi bảng tính chưa điền mật khẩu cho họ
         var tk = k && k.ok ? { u: u, ten: k.ten, quyen: k.quyen, dl: k.dl, h: h } : timTk(u, h); khoa(false);
-        if (!tk) { loi.textContent = k && k.cho ? 'Nhập sai nhiều lần. Đợi 10 phút rồi thử lại.' : !k && CAU_HINH.taiKhoan ? 'Chưa kiểm tra được tài khoản. Xem lại mạng rồi thử lại.' : 'Sai tên đăng nhập hoặc mật khẩu.'; loi.hidden = false; return; }
+        if (!tk) { loi.textContent = k && k.het ? 'Tài khoản đã hết hạn dùng. Liên hệ người cấp tài khoản để gia hạn.' : k && k.cho ? 'Nhập sai nhiều lần. Đợi 10 phút rồi thử lại.' : !k && CAU_HINH.taiKhoan ? 'Chưa kiểm tra được tài khoản. Xem lại mạng rồi thử lại.' : 'Sai tên đăng nhập hoặc mật khẩu.'; loi.hidden = false; return; }
         giu(u, h, k && k.ok ? k : null); document.documentElement.classList.add('da-vao'); ok(tk);
       }); }).catch(function (er) { khoa(false); loi.textContent = er.message; loi.hidden = false; });
     };

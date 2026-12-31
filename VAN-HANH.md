@@ -30,7 +30,7 @@ Trong khung chat của bé bot, bấm kẹp giấy (máy tính thì kéo thả c
 
 Tài khoản có tên đăng nhập bắt đầu bằng `daily` (không tính dấu và khoảng trắng) chỉ phối gạch: chọn gạch, xem 360°, Thư viện, dự án riêng, mặt tiền, lưu mẫu, gửi link, tính số viên và số thùng. App ẩn Báo giá, Phiếu giao, Thống kê, mọi chỗ ghi giá; bé bot không trả lời giá, sale, tồn kho, lịch nhập kho. Mỗi đại lý nên có một tài khoản riêng để khoá riêng được (ghi x ở cột Khoá).
 
-Nhân viên tự tạo, khoá, đổi mật khẩu và theo dõi tài khoản đại lý trong app (`dai-ly.js`): lần vào app gần nhất, số lần vào, lượt chọn gạch và mã hay chọn trong 30 ngày. Nhân viên chỉ thấy đại lý mình tạo, quản lý thấy hết. Tài khoản nhân viên thêm sau này tự có tính năng này; ai không được dùng thì ghi tên đăng nhập vào `KHONG_TAO_DAI_LY` trong Apps Script của Sheet tài khoản (bản 7 trở lên) rồi triển khai phiên bản mới.
+Nhân viên tự tạo, khoá, đổi mật khẩu và theo dõi tài khoản đại lý trong app (`dai-ly.js`): lần vào app gần nhất, số lần vào, lượt chọn gạch và mã hay chọn trong 30 ngày. Hạn dùng (cột J, ghi `dd/MM/yyyy`) để trống là không giới hạn, có ngày thì từ 0 giờ ngày đó đại lý không vào được nữa. Nhân viên chỉ thấy đại lý mình tạo, quản lý thấy hết. Tài khoản nhân viên thêm sau này tự có tính năng này; ai không được dùng thì ghi tên đăng nhập vào `KHONG_TAO_DAI_LY` trong Apps Script của Sheet tài khoản (bản 7 trở lên) rồi triển khai phiên bản mới.
 
 Nhân viên thì đừng đặt tên đăng nhập bắt đầu bằng `daily`. Mã nhận ra khách đại lý: `laKhach` trong `dang-nhap.js`.
 
