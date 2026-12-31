@@ -121,6 +121,17 @@ const GOC = path.resolve(__dirname, '..');
     const q = await mo('Mở link Tối giản', dt, false); await q.goto(may.url + 'xem/' + goiLink.p + '-' + goiLink.c + '.html#' + goiLink.h); await q.waitForFunction(() => { const d = window.Xem360 && Xem360.dang(); return d && d.x && d.x.san && /^bep-.*(gon360v|360n)$/.test(d.x.P.ma); }); await q.context().close();
     await p.evaluate(() => { const h = document.getElementById('hop-link'); h.close ? h.close() : h.remove(); }); await bam('[data-bay=du]'); await ma('^bep-(?!.*gon).*360v$'); await p.context().close();
   });
+  // Chuyển phòng trong 360°: bếp sang nhà vệ sinh nhỏ từng đứng 12 giây rồi rơi về trang chính (Yến gặp 31/12/2026)
+  await viec('360° chuyển qua lại mọi phòng', async () => {
+    const p = await mo('Chuyển phòng 360', { viewport: { width: 800, height: 420 } }, true), bam = q => p.evaluate(q => document.querySelector('#x360 [data-p=' + q + ']').click(), q), den = q => p.waitForFunction(q => { const d = window.Xem360 && Xem360.dang(), n = document.querySelector('#x360 .x-phong [aria-pressed=true]'); return d && d.x && d.x.san && n && n.dataset.p === q; }, q, { timeout: 9000 });
+    await p.goto(may.url); await xong(p); await p.evaluate(() => document.getElementById('nut-360').click()); await den('khach');
+    const di = 'bep wc bep vs khach wc khach vs ngu wc ngu vs tam wc vs tam bep'.split(' '); // từng phòng sang hai nhà vệ sinh và ngược lại
+    for (const q of di) { await bam(q); await den(q).catch(() => { throw new Error('bấm sang ' + q + ' không mở được: ' + di.join(' ')); }); }
+    // bấm liền tay: hình phòng cũ không được nằm lại che phòng mới
+    for (const q of ['khach', 'bep', 'ngu', 'tam', 'wc']) await bam(q); await den('wc'); await p.waitForFunction(() => !document.querySelector('body > .x-phu'), null, { timeout: 4000 }).catch(() => { throw new Error('hình phòng cũ còn che phòng mới sau khi bấm nhanh'); });
+    // đóng lại: trang chính phải đang ở đúng nhà vệ sinh vừa xem
+    await p.evaluate(() => document.querySelector('#x360 .x-dong').click()); await xong(p); can(await p.evaluate(() => PG.bv.phong) === 'wc', 'đóng 360° mà trang chính không ở nhà vệ sinh nhỏ'); await p.context().close();
+  });
   await viec('Gửi link 360° từ trong app', async () => {
     const p = await mo('Gửi link 360°', { viewport: { width: 800, height: 420 } }, true); await p.goto(may.url); await xong(p); await p.evaluate(() => document.getElementById('nut-360').click()); await p.waitForSelector('.x-link', { state: 'attached' });
     // Bấm trước khi phòng vẽ xong thì link không kèm ảnh: thử lại tới khi có link kèm ảnh
