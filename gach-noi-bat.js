@@ -1,19 +1,37 @@
 // Màn Gạch nổi bật: vuốt qua từng mẫu. Mở trong app (nút Gạch nổi bật) hoặc từ link gửi khách noi-bat/<f>.html.
 // THÊM, ĐỔI MẪU: sửa danh sách dưới đây rồi chạy `node ma-lam-anh/gach-noi-bat/tao.js` (chụp phòng, làm ảnh viên gạch, ảnh nhỏ, khung Zalo và trang link).
-// Mỗi dòng: tên tệp | ảnh trong anh-gach-hd | tên | nhóm (NHOM_NB) | mã | men b bóng, m mờ, d đồng chất | n lát nền, t ốp tường | phòng-phong cách | mã phối cùng | màu nền
+// THỨ TỰ: 20 mẫu đầu xếp đúng thứ tự Yến dặn 31/12/2026, đừng xáo. KHÔNG ghi số bán.
+// Mỗi dòng: tên tệp | ảnh trong anh-gach-hd (chưa có ảnh nét thì lấy trong anh-gach) | tên | nhóm (NHOM_NB) | mã | men b bóng, m mờ, d đồng chất | n lát nền, t ốp tường | phòng-phong cách | mã phối cùng | màu nền
 // Tệp này ai cũng mở được: KHÔNG ghi giá, KHÔNG ghi số tồn kho. Mẫu hết hàng thì chuyển dòng xuống CU: link đã gửi khách vẫn mở đúng, màn giới thiệu thì thôi không hiện.
 var NHOM_NB = { van: 'Vân đá', tron: 'Trơn, xi măng', hat: 'Đá hạt', hoa: 'Hoa văn', go: 'Vân gỗ', san: 'Sân vườn' };
 var GACH_NOI_BAT = (() => {
 const DS = `
-xanh-la|60120LANGBIANG004-1|Langbiang trắng vân xanh lá|van|60120LANGBIANG004FP-H+|b|t|khach-modern|8080CARARAS001-FP-H+|4c5f38
+3060snow001|3060SNOW001-1|Snow trắng bóng 30×60|tron|3060SNOW001|b|t|tam-modern|3060NAPOLI003-H+|263c78
+8080fansipan007|8080FANSIPAN007-FP-shop1-c|Fansipan trắng kem|van|8080FANSIPAN007-FP-H+|b|n|khach-sangam|60120NILE005-H+|4a3527
+8080dongvan001|8080DONGVAN001-1-c|Đồng Văn trắng vân mây 80×80|van|8080DONGVAN001-FP-H+|b|n|khach-marblekim|60120NILE006-H+|1f5c45
+4080travertine003|4080TRAVERTINE003-1|Travertine kem 40×80|van|4080TRAVERTINE003-H+|b|t|khach-luxury|8080CATANIA002-FP-H+|9c3f19
+4080snow001|4080SNOW001-1|Snow trắng bóng 40×80|tron|4080SNOW001-H+|b|t|bep-scandinavian|6060TRUONGTHACH004-FP|1f5a63
+6060snow001|6060SNOW001-FP-t2|Snow trắng bóng 60×60|tron|6060SNOW001-FP|b|n|khach-tancodien|60120NILE005-H+|55304f
+8080cararas001|8080CARARAS001-1-c|Cararas trắng vân xám|van|8080CARARAS001-FP-H+|b|n|canho-sangam|3060VAMCOTAY007|2b2b30
+8080catania004|8080CATANIA004-1-c|Catania xám đá|tron|8080CATANIA004-FP-H+|b|n|canho-sangam|60120NILE006-H+|3f4f63
 6060dongvan001|6060DONGVAN001-1-c|Đồng Văn trắng vân mây|van|6060DONGVAN001-FP-H+|b|n|canho-sangam|60120NILE006-H+|263c78
+6060vamcodong001|6060VAMCODONG001-1|Vàm Cỏ Đông trắng xám|tron|6060VAMCODONG001-FP|b|n|khach-marblekim|60120NILE006-H+|6d2433
+4080cararas001|4080CARARAS001-1-c|Cararas trắng vân xám 40×80|van|4080CARARAS001-H+|b|t|tam-luxury|3060NAPOLI003-H+|2b2b30
+3060cloud001|3060CLOUD001-1|Cloud trắng vân mây|van|3060CLOUD001|b|t|bep-sangam|6060MOMENT013|1f5c45
+3060datanla006|3060DATANLA006-t1|Datanla nâu đỏ vân đá|van|3060DATANLA006|m|t|khach-sangam|8080CATANIA002-FP-H+|4a3527
+6060trangan004|6060TRANGAN004-1-c|Tràng An trắng xám|van|6060TRANGAN004-FP|b|n|khach-sangam|60120NILE005-H+|263c78
+8080snow001|8080SNOW001-FP-Hp-t2|Snow trắng bóng 80×80|tron|8080SNOW001-FP-H+|b|n|bep-modern|3060VAMCOTAY007|9c3f19
+3060deluxe004|3060DELUXE004-1-c|Deluxe trắng sọc mảnh|van|3060DELUXE004|b|t|tam-scandinavian|6060MOMENT013|3f4f63
+4080cararas005|4080CARARAS005-f1-c|Cararas trắng vân vàng 40×80|van|4080CARARAS005-H+|b|t|tam-heritage|3060NAPOLI003-H+|6d2433
+3060moment001|3060MOMENT001-t1-c|Moment kem nhạt 30×60|tron|3060MOMENT001|m|t|bep-luxury|3060NAPOLI003-H+|6b5d50
+3060cararas001|3060CARARAS001-shop1-c|Cararas trắng vân sọc xám|van|3060CARARAS001|b|t|tam-marblekim|3060NAPOLI003-H+|263c78
+3060travertine001|3060TRAVERTINE001-t1|Travertine kem 30×60|van|3060TRAVERTINE001|b|t|bep-tancodien|6060MOMENT013|4c5f38
+xanh-la|60120LANGBIANG004-1|Langbiang trắng vân xanh lá|van|60120LANGBIANG004FP-H+|b|t|khach-modern|8080CARARAS001-FP-H+|4c5f38
 6060catania001|6060CATANIA001-1-c|Catania be đất|tron|6060CATANIA001-FP-H+|b|n|khach-sangam|60120NILE005-H+|4a3527
 2080banyan003|2080BANYAN003-3-c|Banyan nâu nhạt|go|2080BANYAN003-H+|m|n|khach-tancodien|3060CLOUD012|9c3f19
-6060vamcodong001|6060VAMCODONG001-1|Vàm Cỏ Đông trắng xám|tron|6060VAMCODONG001-FP|b|n|khach-marblekim|60120NILE006-H+|6d2433
 60120stone004|60120STONE004-1-c|Stone đỏ vân trắng|van|60120STONE004-FP-H+|b|t|khach-sangam|8080CARARAS001-FP-H+|9c3f19
 6060truongthach003|6060TRUONGTHACH003-FP-t1|Trường Thạch terrazzo xanh đen|hat|6060TRUONGTHACH003-FP|b|n|bep-modern|3060NAPOLI001-H+|263c78
 4040pongour006|4040PONGOUR006-1|Pongour đá cuội nâu|san|4040PONGOUR006|m|n|vuon-sangam|3060THACHDONG001-H+|4a3527
-8080cararas001|8080CARARAS001-1-c|Cararas trắng vân xám|van|8080CARARAS001-FP-H+|b|n|canho-sangam|3060VAMCOTAY007|2b2b30
 sao|2020HOAMY006-1|Hoa Mỹ sao xanh cam|hoa|2020HOAMY006|m|n|bep-scandinavian|3060NAPOLI001-H+|9c3f19
 8080catania003|8080CATANIA003-1-c|Catania xám khói|tron|8080CATANIA003-FP-H+|b|n|khach-heritage|60120NILE006-H+|3f4f63
 6060sicily002|6060SICILY002-1-c|Sicily trắng vân ngọc|van|6060SICILY002-FP-H+|b|n|khach-sangam|60120NILE005-H+|1f5c45
@@ -65,7 +83,6 @@ xanh-duong|60120LANGBIANG005-1-c|Langbiang xanh dương|van|60120LANGBIANG005FP-
 100dongvan008|100DONGVAN008-1-c|Đồng Văn 1 mét vân lụa|van|100DONGVAN008-FP-H+|b|n|canho-sangam|60120NILE006-H+|4c5f38
 3060cloud012|3060CLOUD012-t1|Cloud be rêu|van|3060CLOUD012|b|t|tam-heritage|3060NAPOLI003-H+|b7c7a9
 6060victoria003|6060VICTORIA003-f1-c|Victoria đen hạt mịn|hat|6060VICTORIA003|d|n|bep-marblekim|3060NAPOLI001-H+|2b2b30
-6060trangan004|6060TRANGAN004-1-c|Tràng An trắng xám|van|6060TRANGAN004-FP|b|n|khach-sangam|60120NILE005-H+|263c78
 2080banyan001|2080BANYAN001-1-c|Banyan trắng sữa|go|2080BANYAN001-H+|m|n|khach-tancodien|3060CLOUD012|e3b9a6
 8080fansipan006|8080FANSIPAN006-2-c|Fansipan trắng ngọc|van|8080FANSIPAN006-FP-H+|b|n|khach-marblekim|60120NILE006-H+|1f5c45
 8080pharaon008|8080PHARAON008-1-c|Pharaon xám nhạt|tron|8080PHARAON008-H+|m|n|bep-luxury|3060THACHDONG001-H+|3f4f63
@@ -329,5 +346,5 @@ function gui(d) {
   return chep();
 }
 if (APP) { $('dong').hidden = false; $('dong').onclick = () => APP.dong(); }
-if (DS.length) di(Math.max(0, DS.findIndex(d => d.f === f0)));
+if (DS.length) di(APP ? 0 : Math.max(0, DS.findIndex(d => d.f === f0))); // trong app: mở từ mẫu đầu danh sách; link gửi khách: mở đúng mẫu được gửi
 }
