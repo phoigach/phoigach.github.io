@@ -241,6 +241,22 @@ def upNoc(ten, a, b, r0=.115):  # ngói úp nóc / úp hông: các khum gối nh
             for e in range(17): w = math.pi * (e / 16 * 1.16 - .08); V.append(p + T * v + X * math.cos(w) * rr + Z * (math.sin(w) * rr * .82 - .02 + r.gauss(0, .0002)))
         for e in range(3): Fa += [(k + e * 17 + c, k + e * 17 + c + 1, k + (e + 1) * 17 + c + 1, k + (e + 1) * 17 + c) for c in range(16)]
     o = them(ten, [tuple(p) for p in V], Fa, 'ngoi', True); o.modifiers.new('s', 'EDGE_SPLIT').split_angle = .7; q = o.modifiers.new('d', 'SOLIDIFY'); q.thickness = .012
+if os.environ.get('NGOI') == 'lito':   # mái chưa lợp cho hiệu ứng tự lát nhà: tấm lót chống nóng, cầu phong, mè thép mạ đúng bước ngói; chưa có ngói úp nóc
+    M['lot'] = mat('lot', (.115, .115, .12), .7, kim=.1, bump=.35, bs=9, bd=.004, loang=.10, ls=1.6); M['me'] = mat('me', (.62, .63, .64), .42, kim=.55, bump=.1, bs=60, bd=.0005, loang=.06); M['xmMai'] = mat('xmMai', (.44, .43, .41), .88, bump=.4, bs=60, bd=.002, loang=.12)
+    def maiNgoi(ten, goc, U, D, rong, dai, cat):
+        goc, U, D = Vector(goc), Vector(U).normalized(), Vector(D).normalized(); N = U.cross(D); r = random.Random(len(ten)); V, Fa = [], []
+        def thanh(u0, u1, v0, v1, h0, h1):
+            k = len(V); V.extend(tuple(goc + U * u + D * v + N * h) for h in (h0, h1) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))); Fa.extend([(k + 3, k + 2, k + 1, k), (k + 4, k + 5, k + 6, k + 7)] + [(k + e, k + (e + 1) % 4, k + 4 + (e + 1) % 4, k + 4 + e) for e in range(4)])
+        o = them(ten + 'Lot', [tuple(goc + U * u + D * v + N * -.045) for u, v in ((rong[0], 0), (rong[1], 0), (rong[1], dai), (rong[0], dai))], [(0, 1, 2, 3)], 'xmMai' if ten.startswith('oVang') else 'lot'); ds = [o]
+        if not ten.startswith('oVang'):
+            n = max(1, round((rong[1] - rong[0]) / .90))
+            for i in range(n + 1): u = rong[0] + (rong[1] - rong[0]) * i / n; thanh(u - .02, u + .02, 0, dai, -.044, -.018)
+            for j in range(math.ceil(dai / L_) + 1): v = min(dai - .02, j * L_ + .02); d = r.gauss(0, .002); thanh(rong[0], rong[1], v - .017 + d, v + .017 + d, -.018, .012)
+            ds.append(them(ten + 'Me', V, Fa, 'me'))
+        for q in ds:
+            for co, no in cat: phang(q, co, no)
+    def upNoc(ten, a, b, r0=.115):
+        a, b = Vector(a), Vector(b); T = (b - a).normalized(); X = T.cross(Vector((0, 0, 1))).normalized(); Z = X.cross(T); them(ten, [tuple(p + X * x + Z * z) for p in (a, b) for x, z in ((-.03, -.10), (.03, -.10), (.03, -.045), (-.03, -.045))], [(0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0), (0, 1, 2, 3), (7, 6, 5, 4)], 'me')
 HM = (EY1 - EY0) / 2; ZN = ZE + HM * TAN; YM = (EY0 + EY1) / 2; c31, s31 = math.cos(math.atan(TAN)), math.sin(math.atan(TAN)); dd = HM / c31
 G1, G2 = (EX, EY0, 0), (-EX, EY0, 0); q2 = math.sqrt(.5); ZT = ZE + .10
 maiNgoi('maiTruoc', (0, EY0, ZT), (1, 0, 0), (0, c31, s31), (-EX, EX), dd, [(G1, (q2, -q2, 0)), (G2, (-q2, -q2, 0))][:0] + [(G1, (q2, q2, 0)), (G2, (-q2, q2, 0))])
