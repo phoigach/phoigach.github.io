@@ -1,0 +1,3 @@
+# x.sh log việc...
+S="C:/Users/Admin/AppData/Local/Temp/claude/s/982674818686/scratchpad"; export DL="$S/r" PYTHONUTF8=1 CAY_THAT=0; L=$1; shift
+/d/DungPhong/blender/b/blender.exe -b --factory-startup --python-exit-code 9 -P "$S/mla/nha-mai-thai/xay.py" -- "$@" > "$S/r/$L" 2>&1; echo het $? >> "$S/r/$L"

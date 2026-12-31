@@ -152,7 +152,7 @@ function phoi360(c) {
     kem: function () { var z = vung360() || {}, ch = chonCua(c); return vungCua(c).filter(function (v) { return v !== z.nen && v !== z.tuong && ch[v]; }).map(function (v) { return [tenVung(v), ch[v]]; }).concat(ngoiCua(c) ? [['Ngói lợp', { ma: ngoiCua(c).ten.replace('Ngói lợp ', '') }]] : []); },
     link: function () { var ch = chonCua(c); return kieuCua(c) + '!' + Object.keys(ch).map(function (v) { return v + '~' + ch[v].ma.replace(/\+/g, 'c'); }).join('!') + (ngoiCua(c) ? '!ngoi~' + ngoiCua(c).hex.slice(1).toUpperCase() : ''); } };
 }
-function veHet() { $('#mt-360').hidden = !vung360(); veAnhMau(); veKieu(); veNgoi(); veVung(); veGach(); veTien(); $('#mt-ten').textContent = canh.ten; ve(); }
+function veHet() { $('#mt-360').hidden = !vung360(); $('#mt-xay').hidden = !CO_XAY[canh.id]; veAnhMau(); veKieu(); veNgoi(); veVung(); veGach(); veTien(); $('#mt-ten').textContent = canh.ten; ve(); }
 
 function chonCanh(id) {
   canh = dsCanh().find(function (c) { return c.id === id; }) || dsCanh()[0]; MatTien.chuan(canh);
@@ -204,6 +204,16 @@ function baoGia() {
   });
 }
 
+/* ---------- hiệu ứng tự lát nhà ---------- */
+// Nhà đã có đủ hình lúc còn thô (xay-mt-canh.js). Mở xay-mt.html với đúng gạch, kiểu lát và ngói đang phối, cùng cách ghi với link gửi khách
+var CO_XAY = { m16: 1 };
+function dongXay() { var o = document.getElementById('mt-xay-khung'); if (o) o.remove(); }
+function moXay() {
+  dongXay(); var o = document.createElement('div'); o.id = 'mt-xay-khung'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Hiệu ứng tự lát nhà'); o.style.cssText = 'position:fixed;inset:0;z-index:250;background:#1b1a18';
+  o.innerHTML = '<iframe title="Hiệu ứng tự lát nhà" allow="web-share; clipboard-write; accelerometer; gyroscope" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>';
+  var k = o.firstChild; k.onload = function () { k.contentWindow.focus(); }; k.src = 'xay-mt.html?app' + link().replace(/^[^#]*/, ''); document.body.appendChild(o);
+}
+
 /* ---------- khung ---------- */
 var CSS = '#bao{z-index:96}#mt{position:fixed;inset:0;z-index:90;background:var(--nen,#0D0E10);color:var(--chu,#ECEAE6);display:flex;flex-direction:column;font-family:inherit}' +
   '#mt header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ke,rgba(255,255,255,.08))}#mt header h2{font-size:16px;margin:0;flex:1;font-weight:600}#mt header small{color:var(--mo,#8C9097);font-weight:400;margin-left:8px}' +
@@ -211,7 +221,7 @@ var CSS = '#bao{z-index:96}#mt{position:fixed;inset:0;z-index:90;background:var(
   '#mt .mt-than{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;padding:14px;overflow:auto}' +
   '#mt .mt-hinh{position:relative;background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:260px}#mt canvas{max-width:100%;max-height:calc(100vh - 230px);display:block}' +
   '#mt .mt-dang{position:absolute;top:12px;left:12px;background:rgba(10,11,12,.7);padding:6px 12px;border-radius:999px;font-size:13px}' +
-  '#mt .mt-khung{position:relative;display:inline-block;max-width:100%;line-height:0}#mt #mt-360,#mt #mt-luu{position:absolute;top:12px;right:12px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:58px;height:58px;border-radius:14px;background:rgba(10,11,12,.62);color:#fff;border:1px solid var(--vang,#C8A46A);font-size:11.5px;font-weight:600;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#mt #mt-360 svg,#mt #mt-luu svg{width:24px;height:24px}#mt #mt-360[hidden]{display:none}#mt #mt-360:not([hidden])+#mt-luu{top:78px}' +
+  '#mt .mt-khung{position:relative;display:inline-block;max-width:100%;line-height:0}#mt #mt-360,#mt #mt-luu,#mt #mt-xay{position:absolute;top:12px;right:12px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:58px;height:58px;border-radius:14px;background:rgba(10,11,12,.62);color:#fff;border:1px solid var(--vang,#C8A46A);font-size:11.5px;font-weight:600;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#mt #mt-360 svg,#mt #mt-luu svg,#mt #mt-xay svg{width:24px;height:24px}#mt #mt-xay{top:78px}#mt #mt-xay[hidden]{display:none}#mt #mt-360:not([hidden])~#mt-xay{top:144px}#mt #mt-360[hidden]{display:none}#mt #mt-360:not([hidden])+#mt-luu{top:78px}' +
   '#mt .mt-goc{position:absolute;bottom:12px;left:12px;background:rgba(10,11,12,.6);color:#fff;padding:7px 12px;border-radius:999px;font-size:12.5px;user-select:none;-webkit-user-select:none;touch-action:none}' +
   '#mt-ds{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 2px;scrollbar-width:thin}#mt-ds button{flex:0 0 auto;width:108px;text-align:left;color:inherit;background:none;padding:0}#mt-ds img{width:108px;height:72px;object-fit:cover;border-radius:8px;border:2px solid transparent;display:block}#mt-ds button[aria-pressed=true] img{border-color:var(--vang,#C8A46A)}#mt-ds span{display:block;font-size:11px;line-height:1.3;margin-top:3px;color:var(--mo,#8C9097);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}' +
   '#mt .mt-ben{display:flex;flex-direction:column;gap:12px;min-width:0}#mt .mt-the{background:var(--the,#15171A);border-radius:12px;padding:14px}#mt h3{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mo,#8C9097);margin:0 0 10px;font-weight:600}' +
@@ -234,7 +244,7 @@ function dung() {
   el = document.createElement('div'); el.id = 'mt'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Phối mặt tiền và sân vườn');
   el.innerHTML = '<header><h2>Mặt tiền &amp; sân vườn<small id="mt-ten"></small></h2><button class="mt-x" aria-label="Đóng">×</button></header>' +
     '<div id="mt-ds" aria-label="Chọn ảnh nhà mẫu"></div>' +
-    '<div class="mt-than"><div class="mt-trai"><div class="mt-hinh"><div class="mt-khung"><canvas id="mt-cv" aria-label="Ảnh nhà đã phối gạch"></canvas><span class="mt-dang">Đang phối gạch…</span><button class="mt-goc" title="Giữ để xem ảnh gốc">Giữ để xem ảnh gốc</button><button id="mt-360" hidden aria-label="Xem sân và mặt tiền 360 độ" title="Xem 360°, xoay khắp sân và mặt tiền"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9.5" ry="4"/><path d="M12 2.5c2.3 0 4 4.2 4 9.5s-1.7 9.5-4 9.5-4-4.2-4-9.5 1.7-9.5 4-9.5z"/></svg>360°</button><button id="mt-luu" aria-label="Lưu mẫu đang phối vào bộ sưu tập" title="Lưu vào bộ sưu tập"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Lưu</button></div></div>' +
+    '<div class="mt-than"><div class="mt-trai"><div class="mt-hinh"><div class="mt-khung"><canvas id="mt-cv" aria-label="Ảnh nhà đã phối gạch"></canvas><span class="mt-dang">Đang phối gạch…</span><button class="mt-goc" title="Giữ để xem ảnh gốc">Giữ để xem ảnh gốc</button><button id="mt-360" hidden aria-label="Xem sân và mặt tiền 360 độ" title="Xem 360°, xoay khắp sân và mặt tiền"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9.5" ry="4"/><path d="M12 2.5c2.3 0 4 4.2 4 9.5s-1.7 9.5-4 9.5-4-4.2-4-9.5 1.7-9.5 4-9.5z"/></svg>360°</button><button id="mt-luu" aria-label="Lưu mẫu đang phối vào bộ sưu tập" title="Lưu vào bộ sưu tập"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Lưu</button><button id="mt-xay" hidden aria-label="Xem hiệu ứng tự lát nhà" title="Cuộn tới đâu, sân lát, tường ốp, mái lợp tới đó"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/><path d="M5.5 15h13M10 10.5V15M14 15v5"/></svg>Tự lát</button></div></div>' +
     '<div class="mt-the mt-nut"><button id="mt-tai">Tải ảnh</button><button id="mt-link">Gửi link cho khách</button><button id="mt-bg" class="chinh" hidden>Báo giá</button></div></div>' +
     '<div class="mt-ben"><section class="mt-the"><h3>Vùng gạch</h3><div id="mt-vung"></div></section>' +
     '<section class="mt-the" id="mt-ngoi-the" hidden><h3>Ngói lợp</h3><div id="mt-ngoi" role="group" aria-label="Chọn ngói lợp"></div><p class="mt-ghi" id="mt-ngoi-ghi"></p></section><section class="mt-the" id="mt-gach-the"><h3 id="mt-gach-ten">Gạch</h3><input class="mt-tim" type="search" placeholder="Tìm mã, khổ (60x120), màu, vân…" aria-label="Tìm gạch"><div id="mt-gach"></div><button id="mt-them">Xem thêm mẫu</button></section>' +
@@ -251,7 +261,7 @@ function dung() {
   $('.mt-tim').oninput = function (e) { tim = e.target.value; hien = 24; veGach(); };
   $('#mt-tien').oninput = function (e) { var i = e.target.closest('[data-m2]'); if (!i) return; var l = S.m2[khoaM2(canh)] = S.m2[khoaM2(canh)] || {}, n = parseFloat(i.value); if (isNaN(n)) delete l[i.dataset.m2]; else l[i.dataset.m2] = Math.max(0, n); ghi(S); clearTimeout(veTien.h); veTien.h = setTimeout(function () { var f = document.activeElement && document.activeElement.dataset.m2; veTien(); veVung(); if (f) { var x = $('[data-m2="' + f + '"]'); if (x) { x.focus(); var v = x.value; x.value = ''; x.value = v; } } }, 700); };
   $('#mt-tai').onclick = taiAnh;
-  $('#mt-360').onclick = xem360;
+  $('#mt-360').onclick = xem360; $('#mt-xay').onclick = moXay;
   $('#mt-luu').onclick = function () { if (!$('.mt-dang').hidden) return O.bao('Đang phối, chờ chút rồi bấm lại.'); O.bao(luuBst()); };
   $('#mt-link').onclick = function () { if (O.luu && $('.mt-dang').hidden) luuBst(null, 1); O.guiLink(moTa() + '. Bấm link để xem:', link()); };
   $('#mt-bg').onclick = baoGia;
@@ -260,7 +270,7 @@ function dung() {
   var bat = function (e) { e.preventDefault(); if (cu) return; var c = $('#mt-cv'), x = c.getContext('2d'); cu = x.getImageData(0, 0, c.width, c.height); var i = new Image(); i.onload = function () { if (cu) x.drawImage(i, 0, 0, c.width, c.height); }; i.src = canh.goc || canh.anh; };
   var tat = function () { if (!cu) return; $('#mt-cv').getContext('2d').putImageData(cu, 0, 0); cu = null; };
   goc.addEventListener('pointerdown', bat); goc.addEventListener('pointerup', tat); goc.addEventListener('pointerleave', tat); goc.addEventListener('pointercancel', tat);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && el && !el.hidden && !document.querySelector('dialog[open]')) dong(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && el && !el.hidden && !document.getElementById('mt-xay-khung') && !document.querySelector('dialog[open]')) dong(); });
 }
 function dong() { el.hidden = true; document.documentElement.style.overflow = ''; }
 
@@ -272,5 +282,5 @@ function mo(o) {
   $('#mt-bg').hidden = !o.baoGia; if (o.khach) $('#mt-tien-ten').textContent = 'Số lượng gạch';
   chonCanh(S.id || dsCanh()[0].id);
 }
-window.MatTienMan = { mo: mo, dong: dong };
+window.MatTienMan = { mo: mo, dong: dong, dongXay: dongXay };
 })();
