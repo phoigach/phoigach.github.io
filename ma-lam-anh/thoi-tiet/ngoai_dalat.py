@@ -24,11 +24,11 @@ def tao():
     r['nang']=ghep(tr,gh(k(.42,.56,.70),k(.70,.80,.88),.35)+ct[...,None]*.5,S1,trung,np.clip(srgb(ls*k(.85,1.05,1.12)*1.5),0,1),np.clip(srgb(ls*k(.9,1,1.1)*1.35),0,1))
     # mua: may xam thap, suong day, mau bot ruc
     tr=gh(k(.50,.53,.565),k(.72,.745,.76),t**1.3)+((mo(L,6)-mo(L,70))*.45*(1-cay)*(1-mt))[...,None];xam=lambda q,m:gh((q@LW)[...,None],q,m);dat=xam(np.clip(srgb(ls*k(.72,.92,1.15)*.62),0,1),.55);xa=np.clip(em(.86,.52,Y),0,1)[...,None]*(1-t3)*em(.33,.38,X)[...,None];dat=gh(dat,k(.70,.725,.74),xa*.55)
-    r['mua']=ghep(tr,k(.62,.655,.68)*1.,np.clip(.74+ct*.5,.5,.85)[...,None]*k(.97,1,1.015),dat,xam(np.clip(srgb(ls*k(.75,.92,1.05)*.55),0,1),.55)+.04,xam(np.clip(srgb(ls*.6),0,1),.7))
+    r['mua']=ghep(tr,k(.62,.655,.68)*1.,np.clip(.74+ct*.5,.5,.85)[...,None]*k(.97,1,1.015),dat,xam(np.clip(srgb(ls*k(.75,.92,1.05)*.55),0,1),.55)+.04,xam(np.clip(srgb(ls*.42),0,1),.55))
     # toi: troi xanh tham, suong mo duoi trang, vai nha kinh trong thung lung con den vang
     tr=gh(k(.030,.045,.088),k(.095,.125,.18),t**2)+np.clip((mo(L,5)-mo(L,60))*.10*(1-cay)*(1-mt),-.02,.04)[...,None]*k(.8,.9,1.1);dat=g*k(.10,.13,.145)+.010
     o=ghep(tr,k(.045,.06,.092)*1.,np.clip(.165+ct*.35,.08,.30)[...,None]*k(.80,.95,1.18),dat,g*k(.07,.085,.09)+.008,g*k(.20,.24,.34)+.01)
-    nk=np.clip(em(.60,.80,mo(L,1))*(1-em(.03,.12,np.abs(R-B)))*(Y>.735)*(Y<.86)*(X>.38)*(1-hoa),0,1);o=np.clip(o+lin(np.zeros(1))+(nk*.42+mo(nk,7)*.30)[...,None]*k(1,.74,.40),0,1).astype('f4')
+    nk=np.clip(em(.60,.80,mo(L,1))*(1-em(.03,.12,np.abs(R-B)))*(Y>.735)*(Y<.86)*(X>.38)*(1-hoa),0,1);o=np.clip(o+lin(np.zeros(1))+(nk*.10+mo(nk,7)*.12)[...,None]*k(1,.74,.40),0,1).astype('f4')
     r['toi']=o;return r
 if __name__=='__main__':
     r=tao();np.savez('ngoai_dalat.npz',**r);W=Image.new('RGB',(1100,4*370));[W.paste(Image.fromarray((np.clip(r[q],0,1)*255).astype('u1')).crop((500,0,1500,724)).resize((511,370)) if 0 else Image.fromarray((np.clip(r[q],0,1)*255).astype('u1')).crop((540,0,1640,370+354)).resize((562,370)),((i%2)*550,(i//2)*370)) for i,q in enumerate(r)];W.crop((0,0,1100,740)).save('bep/v_dl.jpg')
