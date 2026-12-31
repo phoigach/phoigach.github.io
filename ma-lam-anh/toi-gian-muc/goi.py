@@ -20,11 +20,12 @@ def o_khac(a,b,ng):
                 if (x1-x0)*(y1-y0)<=1.15*(p[2]*p[3]+q[2]*q[3]):B[i]=[x0,y0,x1-x0,y1-y0];B.pop(j);doi=1;break
             if doi:break
     return B
-def xep(B):
+def xep(B):   # mỗi ô chừa viền 1 ô quanh nó (chép ảnh liền kề) để nén không lem màu ô bên cạnh
+    B=[[b[0],b[1],b[2]+2,b[3]+2] for b in B]
     B=sorted(B,key=lambda b:-b[3]);r=max(max(b[2] for b in B),int(np.ceil(sum(b[2]*b[3] for b in B)**.5*1.1)));x=y=h=0;O=[]
     for b in B:
         if x+b[2]>r:x=0;y+=h;h=0
-        O.append(b+[x,y]);x+=b[2];h=max(h,b[3])
+        O.append([b[0],b[1],b[2]-2,b[3]-2,x+1,y+1]);x+=b[2];h=max(h,b[3])
     return r,y+h,O
 def goi(ma):
     R={}
@@ -34,7 +35,7 @@ def goi(ma):
             a=doc(ma+'-'+g);b=z[l];n=a.shape[1]//128;B=o_khac(a,b,ng)
             if not B:continue
             r,h,O=xep(B);im=np.zeros((h*n,r*n,a.shape[2]),np.uint8)
-            for x,y,w,c,X,Y in O:im[Y*n:(Y+c)*n,X*n:(X+w)*n]=b[y*n:(y+c)*n,x*n:(x+w)*n]
+            for x,y,w,c,X,Y in O:im[(Y-1)*n:(Y+c+1)*n,(X-1)*n:(X+w+1)*n]=b[np.clip(np.arange((y-1)*n,(y+c+1)*n),0,b.shape[0]-1)].take(np.arange((x-1)*n,(x+w+1)*n)%b.shape[1],axis=1)
             if l=='do':im[im[...,3]==0]=0
             Image.fromarray(im).save(D+f'{ma}-va{muc}-{l}.webp',quality=q,method=6 if l!='do' else 5,alpha_quality=100 if l=='do' else 100);R[muc][l]={'r':r,'o':O}
     return R
