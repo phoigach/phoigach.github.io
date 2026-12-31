@@ -1041,7 +1041,7 @@ function moBaoGia(ghiDe) {
 function moNoiBat() {
   if ($('nb')) return; var o = document.createElement('div'); o.id = 'nb'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Gạch nổi bật');
   o.style.cssText = 'position:fixed;inset:0;z-index:250;background:#263c78'; o.innerHTML = '<iframe title="Gạch nổi bật" allow="web-share; clipboard-write; accelerometer; gyroscope; autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>';
-  var k = o.firstChild; k.onload = function () { k.contentWindow.focus(); }; k.src = 'noi-bat/xanh-la.html?app'; document.body.appendChild(o); document.documentElement.style.overflow = 'hidden';
+  var k = o.firstChild; k.onload = function () { k.contentWindow.focus(); }; k.src = 'noi-bat/3060snow001.html?app'; document.body.appendChild(o); document.documentElement.style.overflow = 'hidden';
 }
 var NOI_BAT = {
   co: function (ma) { return !!THEO[ma]; }, // mã đã ẩn khỏi bảng giá thì không giới thiệu
