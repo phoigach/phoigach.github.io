@@ -31,13 +31,26 @@ function quen() { var u = taiKhoan(); F = DM = KY = null; if (may) { may.termina
 function nhoLai(c) {
   C = c; if (khach()) return Promise.resolve(false);
   if (CHU !== taiKhoan()) { F = DM = KY = null; } if (F) return Promise.resolve(true); if (dang) return Promise.resolve(false);
-  return daCat('so').then(function (x) {
+  return daCat('so').then(function (x) { return x && x.nguon !== 'may' ? x : layMay(x).then(function (m) { return m || x; }); }).then(function (x) {
     if (!x) return false; dang = true; var chu = taiKhoan(), p = C.viet('Đang mở lại file ' + x.ten + '…'), ep = nho('pg_bc_cot') || {}, tep = new File([x.tep], x.ten); C.cuon();
     return goi('mo', { tep: tep, ep: ep }).then(function (k) {
       if (k.loai !== 'doanhthu' || k.thieu.length) return false; F = k; CHU = chu; tepCu = tep; LUC = x.luc;
       return daCat('gia').then(function (g) { return g ? goi('mo', { tep: new File([g.tep], g.ten), ep: ep }).then(function (d) { if (d.loai === 'danhsach') DM = d; }, function () {}) : 0; }).then(function () { return true; });
     }).catch(function () { return false; }).then(function (co) { dang = false; p.remove(); if (co) C.viet('Dùng file đã nhớ: ' + F.ten + ' (gửi ngày ' + vn(Math.floor((LUC + 252e5) / 864e5) + 25569) + ', số liệu ' + F.ky + ')'); C.cuon(); return co; });
   });
+}
+// Dữ liệu bán hàng Yến tải sẵn (31/12/2026): file nằm trên Drive riêng của Yến, máy chủ chỉ gửi cho tài khoản được xem doanh số (Yến, Lam).
+// Bé cất lại trong máy như file tự gửi; mỗi lần mở app hỏi lại một lần, file trên Drive có bản mới thì tải bản mới. File người dùng tự gửi thì ưu tiên file đó.
+var MAY_DA = {};
+function layMay(x) {
+  var u = taiKhoan(); if (!u || !C.may || MAY_DA[u]) return Promise.resolve(null); MAY_DA[u] = 1;
+  var p = x ? null : C.viet('Đang tải dữ liệu bán hàng…'); if (p) C.cuon();
+  return C.may({ banHang: 1, luc: x && x.mayLuc || 0 }).then(function (k) {
+    if (p) p.remove(); if (!k.b64) return null;
+    var bin = atob(k.b64), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    var tep = new File([a], k.ten || 'ban-hang.xlsx'), m = { tep: tep, ten: tep.name, luc: Date.now(), nguon: 'may', mayLuc: k.luc };
+    return kho(true, function (s) { s.put(m, u + '|so'); }).then(function () { return m; }, function () { return m; });
+  }).catch(function () { if (p) p.remove(); return null; });
 }
 function khach() { return !!(window.DangNhap && DangNhap.khach()); }
 

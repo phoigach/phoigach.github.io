@@ -729,7 +729,7 @@ function dung() {
     moBaoCao(function (c) { BaoCao.nhan(f, c); }, function () { tin('Mạng chập chờn nên mình chưa mở được phần báo cáo, bạn gửi lại file nha.'); cuon(); });
   }
   function moBaoCao(xong, hong) {
-    var c = { tin: tin, viet: viet, hang: hangNut, nut: nutBam, cuon: cuon, taiTep: taiTep, laDT: laDT, chon: chonTep, ve: hoiBC };
+    var c = { tin: tin, viet: viet, hang: hangNut, nut: nutBam, cuon: cuon, taiTep: taiTep, laDT: laDT, chon: chonTep, ve: hoiBC, may: goiKho };
     if (window.BaoCao) { xong(c); return; }
     var s = document.createElement('script'); s.src = 'bao-cao.js'; s.onload = function () { xong(c); }; s.onerror = function () { s.remove(); hong(); }; document.head.appendChild(s);
   }
