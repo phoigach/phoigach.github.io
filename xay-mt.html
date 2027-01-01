@@ -40,7 +40,7 @@ button,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #noi{position:fixed;z-index:400;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);padding:11px 18px;border-radius:22px;background:#17140e;border:1px solid #D9B678;font-size:14px;overflow-wrap:anywhere}
 .x-lui{pointer-events:auto;min-height:40px;padding:0 15px;border-radius:24px;background:rgba(15,16,18,.72);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:14px;font-weight:600}
 @media(min-width:900px){.loi-bao{left:6vw;bottom:130px}.dau,.tien{left:6vw;right:6vw}.tien{font-size:14px}}
-.cat #man,.dung #man{background:#15161a}.cat #man canvas{height:calc(100vw / var(--ti) / .72);top:13vh;-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 88%,transparent)}.dung #man canvas{height:72%}.cat #man::after{background:none}.dung #man::after{background:linear-gradient(180deg,rgba(12,11,10,.5),transparent 14%,transparent 54%,#15161a 72%)}
+.cat #man,.dung #man{background:#15161a}.cat #man canvas{height:calc(100vw / var(--ti) / .72);top:13vh;-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 88%,transparent)}.dung #man canvas{height:72%}.cao #man{background:#15161a}.cao #man canvas{object-fit:contain;object-position:62% 50%}.cao #man::after{background:none}.cao .tien{right:auto;width:33vw}.cat #man::after{background:none}.dung #man::after{background:linear-gradient(180deg,rgba(12,11,10,.5),transparent 14%,transparent 54%,#15161a 72%)}
 @media(prefers-reduced-motion:reduce){.loi-bao,#cho{transition:none}}
 .ds-ma{display:flex;flex-wrap:wrap;gap:4px 18px}.ma i{width:54px;height:54px;border-radius:10px;border:1px solid rgba(255,255,255,.5)}@media(max-width:600px){.ds-ma .ma+.ma+.ma+.ma{display:none}.ma{margin-top:8px}.ma img,.ma i{width:44px;height:44px}.ma b{font-size:14px}.ma small{font-size:12.5px}}
 </style></head><body>
@@ -74,6 +74,7 @@ var EM = matchMedia('(prefers-reduced-motion: reduce)').matches; if ('scrollRest
 // Màn hình đứng dùng khung hình dựng riêng cho điện thoại, cùng một ngôi nhà
 var laDoc = function () { return innerWidth < innerHeight * 0.9; }, doc = laDoc(), K = doc && XAY.doc || XAY.ngang || XAY, canh = K.canh || goc, coMai = !!K.tho, dsSan = XAY.san || ['san', 'dam', 'via', 'vien', 'tam'], laSan = function (v) { return dsSan.indexOf(v) >= 0; };
 // Ảnh ngang trên màn hình đứng (nhà chưa có khung hình riêng): ảnh nằm trên, chữ nằm dưới. Nhà không có bước lợp mái thì bỏ mục đó
+if (!doc && goc.h > goc.w) document.documentElement.classList.add('cao'); // nhà phố ảnh đứng trên màn hình ngang: hiện trọn nhà, chữ nằm bên trái
 if (doc && !XAY.doc) document.documentElement.classList.add(goc.h > goc.w ? 'dung' : 'cat'), document.documentElement.style.setProperty('--ti', goc.w / goc.h);
 if (XAY.tenSan) { $('[data-i="3"] h2').textContent = XAY.tenSan; document.querySelectorAll('.tien span')[2].firstChild.textContent = XAY.tenSan; }
 // DAU: bước đầu tiên của nhà này (0 lợp ngói, 1 ốp nhà, 2 chỉ lát sân)
