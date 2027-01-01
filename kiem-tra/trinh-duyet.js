@@ -53,6 +53,8 @@ const GOC = path.resolve(__dirname, '..');
   const viec = async (ten, f) => { if (process.env.CHI && !ten.includes(process.env.CHI)) return; if (process.env.PHAN && process.env.PHAN !== (/^Điện thoại: /.test(ten) ? 'dien-thoai' : /^Máy tính: /.test(ten) ? 'may-tinh' : 'con-lai')) return; /* GitHub chạy 3 phần cùng lúc, không đặt PHAN thì chạy hết */ /* CHI='chuyển sang app' chạy riêng vài việc */ const t = Date.now(), cu = b.contexts(); console.log('… ' + ten); /* in ngay việc đang chạy: quá giờ thì biết kẹt ở đâu */ try { await f(); dat.push(ten + ' (' + ((Date.now() - t) / 1000).toFixed(1) + 's)'); } catch (e) { const l = ten + ': ' + String(e.message).split('\n').slice(0, 4).join(' | ').slice(0, 500) + String(e.stack || '').split('\n').filter(x => /trinh-duyet/.test(x)).slice(0, 2).join(' '); loi.push(l); console.log('  HỎNG ' + l);
     for (const c of b.contexts()) if (!cu.includes(c)) await Promise.race([c.close().catch(() => {}), new Promise(k => setTimeout(k, 5000))]); } }; // việc hỏng thì đóng trang của nó, không để trang dở làm chậm việc sau
   const xong = p => p.waitForFunction(() => window.PG && document.getElementById('dang').hidden);
+  // Bé bot (tro-ly.js) tải sau cùng, lúc máy rảnh: phòng dựng xong chưa chắc đã có nút, phải chờ nút rồi mới bấm
+  const moBe = async p => { await p.waitForSelector('#tl-nut', { state: 'attached' }); await p.evaluate(() => document.getElementById('tl-nut').click()); };
   const coHinh = (p, sel) => p.waitForFunction(s => { const c = [...document.querySelectorAll(s)].find(x => x.width > 100); if (!c) return false; const k = document.createElement('canvas'); k.width = k.height = 12; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 12, 12); const d = g.getImageData(0, 0, 12, 12).data, m = new Set(); for (let i = 0; i < d.length; i += 4) m.add(d[i] >> 4); return m.size > 3; }, sel);
   // Màn chúc mừng: đúng con vật, video chạy thật, không tràn ngang, bấm là đóng
   const chuc = async (p, con) => { await p.waitForFunction(k => { const v = document.querySelector('#cm video'); return v && /chuc-mung\/(.*)\.jpg/.exec(v.poster)[1] === k && v.src.startsWith('blob:') && v.currentTime > .2; }, con); if (process.env.CHUP) { await p.waitForTimeout(1900); await p.screenshot({ path: path.join(process.env.CHUP, 'chuc-' + con + '-' + p.viewportSize().width + '.png') }); } can(await p.evaluate(() => { const d = document.getElementById('cm'); return d.scrollWidth <= d.clientWidth; }), 'màn chúc mừng ' + con + ' tràn ngang'); await p.click('#cm button'); await p.waitForFunction(() => !document.getElementById('cm')); };
@@ -105,7 +107,7 @@ const GOC = path.resolve(__dirname, '..');
       await p.evaluate(() => { document.querySelector('#pgh .x').click(); const b = document.querySelector('#bg .bg-x'); if (b) b.click(); });
     });
     await viec(ten + ': bé bot trả lời câu trên Sheet và tồn kho', async () => {
-      await p.evaluate(() => document.getElementById('tl-nut').click()); await p.waitForTimeout(500);
+      await moBe(p); await p.waitForTimeout(500);
       await p.fill('#tl-o', 'xưởng mấy giờ mở cửa'); await p.press('#tl-o', 'Enter'); await p.waitForFunction(() => /7 giờ 30/.test(document.getElementById('tl-ds').innerText));
       // Câu ngoài đề phải nói chưa có câu trả lời, không đáp bừa; câu trong đề vẫn trúng
       await p.fill('#tl-o', 'hôm nay trời có mưa ko'); await p.press('#tl-o', 'Enter'); await p.waitForFunction(() => /chưa có sẵn câu trả lời/.test(document.getElementById('tl-ds').innerText));
@@ -121,7 +123,7 @@ const GOC = path.resolve(__dirname, '..');
     await p.context().close();
   });
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': bé bot mở khóa và quy cách đóng gói', async () => {
-    const p = await mo('Mở khóa', kho, true), ma = BA[0].ma.replace(/-.*$/, ''), dau = daGui.length; await p.goto(may.url); await xong(p); await p.evaluate(() => document.getElementById('tl-nut').click());
+    const p = await mo('Mở khóa', kho, true), ma = BA[0].ma.replace(/-.*$/, ''), dau = daGui.length; await p.goto(may.url); await xong(p); await moBe(p);
     const hoi = async cau => { const n = await p.evaluate(() => document.getElementById('tl-ds').children.length); await p.fill('#tl-o', cau); await p.press('#tl-o', 'Enter'); await p.waitForFunction(n => document.getElementById('tl-ds').children.length > n + 1, n); await p.waitForTimeout(700); return p.evaluate(n => [...document.getElementById('tl-ds').children].slice(n + 1).map(e => e.innerText).join('\n'), n); };
     can(/viên\/thùng.*kg\/thùng/.test(await hoi('quy cách đóng gói ' + ma)), 'không trả lời quy cách đóng gói'); can(!/đại lý C2 \(TB/.test(await hoi('giá ' + ma)), 'chưa mở khóa mà có giá đại lý');
     await p.click('#tl-khoa'); await p.fill('#tl-mk-o', 'sai rồi'); await p.press('#tl-mk-o', 'Enter'); await p.waitForFunction(() => /chưa đúng/.test(document.querySelector('.tl-mk p').innerText));
@@ -130,12 +132,12 @@ const GOC = path.resolve(__dirname, '..');
     let t = await hoi(ma + ' 10 thùng giao bao nhiêu'); can(/300 kg/.test(t) && /Giao tận nơi: 1\.670 đ/.test(t), 'tính giá giao sai: ' + t.slice(0, 400)); can(/Nội dung chính sách thử/.test(await hoi('chính sách giao hàng')), 'không trả lời chính sách');
     // Ron không nói mã: chỉ 01A. 40 bao × 10 + 40 × 20 × 10% = 480
     t = await hoi('40kg ron giá đi giao nhiêu'); can(/01A/.test(t) && !/ 05/.test(t) && /Giao tận nơi: 480 đ/.test(t), 'giá giao ron sai: ' + t.slice(0, 400)); t = await hoi('40kg ron gửi chành bao nhiêu'); can(/GIÁ NHẬN KHO\s+Trả trước: 400 đ/.test(t) && !/Đơn giá giao/.test(t), 'giá gửi chành sai: ' + t.slice(0, 500)); can(/ 05/.test(await hoi('giá ron 05')), 'hỏi ron 05 phải ra ron 05');
-    await p.reload(); await xong(p); await p.evaluate(() => document.getElementById('tl-nut').click()); can(/đại lý C2/.test(await hoi('giá C2 ' + ma)), 'mở lại app phải giữ mở khóa');
+    await p.reload(); await xong(p); await moBe(p); can(/đại lý C2/.test(await hoi('giá C2 ' + ma)), 'mở lại app phải giữ mở khóa');
     await hoi('khóa lại'); can(await p.evaluate(() => !localStorage.getItem('pg_mk') && !document.querySelector('#tl-khung.dac-biet')), 'khóa lại không được'); can(!daGui.slice(dau).some(k => k.chuaHieu && /mk thử/.test(k.chuaHieu)), 'mật khẩu bị ghi vào câu chưa hiểu');
     await p.context().close();
   });
   await viec('Bé bot trả lời tồn kho ngói', async () => {
-    const p = await mo('Tồn kho ngói', mt, true); await p.goto(may.url); await xong(p); await p.waitForSelector('#tl-nut'); await p.evaluate(() => document.getElementById('tl-nut').click());
+    const p = await mo('Tồn kho ngói', mt, true); await p.goto(may.url); await xong(p); await moBe(p);
     const hoi = async cau => { const n = await p.evaluate(() => document.getElementById('tl-ds').innerText.length); await p.fill('#tl-o', cau); await p.press('#tl-o', 'Enter'); await p.waitForFunction(([n, c]) => { const t = document.getElementById('tl-ds').innerText.slice(n); return t.length > c.length + 20 && !/Đợi mình/.test(t); }, [n, cau]); await p.waitForTimeout(800); const t = await p.evaluate(n => document.getElementById('tl-ds').innerText.slice(n), n); can(!/chưa xem được kho|is not/.test(t), cau + ': ' + t); if (process.env.CHUP) console.log(t); return t; };
     let t = await hoi('ngói lợp alpha nào còn hàng'); can(/ALPHA002/.test(t) && !/TITAN|rìa/.test(t), 'lọc sai ngói lợp ALPHA: ' + t);
     t = await hoi('ngói TITAN003 còn hàng không'); can(/1\.800/.test(t), 'không thấy tồn TITAN003: ' + t);
@@ -150,7 +152,7 @@ const GOC = path.resolve(__dirname, '..');
     await p.goto(may.url); await xong(p); await p.waitForFunction(() => DS_GACH.some(g => g.gia));
     const gia = () => p.evaluate(() => [...new Set(DS_GACH.map(g => g.gia).filter(Boolean))].join()), hoi = async (cau, mau) => { await p.fill('#tl-o', cau); await p.press('#tl-o', 'Enter'); await p.waitForFunction(m => document.getElementById('tl-ds').innerText.includes(m), mau); };
     can(await gia() === '300000', 'trước 1/1/2027 giá đã đổi: ' + await gia());
-    await p.evaluate(() => document.getElementById('tl-nut').click()); await hoi('giá gạch trong app là giá gì', 'GTGT 8%'); await hoi('giá keo wall', '278.640 đ/bao'); await hoi('giá ngói lợp TITAN001', '35.500 đ/viên');
+    await moBe(p); await hoi('giá gạch trong app là giá gì', 'GTGT 8%'); await hoi('giá keo wall', '278.640 đ/bao'); await hoi('giá ngói lợp TITAN001', '35.500 đ/viên');
     await p.clock.fastForward(62000); await p.waitForFunction(() => DS_GACH.some(g => g.gia === 305600)); can(await gia() === '305600', 'sau 0 giờ 1/1/2027 giá chưa đổi hết: ' + await gia());
     await hoi('giá gạch trong app là giá gì', 'GTGT 10%'); await hoi('giá keo wall', '283.800 đ/bao'); await hoi('giá ngói lợp TITAN001', '36.200 đ/viên');
     can(await p.evaluate(() => { const h = [['Mã gạch', 'Giá niêm yết VAT 10% (đ/m²)']].concat(DS_GACH.map(g => [g.ma, '305.000', String(g.rong), String(g.dai)])); return DuLieu.ap(DS_GACH.map(g => Object.assign({}, g)), h).ds.every(g => g.gia === 305000); }), 'bảng giá đã ghi VAT 10% mà app còn cộng thêm');
@@ -390,13 +392,13 @@ const GOC = path.resolve(__dirname, '..');
     const p = await mo('Báo cáo', kho, true), BC = require('./bao-cao'), fs = require('fs'), dau = daGui.length, chup = async n => { if (process.env.CHUP) await p.screenshot({ path: path.join(process.env.CHUP, 'baocao-' + kho.viewport.width + '-' + n + '.png') }); };
     const gui = async f => { const cho = p.waitForEvent('filechooser'); await p.click('#tl-tep'); await (await cho).setFiles({ name: f.name, mimeType: 'application/octet-stream', buffer: Buffer.from(await f.arrayBuffer()) }); };
     const co = chu => p.waitForFunction(c => document.getElementById('tl-ds').innerText.includes(c), chu, { timeout: 15000 }).catch(async () => { throw new Error('không thấy "' + chu + '", cuối khung chat: ' + (await p.innerText('#tl-ds')).slice(-300)); }), nut = chu => p.locator('#tl-ds button', { hasText: chu }).last();
-    await p.goto(may.url); await xong(p); await p.waitForSelector('#tl-nut'); await p.evaluate(() => document.getElementById('tl-nut').click()); await gui(await BC.tepThu()); await co('600 dòng hóa đơn'); await chup('doc');
+    await p.goto(may.url); await xong(p); await moBe(p); await gui(await BC.tepThu()); await co('600 dòng hóa đơn'); await chup('doc');
     await nut('Mã gạch bán chạy').click(); await co('Báo cáo mã gạch bán chạy 2026'); await chup('banchay');
     const [t] = await Promise.all([p.waitForEvent('download'), nut('Tải file Excel').click()]); can(/^Bao_cao_ma_gach_ban_chay_2026\.xlsx$/.test(t.suggestedFilename()) && fs.readFileSync(await t.path()).subarray(0, 2).toString() === 'PK', 'file Excel hỏng: ' + t.suggestedFilename());
     await p.fill('#tl-o', 'báo cáo doanh số tháng 3 đến tháng 5'); await p.press('#tl-o', 'Enter'); await co('Doanh số T3–T5/2026');
     await gui(await BC.tepGia()); await co('Mình nhận danh sách 3 mã'.replace('Mình', 'Em')); await nut('Theo TB99').click(); await co('Báo cáo bán theo TB99/2026');
     // Mở lại app: tài khoản này hỏi là bé làm luôn; tài khoản khác cùng máy không thấy file; xoá là quên hẳn
-    const hoi = async (cau, chu) => { await p.fill('#tl-o', cau); await p.press('#tl-o', 'Enter'); await co(chu); }, moLai = async () => { await p.reload(); await xong(p); await p.waitForSelector('#tl-nut'); await p.evaluate(() => document.getElementById('tl-nut').click()); };
+    const hoi = async (cau, chu) => { await p.fill('#tl-o', cau); await p.press('#tl-o', 'Enter'); await co(chu); }, moLai = async () => { await p.reload(); await xong(p); await moBe(p); };
     await co('Bé nhớ file này'); await moLai(); await hoi('báo cáo doanh số tháng 3 đến tháng 5', 'Doanh số T3–T5/2026'); can(/Dùng file đã nhớ: doanh thu thu\.xlsx/.test(await p.innerText('#tl-ds')), 'không nhắc tên file đang dùng'); await chup('nho'); await hoi('báo cáo theo thông báo 99', 'Báo cáo bán theo TB99/2026');
     const doi = u => p.evaluate(u => localStorage.setItem('pg_tk', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('pg_tk')), { u }))), u); await doi('nguoikhac'); await hoi('báo cáo doanh số', 'Chọn file doanh thu');
     await doi('kiemtra'); await hoi('doanh thu tổng của kv99 là bao nhiêu', 'Doanh thu trước thuế của KV99 từ'); await chup('hoi'); await hoi('cộng doanh thu tháng 1, tháng 3 và tháng 5', 'tháng 1, 3, 5/2026 là'); await hoi('doanh thu 6 tháng đầu năm', '6 tháng đầu năm 2026 là'); await hoi('doanh thu tháng 11 so với tháng 10', 'tháng 11/2026 '); await hoi('khách nào mua nhiều nhất quý 3', 'quý 3/2026.'); await hoi('doanh thu kv99-01', 'của KV99-01 từ'); await nut('Xuất Excel').click(); await co('Chỉ tính: KV99-01'); await nut('Làm báo cáo khác').click(); await nut('Quên file này').click(); await co('đã xoá file trên máy'); await moLai(); await hoi('báo cáo doanh số', 'Chọn file doanh thu');
@@ -414,7 +416,7 @@ const GOC = path.resolve(__dirname, '..');
     await chup('phoi'); await sach('Màn phối gạch');
     if (kho === dt) for (const b of '1234') { await p.evaluate(b => document.querySelector('#buoc-dt [data-b="' + b + '"]').click(), b); await sach('Bước ' + b); } else for (const b of ['pc', 'bp', 'cp', 'vl']) { await p.evaluate(b => { const e = document.querySelector('#tab-cc [data-t="' + b + '"]'); e.click(); }, b); await sach('Thẻ ' + b); if (b === 'cp') await chup('sl'); }
     await p.evaluate(() => document.getElementById('nut-ct').click()); await p.waitForSelector('#d-tien[open]'); can(/viên/.test(await p.innerText('#bang')), 'mất số viên'); await sach('Số lượng gạch'); await chup('soluong'); await p.evaluate(() => document.getElementById('d-tien').close());
-    await p.evaluate(() => document.getElementById('tl-nut').click());
+    await moBe(p);
     const hoi = async cau => { const n = await p.evaluate(() => document.getElementById('tl-ds').children.length); await p.fill('#tl-o', cau); await p.press('#tl-o', 'Enter'); await p.waitForFunction(n => document.getElementById('tl-ds').children.length > n + 1, n); await p.waitForTimeout(500); return p.evaluate(n => [...document.getElementById('tl-ds').children].slice(n + 1).map(e => e.innerText).join('\n'), n); };
     for (const c of [BA[0].ma + ' còn hàng không', 'giá ' + BA[0].ma, '6060 sale', 'tồn kho 6060', 'ngói lợp ALPHA002 còn hàng không', 'giá keo wall', 'tính tiền thế nào', 'lập báo giá', 'gửi hết hình 6060 còn hàng qua zalo', BA[0].ma + ' khi nào có hàng', 'chiết khấu bao nhiêu']) { const t = await hoi(c); can(/không có thông tin giá và tồn kho/.test(t), 'bé bot không từ chối "' + c + '": ' + t.slice(0, 200)); can(!/\d (thùng|đ)|\d đ\//.test(t), 'bé bot lộ số: ' + t); }
     for (const [c, co] of [[BA[0].ma, BA[0].ma.replace(/-.*$/, '')], ['ngói TITAN005', 'TITAN005'], ['keo dán gạch', 'GECKO'], ['cần bao nhiêu thùng', 'Tính số lượng gạch'], ['cần 50 m2 ' + BA[0].ma, BA[0].ma.replace(/-.*$/, '')], ['thông số ' + BA[0].ma, 'Thông số|thông số'], ['xoay 360 thế nào', '360']]) { const t = await hoi(c); can(new RegExp(co).test(t), 'bé bot không trả lời "' + c + '": ' + t.slice(0, 200)); can(!GIA.test(t), 'bé bot lộ giá ở "' + c + '": ' + t.slice(0, 300)); }
