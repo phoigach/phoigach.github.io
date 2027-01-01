@@ -72,7 +72,7 @@ var EM = matchMedia('(prefers-reduced-motion: reduce)').matches; if ('scrollRest
 if (APP) { var hp = $('.phong'); hp.hidden = false; [['khach', 'Phòng khách'], ['ngu', 'Phòng ngủ'], ['bep', 'Phòng bếp'], ['tam', 'Phòng tắm']].concat({ wc: [['wc', 'Nhà vệ sinh nhỏ']], vs: [['vs', 'Nhà vệ sinh gỗ']] }[M[0]] || []).forEach(function (p) { var b = document.createElement('button'); b.type = 'button'; b.textContent = p[1]; b.setAttribute('aria-pressed', p[0] === M[0]); b.onclick = function () { if (p[0] !== M[0]) APP.mo(p[0]); }; hp.appendChild(b); }); }
 var lay = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); };
 Promise.all([lay('gach.json'), lay('anh-phoi.json').catch(function () { return {}; })]).then(function (r) {
-  var d = { gach: r[0].gach.concat(r[1].them || []) };
+  var d = { gach: r[0].gach.concat(r[1].them || []) }; if (APP && parent.GachRieng) d.gach = d.gach.concat(parent.GachRieng.ds()); // gạch tự chụp chỉ có khi mở trong app
   var gm = function (t) { var a = t.split('_'), m = a[0].replace(/c/g, '+'), g = d.gach.find(function (x) { return x.ma === m; }); return g && { g: g, kieu: CHU.test(a[1]) ? a[1] : 'thang', ngang: a[2] === '1', ron: CHU.test(a[3]) ? a[3] : 'cung' }; };
   var B = { nen: gm(M[2]), tuong: gm(M[3]) }, c3 = null; if (!B.nen || !B.tuong) { hong('Mã gạch trong link không còn trong danh mục.'); return; }
   // Tường ốp thêm dải viền hoặc nhiều mã: hai phần nữa ở cuối link, như link xem.html
@@ -112,7 +112,7 @@ function chieu(K, B, c3) {
   if (APP && !EM) { var hen = setTimeout(function () { nut.click(); }, 900), thoi = function () { clearTimeout(hen); }; ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (e) { addEventListener(e, thoi, { passive: true, once: true }); }); }
   // Gửi khách: đúng phòng, phong cách và hai mã đang xem
   $('#gui').onclick = function () {
-    dung(); var l = new URL('xay-nha.html', document.baseURI).href + '#' + T, t = 'Căn phòng với gạch nền ' + B.nen.g.ma + ', gạch tường ' + B.tuong.g.ma + '. Bấm link rồi vuốt lên để xem từng viên được lát:\n' + l;
+    dung(); if ([B.nen, B.tuong].concat(c3 ? [c3.vien, c3.tren] : []).some(function (z) { return z.g.rieng; })) return noi('Gạch tự chụp chỉ có trên máy này nên không gửi link được. Bạn đóng Hiệu ứng rồi bấm Tải ảnh để gửi hình nha.'); var l = new URL('xay-nha.html', document.baseURI).href + '#' + T, t = 'Căn phòng với gạch nền ' + B.nen.g.ma + ', gạch tường ' + B.tuong.g.ma + '. Bấm link rồi vuốt lên để xem từng viên được lát:\n' + l;
     var chepCu = function () { var o = document.createElement('textarea'); o.value = t; document.body.appendChild(o); o.select(); var ok = document.execCommand('copy'); o.remove(); if (!ok) throw new Error('chép'); };
     var chep = function () { return (navigator.clipboard ? navigator.clipboard.writeText(t).catch(chepCu) : Promise.resolve().then(chepCu)).then(function () { noi('Đã chép link, dán vào Zalo gửi khách'); }, function () { noi('Chưa chép được, link là ' + l); }); };
     if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share) return navigator.share({ title: 'Căn phòng của bạn · Phối Gạch Đồng Tâm', text: t }).catch(function (e) { if (!e || e.name !== 'AbortError') return chep(); });

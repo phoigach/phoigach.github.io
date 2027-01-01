@@ -14,6 +14,8 @@ function lab(g) {
 function hopVung(g, phong, vung) {
   var c = g.congNang, vuon = g.tinhNang === 'SÂN_VƯỜN' || SAN_VUON.test(g.ma) || /CỎ|SỎI/.test(g.van), tag = g.phong || [];
   if (c === 'HỒ_BƠI') return false;
+  // Gạch tự chụp (gach-rieng.js): theo chỗ dùng người dùng đã chọn, nền phòng tắm và sân vẫn không nhận gạch bóng
+  if (g.rieng) return vung === 'nen' ? g.cho !== 'tuong' && !(g.men === 'BÓNG' && (phong === 'tam' || phong === 'vuon')) : vung === 'vien' ? g.cho !== 'nen' && g.rong <= 150 : g.cho !== 'nen';
   // Sân vườn: nền phải chống trượt hoặc dành cho sân; tường là gạch ốp ngoại thất
   if (phong === 'vuon') {
     if (vung === 'nen') return c !== 'ỐP_TƯỜNG' && c !== 'TRANG_TRÍ' && c !== 'GẠCH_GỖ' && g.rong >= 150 && g.men !== 'BÓNG' && g.men !== 'DOUBLE_CHARGE' && (vuon || g.tinhNang === 'CHỐNG_TRƯỢT' || tag.indexOf('Sân vườn') >= 0);

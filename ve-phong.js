@@ -28,14 +28,14 @@ function taiLai() {
 var MAN_KHAC = []; // các màn khác (mat-tien.js, xem-360.js) góp hàm trả về true khi đang chờ ảnh
 function khiRanh(f) { (function cho() { if (dangGap > 0 || MAN_KHAC.some(function (h) { return h(); })) setTimeout(cho, 200); else f(); })(); }
 // Ảnh nhỏ của mặt gạch (anh-gach/nho/, cùng tên tệp) cho danh sách và ô gạch nhỏ, nhẹ hơn ảnh dùng để lát 4 đến 10 lần. Mã nào cũng phải có, kiem-tra/du-lieu.js kiểm
-function anhNho(g) { return String(g.anh && g.anh[0] || '').replace(/^anh-gach\/(?!nho\/)/, 'anh-gach/nho/'); }
+function anhNho(g) { return g.nho || String(g.anh && g.anh[0] || '').replace(/^anh-gach\/(?!nho\/)/, 'anh-gach/nho/'); }
 function taiGach(g, sau) { return Promise.all(g.anh.map(function (u) { return taiAnh(u, sau); })).then(function (a) { return a.filter(Boolean); }); }
 // Ảnh nét (anh-gach-hd/, cùng tên tệp) chỉ tải khi xem 360° cần soi kỹ. g.hd: mỗi ký tự ứng với một face, 1 là có ảnh nét; face nào chưa có thì dùng ảnh thường
 function taiNet(g) {
   // Trong 360° ưu tiên ảnh HD cùng tên/mã ở anh-gach-hd; nếu chưa có thì tự fallback ảnh thường.
   // Không phụ thuộc cờ g.hd cũ: thư mục HD có thể đã được bổ sung sau khi khai báo mã gạch.
-  return Promise.all(g.anh.map(function (u) {
-    var hd = u.replace('anh-gach/', 'anh-gach-hd/');
+  return Promise.all(g.anh.map(function (u, i) {
+    var hd = g.net ? g.net[i] : u.replace('anh-gach/', 'anh-gach-hd/'); // g.net: ảnh nét của gạch tự chụp (gach-rieng.js)
     return taiAnh(hd).then(function (im) { delete khoAnh[hd]; return im || taiAnh(u); });
   })).then(function (a) { return a.filter(Boolean); });
 }

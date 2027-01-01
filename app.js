@@ -80,8 +80,8 @@ var BO = { khach: {}, ngu: {}, bep: {}, tam: {}, vuon: {} }, M2 = { khach: {}, n
 
 /* ---------- tiện ích ---------- */
 function tien(n) { return Math.round(n).toLocaleString('vi-VN') + ' đ'; }
-function giaNgan(g) { return KHACH ? '' : g.gia ? Math.round(g.gia / 1000).toLocaleString('vi-VN') + 'k/m²' : g.shop ? 'Chưa có giá' : 'Liên hệ'; }
-function giaM2(g) { return KHACH ? '' : g.gia ? tien(g.gia) + '/m²' : g.shop ? 'Chưa có giá' : 'Giá: liên hệ'; }
+function giaNgan(g) { return KHACH ? '' : g.rieng ? 'Ảnh tự chụp' : g.gia ? Math.round(g.gia / 1000).toLocaleString('vi-VN') + 'k/m²' : g.shop ? 'Chưa có giá' : 'Liên hệ'; }
+function giaM2(g) { return KHACH ? '' : g.rieng ? 'Ảnh tự chụp' : g.gia ? tien(g.gia) + '/m²' : g.shop ? 'Chưa có giá' : 'Giá: liên hệ'; }
 function tenPhong(p) { return window.SAN_360 && SAN_360[p] ? SAN_360[p].ten : p === 'vuon' ? 'Sân vườn' : p === 'san' ? 'Sân trước nhà' : p === 'pho' ? 'Mặt tiền nhà phố' : VePhong.PHONG[p].ten; }
 function laNgoai(p) { return p === 'san' || p === 'pho' || !!(window.SAN_360 && SAN_360[p]); }
 function anhCua(g) { return ANH[g.ma] || []; }
@@ -103,7 +103,7 @@ function cm(g) { return g.rong / 10 + '×' + g.dai / 10; }
 function chuMen(g) { return { 'BÓNG': 'men bóng', 'MỜ': 'men mờ', 'DOUBLE_CHARGE': 'hai da, bóng kính', 'ĐỒNG_CHẤT': 'đồng chất' }[g.men] || ''; }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 var hen; function bao(t) { var b = $('bao'); b.textContent = t; b.hidden = false; clearTimeout(hen); hen = setTimeout(function () { b.hidden = true; }, 3200); }
-function tim(ma) { return THEO[ma] || DS.find(function (g) { return g.ma.indexOf(ma) === 0; }) || null; }
+function tim(ma) { return THEO[ma] || /^TC-/.test(ma) ? THEO[ma] || null : DS.find(function (g) { return g.ma.indexOf(ma) === 0; }) || null; }
 // Mã bỏ đuôi: 3060SNOW001-H+ và 3060SNOW001, 60120LANGBIANG005-FP-H+ và 60120LANGBIANG005FP-H+ coi như cùng gốc
 function boDuoi(m) { return String(m).toUpperCase().replace(/[\s_-]+/g, '').replace(/H\+$/, '').replace(/FP$/, ''); }
 function timDuoi(ma) { var k = boDuoi(ma); return k ? DS.filter(function (g) { return boDuoi(g.ma) === k; }).sort(function (a, b) { return !!b.sap - !!a.sap; }) : []; } // mã có số SAP đứng trước: dòng không có là dòng nhập trùng
@@ -203,6 +203,7 @@ function mo360(chuyen) {
       chon: function (v, g, tu) { if (!tu) demPhoi(g, p); if (v === 'vien' || v === 'tren') return dat(g, v, null); var k = vg(v); BO[p][k] = dat(g, k, BO[p][k]); ghim(p, k, g); if (v === 'nen') vong = 0; else if (p === 'tam') { delete BO[p].tren; delete BO[p].nhan; } doiRoi = true; return BO[p][k]; },
       luu: function (anh, tu) { return luuPhong(anh, tu); },
       guiLink: function (B, c, chup, hai) {
+        var rg = c && [c.vien, c.tren].map(function (z) { return z && z.g; }).find(function (g) { return g && g.rieng; }); if (rg) return bao(loiRieng(rg));
         var doan = function (B, c) { var m = nen1(B), x = [m.nen, m.tuong]; if (c) { m = nen1({ vien: c.vien, tren: c.tren }); x.push(m.vien, m.tren); if (c.cfg && window.DaiVien) x.push(DaiVien.ma(c.cfg)); } return x.map(function (a) { return typeof a === 'string' ? a : a.join('_').replace(/\+/g, 'c'); }).join('.'); };
         // Đang xem nhà vệ sinh nhỏ (dùng chung gạch phòng tắm): link vẫn qua trang phòng tắm, phần sau dấu # mới là phòng khách sẽ thấy
         var dangO = document.querySelector('#x360 .x-phong [aria-pressed="true"]'), q = dangO && WC_TV[dangO.dataset.p] ? dangO.dataset.p : p;
@@ -243,9 +244,12 @@ function goiMayChu(p, cach, h) {
   var q = p === 'tam' ? 'tam' : laNgoai(p) ? 'san' : 'khach';
   return { p: q, h: q + '.' + cach + '.0_' + btoa(h).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') };
 }
+// Gạch tự chụp (gach-rieng.js) chỉ có trên máy này, người nhận link không thấy được
+function loiRieng(g) { return 'Gạch ' + g.ma + ' là ảnh bạn tự chụp, chỉ có trên máy này nên không gửi link được. Bạn bấm Tải ảnh hoặc Chia sẻ Zalo để gửi hình nha.'; }
+function coRieng(p) { return tinh(p).hang.some(function (h) { return h.b.g.rieng; }); }
 // tenDA: tên dự án riêng (nếu có)
 function guiLink360(u, p, B, chup, cach, phoi, hai, tenDA) {
-  var V = vungGui(p, B, phoi);
+  var V = vungGui(p, B, phoi), rg = V.map(function (r) { return r[1]; }).concat(hai ? [hai[0].B.nen.g, hai[0].B.tuong.g, hai[1].B.nen.g, hai[1].B.tuong.g] : []).find(function (g) { return g && g.rieng; }); if (rg) return bao(loiRieng(rg));
   var ca = [B.nen, B.tuong].concat(hai ? [hai[0].B.nen, hai[0].B.tuong, hai[1].B.nen, hai[1].B.tuong] : []).filter(function (z) { return z && z.g.chuaAnh; })[0]; if (ca) return bao('Mã ' + ca.g.ma + ' chưa có ảnh trong app nên chưa gửi link 360° được.');
   var tenP = tenDA ? 'Dự án ' + tenDA : tenPhong(p), s = tenDA ? tenP + ' 360°, gạch nền ' + B.nen.g.ma + ', gạch tường ' + B.tuong.g.ma + '. Bấm link để xoay xem khắp phòng:' : laNgoai(p) ? tenPhong(p) + ' 360°, gạch ' + V.map(function (r) { return r[0].toLowerCase() + ' ' + r[1].ma; }).join(', ') + '. Bấm link để xoay nhìn quanh:' : hai ? tenPhong(p) + ' 360°, 2 mẫu phối. ' + hai.map(function (m, i) { return 'Mẫu ' + (i + 1) + ': gạch nền ' + m.B.nen.g.ma + ', gạch tường ' + m.B.tuong.g.ma; }).join('. ') + '. Bấm link để xoay xem và đổi qua lại hai mẫu:' : tenPhong(p) + ' 360°, gạch nền ' + B.nen.g.ma + ', gạch tường ' + B.tuong.g.ma + '. Bấm link để xoay xem khắp phòng:', da = 'Đã chép link, dán vào Zalo gửi khách', dt = /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share;
   // Điện thoại: gửi chữ + link (Zalo bỏ chữ khi kèm tệp ảnh, nên ảnh đi theo khung xem trước của link: máy chủ link360 lưu ảnh góc đang xem).
@@ -517,6 +521,7 @@ function veGach() {
   // mẫu có ảnh thực tế được ưu tiên lên trước một chút
   if (!kq) d = d.map(function (g) { return { g: g, d: GoiY.diemChung(g, khac) + (anhCua(g).length ? 12 : 0) }; }).sort(function (a, b) { return b.d - a.d; }).map(function (x) { return x.g; });
   else d.sort(function (a, b) { return kq.indexOf(a) - kq.indexOf(b); });
+  if (!kq) d = d.filter(function (g) { return g.rieng; }).concat(d.filter(function (g) { return !g.rieng; })); // ảnh tự chụp đứng trước cho dễ tìm
   // mẫu đang lát trong phòng luôn đứng đầu để bấm bỏ chọn được ngay
   if (!kq) { var dl = []; VUNG[phong].forEach(function (x) { var z = BO[phong][x[0]]; if (z && (loai === 'tat' || loai === x[0]) && dl.indexOf(z.g) < 0) dl.push(z.g); }); d = dl.concat(d.filter(function (g) { return dl.indexOf(g) < 0; })); }
   $('dem').innerHTML = kq ? d.length + ' mẫu khớp' : d.length + ' mẫu · cho <b>' + tenVung(phong, vung).toLowerCase() + '</b>';
@@ -542,7 +547,7 @@ function nhoGan(g) { if (!g) return; GAN = [g.ma].concat(GAN.filter(function (m)
 // Mẫu tương tự: gần màu, cùng vân, cùng khổ, cùng bề mặt với mẫu đang chọn; bỏ mã trùng gốc
 function tuongTu(g, hop, n) {
   var goc = boDuoi(g.ma), co = {}; co[goc] = 1;
-  return DS.filter(function (x) { return x !== g && hop(x) && !x.chuaAnh; }).map(function (x) {
+  return DS.filter(function (x) { return x !== g && hop(x) && !x.chuaAnh && !x.rieng; }).map(function (x) {
     var d = Math.hypot(x.rgb[0] - g.rgb[0], x.rgb[1] - g.rgb[1], x.rgb[2] - g.rgb[2]) + (x.van === g.van ? 0 : 45) + (x.rong === g.rong && x.dai === g.dai ? 0 : 22) + (x.men === g.men ? 0 : 14) + (x.mau === g.mau ? 0 : 10) + Math.min(20, Math.abs((x.rung || 0) - (g.rung || 0)));
     return { g: x, d: d };
   }).sort(function (a, b) { return a.d - b.d; }).filter(function (x) { var k = boDuoi(x.g.ma); if (co[k]) return false; return co[k] = 1; }).slice(0, n).map(function (x) { return x.g; });
@@ -556,7 +561,7 @@ function veDay() {
   t.hidden = !s.length; if (s.length) t.innerHTML = '<p>Mẫu tương tự ' + esc(z.g.ma) + ' <small>' + tenVung(phong, vung).toLowerCase() + '</small></p><div>' + s.map(function (g) { return oDay(g, cm(g) + ' cm<br>' + (soGia(g, z.g) || giaNgan(g))); }).join('') + '</div>';
 }
 // Ghi lượt phối cho trang thống kê (thong-ke.js): chỉ mã nhân viên tự chọn, không tính gạch app đặt sẵn
-function demPhoi(g, p) { nhoGan(g); if (g && window.ThongKe) ThongKe.phoi(g.ma, p || phong); }
+function demPhoi(g, p) { nhoGan(g); if (g && !g.rieng && window.ThongKe) ThongKe.phoi(g.ma, p || phong); }
 function dungO(g, p, v) {
   demPhoi(g, p);
   if (p !== phong) { phong = p; WCX = ''; vong = 0; }
@@ -584,7 +589,7 @@ function oGach(v, g) { var m = (chuMen(g) || '').replace(/^men /, ''); return '<
 function boDung(x) { return VUNG[phong].every(function (v) { v = v[0]; if (v === 'nen') return true; var a = BO[phong][v], b = x.B[v]; return (!a && !b) || (a && b && a.g.ma === b.ma); }); }
 function veGoi(moi) {
   var nen = BO[phong].nen; if (!nen) return;
-  if (moi) { goi = GoiY.goiY(DS, phong, nen.g, vong).slice(0, 4); goiChon = Math.max(0, goi.findIndex(boDung)); }
+  if (moi) { goi = GoiY.goiY(DS.filter(function (g) { return !g.rieng; }), phong, nen.g, vong).slice(0, 4); goiChon = Math.max(0, goi.findIndex(boDung)); }
   $('goi-ten').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7zM19 15l.9 2.3 2.1.7-2.1.8L19 21l-.9-2.2-2.1-.8 2.1-.7z"/></svg><span>Bộ phối gợi ý <b>' + esc(nen.g.ma) + '</b></span>';
   $('goi-tab').innerHTML = goi.map(function (x, i) { return '<button role="tab" data-i="' + i + '" aria-selected="' + (i === goiChon) + '">Bộ ' + (i + 1) + (boDung(x) ? ' <i>✓</i>' : '') + '</button>'; }).join('') + '<button class="lam" id="goi-khac" title="Gợi ý bộ khác" aria-label="Gợi ý bộ khác">↻</button>';
   var x = goi[goiChon];
@@ -799,9 +804,9 @@ function phu(x, im, X, Y, W, H) { var w = im.naturalWidth || im.width, h = im.na
 function tinNhan(chung) {
   var t = tinh(phong), k = chung ? '' : [$('k-ten').value.trim(), $('k-sdt').value.trim()].filter(Boolean).join(', '), g = chung ? '' : $('k-ghi').value.trim();
   return 'BỘ PHỐI GẠCH: ' + tenDay(phong) + '\n' + (k ? 'Khách: ' + k + '\n' : '') + t.hang.map(function (h) {
-    if (!tinhTien) return h.ten + ': ' + h.b.g.ma + ' (' + cm(h.b.g) + ' cm, ' + (chuMen(h.b.g) || '') + ')' + (KHACH ? '' : ', giá niêm yết ' + giaM2(h.b.g));
+    if (!tinhTien) return h.ten + ': ' + h.b.g.ma + ' (' + cm(h.b.g) + ' cm, ' + (chuMen(h.b.g) || '') + ')' + (KHACH ? '' : h.b.g.rieng ? ', ảnh tự chụp' : ', giá niêm yết ' + giaM2(h.b.g));
     return h.ten + ': ' + h.b.g.ma + ' (' + cm(h.b.g) + ' cm), ' + so(h.m2) + ' m², ' + 'cần ' + so(h.mua) + ' m², ' + h.vien + ' viên' + (h.thung ? ' (~' + h.thung + ' thùng)' : '') + ', lát ' + KIEU[h.b.kieu].toLowerCase() + ', ron ' + TEN_RON[h.b.ron].toLowerCase();
-  }).join('\n') + (tinhTien ? '\nTạm tính theo giá bán lẻ niêm yết: ' + tien(t.tong) : '') + (g ? '\nGhi chú: ' + g : '') + (TK && !chung ? '\nNgười tư vấn: ' + TK.ten : '') + (/^https/.test(location.protocol) ? '\nXem lại: ' + lienKet() : '');
+  }).join('\n') + (tinhTien ? '\nTạm tính theo giá bán lẻ niêm yết: ' + tien(t.tong) : '') + (g ? '\nGhi chú: ' + g : '') + (TK && !chung ? '\nNgười tư vấn: ' + TK.ten : '') + (/^https/.test(location.protocol) && !coRieng(phong) ? '\nXem lại: ' + lienKet() : '');
 }
 function lienKet() { return location.origin + location.pathname + '#b=' + encodeURIComponent(JSON.stringify({ p: phong, b: nen1(BO[phong]), c: CACH[phong] || '', w: hinhLaWC(phong) ? WCX : '' })); }
 function taoAnh() {
@@ -822,7 +827,7 @@ function taoAnh() {
       chu('600 25px', '#23201B', tinhTien ? (h.lienHe ? giaNgan(h.b.g) : tien(h.tien)) : giaM2(g), W - 40, y + 62, true);
     });
     var y = H - 84; x.fillStyle = '#2A241B'; x.fillRect(0, y, W, 84);
-    chu('600 28px', '#EBD7AE', tinhTien ? 'Tạm tính ' + tien(t.tong) : 'Phối Gạch · gạch Đồng Tâm', 40, y + 53);
+    chu('600 28px', '#EBD7AE', tinhTien ? 'Tạm tính ' + tien(t.tong) : t.hang.some(function (h) { return h.b.g.rieng; }) ? 'Phối Gạch' : 'Phối Gạch · gạch Đồng Tâm', 40, y + 53);
     chu('400 20px', '#D8D0C2', KHACH ? 'Màu thật xem tại đại lý' : 'Giá bán lẻ niêm yết, màu thật xem tại đại lý', W - 40, y + 51, true);
     return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.92); });
   });
@@ -916,6 +921,7 @@ var ICON_NEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 var ICON_TUONG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9.3h18M3 14.7h18M9 4v5.3M15 9.3v5.4M9 14.7V20"/></svg>';
 function chuDep(s) { s = String(s || '').replace(/_/g, ' ').toLowerCase(); return s; }
 function tenSP(g) {
+  if (g.rieng) return g.ten;
   var x = g.xuong === 'porcelain' ? 'Gạch porcelain' : g.xuong === 'ceramic' ? 'Gạch ceramic' : 'Gạch';
   var v = g.van && g.van !== 'KHÔNG_HOA_VĂN' ? ' ' + chuDep(g.van) : '';
   return x + v + (g.mau ? ', màu ' + chuDep(g.mau) : '');
@@ -1012,7 +1018,7 @@ function daChon(p, v, g) { var k = loaiGhim(p, v); return v === 'dai' || (k ? GH
 function dongPhoiBG(chiChon) {
   var r = [];
   tinh(phong).hang.forEach(function (h) {
-    var g = h.b && h.b.g; if (!g || (chiChon && !daChon(phong, h.v, g))) return;
+    var g = h.b && h.b.g; if (!g || g.rieng || (chiChon && !daChon(phong, h.v, g))) return;
     var m2 = M2[phong][h.v] == null ? '' : Math.round((h.thung ? h.thung * g.vien * g.rong * g.dai / 1e6 : h.mua) * 100) / 100, c = r.find(function (x) { return x.ma === g.ma; });
     if (c) c.m2 = c.m2 === '' || m2 === '' ? '' : Math.round((c.m2 + m2) * 100) / 100; else r.push({ ma: g.ma, m2: m2 });
   });
@@ -1021,7 +1027,7 @@ function dongPhoiBG(chiChon) {
 // Phiếu giao hàng: cùng quyền với báo giá. bg = báo giá chuyển sang (bấm từ màn hình Báo giá)
 function moPhieuGiao(bg) {
   layGia();
-  napJS(window.PhieuGiao ? [] : ['phieu-giao.js']).then(function () { PhieuGiao.mo({ tk: TK, ds: DS, tim: function (m) { return THEO[m] || null; }, timGan: tim, dongPhoi: dongPhoiBG, thuGia: thuGia, bg: bg && bg.dong ? bg : null }); })
+  napJS(window.PhieuGiao ? [] : ['phieu-giao.js']).then(function () { PhieuGiao.mo({ tk: TK, ds: DS.filter(function (g) { return !g.rieng; }), tim: function (m) { return THEO[m] || null; }, timGan: tim, dongPhoi: dongPhoiBG, thuGia: thuGia, bg: bg && bg.dong ? bg : null }); })
     .catch(function (e) { console.error(e); bao('Chưa mở được phiếu giao hàng. Kiểm tra mạng rồi thử lại.'); });
 }
 // Tự tạo tài khoản khách đại lý: máy chủ tài khoản (bản 7) trả dl = 1 cho người được phép, máy chủ bản cũ không trả thì nút ẩn
@@ -1106,6 +1112,7 @@ function moMatTien(lai) {
   napJS(['mat-tien.js', 'mat-tien-canh.js', 'mat-tien-man.js']).then(function () {
     MatTienMan.mo({ luu: luuMT, demPhoi: function (g) { demPhoi(g, 'mat-tien'); }, ds: DS, theo: THEO, tenSP: tenSP, hao: CAU_HINH.haoHut, bao: bao, mo: lai && lai.id ? lai : null, xem: lai && lai.xem, khach: KHACH, baoGia: coBaoGia() ? moBaoGia : null,
       guiLink: function (chu, l) {
+        var rg = window.GachRieng && GachRieng.ds().find(function (g) { return new RegExp('(^|[^A-Z0-9-])' + g.ma + '([^A-Z0-9-]|$)').test(chu); }); if (rg) return bao(loiRieng(rg));
         if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share) return navigator.share({ title: 'Mặt tiền & sân vườn · Phối Gạch Đồng Tâm', text: chu + '\n' + l }).catch(function (e) { if (e && e.name !== 'AbortError') chep(chu + '\n' + l).then(function () { bao('Đã chép link, dán vào Zalo gửi khách'); }); });
         hopLink(chu + '\n' + l, false, 'Link xem mặt tiền đã sẵn sàng'); chep(chu + '\n' + l).catch(function () {});
       },
@@ -1219,7 +1226,7 @@ function gan() {
   };
   $('chi-anh').onclick = function () { chiAnh = !chiAnh; this.setAttribute('aria-pressed', chiAnh); hien = 9; veGach(); };
   $('che-do').onclick = function (e) { var b = e.target.closest('[data-c]'); if (!b || b.disabled) return; cheDo = b.dataset.c; iAnh = 0; dungHinh(); };
-  $('nut-360').onclick = mo360;
+  $('nut-360').onclick = mo360; $('nut-gr').onclick = moRieng;
   $('nut-hu').onclick = function () { HIEU_UNG.mo(hinhP(phong)); };
   $('at-trai').onclick = function () { doiAnh(-1); }; $('at-phai').onclick = function () { doiAnh(1); };
   $('at-ma').onclick = function (e) { var b = e.target.closest('[data-v]'); if (b && b.dataset.v !== vAnh) { vAnh = b.dataset.v; iAnh = 0; veAnhThat(); } };
@@ -1251,6 +1258,7 @@ function gan() {
   setTimeout(function () { beChi(['m-da', 'nut-them-dt', 'nut-da'], 'du-an', 'Tạo dự án phối riêng khác biệt mới ở đây nha!'); }, 2500);
   // Đang có lời chỉ khác hay hộp thoại che thì chờ rồi thử lại, mỗi lần mở app chỉ hiện một lần
   setTimeout(function chi(n) { n = n || 0; var ban = document.querySelector('.be-chi'); beChi('nut-hu', 'hieu-ung', 'Chọn gạch, chọn phòng xong bấm đây: phòng tự lát đúng gạch đó cho bạn xem!', 12000); if (n < 20 && (ban || !document.querySelector('.be-chi'))) setTimeout(chi, 4000, n + 1); }, 3500);
+  setTimeout(function chi(n) { n = n || 0; var ban = document.querySelector('.be-chi'); beChi('nut-gr', 'gach-rieng', 'Có gạch mới chưa có trong app? Chụp rồi thêm ở đây, mình lát lên phòng cho bạn xem nha!', 12000); if (n < 20 && (ban || !document.querySelector('.be-chi'))) setTimeout(chi, 4000, n + 1); }, 4500);
   $('da-mau').onclick = function (e) { var b = e.target.closest('button'); if (b) { mauDa = b.dataset.p; veMauDa(); $('da-mau').querySelector('[data-p=' + mauDa + ']').focus(); } };
   $('da-tao').onclick = function () { taoDuAn($('da-ten').value); };
   $('da-ten').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); taoDuAn($('da-ten').value); } };
@@ -1304,11 +1312,30 @@ function gan() {
 
 $('ten-app').textContent = CAU_HINH.ten;
 function lay(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+// Gạch tự chụp đứng chung danh sách với mã Đồng Tâm; DS_GACH (bé bot, báo giá) chỉ có mã Đồng Tâm
+function gopRieng() { if (!window.GachRieng) return; var l = GachRieng.ds(); DS = l.concat(DS.filter(function (g) { return !g.rieng; })); l.forEach(function (g) { THEO[g.ma] = g; }); }
+function moRieng() {
+  GachRieng.mo({ cho: loaiGhim(phong, vung) === 'tuong' ? 'tuong' : 'nen', bao: bao, them: gopRieng, xoa: xoaRieng, dung: function (g, k) {
+    var v = k === 'nen' ? 'nen' : TUONG_CHINH[phong], cu = BO[phong][v]; if (cu && cu.g !== g) (TRUOC[phong + v] = TRUOC[phong + v] || []).push(cu);
+    demPhoi(g); vung = v; loai = 'tat'; hien = 9; cheDo = 'phong'; if (v === 'nen') vong = 0; $('tim').value = ''; BO[phong][v] = dat(g, v, cu); ghim(phong, v, g);
+    if (v === 'duoi') { delete BO[phong].tren; delete BO[phong].nhan; } // phòng tắm: mẫu tường phủ cả tường trên và khu tắm
+    doi(v === 'nen'); bao('Đã ' + (k === 'nen' ? 'lát ' : 'ốp ') + g.ma + ' lên ' + (phong === 'vuon' ? (k === 'nen' ? 'sân' : 'tường') : k === 'nen' ? 'nền' : 'tường') + ' ' + tenDay(phong).toLowerCase() + '.'); if (!GoiY.hopVung(g, phong, v)) baoGhim(phong, [[g, v]]);
+    if (window.innerWidth < 1100) $('khung').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  } });
+}
+// Xoá mẫu tự chụp: chỗ nào đang dùng thì trở về gạch có sẵn của phòng
+function xoaRieng(g) {
+  delete THEO[g.ma]; gopRieng(); DS = DS.filter(function (x) { return x !== g; }); ['nen', 'tuong'].forEach(function (k) { if (GHIM[k] === g.ma) { delete GHIM[k]; nho('ghim', GHIM); } });
+  GAN = GAN.filter(function (m) { return m !== g.ma; }); nho('gan', GAN); THICH = THICH.filter(function (m) { return m !== g.ma; }); nho('thich', THICH);
+  Object.keys(TRUOC).forEach(function (k) { TRUOC[k] = TRUOC[k].filter(function (z) { return z.g !== g; }); });
+  Object.keys(BO).forEach(function (p) { var m = CACH[p] ? boCach(CACH[p], p) : {}; Object.keys(BO[p]).forEach(function (v) { var z = BO[p][v], md; if (!z || z.g !== g) return; md = tim((MAC_DINH[p] || {})[v]); if (v !== 'dai' && (m[v] || md)) BO[p][v] = m[v] || dat(md, v, null); else delete BO[p][v]; }); });
+  doi(true);
+}
 // Áp nội dung Sheet vào danh mục đang dùng (du-lieu.js). GOC = mọi mã có trong tệp app
 var GOC = [];
 function apSheet(t) {
   var k = t ? DuLieu.ap(GOC, t) : null; if (!k) return false;
-  DS = k.ds; MA_AN = k.an; MA_THIEU = k.thieu; THEO = {}; DS.forEach(function (g) { THEO[g.ma] = g; }); window.DS_GACH = DS; /* bé trợ lý (tro-ly.js) tra hình, giá theo mã */
+  DS = k.ds; MA_AN = k.an; MA_THIEU = k.thieu; THEO = {}; DS.forEach(function (g) { THEO[g.ma] = g; }); window.DS_GACH = DS; /* bé trợ lý (tro-ly.js) tra hình, giá theo mã */ gopRieng();
   return true;
 }
 // Dải báo giá cũ dưới thanh đầu trang; giá mới thì ẩn đi. Màn Báo giá, Phiếu giao nghe sự kiện pg-gia để tự cập nhật
@@ -1350,12 +1377,12 @@ DangNhap.cho().then(function (tk) {
   $('nut-tk').hidden = KHACH || tk.quyen !== 'quan-ly'; ThongKe.bat(tk); quyenDaiLy(tk.dl); window.addEventListener('pg-quyen', function (e) { quyenDaiLy(e.detail.dl); });
   $('nut-pgh').hidden = $('nut-bg').hidden = !coBaoGia();
   $('chu-tk').textContent = (tk.ten || tk.u).trim().split(/\s+/).pop().charAt(0).toUpperCase(); $('chu-tk').title = tk.ten || tk.u;
-  return Promise.all([lay('gach.json'), lay('anh-phoi.json').catch(function () { return { bo: [], them: [] }; }), DuLieu.moDau(function (t) { SHEET_TRE = [t]; if (bv) nhanGia(t); })]); // bản lưu trên máy có ngay, bảng giá mới về sau
+  return Promise.all([lay('gach.json'), lay('anh-phoi.json').catch(function () { return { bo: [], them: [] }; }), DuLieu.moDau(function (t) { SHEET_TRE = [t]; if (bv) nhanGia(t); }), window.GachRieng ? GachRieng.nap(tk.u) : 0]); // bản lưu trên máy có ngay, bảng giá mới về sau
 }).then(function (r) {
   var d = r[0], a = r[1];
   GOC = d.gach.concat(a.them || []); GOC.forEach(function (g) { g.gia = 0; }); // giá chỉ có sau khi đăng nhập, lấy từ Sheet
   BO_HANG = d.boHang || [];
-  if (!apSheet(r[2])) { DS = GOC; DS.forEach(function (g) { THEO[g.ma] = g; }); window.DS_GACH = DS; }
+  if (!apSheet(r[2])) { DS = GOC; DS.forEach(function (g) { THEO[g.ma] = g; }); window.DS_GACH = DS; gopRieng(); }
   (a.bo || []).forEach(function (b) { ANH[b.ma] = b.anh; });
   THICH = (nho('thich') || []).filter(function (m) { return THEO[m]; }); tinhTien = !KHACH && !!nho('tinhTien');
   var cu = nho('dang'), lk = null;

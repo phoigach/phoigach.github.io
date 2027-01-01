@@ -42,7 +42,7 @@ function taiThuong(g) { return Promise.all((g.anh || []).map(taiAnh)).then(funct
 var daRo = [];
 function taiGach(g, net) {
   var X = window.Xem360, V = window.VePhong; if (!X || !X.keoVan) return taiThuong(g);
-  var k = g.ma + '|' + (net ? net.toFixed(2) : 0), i = daRo.findIndex(function (r) { return r.k === k; }); if (i >= 0) { var cu = daRo.splice(i, 1)[0]; daRo.push(cu); return cu.p; }
+  var k = g.ma + (g.rieng ? g.anh[0] : '') + '|' + (net ? net.toFixed(2) : 0), i = daRo.findIndex(function (r) { return r.k === k; }); if (i >= 0) { var cu = daRo.splice(i, 1)[0]; daRo.push(cu); return cu.p; }
   var p = taiThuong(g).then(function (a) {
     if (!a.length) return a; var dam = X.vanNhat(a);
     return (net && V && V.taiNet ? V.taiNet(g).catch(function () { return a; }) : Promise.resolve(a)).then(function (b) { return X.keoVan(X.vuaCo(b.length ? b : a, g, net || 0.5), dam); });

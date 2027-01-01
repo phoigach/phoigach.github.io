@@ -85,7 +85,7 @@ var anh = function (u) { return new Promise(function (ok, loi) { var i = new Ima
 var giay = function (w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 var nM = (M.find(function (x) { return /^ngoi\d+$/.test(x); }) || '').slice(4), ch = {}, ng = null, phang = false;
 Promise.all([lay('gach.json'), lay('anh-phoi.json').catch(function () { return {}; }), nM ? lay('phu-kien.json') : null, coMai && anh(K.tho), coMai && anh(K.thuTu)]).then(function (r) {
-  tien(0.2); var theo = {}, vs = MatTien.vungCua(goc, kieu); r[0].gach.concat(r[1].them || []).forEach(function (g) { theo[g.ma] = g; });
+  tien(0.2); var theo = {}, vs = MatTien.vungCua(goc, kieu); r[0].gach.concat(r[1].them || [], APP && parent.GachRieng ? parent.GachRieng.ds() : []).forEach(function (g) { theo[g.ma] = g; });
   vs.forEach(function (v, i) { var m = M[i + 1], g = M.length < 2 ? theo[goc.mac[v]] : m && theo[m.replace(/c/g, '+')]; if (g) ch[v] = g; });
   if (!Object.keys(ch).length) return hong('Mã gạch trong link không còn trong danh mục.');
   if (doc && !ch.via && canh.mat.some(function (m) { return m.vung === 'via'; }) && theo[goc.mac.via]) ch.via = theo[goc.mac.via]; // khung đứng thấy vỉa hè rất rộng, không để trống
@@ -195,7 +195,7 @@ function chieu(Q) {
   nut.onclick = function () { if (tu) return dung(); var het = $('#duong').offsetHeight - innerHeight, y0 = scrollY > het - 5 ? 0 : scrollY, t0 = performance.now(), lan = tu = Math.random(); nut.textContent = 'Dừng'; (function di(t) { if (tu !== lan) return; var y = y0 + het * Math.max(0, t - t0) / 13000; scrollTo(0, Math.min(het, y)); if (y >= het) return dung(); requestAnimationFrame(di); })(t0); };
   ['wheel', 'touchmove', 'keydown'].forEach(function (e) { addEventListener(e, dung, { passive: true }); });
   $('#gui').onclick = function () {
-    dung(); var l = new URL('xay-mt.html', document.baseURI).href + '#' + T, t = goc.ten + ' với bộ gạch đã phối. Bấm link rồi vuốt lên để xem lợp ngói, ốp gạch, lát sân:\n' + l;
+    dung(); if (Object.keys(ch).some(function (v) { return ch[v].rieng; })) return noi('Gạch tự chụp chỉ có trên máy này nên không gửi link được. Bạn đóng Hiệu ứng rồi bấm Tải ảnh để gửi hình nha.'); var l = new URL('xay-mt.html', document.baseURI).href + '#' + T, t = goc.ten + ' với bộ gạch đã phối. Bấm link rồi vuốt lên để xem lợp ngói, ốp gạch, lát sân:\n' + l;
     var chepCu = function () { var o = document.createElement('textarea'); o.value = t; document.body.appendChild(o); o.select(); var ok = document.execCommand('copy'); o.remove(); if (!ok) throw new Error('chép'); };
     var chep = function () { return (navigator.clipboard ? navigator.clipboard.writeText(t).catch(chepCu) : Promise.resolve().then(chepCu)).then(function () { noi('Đã chép link, dán vào Zalo gửi khách'); }, function () { noi('Chưa chép được, link là ' + l); }); };
     if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.share) return navigator.share({ title: 'Ngôi nhà của bạn · Phối Gạch Đồng Tâm', text: t }).catch(function (e) { if (!e || e.name !== 'AbortError') return chep(); });

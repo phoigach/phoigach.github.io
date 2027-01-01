@@ -57,6 +57,11 @@ Mở app lên, mỗi tài khoản thấy màn giới thiệu **một lần** cho
 - Sửa lỗi nhỏ, thêm ảnh hay mã gạch thì không cần thêm mục, khách sẽ không bị hỏi.
 - Xem lại bất cứ lúc nào: mở https://phoigach.github.io/#gioi-thieu
 
+## Gạch tự chụp (ảnh người dùng thêm)
+- Nút **Thêm ảnh gạch bạn chụp** (`nut-gr`, dưới ô tìm mã) mở màn trong `gach-rieng.js`: chụp hoặc chọn ảnh, kéo 4 góc viên gạch, chọn kích thước, bề mặt, rồi lát lên phòng. Mẫu có mã bắt đầu bằng `TC-`, `g.rieng = 1`, dùng được ở phòng, 360°, Hiệu ứng, mặt tiền.
+- Ảnh nằm trong IndexedDB `pg_rieng` của máy, theo từng tài khoản, tối đa 60 mẫu, không gửi lên mạng và không vào kho mã nguồn. Đổi máy hoặc xoá dữ liệu trình duyệt thì mất.
+- Vì vậy app chặn gửi link (360°, mặt tiền, Hiệu ứng) khi đang dùng gạch này và nhắc gửi ảnh. Gạch này không vào báo giá, phiếu giao, thống kê, bé bot.
+
 ## Hiệu ứng xây nhà, gạch lát lan, Thử mưa
 - Nút **Hiệu ứng** (`nut-hu`, trên thanh nút của khung phối, cạnh 360°) mở `xay-nha.html?app` trong khung `#hu` và tự chạy, đúng phòng, phong cách, gạch đang phối (`HIEU_UNG` trong `app.js`). Khách mở thẳng `xay-nha.html#phòng.phongcách.nền.tường[.viền.trên[.kiểu dải]]`, không cần đăng nhập, không có giá. Dùng cho khach, ngu, bep, tam, wc, vs (vs không có ảnh phòng trống nên tủ, bồn hiện từ đầu).
 - Đổi mã gạch trong 360°: gạch tự lát lan ra từng viên (`lam`, `xinLan`, `chayLan` trong `xem-360.js`, thời gian là `LAN_GIAY`). Máy bật giảm chuyển động thì đổi ngay.

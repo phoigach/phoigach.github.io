@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 309, ten: 'Chụp gạch mới, phối lên phòng ngay', chu: 'Có gạch nền, gạch ốp chưa có trong app? Chụp một tấm, canh 4 góc viên gạch, chọn kích thước là lát lên phòng. Xem 360° được luôn.',
+    hinh: ['gioi-thieu/gach-tu-chup-1.webp', 'gioi-thieu/gach-tu-chup-2.webp'], nut: 'Thêm thử một mẫu', thu: [{ bam: '#buoc-dt [data-b="1"]', dt: 1 }, { bam: '#nut-gr', loi: 'Bấm vào đây rồi chụp viên gạch nha' }] },
   { ban: 306, ten: 'Hỏi bé bot: 1 thùng mấy viên, nặng bao nhiêu?', chu: 'Gõ mã gạch rồi hỏi quy cách đóng gói. Bé trả lời số viên, số m², số kg mỗi thùng, tính luôn cho cả đơn. Có cả ngói, keo, bột chà ron, sơn.',
     hinh: ['gioi-thieu/quy-cach.webp'], nut: 'Hỏi bé thử', thu: [{ bam: '#tl-nut', loi: 'Bấm vào đây rồi gõ: 50 thùng 6060SNOW002 nặng bao nhiêu kg' }] },
   { ban: 299, ten: 'Tối giản: bớt đồ nhiều hay ít tuỳ bạn', chu: 'Trong 360°, bấm Tối giản rồi chọn Vừa, Nhiều hơn hoặc Tối đa. Mỗi mức mất thêm một ít đồ, sofa, giường, bếp, bồn rửa vẫn còn.',

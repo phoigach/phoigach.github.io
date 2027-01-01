@@ -377,6 +377,23 @@ const GOC = path.resolve(__dirname, '..');
     await k.locator('#vao').click(); await k.locator('#x360 .x-lui').click(); can(!(await k.locator('#x360').count()), 'không quay lại được từ 360°');
     await k.locator('[data-i="0"].hien').waitFor(); await p.waitForTimeout(900); { const o = await k.locator('.phong button').nth(1).boundingBox(); await p.mouse.click(o.x + o.width / 2, o.y + o.height / 2); } /* bấm theo toạ độ: click() tự cuộn trang làm đổi giai đoạn */ await k.locator('.phong [aria-pressed=true]', { hasText: 'Phòng ngủ' }).waitFor(); await k.locator('#dong').click(); await p.waitForSelector('#hu', { state: 'detached' }); await p.context().close();
   });
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': thêm ảnh gạch tự chụp', async () => {
+    const p = await mo(ten + ' gạch tự chụp', kho, true); p.on('dialog', d => d.accept().catch(() => {})); await p.goto(may.url); await xong(p);
+    const anh = Buffer.from((await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 900; c.height = 1200; const g = c.getContext('2d'); g.fillStyle = '#333'; g.fillRect(0, 0, 900, 1200); g.fillStyle = '#b5763c'; g.fillRect(90, 120, 720, 960); g.strokeStyle = '#7a4a20'; g.lineWidth = 9; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(90, 180 + i * 100); g.lineTo(810, 220 + i * 100); g.stroke(); } return c.toDataURL('image/jpeg', .9); })).split(',')[1], 'base64');
+    const them = async (cho, ten2) => {
+      await p.evaluate(() => document.getElementById('nut-gr').click()); await p.setInputFiles('#gr-tep', { name: 'a.jpg', mimeType: 'image/jpeg', buffer: anh }); await p.waitForSelector('#gr-cv', { state: 'visible' });
+      can(await p.evaluate(() => { const d = document.getElementById('d-gr'); return document.documentElement.scrollWidth <= innerWidth && d.scrollWidth <= d.clientWidth + 1; }), 'màn thêm ảnh tràn ngang');
+      await p.evaluate(c => [['cho', c], ['kho', '30x60'], ['men', 'MỜ']].forEach(x => document.querySelector('#d-gr [data-k="' + x[0] + '"][data-x="' + x[1] + '"]').click()), cho);
+      await p.fill('#gr-ten', ten2); await p.click('#gr-luu'); await p.waitForSelector('#d-gr:not([open])', { state: 'attached' }); await xong(p);
+    };
+    const xem = () => p.evaluate(() => [PG.BO.khach.nen.g.ma, PG.BO.khach.nhan.g.ma, GachRieng.ds().length].join());
+    await them('nen', 'Nền thử'); await them('tuong', 'Ốp thử'); await p.waitForFunction(() => PG.BO.khach.nhan.g.ma === 'TC-OP-THU', null, { timeout: 15000 });
+    can(await xem() === 'TC-NEN-THU,TC-OP-THU,2', 'chưa lát đúng chỗ: ' + await xem());
+    await p.reload(); await xong(p); can(await p.evaluate(() => GachRieng.ds().length) === 2, 'mở lại app thì mất ảnh gạch');
+    can(!/TC-(NEN|OP)-THU/.test(JSON.stringify(daGui)), 'mã gạch tự chụp bị gửi lên máy chủ');
+    await p.evaluate(() => document.getElementById('nut-gr').click()); await p.click('#d-gr [data-xoa="0"]'); await p.waitForFunction(() => GachRieng.ds().length === 1); await xong(p); can(!/TC-OP-THU/.test(await xem()), 'xoá rồi mà phòng còn mã đã xoá');
+    await p.context().close();
+  });
   await viec('360°: gạch lát lan khi đổi mã, Thử mưa ngoài sân', async () => {
     const p = await mo('Lát lan', mt, true); await p.goto(may.url); await xong(p); await p.evaluate(() => document.getElementById('nut-360').click()); const san = () => p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san); await san();
     await p.evaluate(() => { const X = Object.getPrototypeOf(Xem360.dang().x), c = X.chayLan; X.chayLan = function () { c.call(this); if (this.lan) window.DA_LAN = 1; }; document.querySelector('#x360 .x-ds [data-ma][aria-pressed=false]').click(); });
