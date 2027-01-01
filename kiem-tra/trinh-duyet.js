@@ -9,7 +9,7 @@ const GOC = path.resolve(__dirname, '..');
   const doc = f => JSON.parse(require('fs').readFileSync(path.join(GOC, f), 'utf8')), G = doc('gach.json').gach.concat(doc('anh-phoi.json').them || []), BA = G.filter(g => g.sap && g.vien && /^3060/.test(g.ma)).slice(0, 3);
   const DL = []; let quyenDL = 0; // tài khoản đại lý tạo thử; quyenDL = 1: máy chủ cho phép tạo
   // Bảng giá giả để thử phần mở khóa của bé bot (số liệu bịa, không phải giá thật)
-  const C2 = { vat: 10, sap: {}, khoC1: [], kho: [['Kho Thử', 'Số 1 đường Thử', ['Vĩnh Long']]], ngoiDC: [[['Kho Xa'], 10]], bac: {}, thuong: [[10, 1], [20, 2]], khac: [], cs: [['Chính sách thử', ['chinh sach giao hang'], 'Nội dung chính sách thử.']],
+  const C2 = { vat: 10, sap: {}, khoC1: [], kho: [['Kho Thử', 'Số 1 đường Thử', ['Vĩnh Long']]], ngoiDC: [[['Kho Xa'], 10]], bac: { ron: [5] }, thuong: [[10, 1], [20, 2]], khac: [{ k: 'ron', ten: 'Ron', dv: 'đ/bao', noi: 'nhận tại kho', cot: ['Mốc 1', 'Mốc 2'], r: [['Ron thử', 'mã số 01, 02', '', '1 kg/bao', [10, 9], [12, 11], [20], 1], ['Ron thử', 'mã số 05', '', '1 kg/bao', [30, 29], [32, 31], [40], 1]] }], cs: [['Chính sách thử', ['chinh sach giao hang'], 'Nội dung chính sách thử.']],
     giao: { muc: [[200, 10, ''], [500, 8, ''], [null, 6, 'Giao nhanh']], dk: 'Điều kiện thử.' }, chu: { thuong: '', giaoKhong: 'Không hẹn giờ', moc: '', kho: ['', ''] }, gach: [[BA[0].ma, '30x60', 'porcelain', 8, 1.44, 30, 100, 144, 110, 158.4, 'Men mờ', 200]] };
   const traLoi = t => {
     let k = {}; try { k = JSON.parse(t) || {}; } catch (e) {} daGui.push(k);
@@ -126,6 +126,8 @@ const GOC = path.resolve(__dirname, '..');
     await p.fill('#tl-mk-o', 'mk thử 1'); await p.press('#tl-mk-o', 'Enter'); await p.waitForSelector('#tl-khung.dac-biet'); can(await p.evaluate(() => !JSON.stringify(localStorage).includes('mk thử 1')), 'mật khẩu còn lưu trên máy');
     // 10 thùng × 30 kg = 300 kg: mức 8%; 1.440 + 14,4 m² × 200 × 8% = 1.670
     let t = await hoi(ma + ' 10 thùng giao bao nhiêu'); can(/300 kg/.test(t) && /Giao tận nơi: 1\.670 đ/.test(t), 'tính giá giao sai: ' + t.slice(0, 400)); can(/Nội dung chính sách thử/.test(await hoi('chính sách giao hàng')), 'không trả lời chính sách');
+    // Ron không nói mã: chỉ 01A. 40 bao × 10 + 40 × 20 × 10% = 480
+    t = await hoi('40kg ron giá đi giao nhiêu'); can(/01A/.test(t) && !/ 05/.test(t) && /Giao tận nơi: 480 đ/.test(t), 'giá giao ron sai: ' + t.slice(0, 400)); can(/ 05/.test(await hoi('giá ron 05')), 'hỏi ron 05 phải ra ron 05');
     await p.reload(); await xong(p); await p.evaluate(() => document.getElementById('tl-nut').click()); can(/đại lý C2/.test(await hoi('giá C2 ' + ma)), 'mở lại app phải giữ mở khóa');
     await hoi('khóa lại'); can(await p.evaluate(() => !localStorage.getItem('pg_mk') && !document.querySelector('#tl-khung.dac-biet')), 'khóa lại không được'); can(!daGui.slice(dau).some(k => k.chuaHieu && /mk thử/.test(k.chuaHieu)), 'mật khẩu bị ghi vào câu chưa hiểu');
     await p.context().close();
