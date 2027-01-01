@@ -62,6 +62,11 @@ Mở app lên, mỗi tài khoản thấy màn giới thiệu **một lần** cho
 - Đổi mã gạch trong 360°: gạch tự lát lan ra từng viên (`lam`, `xinLan`, `chayLan` trong `xem-360.js`, thời gian là `LAN_GIAY`). Máy bật giảm chuyển động thì đổi ngay.
 - Nút **Thử mưa** (`.x-mua`) chỉ hiện ở cảnh sân vườn, mặt tiền.
 
+## Màn chúc mừng (bé bot nhảy với con vật)
+- Lưu mẫu lần đầu trong ngày: khủng long. Lưu báo giá: mèo. Lưu phiếu giao: lạc đà. Mỗi báo giá, mỗi phiếu chỉ nhảy một lần; bấm bất kỳ chỗ nào là đóng, không bấm thì tự đóng sau 7 giây.
+- Lời chúc năm mới 2027 hiện mỗi máy một lần, từ 1/1 tới hết 7/1/2027 (cuối tinh-nang-moi.js).
+- Chữ và số nằm ở chỗ gọi `PG.chucMung` trong app.js, bao-gia.js, phieu-giao.js. Video ở chuc-mung/, 60 hình mỗi giây; đổi video thì giữ tên tệp và tăng BAN.
+
 ## Gạch nổi bật
 
 Màn vuốt qua hơn 100 mẫu gạch. 20 mẫu đầu xếp đúng thứ tự Yến dặn 31/12/2026 (chỉ xếp thứ tự, không ghi số bán vì repo công khai), sau đó là các mẫu còn nhiều hàng (Yến dặn 30/12/2026), lọc theo loại, có ô tìm mã. Mở từ nút **Gạch nổi bật** trong app. "Gửi video" làm video MP4 8 giây ngay trên máy rồi gửi thẳng vào Zalo (`gach-noi-bat-video.js`); "Gửi link" gửi `noi-bat/<mẫu>.html`, khách mở không cần đăng nhập. Danh sách này ai cũng mở được nên không ghi giá, không ghi tồn kho. Mẫu hết hàng thì chuyển dòng xuống phần `CU`, link đã gửi vẫn mở đúng. Đổi mẫu: sửa danh sách ở đầu `gach-noi-bat.js` rồi chạy `node ma-lam-anh/gach-noi-bat/tao.js` (tự chụp phòng 360° với đúng mã, làm khung Zalo và trang link). Mã bị ẩn trên Sheet thì tự biến khỏi màn này trong app.

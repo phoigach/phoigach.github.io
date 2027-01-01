@@ -269,13 +269,19 @@ function kiem() {
   for (var i = 0; i < P.dong.length; i++) { var x = P.dong[i], r = '.mh[data-i="' + i + '"] '; if (!coHang(x)) continue; if (!tri(x.ten)) return ['Dòng ' + (i + 1) + ' chưa có tên hàng.', r + '[data-f=ten]']; if (!docSL(x.sl)) return ['Dòng ' + (i + 1) + ' chưa có số lượng.', r + '[data-f=sl]']; if (tri(x.gia) === '') return ['Dòng ' + (i + 1) + ' chưa có đơn giá (hàng tặng thì gõ 0).', r + '[data-f=gia]']; }
   if (k.con < 0) return ['Tiền đặt cọc đang lớn hơn tổng cộng.', '[data-k=coc]']; return null;
 }
+// Mỗi phiếu lạc đà chỉ nhảy một lần, lưu lại thì thôi
+var daMung = '';
+function mung(p) {
+  if (!d || daMung === p.id || !window.PG || !PG.chucMung) return; daMung = p.id; var k = tinhPG(p);
+  PG.chucMung({ con: 'lacda', chu: 'Giao hàng thôi!', phu: 'Đã lưu phiếu của ' + p.khach.ten, o: [['Mặt hàng', k.dong.length], ['Tổng tiền', Math.round(k.tong / 1e4) / 100, ' tr'], ['Còn thu', Math.round(k.con / 1e4) / 100, ' tr']] });
+}
 function luuVa(v) {
   var l = kiem(); if (l) { tb(l[0], true); var i = d.querySelector(l[1]); if (i) i.focus(); return; }
   var p = JSON.parse(JSON.stringify(P)); p.dong = p.dong.filter(coHang); p.tong = tinhPG(p).tong;
   var ok = luu(p); if (!v) tb(ok ? 'Đang lưu phiếu của ' + p.khach.ten + '…' : 'Máy không cho lưu, đang gửi lên bảng tính…', !ok);
   gui(p).then(function (len) {
     if (v) { if (!len && !ok) tb('Phiếu này chưa lưu được, đừng đóng màn hình trước khi có mạng.', true); return; }
-    if (len) tb('Đã lưu phiếu của ' + p.khach.ten + ', máy nào cũng mở lại được'); else tb(ok ? 'Mới lưu trên máy này. Chưa gửi lên bảng tính được, lần mở sau app tự gửi lại' : 'Chưa lưu được phiếu. Kiểm tra mạng rồi bấm Lưu lại.', !ok);
+    if (len) { tb('Đã lưu phiếu của ' + p.khach.ten + ', máy nào cũng mở lại được'); mung(p); } else tb(ok ? 'Mới lưu trên máy này. Chưa gửi lên bảng tính được, lần mở sau app tự gửi lại' : 'Chưa lưu được phiếu. Kiểm tra mạng rồi bấm Lưu lại.', !ok);
   });
   if (v) xuat(v, p);
 }
