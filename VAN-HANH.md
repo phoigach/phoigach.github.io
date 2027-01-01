@@ -121,6 +121,14 @@ Cứ 3 ngày, GitHub tự xem dongtamshop.com (khoảng 3 giờ sáng, không c�
 
 Tệp `be-bot-ton-kho.gs` (giữ trên laptop, không để trong repo vì có mã Sheet riêng). Sửa xong: dán đè vào dự án Apps Script → Triển khai → Quản lý bản triển khai → Phiên bản mới (giữ nguyên địa chỉ /exec).
 
+## Bé bot: quy cách đóng gói và mở khóa trợ lý đặc biệt
+
+- **Quy cách đóng gói** (số viên, m², kg mỗi thùng) ở `quy-cach.json`, không có giá, tài khoản nào hỏi bé cũng trả lời. Có thông báo mới thì chép lại tệp này.
+- **Mở khóa:** bấm hình ổ khóa ở đầu khung chat (hoặc gõ "mở khóa"), nhập mật khẩu. Đúng thì bé trả lời thêm giá đại lý, chính sách, tính giá giao theo mã và số lượng; không nhập thì bé như bình thường. Bấm ổ khóa lần nữa hoặc gõ "khóa lại" để khóa.
+- **Mật khẩu** ở ô B1, trang `MoKhoa` của Sheet sale (từ 6 ký tự; trang này máy chủ tự tạo). Đổi mật khẩu thì mọi máy phải nhập lại. Nhập sai 5 lần thì tài khoản đó chờ 10 phút.
+- **Tài khoản đại lý** (tên bắt đầu bằng `daily` hoặc quyền khách) không thấy ổ khóa; máy chủ cũng từ chối dù gõ đúng mật khẩu.
+- Giá và nội dung thông báo chỉ nằm trong `be-bot-ton-kho.gs` (hằng `DT_C2`), **không** đưa vào repo. Phần trả lời ở `mo-khoa.js`.
+
 ## Sao lưu
 
 - Mỗi tháng: trong Google Drive, chuột phải từng Sheet (tài khoản, mã gạch, sale) → Tạo bản sao, đặt tên kèm tháng.

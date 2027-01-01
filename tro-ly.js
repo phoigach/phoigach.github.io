@@ -718,6 +718,10 @@ var css = '#tl-nut{position:fixed;--cao:22px;right:24px;bottom:16px;z-index:45;w
   + '.bc-o{flex-direction:column;align-items:flex-start;font-size:13.5px}.bc-o label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bc-o select,.bc-o input[type=date]{max-width:100%;background:rgba(255,255,255,.06);border:1px solid var(--ke,rgba(215,181,123,.45));color:inherit;border-radius:10px;padding:8px 10px;font:inherit}.bc-o option{color:#10201A;background:#fff}.bc-nv{max-height:240px;overflow-y:auto;flex-wrap:nowrap}.bc-nv label{min-height:32px;flex:none}.bc-nv input{width:18px;height:18px}.bc-nv button{position:sticky;bottom:0;flex:none}'
   + '#tl-mic.nghe{background:#c0392b;border-color:#c0392b;color:#fff;animation:tl-nghe 1s ease-in-out infinite}@keyframes tl-nghe{50%{box-shadow:0 0 0 6px rgba(192,57,43,.25)}}'
   + '#tl-loa{background:none;border:0;color:var(--chu,#EEE6D3);font-size:18px;line-height:1;cursor:pointer;padding:4px 6px;opacity:.55}#tl-loa.bat{opacity:1}#tl-loa[hidden]{display:none}'
+  // Mở khóa trợ lý đặc biệt (mo-khoa.js): ổ khóa ở đầu khung chat, ô mật khẩu, khung viền vàng khi đang mở
+  + '#tl-khoa{background:none;border:0;color:var(--chu,#EEE6D3);font-size:18px;line-height:1;cursor:pointer;min-width:40px;min-height:40px;padding:0}#tl-khoa[hidden]{display:none}'
+  + '#tl-khung.dac-biet{border-color:#F0D9A4;box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 0 1px #F0D9A4}#tl-khung.dac-biet header{background:linear-gradient(90deg,rgba(215,181,123,.32),rgba(215,181,123,.08))}'
+  + '.tl-mk{align-self:stretch;padding:12px 13px;border:1px solid var(--ke-2,#c29a5b);border-radius:14px;background:rgba(215,181,123,.1);font-size:14px;line-height:1.45}.tl-mk label{display:block;margin-bottom:8px}.tl-mk div{display:flex;gap:8px}.tl-mk input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;background:rgba(255,255,255,.06);border:1px solid var(--ke,rgba(215,181,123,.45));color:inherit;border-radius:12px;padding:0 12px;font:inherit;font-size:16px}.tl-mk button{min-height:44px;background:var(--kim,#D7B57B);border:0;border-radius:12px;padding:0 14px;color:#10201A;font:inherit;font-weight:600;cursor:pointer}.tl-mk button:disabled{opacity:.5}.tl-mk p{margin:8px 0 0;color:#F0D9A4}.tl-mk p:empty{display:none}'
   + '@media (max-width:520px){#tl-khung{right:0;left:0;bottom:0;width:100%;height:min(78vh,620px);border-radius:18px 18px 0 0;z-index:60}}';
 
 function dung() {
@@ -727,7 +731,7 @@ function dung() {
   nut.innerHTML = '<img src="tro-ly.webp" alt="" draggable="false"><span class="tl-bong">Hỏi mình nè,<br>mình biết nhiều lắm!</span>';
   var k = document.createElement('section');
   k.id = 'tl-khung'; k.hidden = true; k.setAttribute('aria-label', 'Hỏi đáp nhanh');
-  k.innerHTML = '<header><img src="tro-ly.webp" alt=""><b>Hỏi đáp nhanh<small>Chọn câu hỏi hoặc gõ câu của bạn</small></b><button id="tl-loa" type="button" hidden aria-label="Bé đọc câu trả lời" title="Bé đọc câu trả lời">🔈</button><button id="tl-dong" type="button" aria-label="Đóng">×</button></header>'
+  k.innerHTML = '<header><img src="tro-ly.webp" alt=""><b>Hỏi đáp nhanh<small>Chọn câu hỏi hoặc gõ câu của bạn</small></b><button id="tl-loa" type="button" hidden aria-label="Bé đọc câu trả lời" title="Bé đọc câu trả lời">🔈</button><button id="tl-khoa" type="button" hidden>🔒</button><button id="tl-dong" type="button" aria-label="Đóng">×</button></header>'
     + '<div id="tl-ds" aria-live="polite"></div>'
     + '<form id="tl-f"><input id="tl-o" placeholder="Ví dụ: hao hụt bao nhiêu?" autocomplete="off" enterkeyhint="send"><button id="tl-tep" type="button" hidden aria-label="Gửi file doanh thu để làm báo cáo" title="Gửi file doanh thu để làm báo cáo">📎</button><button id="tl-mic" type="button" hidden aria-label="Hỏi bằng giọng nói" title="Bấm rồi nói câu hỏi">🎤</button><button type="submit">Gửi</button></form>';
   document.body.appendChild(nut); document.body.appendChild(k);
@@ -746,6 +750,22 @@ function dung() {
     if (window.BaoCao) { xong(c); return; }
     var s = document.createElement('script'); s.src = 'bao-cao.js'; s.onload = function () { xong(c); }; s.onerror = function () { s.remove(); hong(); }; document.head.appendChild(s);
   }
+  // Mở khóa trợ lý đặc biệt và quy cách đóng gói: phần trả lời ở mo-khoa.js, chỉ tải khi cần. Khách đại lý không có phần mở khóa.
+  var MK_CHO = null;
+  function coTheMK() { try { var t = JSON.parse(localStorage.getItem('pg_mk')); return !laKhach() && !!t && !!t.t && t.u === tkTon(); } catch (e) { return false; } }
+  function moMK() {
+    if (MK_CHO) return MK_CHO;
+    var c = { tin: tin, viet: viet, hang: hangNut, nut: nutBam, cuon: cuon, goiKho: goiKho, bo: bo, boGiu: boGiu, hoi: function (t) { hoi(t); }, hoiTon: hoiTon, tk: tkTon, khach: laKhach, khung: k, ds: ds };
+    MK_CHO = new Promise(function (ok, loi) {
+      if (window.MoKhoa) { ok(MoKhoa.nap(c)); return; }
+      var s = document.createElement('script'); s.src = 'mo-khoa.js'; s.onload = function () { ok(MoKhoa.nap(c)); }; s.onerror = function () { s.remove(); MK_CHO = null; loi(new Error('MANG')); }; document.head.appendChild(s);
+    });
+    return MK_CHO;
+  }
+  function moForm() { moMK().then(function (m) { m.form(); }, function () { tin('Mạng chập chờn nên mình chưa mở được, bạn thử lại nha.'); cuon(); }); }
+  // Hỏi quy cách đóng gói: trả lời theo quy-cach.json, mã nào không có thì về cách trả lời cũ
+  function traDG(cau, cu) { moMK().then(function (m) { return m.quyCach(CAU_GOC || cau, cau); }).then(function (co) { if (!co) { cu(); cuon(); } }, function () { cu(); cuon(); }); }
+  function hoiDG(cau) { var c = bo(cau); return !hoiKH(cau) && !/con hang|ton kho|\bcon (bao nhieu|khong|may)|\bton\b|thong so|ky thuat/.test(c) && /quy cach|dong goi|dong thung|\b(may|bao nhieu) (vien|m2|met vuong|m vuong|kg|ky|ki|can)\b|\bnang (bao nhieu|may|khong)|khoi luong|trong luong|can nang/.test(c) && /\d{3}|ngoi|keo|ron|gach bong|gach kinh|\bson\b|bon cau|lavabo/.test(c); }
   // Video hướng dẫn quay trên app (Yến 27/12/2026): hiện ảnh bìa nhẹ, bấm mới tải video (ảnh động WebP, không tiếng)
   function video(ten) {
     var w = document.createElement('button'); w.type = 'button'; w.className = 'tl-vd'; w.setAttribute('aria-label', 'Xem video hướng dẫn');
@@ -1141,7 +1161,8 @@ function dung() {
     nutBam(t, 'Gửi qua Zalo', function () { guiZalo({ ma: g.ma, tep: tep }, san); });
     d.appendChild(t); ds.appendChild(d);
   }
-  function traMa(cau) {
+  function traMa(cau, boDG) {
+    if (!boDG && hoiDG(noiTiep(cau)) && !(laKhach() && /\b(gia|tien)\b/.test(bo(cau)))) { var cauDG = noiTiep(cau); CAU_GOC = noiTiep(CAU_GOC || cau); traDG(cauDG, function () { if (!traMa(cauDG, true)) traTS(cauDG); }); return true; }
     if (laKhach() && hoiCam(cau)) { tin('Tài khoản đại lý của bạn dùng để phối gạch, nên mình không có thông tin giá và tồn kho. Bạn {lh} để hỏi nhé.\nMình giúp được: tìm mã, gửi hình gạch, thông số kỹ thuật, cách phối và tính số lượng.'); goi([1, 8, 24, 12], 1); return true; }
     cau = noiTiep(cau);
     if (guiNhieu(cau)) return true;
@@ -1218,7 +1239,7 @@ function dung() {
     if (r.ma.length || r.co || (r.khong || []).length || /\b\d{4}\b/.test(bo(boSoKho(cau)))) return cau;
     var hoiMa = /\b(ma nay|ma do|ma tren|mau nay|cai nay|loai nay|no)\b/.test(c), ngan = c.split(' ').length <= 8;
     if (!(hoiMa || ngan)) return cau;
-    if (!(khoHoi(cau).length || hoiTon(cau) || hoiSale(cau) || soCan(cau) || /\b(gia|bao nhieu tien|thong so|ky thuat|hinh|anh|zalo|con khong|co khong|con ko|co ko|het chua|mau gi|kich thuoc|quy cach)\b/.test(c))) return cau;
+    if (!(khoHoi(cau).length || hoiTon(cau) || hoiSale(cau) || soCan(cau) || /\b(gia|bao nhieu tien|thong so|ky thuat|hinh|anh|zalo|con khong|co khong|con ko|co ko|het chua|mau gi|kich thuoc|quy cach|dong goi|may vien|bao nhieu vien|may kg|bao nhieu kg|nang bao nhieu|giao bao nhieu|gia giao)\b/.test(c))) return cau;
     return cau + ' ' + MA_CUOI.g.ma.replace(/-.*$/, '');
   }
   function traDauSo(cau) {
@@ -1400,12 +1421,29 @@ function dung() {
     }).catch(function () { cho.remove(); tin('Mình chưa mở được bảng thông số, bạn thử lại sau nha.'); });
   }
   function hoi(cau, h, daIn, boQua) {
+    // "mở khóa": hiện ô mật khẩu, không in câu vừa gõ (phòng khi gõ luôn mật khẩu phía sau)
+    if (!h && /^(em |be |bot )?mo khoa\b/.test(bo(cau)) && !/360|tai khoan/.test(bo(cau))) { if (laKhach()) { tin('Mình chưa hỗ trợ phần này cho tài khoản của bạn.'); cuon(); } else moForm(); return; }
     if (!daIn) { if (giong) giong.im(); tin(cau, true); }
     // Mã chưa có trong app (vd 3060BINHAN001): đợi đọc xong kế hoạch sản xuất (tối đa 5 giây) để phần sửa lỗi gõ không đổi thành mã khác
     if (!h && !laKhach() && !KH_XONG && maLa(cau)) { Promise.race([layKH().catch(function () {}), new Promise(function (r) { setTimeout(r, 5000); })]).then(function () { KH_XONG = 1; hoi(cau, h, true); }); return; }
     // Hỏi tiếp sau câu số thông báo: "bắt đầu từ ngày mấy", "tới ngày nào" (trong 15 phút)
     if (!h && TB_CUOI && Date.now() - TB_CUOI.luc < 900000 && bo(cau).split(' ').length <= 10 && /\b(bat dau|tu ngay|den ngay|toi ngay|het han|het ngay|keo dai|ngay nao|ngay may|bao lau|ap dung)\b/.test(bo(cau))) {
       tin('Thời gian áp dụng theo bảng sale:\n' + TB_CUOI.t.replace(/^Thông báo sale cho /gm, 'Cho ')); cuon(); return;
+    }
+    // Đang mở khóa: giá đại lý, chính sách, giá giao trả lời trước. Mới mở app thì đợi tải bảng giá (tối đa 15 giây)
+    var themGia = null;
+    if (!h && !boQua && coTheMK()) {
+      if (!(window.MoKhoa && MoKhoa.dang())) {
+        if (!hoi.daDoi) {
+          var choMK = tin('Đợi mình mở bảng giá chút nha…', 0, 'cho'); cuon(); hoi.daDoi = 1;
+          Promise.race([moMK().then(function (m) { return m.lay(); }), new Promise(function (r, l) { setTimeout(function () { l(new Error('LAU')); }, 15000); })]).then(null, function (e) { tin(/HET_HAN|DAI_LY|CHUA_DAT/.test(e.message) ? 'Mật khẩu mở khóa đã đổi, bạn bấm hình ổ khóa nhập lại giúp mình nha.' : 'Mình chưa tải được bảng giá đại lý, trước mắt trả lời phần thường nha.'); }).then(function () { choMK.remove(); hoi(cau, h, true); setTimeout(function () { hoi.daDoi = 0; }, 200); });
+          return;
+        }
+      } else {
+        var cauSua = suaGo(cau), daTra = MoKhoa.truoc(cau, cauSua, noiTiep); daHoi = true; daNoiCuoi = false;
+        if (daTra === 1) { cuon(); return; }
+        if (!daTra) themGia = function () { MoKhoa.sau(cau, noiTiep(cauSua)); };
+      }
     }
     // Hỏi báo cáo, doanh số: có file đã gửi (hôm nay hay lần trước, bé nhớ theo tài khoản) thì làm luôn, chưa có thì trả lời cách gửi file
     if (!boQua && !laKhach() && (h ? h.tep : hoiBC(bo(cau)))) {
@@ -1415,7 +1453,7 @@ function dung() {
     var chon = !!h, cauGoc = cau; CAU_GOC = cau; daHoi = true; daNoiCuoi = false; if (!chon) cau = suaGo(cau); h = h || tim(cau);
     setTimeout(function () {
       if (!chon && laChaoCuoi(cau)) { daNoiCuoi = true; tin(CHAO_CUOI, 0, 'cam-on'); cuon(); return; }
-      if (!chon && traMa(cau)) { cuon(); return; }
+      if (!chon && traMa(cau)) { if (themGia) themGia(); cuon(); return; }
       if (h) { tin(dapCua(h), 0, h.giong); if (h.vd && (!laKhach() || h.vdKhach)) video(h.vd); /* video có hiện giá thì không chiếu cho tài khoản khách */ if (h.tep) nutBam(hangNut(), 'Chọn file doanh thu', chonTep); goi(h.lien || [], h.zalo); }
       else if (doanCo(cau).length) {
         var dc = doanCo(cau), w = document.createElement('div'); w.className = 'tl-goi';
@@ -1429,7 +1467,8 @@ function dung() {
     cuon();
   }
   function mo() {
-    napSheet(); hamNong(); k.querySelector('#tl-tep').hidden = laKhach();
+    napSheet(); hamNong(); k.querySelector('#tl-khoa').hidden = laKhach(); k.querySelector('#tl-khoa').textContent = coTheMK() ? '🔓' : '🔒';
+    if (coTheMK()) moMK().then(function (m) { return m.lay(); }).catch(function () {}); k.querySelector('#tl-tep').hidden = laKhach();
     k.hidden = false; nut.hidden = true;
     if (!daChao) { daChao = true; tin('Chào bạn! Mình là trợ lý của app Phối Gạch. Bạn cần hỏi gì?'); /* câu chào: giọng máy (Yến 27/12) */ goi(goiDau()); }
     else if (giong) giong.phat('nghe', ''); // mở lại khung chat: "Dạ, em nghe nè!" (giọng Yến)
@@ -1443,7 +1482,7 @@ function dung() {
   nut.addEventListener('pointerenter', hamNong, { once: true }); nut.addEventListener('pointerdown', hamNong, { once: true });
   setTimeout(function () { if (document.documentElement.classList.contains('da-vao')) hamNong(); }, 4000);
   nhun(nut, k);
-  k.querySelector('#tl-dong').onclick = dong; k.querySelector('#tl-tep').onclick = chonTep;
+  k.querySelector('#tl-dong').onclick = dong; k.querySelector('#tl-tep').onclick = chonTep; k.querySelector('#tl-khoa').onclick = moForm; k.querySelector('#tl-khoa').setAttribute('aria-label', 'Mở khóa trợ lý đặc biệt'); k.querySelector('#tl-khoa').title = 'Mở khóa trợ lý đặc biệt';
   k.addEventListener('dragover', function (e) { if (!laKhach()) e.preventDefault(); }); k.addEventListener('drop', function (e) { if (laKhach() || !e.dataTransfer.files.length) return; e.preventDefault(); nhanTep(e.dataTransfer.files[0]); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !k.hidden) dong(); });
   k.querySelector('#tl-f').onsubmit = function (e) { e.preventDefault(); var c = o.value.trim(); if (!c) return; o.value = ''; giong.go(); hoi(c); };

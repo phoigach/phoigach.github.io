@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 306, ten: 'Hỏi bé bot: 1 thùng mấy viên, nặng bao nhiêu?', chu: 'Gõ mã gạch rồi hỏi quy cách đóng gói. Bé trả lời số viên, số m², số kg mỗi thùng, tính luôn cho cả đơn. Có cả ngói, keo, bột chà ron, sơn.',
+    hinh: ['gioi-thieu/quy-cach.webp'], nut: 'Hỏi bé thử', thu: [{ bam: '#tl-nut', loi: 'Bấm vào đây rồi gõ: 50 thùng 6060SNOW002 nặng bao nhiêu kg' }] },
   { ban: 299, ten: 'Tối giản: bớt đồ nhiều hay ít tuỳ bạn', chu: 'Trong 360°, bấm Tối giản rồi chọn Vừa, Nhiều hơn hoặc Tối đa. Mỗi mức mất thêm một ít đồ, sofa, giường, bếp, bồn rửa vẫn còn.',
     hinh: ['gioi-thieu/toi-gian-muc-1.webp', 'gioi-thieu/toi-gian-muc-2.webp'], nut: 'Thử bớt đồ', thu: [{ bam: '#nut-360', loi: 'Vào xem 360° trước nha' }, { bam: '#x360 [data-bay="gon"]', loi: 'Bấm Tối giản trước nè' }, { bam: '#x360 [data-muc="2"]', loi: 'Bấm Nhiều hơn để bớt thêm đồ, Tối đa là bớt nhiều nhất nha', chi: 1 }] },
   { ban: 297, ten: 'Xem phòng lúc nắng, chiều, mưa, tối', chu: 'Trong 360° phòng khách, ngủ, bếp, tắm mẫu Sang trọng ấm, bấm Ánh sáng để đổi nắng sáng, chiều vàng, trời mưa, buổi tối bật đèn. Màu gạch chuẩn là lúc Ban ngày.',

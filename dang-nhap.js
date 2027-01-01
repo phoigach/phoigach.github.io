@@ -54,6 +54,6 @@ function laKhach(tk) {
   if (!tk) try { tk = JSON.parse(localStorage.getItem(KHOA)); } catch (e) {}
   return !!tk && (tk.quyen === 'khach' || /^daily/.test(String(tk.u || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s]/g, '').replace(/đ/g, 'd')));
 }
-function thoat() { try { localStorage.removeItem(KHOA); localStorage.removeItem('pg_cc'); localStorage.removeItem('pg_gia'); localStorage.removeItem('pg_sheet'); } catch (e) {} location.reload(); }
+function thoat() { try { localStorage.removeItem(KHOA); localStorage.removeItem('pg_cc'); localStorage.removeItem('pg_gia'); localStorage.removeItem('pg_sheet'); localStorage.removeItem('pg_mk'); } catch (e) {} location.reload(); }
 window.DangNhap = { cho: cho, thoat: thoat, bam: bam, khach: laKhach };
 })();
