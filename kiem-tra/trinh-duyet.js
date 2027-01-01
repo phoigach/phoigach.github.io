@@ -87,8 +87,9 @@ const GOC = path.resolve(__dirname, '..');
       await p.fill('#bg [data-k="khach.ten"]', 'Khách thử'); await p.fill('#bg [data-k="khach.sdt"]', '0900000000'); await p.click('#bg [data-luu]'); await p.waitForFunction(() => /Đã lưu/.test(document.querySelector('#bg footer .tb').innerText));
       await chuc(p, 'meo');
       await p.click('#bg [data-tab=ls]'); await p.click('#bg [data-goi]'); await p.fill('#bg [data-nk]', 'đang so giá'); await p.click('#bg [data-sau="1"]'); await p.click('#bg [data-luugoi]');
-      await p.waitForFunction(() => /Hẹn gọi ngày mai/.test(document.querySelector('#bg .bg-ls').innerText)); await p.waitForTimeout(300);
-      can(daGui.some(k => k.lenh === 'luuBG' && k.bg.hen && k.bg.nk && k.bg.nk[0].chu === 'đang so giá'), 'ngày hẹn chưa gửi lên máy chủ');
+      await p.waitForFunction(() => /Hẹn gọi ngày mai/.test(document.querySelector('#bg .bg-ls').innerText));
+      // Ảnh phối được thu nhỏ rồi mới gửi, máy chậm có khi mất hơn nửa giây: chờ tới lúc gửi, tối đa 8 giây
+      const gui = () => daGui.some(k => k.lenh === 'luuBG' && k.bg.hen && k.bg.nk && k.bg.nk[0].chu === 'đang so giá'); for (let i = 0; i < 80 && !gui(); i++) await p.waitForTimeout(100); can(gui(), 'ngày hẹn chưa gửi lên máy chủ');
     });
     await viec(ten + ': chuyển sang phiếu giao và lưu', async () => {
       await p.click('#bg [data-lpgh]'); await p.waitForSelector('#pgh .mh'); can(await p.evaluate(() => document.querySelectorAll('#pgh .mh').length >= 3 && document.querySelector('#pgh [data-k="khach.ten"]').value === 'Khách thử'), 'phiếu giao không lấy đủ hàng hoặc tên khách');
