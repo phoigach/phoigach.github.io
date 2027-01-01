@@ -64,7 +64,7 @@ Mở app lên, mỗi tài khoản thấy màn giới thiệu **một lần** cho
 
 ## Màn chúc mừng (bé bot nhảy với con vật)
 - Lưu mẫu lần đầu trong ngày: khủng long. Lưu báo giá: mèo. Lưu phiếu giao: lạc đà. Mỗi báo giá, mỗi phiếu chỉ nhảy một lần; bấm bất kỳ chỗ nào là đóng, không bấm thì tự đóng sau 7 giây.
-- Lời chúc năm mới 2027 hiện mỗi máy một lần, từ 1/1 tới hết 7/1/2027 (cuối tinh-nang-moi.js).
+- Lời chúc năm mới 2027 hiện mỗi máy một lần, từ 1/1 tới hết 7/1/2027 (cuối tinh-nang-moi.js). Xem lại: thêm #nam-moi cuối địa chỉ.
 - Chữ và số nằm ở chỗ gọi `PG.chucMung` trong app.js, bao-gia.js, phieu-giao.js. Video ở chuc-mung/, 60 hình mỗi giây; đổi video thì giữ tên tệp và tăng BAN.
 
 ## Gạch nổi bật
