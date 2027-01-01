@@ -18,13 +18,17 @@ window.ChucMung = { mo: function (o) {
   if (!document.getElementById('cm-css')) { var c = document.createElement('style'); c.id = 'cm-css'; c.textContent = CSS; document.head.appendChild(c); }
   var yen = matchMedia('(prefers-reduced-motion:reduce)').matches, d = document.createElement('dialog'), truoc = document.activeElement, het = 0, hen = 0, tep = 'chuc-mung/' + (o.nam ? 'nam' : o.con);
   d.id = 'cm'; if (o.nam) d.className = 'nam'; d.setAttribute('aria-label', o.nam ? 'Chúc mừng năm mới 2027' : o.chu);
-  d.innerHTML = '<div class="cm-trong"><video src="' + tep + '.mp4" poster="' + tep + '.jpg" width="900" height="900" muted playsinline loop preload="auto" aria-hidden="true"></video>' + (o.nam ? '' : '<h2>' + sach(o.chu) + '</h2>') + '<p>' + sach(o.phu) + '</p>'
+  d.innerHTML = '<div class="cm-trong"><video poster="' + tep + '.jpg" width="900" height="900" muted playsinline loop preload="auto" aria-hidden="true"></video>' + (o.nam ? '' : '<h2>' + sach(o.chu) + '</h2>') + '<p>' + sach(o.phu) + '</p>'
     + (o.o ? '<div class="cm-o">' + o.o.map(function (x) { return '<div><span>' + sach(x[0]) + '</span><b>' + sach(viet(x[1]) + (x[2] || '')) + '</b></div>'; }).join('') + '</div>' : '') + '<button type="button">' + (o.nam ? 'Vào app' : 'Tiếp tục') + '</button></div>';
-  function dong() { if (het) return; het = 1; clearTimeout(hen); if (d.open) d.close(); d.remove(); if (truoc && truoc.isConnected && truoc.focus) truoc.focus({ preventScroll: true }); if (o.xong) o.xong(); }
+  function dong() { if (het) return; het = 1; clearTimeout(hen); if (d.open) d.close(); d.remove(); if (dia) URL.revokeObjectURL(dia); if (truoc && truoc.isConnected && truoc.focus) truoc.focus({ preventScroll: true }); if (o.xong) o.xong(); }
   // Không ai bấm thì tự đóng sau một bài nhảy, khỏi vướng việc đang làm
   function henDong() { clearTimeout(hen); hen = setTimeout(dong, o.nam ? 14400 : 7200); }
   document.body.appendChild(d); d.showModal(); d.addEventListener('close', dong); d.onclick = dong; d.tabIndex = -1; d.focus({ preventScroll: true }); henDong();
-  var v = d.querySelector('video'); v.muted = true; v.addEventListener('playing', henDong, { once: true }); if (!yen) { var k = v.play(); if (k && k.catch) k.catch(function () {}); }
+  var v = d.querySelector('video'), dia = '';
+  // Tải trọn video rồi mới phát: iPhone chỉ phát video từ máy chủ trả từng đoạn (Range), mà phoigach.pages.dev không trả được. Trong lúc tải đã có hình chờ
+  function phat(u) { if (het) return; v.src = u; var k = v.play(); if (k && k.catch) k.catch(function () {}); }
+  v.muted = true; v.addEventListener('playing', henDong, { once: true });
+  if (!yen) fetch(tep + '.mp4').then(function (m) { if (!m.ok) throw new Error(m.status); return m.blob(); }).then(function (b) { if (het) return; dia = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); phat(dia); }).catch(function () { phat(tep + '.mp4'); });
   if (yen || !o.o) return;
   var so = [].slice.call(d.querySelectorAll('.cm-o b')), t0 = performance.now();
   (function dem(n) { var con = 0; if (het) return; so.forEach(function (b, i) { var x = o.o[i], u = Math.max(0, Math.min(1, (n - t0 - 700 - i * 180) / 700)); if (typeof x[1] !== 'number') return; if (u < 1) con = 1; b.textContent = viet(u < 1 ? Math.round(x[1] * u * u * (3 - 2 * u)) : x[1]) + (x[2] || ''); }); if (con) requestAnimationFrame(dem); })(t0);
