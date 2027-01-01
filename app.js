@@ -1065,6 +1065,13 @@ var NOI_BAT = {
 
 // Hiệu ứng tự lát nhà (Yến 30/12/2026; 31/12/2026 dời về thanh nút trên khung phối): phòng thô tự lát nền, ốp tường, bày nội thất, đúng phòng, phong cách và gạch đang phối.
 // Cùng một trang với link gửi khách (xay-nha.html), phần sau dấu # viết như link xem.html: phòng.phongcách.nền.tường[.viền.trên[.kiểu dải]]
+// Màn chúc mừng có bé bot và con vật nhảy múa (chuc-mung.js, chỉ tải khi cần). Mất mạng hay lỗi thì bỏ qua, không được chặn việc đang làm
+function chucMung(o) { return napJS(['chuc-mung.js']).then(function () { ChucMung.mo(o); }).catch(function (e) { console.error(e); if (o.xong) o.xong(); }); }
+// Lưu mẫu thì hay bấm nhiều lần, nên khủng long chỉ nhảy ở lần lưu đầu tiên trong ngày
+function mungLuuMau() {
+  var d = nho('luu') || [], h = new Date().toDateString(), b; if (!d.length || nho('mungLuu') === h) return; nho('mungLuu', h); b = d[0].b || {};
+  chucMung({ con: 'long', chu: 'Phối đẹp quá!', phu: 'Mẫu đã nằm trong bộ sưu tập của bạn', o: [['Mã gạch', Object.keys(b).filter(function (v) { return b[v] && b[v][0]; }).length], ['Đã lưu', d.length, ' bộ'], ['Mẫu này', 'Mới']] });
+}
 var HIEU_UNG = {
   dong: function () { var o = $('hu'); if (o) o.remove(); document.documentElement.style.overflow = ''; if ($('nut-hu').offsetParent) $('nut-hu').focus({ preventScroll: true }); },
   // Gạch của phòng: phòng đang phối lấy đúng bộ đang chọn; bấm sang phòng khác trong màn Hiệu ứng thì mang theo mẫu đã chọn, như khi đổi phòng ở khung phối
@@ -1236,7 +1243,7 @@ function gan() {
   $('m-thich').onclick = function () { veThich(); $('d-thich').showModal(); };
   $('m-phoi').onclick = function () { $('tim').focus(); };
   $('m-chu').onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); $('trai').scrollTo({ top: 0, behavior: 'smooth' }); };
-  $('nut-ghi').onclick = function () { bao(luuPhong()); };
+  $('nut-ghi').onclick = function () { var c = luuPhong(); bao(c); if (/^Đã lưu/.test(c)) mungLuuMau(); };
   $('nut-luu').onclick = function () { veLuu(); $('d-luu').showModal(); };
   $('nut-da').onclick = function () { veDuAn(); $('d-da').showModal(); };
   $('m-da').onclick = $('nut-da').onclick;
@@ -1365,7 +1372,7 @@ DangNhap.cho().then(function (tk) {
   Object.keys(BO_CACH.sangam).forEach(function (p) { if (!CACH[p]) CACH[p] = 'sangam'; });
   try { lk = location.hash.indexOf('#b=') === 0 && JSON.parse(decodeURIComponent(location.hash.slice(3))); } catch (e) { lk = null; }
   if (lk && VUNG[lk.p]) { var m = mo1(lk.b, lk.p, true); if (m.nen) { phong = lk.p; BO[phong] = m; M2[phong] = {}; if (PHONG_CACH[lk.c]) CACH[phong] = lk.c; WCX = WC_TV[lk.w] ? lk.w : ''; ghimBo(phong); } }
-  bv = new VePhong.BoVe($('cv')); gan(); ganDaChon(); veLuu(); window.PG = { noiBat: NOI_BAT, hieuUng: HIEU_UNG, bv: bv, BO: BO, tinh: tinh, thuVien: { muc: Object.keys(NHOM_TV).concat(Object.keys(VUNG)), nhat: MOI_NHAT, mau: mauTV } }; if (SHEET_TRE) nhanGia(SHEET_TRE[0]); else veGiaCu(); return doi(true);
+  bv = new VePhong.BoVe($('cv')); gan(); ganDaChon(); veLuu(); window.PG = { chucMung: chucMung, noiBat: NOI_BAT, hieuUng: HIEU_UNG, bv: bv, BO: BO, tinh: tinh, thuVien: { muc: Object.keys(NHOM_TV).concat(Object.keys(VUNG)), nhat: MOI_NHAT, mau: mauTV } }; if (SHEET_TRE) nhanGia(SHEET_TRE[0]); else veGiaCu(); return doi(true);
 }).catch(function (e) { console.error(e); $('dang').textContent = 'Chưa tải được dữ liệu gạch. Kiểm tra mạng rồi mở lại.'; });
 // App mở ngay từ bản đã lưu trong máy (sw.js). Có bản mới: khách chưa chạm gì thì tự mở lại bằng bản mới, đang dùng thì chỉ báo, lần mở sau sẽ là bản mới
 if ('serviceWorker' in navigator && /^http/.test(location.protocol)) {

@@ -200,6 +200,12 @@ function ban() { return [].some.call(document.querySelectorAll('dialog[open],#ch
 (function cho() {
   var dang = document.getElementById('dang');
   if (!document.documentElement.classList.contains('da-vao') || !window.PG || !dang || !dang.hidden || document.hidden) return setTimeout(cho, 300);
-  setTimeout(function () { var ds = chuaXem(); if (ds.length && !ban() && window.HTMLDialogElement && HTMLDialogElement.prototype.showModal) mo(ds); }, 500);
+  // Năm mới 2027: khủng long chúc trước, mỗi máy một lần, từ 1/1 tới hết 7/1, xong mới tới màn giới thiệu
+  setTimeout(function () {
+    var n = new Date(), het = n.getFullYear() === 2027 && n.getMonth() === 0 && n.getDate() <= 7, roi; try { roi = localStorage.getItem('pg_nam_2027'); } catch (e) { roi = 1; }
+    if (!het || roi || ban() || !PG.chucMung) return gioiThieu(); try { localStorage.setItem('pg_nam_2027', '1'); } catch (e) {}
+    PG.chucMung({ nam: 1, phu: 'Chúc bạn năm mới nhiều sức khoẻ, đơn hàng về đều!', xong: gioiThieu });
+  }, 500);
+  function gioiThieu() { setTimeout(function () { var ds = chuaXem(); if (ds.length && !ban() && window.HTMLDialogElement && HTMLDialogElement.prototype.showModal) mo(ds); }, 200); }
 })();
 })();

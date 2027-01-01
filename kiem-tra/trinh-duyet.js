@@ -14,6 +14,8 @@ const GOC = path.resolve(__dirname, '..');
     if (k.lenh === 'dsHD') return { ok: true, hd: [['Câu hỏi', 'Từ khoá', 'Trả lời', 'Hiện đầu (X)'], ['Xưởng mở cửa mấy giờ?', 'may gio mo cua', 'Mở từ 7 giờ 30.', 'X']] };
     if (/^dl/.test(k.lenh || '') && !quyenDL) return { ok: true, loi: 'KHONG_DU_QUYEN' };
     if (k.lenh === 'dlDs') return { ok: true, dl: 1, ds: DL.map(x => ({ id: x.id, ten: x.ten, khoa: x.khoa, han: x.han || '', het: x.het || 0, nguoi: 'nhật lam', ngay: '31/12/2026', vao: x.vao || '', lan: x.vao ? 4 : 0, luot: x.vao ? 9 : 0, ma: x.vao ? [['3060DATANLA002', 5], ['6060VICTORIA005', 1]] : [] })) };
+    if (k.lenh === 'soBG') return { ok: true, so: 'BG-2026-0001' };
+    if (k.lenh === 'luuPG') return { ok: true, luu: 1 };
     if (k.lenh === 'dlTao') { const x = { id: 'dailythu' + (DL.length + 1), ten: k.ten, khoa: 0, han: (k.han || '').split('-').reverse().join('/'), mk: k.mk || 'abcd1234' }; DL.unshift(x); return Object.assign({ ok: true, dl: 1 }, x); }
     if (k.lenh === 'dlHan') { const x = DL.find(x => x.id === k.id); x.han = (k.han || '').split('-').reverse().join('/'); x.het = k.han && k.han <= new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10) ? 1 : 0; return { ok: true, dl: 1, han: x.han, het: x.het }; }
     if (k.lenh === 'dlKhoa') { DL.find(x => x.id === k.id).khoa = k.khoa; return { ok: true, dl: 1 }; }
@@ -29,12 +31,14 @@ const GOC = path.resolve(__dirname, '..');
   let goiLink = null;
   const nhanLink = t => { if (!t) return true; const k = JSON.parse(t); goiLink = k; return /^(khach|ngu|bep|tam|san|pho|m0\d|m1[0-6])$/.test(k.p) && k.h.startsWith(k.p + '.' + k.c + '.') && /^[\w.~!-]+$/.test(k.h); };
   const mo = async (ten, kho, dangNhap) => {
-    const c = await b.newContext(Object.assign({ serviceWorkers: 'block' }, kho, { gioiThieu: undefined }));
+    const c = await b.newContext(Object.assign({ serviceWorkers: 'block' }, kho, { gioiThieu: undefined, namMoi: undefined }));
     // Mọi địa chỉ ngoài app: trả lời giả, không gọi ra mạng
     await c.route(u => !u.href.startsWith(may.url), r => /script\.google/.test(r.request().url()) ? r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify(traLoi(r.request().postData())) }) : /workers\.dev\/up/.test(r.request().url()) ? r.fulfill({ status: nhanLink(r.request().postData()) ? 200 : 400, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, contentType: 'application/json', body: '{"id":"THU"}' }) : (/docs\.google/.test(r.request().url()) && loi.push(ten + ': app còn đọc thẳng Google Sheet, khoá chia sẻ là hỏng'), r.abort()));
     if (dangNhap) await c.addInitScript(() => localStorage.setItem('pg_tk', JSON.stringify({ u: 'kiemtra', h: 'x', ten: 'Kiểm tra', quyen: 'quan-ly', sheet: 1, han: Date.now() + 864e5 })));
     // Màn giới thiệu tính năng mới có việc kiểm tra riêng, các việc khác coi như đã xem
     if (!kho.gioiThieu) await c.addInitScript(() => localStorage.setItem('pg_moi_kiemtra', '99999'));
+    // Lời chúc năm mới (1 tới 7/1/2027) cũng vậy
+    if (!kho.namMoi) await c.addInitScript(() => localStorage.setItem('pg_nam_2027', '1'));
     const p = await c.newPage(); p.setDefaultTimeout(30000);
     p.on('pageerror', e => loi.push(ten + ': lỗi mã ' + e.message + ' ' + String(e.stack || '').split('\n').slice(1, 4).join(' ').replace(/\s+/g, ' ')));
     // ảnh nét (anh-gach-hd) không bắt buộc có đủ, app tự dùng ảnh thường
@@ -45,10 +49,17 @@ const GOC = path.resolve(__dirname, '..');
     for (const c of b.contexts()) if (!cu.includes(c)) await Promise.race([c.close().catch(() => {}), new Promise(k => setTimeout(k, 5000))]); } }; // việc hỏng thì đóng trang của nó, không để trang dở làm chậm việc sau
   const xong = p => p.waitForFunction(() => window.PG && document.getElementById('dang').hidden);
   const coHinh = (p, sel) => p.waitForFunction(s => { const c = [...document.querySelectorAll(s)].find(x => x.width > 100); if (!c) return false; const k = document.createElement('canvas'); k.width = k.height = 12; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 12, 12); const d = g.getImageData(0, 0, 12, 12).data, m = new Set(); for (let i = 0; i < d.length; i += 4) m.add(d[i] >> 4); return m.size > 3; }, sel);
+  // Màn chúc mừng: đúng con vật, video chạy thật, không tràn ngang, bấm là đóng
+  const chuc = async (p, con) => { await p.waitForFunction(k => { const v = document.querySelector('#cm video'); return v && v.src.endsWith('chuc-mung/' + k + '.mp4') && v.currentTime > .2; }, con); if (process.env.CHUP) { await p.waitForTimeout(1900); await p.screenshot({ path: path.join(process.env.CHUP, 'chuc-' + con + '-' + p.viewportSize().width + '.png') }); } can(await p.evaluate(() => { const d = document.getElementById('cm'); return d.scrollWidth <= d.clientWidth; }), 'màn chúc mừng ' + con + ' tràn ngang'); await p.click('#cm button'); await p.waitForFunction(() => !document.getElementById('cm')); };
   const can = (dk, chu) => { if (!dk) throw new Error(chu); };
 
   const COT = ['Mã gạch', 'Giá niêm yết', 'Rộng', 'Dài', 'Bề mặt', 'Màu', 'Vân', 'Xương', 'Ẩn khỏi app', 'Viên/thùng'];
   const dt = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, mt = { viewport: { width: 1366, height: 768 } };
+  for (const [ten, kho] of [['điện thoại', dt], ['máy tính', mt]]) await viec('Chúc mừng năm mới và lưu mẫu trên ' + ten, async () => {
+    const p = await mo('Chúc mừng', Object.assign({ namMoi: 1 }, kho), true); await p.clock.install({ time: new Date('2027-01-02T09:00:00+07:00') }); await p.goto(may.url); await xong(p); await chuc(p, 'nam');
+    can(await p.evaluate(() => localStorage.getItem('pg_nam_2027') === '1'), 'chưa nhớ là đã chúc'); await p.evaluate(() => document.getElementById('nut-ghi').click()); await chuc(p, 'long');
+    await p.evaluate(() => document.getElementById('nut-ghi').click()); await p.waitForTimeout(800); can(!(await p.$('#cm')), 'lưu lần hai trong ngày vẫn nhảy'); await p.context().close();
+  });
   await viec('Chưa đăng nhập thì hiện màn đăng nhập', async () => { const p = await mo('Đăng nhập', mt, false); await p.goto(may.url); await p.waitForSelector('#f-vao', { state: 'visible' }); can(!(await p.evaluate(() => !!window.PG)), 'app mở khi chưa đăng nhập'); await p.context().close(); });
   for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) {
     const p = await mo(ten, kho, true);
@@ -74,13 +85,16 @@ const GOC = path.resolve(__dirname, '..');
     });
     await viec(ten + ': lưu báo giá, hẹn gọi lại', async () => {
       await p.fill('#bg [data-k="khach.ten"]', 'Khách thử'); await p.fill('#bg [data-k="khach.sdt"]', '0900000000'); await p.click('#bg [data-luu]'); await p.waitForFunction(() => /Đã lưu/.test(document.querySelector('#bg footer .tb').innerText));
+      await chuc(p, 'meo');
       await p.click('#bg [data-tab=ls]'); await p.click('#bg [data-goi]'); await p.fill('#bg [data-nk]', 'đang so giá'); await p.click('#bg [data-sau="1"]'); await p.click('#bg [data-luugoi]');
-      await p.waitForFunction(() => /Hẹn gọi ngày mai/.test(document.querySelector('#bg .bg-ls').innerText)); await p.waitForTimeout(300);
-      can(daGui.some(k => k.lenh === 'luuBG' && k.bg.hen && k.bg.nk && k.bg.nk[0].chu === 'đang so giá'), 'ngày hẹn chưa gửi lên máy chủ');
+      await p.waitForFunction(() => /Hẹn gọi ngày mai/.test(document.querySelector('#bg .bg-ls').innerText));
+      // Ảnh phối được thu nhỏ rồi mới gửi, máy chậm có khi mất hơn nửa giây: chờ tới lúc gửi, tối đa 8 giây
+      const gui = () => daGui.some(k => k.lenh === 'luuBG' && k.bg.hen && k.bg.nk && k.bg.nk[0].chu === 'đang so giá'); for (let i = 0; i < 80 && !gui(); i++) await p.waitForTimeout(100); can(gui(), 'ngày hẹn chưa gửi lên máy chủ');
     });
     await viec(ten + ': chuyển sang phiếu giao và lưu', async () => {
       await p.click('#bg [data-lpgh]'); await p.waitForSelector('#pgh .mh'); can(await p.evaluate(() => document.querySelectorAll('#pgh .mh').length >= 3 && document.querySelector('#pgh [data-k="khach.ten"]').value === 'Khách thử'), 'phiếu giao không lấy đủ hàng hoặc tên khách');
       await p.fill('#pgh [data-k="khach.diaChi"]', 'Tân An'); await p.click('#pgh [data-v=luu]'); for (let i = 0; i < 40 && !daGui.some(k => k.lenh === 'luuPG'); i++) await p.waitForTimeout(100); can(daGui.some(k => k.lenh === 'luuPG'), 'phiếu giao không gửi lên máy chủ: ' + await p.evaluate(() => document.querySelector('#pgh .tb').innerText));
+      await chuc(p, 'lacda');
       await p.evaluate(() => { document.querySelector('#pgh .x').click(); const b = document.querySelector('#bg .bg-x'); if (b) b.click(); });
     });
     await viec(ten + ': bé bot trả lời câu trên Sheet và tồn kho', async () => {

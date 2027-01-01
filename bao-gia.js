@@ -445,11 +445,16 @@ function luuVa(xuat) {
     dangLuu = 0; if (!d || BG !== bg) return boDan(); var o = d.querySelector('[data-k=so]'); if (o) o.value = BG.so; veXem(); luuVa2(xuat, tam);
   }, function (e) { dangLuu = 0; boDan(); console.error(e); tb('Chưa lưu được, thử lại giúp mình.'); });
 }
-var dangLuu = 0;
+var dangLuu = 0, daMung = '';
 function luuVa2(xuat, tam) {
   var bg = banLuu(); if (!rieng()) { nho('sdt', BG.nv.sdt); nho('nvTen', BG.nv.ten); } nho('ghiChu', BG.ghiChu); nho('hieuLuc', BG.hieuLuc);
   if (!luu(bg)) tb('Máy không cho lưu lịch sử (chế độ ẩn danh?).');
-  if (!xuat) return tb('Đã lưu báo giá ' + bg.so + (tam ? '. Chưa gọi được máy chủ nên dùng số tạm' : ''));
+  if (!xuat) {
+    tb('Đã lưu báo giá ' + bg.so + (tam ? '. Chưa gọi được máy chủ nên dùng số tạm' : ''));
+    // Mỗi báo giá mèo chỉ nhảy một lần, lưu lại thì thôi
+    if (!tam && daMung !== bg.so && window.PG && PG.chucMung) { daMung = bg.so; var k = tinhBG(bg), co = k.dong.filter(function (x) { return !x.thieu; }); PG.chucMung({ con: 'meo', chu: 'Báo giá xong rồi!', phu: 'Đã lưu báo giá ' + bg.so, o: [['Số mã', co.length], ['Diện tích', lam2(co.reduce(function (s, x) { return s + x.m2; }, 0)), ' m²'], ['Tổng tiền', lam2(k.tong / 1e6), ' tr']] }); }
+    return;
+  }
   tb(xuat === 'jpg' ? 'Đang tạo ảnh báo giá…' : 'Đang tạo tệp ' + (xuat === 'pdf' ? 'PDF' : 'Excel') + '…');
   (xuat === 'pdf' ? xuatPDF(bg) : xuat === 'jpg' ? xuatAnh(bg) : xuatExcel(bg)).then(function (f) { tb('Đã tạo ' + f.name); daGui(bg); try { dispatchEvent(new CustomEvent('pg-bao-gia-xong', { detail: { so: bg.so } })); } catch (e) {} return giao(f); }, function (e) { boDan(); console.error(e); tb(e && e.message ? e.message : 'Chưa tạo được tệp, thử lại giúp mình.'); });
 }
