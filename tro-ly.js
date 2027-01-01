@@ -450,7 +450,18 @@ function dangChay(x) {
   var nay = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10).replace(/-/g, ''), sap = x.sale.filter(function (r) { return r[17] && String(r[17]) > nay; });
   return Object.assign({}, x, { sale: x.sale.filter(function (r) { return !(r[17] && String(r[17]) > nay) && !(r[18] && String(r[18]) < nay); }), sap: sap });
 }
-function hoiSale(cau) { var c = bo(cau); return /\b(sale|sales|khuyen mai|kich cau|vet kho)\b|\bgia (ban )?(cho )?(dai ly|c ?2)\b/.test(c) || /\bgiam gia\b/.test(c) && /\d{4}/.test(c); }
+function hoiSoTB(cau) { var c = bo(cau); return /\b(tb|thong bao)\b/.test(c) && /\b(so may|may|nao|so bao nhieu|so gi|la gi|so)\b/.test(c); }
+// Gom số thông báo theo loại khách. Tài khoản chỉ xem giá khách lẻ thì máy chủ đã xoá cột TB C2, nên không lộ TB C2.
+function traSoTB(cau, ds, xem) {
+  var c = bo(cau), hoiC2 = /\b(c ?2|dai ly)\b/.test(c), hoiLe = /\b(khach le|le|cong trinh|du an|showroom)\b/.test(c);
+  function gom(i) { var m = {}; ds.forEach(function (r) { var t = r[i]; if (!t) return; var x = m[t] || (m[t] = { tb: t, n: 0, tu: r[17], den: r[18], gio: {} }); x.n++; if (r[4]) x.gio[r[4]] = 1; if (r[17] && (!x.tu || r[17] < x.tu)) x.tu = r[17]; if (r[18] > x.den) x.den = r[18]; }); return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return String(b.tu).localeCompare(String(a.tu)) || (a.tb < b.tb ? -1 : 1); }); }
+  function viet(ds) { return ds.map(function (x) { var g = Object.keys(x.gio); return '• ' + x.tb + ': ' + x.n + ' mã' + (g.length ? ' giỏ ' + g.join(', ') : '') + (x.tu ? ', từ ' + ngayVN(String(x.tu)) : '') + (x.den ? ' đến hết ' + ngayVN(String(x.den)) : ''); }).join('\n'); }
+  var c2 = gom(16), le = gom(15), ra = [];
+  if (hoiC2 || !hoiLe) { if (c2.length) ra.push('Thông báo sale cho đại lý C2:\n' + viet(c2)); else if (hoiC2) ra.push(xem === 'LE' ? 'Tài khoản này chỉ xem được giá khách lẻ, công trình nên mình không báo thông báo của đại lý C2.' : 'Bảng sale chưa ghi số thông báo cho đại lý C2.'); }
+  if ((hoiLe || !hoiC2) && le.length) ra.push('Thông báo sale cho khách lẻ, công trình:\n' + viet(le));
+  return ra.join('\n\n') || 'Bảng sale đang chạy chưa ghi số thông báo.';
+}
+function hoiSale(cau) { var c = bo(cau); return hoiSoTB(cau) && /\b(c ?2|dai ly|khach le|kich cau|chuong trinh)\b/.test(c) || /\b(sale|sales|khuyen mai|kich cau|vet kho)\b|\bgia (ban )?(cho )?(dai ly|c ?2)\b/.test(c) || /\bgiam gia\b/.test(c) && /\d{4}/.test(c); }
 function chuanTen(m) { return String(m).toUpperCase().replace(/\s+/g, '').replace(/-H\+$/, '').replace(/-?FP$/, '').replace(/^(DTD|DTS|CT|D)(?=\d)/, ''); }
 function saleCua(g, ds) { var ten = chuanTen(g.ma), fp = duoiFP(g.ma); return ds.filter(function (r) { return g.sap && r[0] === String(g.sap) || chuanTen(r[1]) === ten && duoiFP(r[1]) === fp; }); }
 function tien(n) { return Math.round(n).toLocaleString('vi-VN'); }
@@ -1060,6 +1071,8 @@ function dung() {
       if (!ds2) { tin('Bảng giá sale đang được nối thêm, mình chưa trả lời được. Bạn thử lại sau nhé.'); cuon(); return; }
       var sapTxt = k.sap && k.sap.length ? 'Chương trình sale mới chạy từ ' + ngayVN(String(k.sap.map(function (y) { return y[17]; }).sort()[0])) + ', có ' + k.sap.length + ' mã. Tới ngày đó bạn hỏi lại mình nhé.' : '';
       if (!ds2.length) { tin(k.het ? 'Chương trình sale gần nhất đã hết hạn ngày ' + ngayVN(k.het) + '. ' + (sapTxt || 'Mình chưa có bảng sale mới.') : 'Hiện chưa có chương trình sale nào đang chạy.' + (sapTxt ? ' ' + sapTxt : '')); cuon(); return; }
+      // Hỏi số thông báo ("thông báo sale cho c2 mới là tb số mấy", Yến 01/01/2027): đọc cột TB khách lẻ, TB đại lý C2 của bảng sale
+      if (!hoiMa.length && hoiSoTB(cau)) { var tbTxt = traSoTB(cau, ds2.concat(k.sap || []), xem); tin(tbTxt); TB_CUOI = { luc: Date.now(), t: tbTxt }; cuon(); return; }
       if (hoiMa.length) {
         var co = [], khong = [];
         r.ma.forEach(function (g) { var x = saleCua(g, ds2); if (x.length) x.forEach(function (y) { if (co.indexOf(y) < 0) co.push(y); }); else khong.push(goc(g)); });
@@ -1195,6 +1208,7 @@ function dung() {
     }).catch(function () { if (hoiThang) tin('Mình chưa mở được kế hoạch sản xuất, bạn thử lại sau nha.'); });
   }
   var CAU_GOC = '';
+  var TB_CUOI = null; // câu trả lời số thông báo sale gần nhất, để hỏi tiếp ngày áp dụng
   // Mã vừa nói tới (thẻ mã, hoặc hỏi tồn kho đúng 1 mã): câu hỏi nối tiếp không ghi mã ("kho 1121 có không", "giá sao", "còn không") hiểu là hỏi mã này, trong 15 phút.
   var MA_CUOI = null;
   function noiTiep(cau) {
@@ -1389,6 +1403,10 @@ function dung() {
     if (!daIn) { if (giong) giong.im(); tin(cau, true); }
     // Mã chưa có trong app (vd 3060BINHAN001): đợi đọc xong kế hoạch sản xuất (tối đa 5 giây) để phần sửa lỗi gõ không đổi thành mã khác
     if (!h && !laKhach() && !KH_XONG && maLa(cau)) { Promise.race([layKH().catch(function () {}), new Promise(function (r) { setTimeout(r, 5000); })]).then(function () { KH_XONG = 1; hoi(cau, h, true); }); return; }
+    // Hỏi tiếp sau câu số thông báo: "bắt đầu từ ngày mấy", "tới ngày nào" (trong 15 phút)
+    if (!h && TB_CUOI && Date.now() - TB_CUOI.luc < 900000 && bo(cau).split(' ').length <= 10 && /\b(bat dau|tu ngay|den ngay|toi ngay|het han|het ngay|keo dai|ngay nao|ngay may|bao lau|ap dung)\b/.test(bo(cau))) {
+      tin('Thời gian áp dụng theo bảng sale:\n' + TB_CUOI.t.replace(/^Thông báo sale cho /gm, 'Cho ')); cuon(); return;
+    }
     // Hỏi báo cáo, doanh số: có file đã gửi (hôm nay hay lần trước, bé nhớ theo tài khoản) thì làm luôn, chưa có thì trả lời cách gửi file
     if (!boQua && !laKhach() && (h ? h.tep : hoiBC(bo(cau)))) {
       var tiep = function () { hoi(cau, h, true, true); };
