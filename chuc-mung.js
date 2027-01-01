@@ -1,6 +1,6 @@
 // Màn chúc mừng (YẾN 1/1/2027): bé bot nhảy đôi với khủng long khi lưu mẫu, với mèo khi lưu báo giá, với lạc đà khi lưu phiếu giao, với khủng long để chúc năm mới khi mở app.
 // Gọi qua PG.chucMung trong app.js, tệp này chỉ tải khi cần.
-//   ChucMung.mo({ con: 'long' | 'meo' | 'lacda', chu, phu, o: [[nhãn, số hoặc chữ, đơn vị]], nam: 1 = màn năm mới, xong: hàm gọi khi đóng })
+//   ChucMung.mo({ con: 'long' | 'meo' | 'lacda', chu, phu, o: [[nhãn, số hoặc chữ, đơn vị]], nam: 1 = màn năm mới, xong: hàm gọi khi đóng, nhận 1 nếu màn đã hiện thật })
 // Điệu nhảy là video 60 hình mỗi giây, không tiếng, lặp liền: chuc-mung/<con>.mp4, hình chờ <con>.jpg. Con vật: LottieFiles (Alex Bradt, Alice, Alexander Rozhkov), Lottie Simple License.
 (function () {
 'use strict';
@@ -20,7 +20,7 @@ window.ChucMung = { mo: function (o) {
   d.id = 'cm'; if (o.nam) d.className = 'nam'; d.setAttribute('aria-label', o.nam ? 'Chúc mừng năm mới 2027' : o.chu);
   d.innerHTML = '<div class="cm-trong"><video poster="' + tep + '.jpg" width="900" height="900" muted playsinline loop preload="auto" aria-hidden="true"></video>' + (o.nam ? '' : '<h2>' + sach(o.chu) + '</h2>') + '<p>' + sach(o.phu) + '</p>'
     + (o.o ? '<div class="cm-o">' + o.o.map(function (x) { return '<div><span>' + sach(x[0]) + '</span><b>' + sach(viet(x[1]) + (x[2] || '')) + '</b></div>'; }).join('') + '</div>' : '') + '<button type="button">' + (o.nam ? 'Vào app' : 'Tiếp tục') + '</button></div>';
-  function dong() { if (het) return; het = 1; clearTimeout(hen); if (d.open) d.close(); d.remove(); if (dia) URL.revokeObjectURL(dia); if (truoc && truoc.isConnected && truoc.focus) truoc.focus({ preventScroll: true }); if (o.xong) o.xong(); }
+  function dong() { if (het) return; het = 1; clearTimeout(hen); if (d.open) d.close(); d.remove(); if (dia) URL.revokeObjectURL(dia); if (truoc && truoc.isConnected && truoc.focus) truoc.focus({ preventScroll: true }); if (o.xong) o.xong(1); }
   // Không ai bấm thì tự đóng sau một bài nhảy, khỏi vướng việc đang làm
   function henDong() { clearTimeout(hen); hen = setTimeout(dong, o.nam ? 14400 : 7200); }
   document.body.appendChild(d); d.showModal(); d.addEventListener('close', dong); d.onclick = dong; d.tabIndex = -1; d.focus({ preventScroll: true }); henDong();

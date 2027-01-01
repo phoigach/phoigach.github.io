@@ -204,11 +204,12 @@ function ban() { return [].some.call(document.querySelectorAll('dialog[open],#ch
 (function cho() {
   var dang = document.getElementById('dang');
   if (!document.documentElement.classList.contains('da-vao') || !window.PG || !dang || !dang.hidden || document.hidden) return setTimeout(cho, 300);
-  // Năm mới 2027: khủng long chúc trước, mỗi máy một lần, từ 1/1 tới hết 7/1, xong mới tới màn giới thiệu
+  // Năm mới 2027: khủng long chúc trước, mỗi máy một lần, từ 1/1 tới hết 7/1, xong mới tới màn giới thiệu. Xem lại: #nam-moi cuối địa chỉ.
+  // Chỉ nhớ là đã chúc khi màn đã hiện và đóng lại: ghi lúc mới mở thì app tự cập nhật, tải lại trang giữa chừng là mất luôn (YẾN 1/1/2027 mở app không thấy)
   setTimeout(function () {
-    var n = new Date(), het = n.getFullYear() === 2027 && n.getMonth() === 0 && n.getDate() <= 7, roi; try { roi = localStorage.getItem('pg_nam_2027'); } catch (e) { roi = 1; }
-    if (!het || roi || ban() || !PG.chucMung) return gioiThieu(); try { localStorage.setItem('pg_nam_2027', '1'); } catch (e) {}
-    PG.chucMung({ nam: 1, phu: 'Chúc bạn năm mới nhiều sức khoẻ, đơn hàng về đều!', xong: gioiThieu });
+    var n = new Date(), het = n.getFullYear() === 2027 && n.getMonth() === 0 && n.getDate() <= 7, roi; try { roi = localStorage.getItem('pg_nam_2027_xem'); } catch (e) { roi = 1; }
+    if (!((het && !roi) || location.hash === '#nam-moi') || ban() || !PG.chucMung) return gioiThieu();
+    PG.chucMung({ nam: 1, phu: 'Chúc bạn năm mới nhiều sức khoẻ, đơn hàng về đều!', xong: function (daHien) { if (daHien) try { localStorage.setItem('pg_nam_2027_xem', '1'); } catch (e) {} gioiThieu(); } });
   }, 500);
   function gioiThieu() { setTimeout(function () { var ds = chuaXem(); if (ds.length && !ban() && window.HTMLDialogElement && HTMLDialogElement.prototype.showModal) mo(ds); }, 200); }
 })();

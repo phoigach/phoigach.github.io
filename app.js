@@ -1407,6 +1407,8 @@ if ('serviceWorker' in navigator && /^http/.test(location.protocol)) {
   ['pointerdown', 'keydown'].forEach(function (k) { addEventListener(k, function () { daCham = true; }, { once: true, capture: true }); });
   navigator.serviceWorker.addEventListener('controllerchange', function () {
     if (!coBanCu) { coBanCu = true; return; }
+    // Đang chúc mừng thì để chúc xong đã, đừng tải lại giữa chừng
+    var cm = document.getElementById('cm'); if (cm) return cm.addEventListener('close', function () { location.reload(); });
     if (daCham) nutBanMoi(); else location.reload();
   });
   // Đang dùng mà có bản mới: hiện nút nổi "Có bản mới, bấm để cập nhật" (khỏi phải Ctrl+Shift+R hay đóng app)
