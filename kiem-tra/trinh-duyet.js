@@ -43,7 +43,7 @@ const GOC = path.resolve(__dirname, '..');
     // Màn giới thiệu tính năng mới có việc kiểm tra riêng, các việc khác coi như đã xem
     if (!kho.gioiThieu) await c.addInitScript(() => localStorage.setItem('pg_moi_kiemtra', '99999'));
     // Lời chúc năm mới (1 tới 7/1/2027) cũng vậy
-    if (!kho.namMoi) await c.addInitScript(() => localStorage.setItem('pg_nam_2027', '1'));
+    if (!kho.namMoi) await c.addInitScript(() => localStorage.setItem('pg_nam_2027_xem', '1'));
     const p = await c.newPage(); p.setDefaultTimeout(30000);
     p.on('pageerror', e => loi.push(ten + ': lỗi mã ' + e.message + ' ' + String(e.stack || '').split('\n').slice(1, 4).join(' ').replace(/\s+/g, ' ')));
     // ảnh nét (anh-gach-hd) không bắt buộc có đủ, app tự dùng ảnh thường
@@ -61,8 +61,10 @@ const GOC = path.resolve(__dirname, '..');
   const COT = ['Mã gạch', 'Giá niêm yết', 'Rộng', 'Dài', 'Bề mặt', 'Màu', 'Vân', 'Xương', 'Ẩn khỏi app', 'Viên/thùng'];
   const dt = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, mt = { viewport: { width: 1366, height: 768 } };
   for (const [ten, kho] of [['điện thoại', dt], ['máy tính', mt]]) await viec('Chúc mừng năm mới và lưu mẫu trên ' + ten, async () => {
-    const p = await mo('Chúc mừng', Object.assign({ namMoi: 1 }, kho), true); await p.clock.install({ time: new Date('2027-01-02T09:00:00+07:00') }); await p.goto(may.url); await xong(p); await chuc(p, 'nam');
-    can(await p.evaluate(() => localStorage.getItem('pg_nam_2027') === '1'), 'chưa nhớ là đã chúc'); await p.evaluate(() => document.getElementById('nut-ghi').click()); await chuc(p, 'long');
+    const p = await mo('Chúc mừng', Object.assign({ namMoi: 1 }, kho), true); await p.clock.install({ time: new Date('2027-01-02T09:00:00+07:00') }); await p.goto(may.url); await xong(p);
+    // App tự tải lại giữa lúc đang chúc (vừa có bản mới) thì mở lên phải chúc lại
+    await p.waitForSelector('#cm'); await p.reload(); await xong(p); await chuc(p, 'nam');
+    can(await p.evaluate(() => localStorage.getItem('pg_nam_2027_xem') === '1'), 'chưa nhớ là đã chúc'); await p.evaluate(() => document.getElementById('nut-ghi').click()); await chuc(p, 'long');
     await p.evaluate(() => document.getElementById('nut-ghi').click()); await p.waitForTimeout(800); can(!(await p.$('#cm')), 'lưu lần hai trong ngày vẫn nhảy'); await p.context().close();
   });
   await viec('Chưa đăng nhập thì hiện màn đăng nhập', async () => { const p = await mo('Đăng nhập', mt, false); await p.goto(may.url); await p.waitForSelector('#f-vao', { state: 'visible' }); can(!(await p.evaluate(() => !!window.PG)), 'app mở khi chưa đăng nhập'); await p.context().close(); });
