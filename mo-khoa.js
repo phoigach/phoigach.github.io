@@ -224,22 +224,33 @@ function giaoGach(gs) {
   return gs.map(function (g) { return 'Giao tận nơi ' + g.ma + ' (trả trước | trả sau):\n' + D.giao.muc.map(function (m, i) { var p = g.r[11] * m[1] / 100; return '• ' + mucKg(m, i) + ':\n  ' + tien(g.r[6] + p) + ' | ' + tien(g.r[8] + p) + ' đ/m²\n  ' + tien(g.r[7] + p * g.m2) + ' | ' + tien(g.r[9] + p * g.m2) + ' đ/thùng'; }).join('\n'); }).join('\n\n') + '\n' + dongChanh() + '\nCho em số lượng là em tính ra tổng tiền liền.';
 }
 function giaKhac(x, cau) {
-  var n = x.nhom, cap = capGia(cau), t = [], giao = /\bgiao\b|\bship|van chuyen|\bchanh\b|\bnha xe\b/.test(bo(cau));
+  var n = x.nhom, cap = capGia(cau), t = [], giao = /\bgiao\b|\bship|van chuyen|\bchanh\b|\bnha xe\b/.test(bo(cau)), ng = /^(men|xm)$/.test(n.k), nm = ng && hoiNM(cau), kn = ng ? khoNgoi(cau) : null, cong = ng && !nm ? kn.them : 0;
   x.ds.slice(0, 6).forEach(function (r) {
+    if (cong) { r = r.slice(); r[4] = r[4].map(function (p) { return p && p + cong; }); r[5] = r[5].map(function (p) { return p && p + cong; }); }
     var s = r[0] + (r[1] ? ' (' + r[1] + ')' : '') + (r[2] ? ', ' + r[2] + ' mm' : '') + '\nĐóng gói: ' + r[3];
     var ny = r[6].filter(Boolean); if (ny.length) s += '\nNiêm yết: ' + r[6].map(function (p) { return p ? tien(p) : '-'; }).join(' | ') + ' ' + n.dv;
-    if (cap !== 'C1' || !LA_SON[n.k]) s += '\nC2, trả trước | trả sau:' + (n.cot.length > 1 ? n.cot.map(function (c, i) { return r[4][i] ? '\n• ' + c + ': ' + tien(r[4][i]) + ' | ' + tien(r[5][i]) : ''; }).join('') : ' ' + tien(r[4][0]) + ' | ' + tien(r[5][0]));
+    if (cap !== 'C1' || !LA_SON[n.k]) s += '\nC2' + (nm ? ', nhận nhà máy' : ng ? ', nhận kho ' + kn.ten : '') + ', trả trước | trả sau:' + (n.cot.length > 1 ? n.cot.map(function (c, i) { return r[4][i] ? '\n• ' + c + ': ' + tien(r[4][i]) + ' | ' + tien(r[5][i]) : ''; }).join('') : ' ' + tien(r[4][0]) + ' | ' + tien(r[5][0]));
     if (LA_SON[n.k] && cap !== 'C2') s += '\nC1, trả trước | trả sau:' + r[9].map(function (p, i) { return '\n• ' + tenMoc(r[8], i) + ': ' + tien(p) + ' | ' + tien(r[10][i]); }).join('');
     if (giao && n.k !== 'cont') { var c1 = cap === 'C1' && LA_SON[n.k], a = c1 ? r[9][0] : r[4][0], b = c1 ? r[10][0] : r[5][0]; s += '\nGiao tận nơi' + (D.bac[n.k] || c1 ? ', ' + tenMoc(c1 ? r[8] : D.bac[n.k], 0).toLowerCase() : n.cot.length > 1 ? ', loại ' + n.cot[0] : '') + (c1 ? ' (C1)' : ' (C2)') + ':' + D.giao.muc.map(function (m, i) { return '\n• ' + mucKg(m, i) + ': ' + tien(a + r[6][0] * m[1] / 100) + ' | ' + tien(b + r[6][0] * m[1] / 100); }).join(''); }
     t.push(s);
   });
-  var cuoi = '\n\nGiá ' + n.dv + ', ' + n.noi + ', gồm VAT ' + D.vat + '%.' + (D.bac[n.k] || LA_SON[n.k] && cap !== 'C2' ? ' ' + D.chu.moc : '') + (/^(men|xm)$/.test(n.k) ? '\n' + chuNgoiDC() : '');
+  var cuoi = '\n\nGiá ' + n.dv + ', ' + (ng && !nm ? 'đã tính sẵn giá nhận tại kho, loại AA' : n.noi) + ', gồm VAT ' + D.vat + '%.' + (D.bac[n.k] || LA_SON[n.k] && cap !== 'C2' ? ' ' + D.chu.moc : '') + (ng && !nm ? '\n' + chuKho(kn).replace(/^.*?\. ?/, '') : '');
   C.viet('Giá ' + (LA_SON[n.k] ? cap ? tenTB(cap) : 'đại lý C2 (TB 235) và C1 (TB 233)' : tenTB('C2')) + '\n\n' + t.join('\n\n') + (giao ? '\n' + dongChanh() + '\nCho em số lượng là em tính ra tổng tiền liền.' : '') + (x.ds.length > 6 ? '\n\nCòn ' + (x.ds.length - 6) + ' loại nữa, ghi rõ tên, màu hoặc cỡ để em lọc đúng nha.' : '') + cuoi);
   if (cap === 'C1' && !LA_SON[n.k]) C.tin('Bảng giá C1 em đang có chỉ gồm ngành sơn, nên trên đây là giá C2 nha.');
 }
 function tenMoc(m, i) { return i === 0 ? 'Đơn dưới ' + so(m[0]) + ' triệu' : i < m.length ? 'Đơn từ ' + so(m[i - 1]) + ' đến dưới ' + so(m[i]) + ' triệu' : 'Đơn từ ' + so(m[m.length - 1]) + ' triệu'; }
-function chuNgoiDC() { return 'Ngói nhận tại kho DC cộng thêm: ' + D.ngoiDC.map(function (x) { return tien(x[1]) + ' đ/viên (' + x[0].join(', ') + ')'; }).join('; ') + '.'; }
-function themDC(cau) { var c = ' ' + bo(cau) + ' ', ra = null; D.ngoiDC.forEach(function (x) { x[0].forEach(function (k) { if (c.indexOf(' ' + bo(k) + ' ') >= 0) ra = { ten: k, them: x[1] }; }); }); return ra; }
+// Ngói: bảng giá là giá nhận tại nhà máy, nhận tại kho DC thì cộng thêm theo kho (mức cộng do máy chủ gửi). Giá báo ra là giá đã cộng sẵn.
+// Không nói kho thì lấy các kho Yến chốt 02/01/2027; chỉ hỏi "nhà máy" mới báo giá nhà máy. Giá giao tính từ giá nhận tại kho DC (TB 235, phụ lục 03)
+var KHO_NGOI = ['Cần Thơ', 'Đồng Tháp', 'Tân Kiên', 'Bình Dương'];
+function khoNgoi(cau) {
+  var c = ' ' + bo(cau) + ' ', ds = [], co = function (k) { return c.indexOf(' ' + bo(k) + ' ') >= 0; };
+  D.ngoiDC.forEach(function (x) { var k = x[0].filter(co); if (k.length) ds.push({ ten: k.join(', '), them: x[1] }); });
+  if (ds.length) { ds[0].khac = ds.slice(1).map(function (x) { return x.ten; }).join(', '); return ds[0]; }
+  var la = D.kho.map(function (k) { return k[0].replace(/^Kho /, ''); }).filter(co)[0], n = D.ngoiDC.filter(function (x) { return x[0].indexOf(KHO_NGOI[0]) >= 0; })[0] || D.ngoiDC[0];
+  return { ten: n[0].filter(function (k) { return KHO_NGOI.indexOf(k) >= 0; }).join(', ') || n[0].join(', '), them: n[1], la: la || '' };
+}
+function hoiNM(cau) { var c = bo(cau); return /\bnha may\b/.test(c) && !/\bgiao\b|\bship|van chuyen/.test(c) && !RE_CHANH.test(c); }
+function chuKho(k, nm) { return nm ? 'Ngói: giá nhận tại nhà máy.' : 'Ngói: giá nhận tại kho ' + k.ten + '.' + (k.khac ? ' Kho ' + k.khac + ' giá khác, hỏi riêng giúp em nha.' : k.la ? ' TB 235 không ghi mức giá ngói cho kho ' + k.la + '.' : '') + ' Kho khác thì ghi tên kho, lấy tại nhà máy thì ghi "nhà máy".'; }
 
 // Gửi chành xe = giá nhận kho (Yến chốt 01/01/2027). Điều kiện và mức phí đọc từ mục chính sách máy chủ gửi về; không có mục đó thì không ghi
 var RE_CHANH = /\bchanh\b|\bnha xe\b/;
@@ -250,7 +261,7 @@ function chanh() {
 function dongChanh() { var h = chanh(); return h ? '\nGửi chành: bằng giá nhận kho.' : ''; }
 // Tính đơn: tổng kg cả đơn chọn mức phí giao; hàng có giá theo mốc thì cộng giá niêm yết từng nhóm hàng để chọn mốc
 function tinhDon(ds, cau) {
-  var cap = capGia(cau) || 'C2', co = ds.filter(function (x) { return x.sl; }), thieu = ds.filter(function (x) { return !x.sl; }), dong = [], tongNhom = {}, ghi = [], kg = 0, chuaKg = [], dc = themDC(cau);
+  var cap = capGia(cau) || 'C2', co = ds.filter(function (x) { return x.sl; }), thieu = ds.filter(function (x) { return !x.sl; }), dong = [], tongNhom = {}, ghi = [], kg = 0, chuaKg = [], kn = khoNgoi(cau), nm = hoiNM(cau);
   co.forEach(function (x) {
     if (x.g) {
       if (cap === 'C1') { ghi.push('Giá C1 em đang có chỉ gồm ngành sơn, gạch em tính theo C2.'); }
@@ -281,26 +292,26 @@ function tinhDon(ds, cau) {
       if (moc) { i = 0; moc.forEach(function (m) { if (tongNhom[d.nhom] >= m * 1e6) i++; }); d.moc = tenMoc(moc, i).toLowerCase(); }
       if (d.n.k === 'cont') { a = [a[0]]; b = [b[0]]; i = 0; d.giaCont = [d.h[4][1], d.h[5][1]]; }
       d.tt = a[i] * d.sl; d.ts = b[i] * d.sl;
-      if (/^(men|xm)$/.test(d.n.k)) { d.ngoi = 1; if (dc) { d.tt += dc.them * d.sl; d.ts += dc.them * d.sl; } }
+      if (/^(men|xm)$/.test(d.n.k)) { d.ngoi = 1; if (!nm) { d.tt += kn.them * d.sl; d.ts += kn.them * d.sl; } }
     }
     kg += d.kg; if (!d.kg) chuaKg.push(d.ten);
   });
   var muc = D.giao.muc, im = muc.findIndex(function (m) { return m[0] === null || kg < m[0] || kg === m[0] && m[0] === muc[muc.length - 2][0]; }), m = muc[im], phi = 0, tt = 0, ts = 0, ny = 0, coNgoi = dong.some(function (d) { return d.ngoi; });
   dong.forEach(function (d) { d.phi = d.ny * m[1] / 100; phi += d.phi; tt += d.tt; ts += d.ts; ny += d.ny; });
-  var ch = chanh(), hoiCh = ch && RE_CHANH.test(bo(cau)), vat = 1 + D.vat / 100;
+  var ch = chanh(), hoiCh = ch && RE_CHANH.test(bo(cau)) || nm && coNgoi, vat = 1 + D.vat / 100;
   var gt = function (d, a, b) { return d.th ? '\n  = ' + tien(a / d.th) + ' | ' + tien(b / d.th) + ' đ/thùng' : ''; };
   var t = 'Giá ' + tenTB(cap) + ', gồm VAT ' + D.vat + '%\n\n' + dong.map(function (d) {
-    return '• ' + d.ten + ': ' + d.chu + (d.kg && d.chu.indexOf(so(d.kg) + ' kg,') !== 0 ? ', ' + so(d.kg) + ' kg' : '') + (d.moc ? '\n  Mốc giá: ' + d.moc + ' (niêm yết ' + tien(tongNhom[d.nhom]) + ' đ)' : '') + '\n  ' + (hoiCh ? 'Đơn giá gửi chành: ' : 'Đơn giá nhận hàng: ') + tien(d.tt / d.sl) + ' | ' + tien(d.ts / d.sl) + ' ' + d.dv + gt(d, d.tt, d.ts) + (hoiCh ? '' : '\n  Đơn giá giao: ' + tien((d.tt + d.phi) / d.sl) + ' | ' + tien((d.ts + d.phi) / d.sl) + ' ' + d.dv + gt(d, d.tt + d.phi, d.ts + d.phi)) + (dong.length > 1 ? '\n  Thành tiền' + (hoiCh ? '' : ' giao') + ': ' + tien(d.tt + (hoiCh ? 0 : d.phi)) + ' | ' + tien(d.ts + (hoiCh ? 0 : d.phi)) + ' đ' : '');
+    return '• ' + d.ten + ': ' + d.chu + (d.kg && d.chu.indexOf(so(d.kg) + ' kg,') !== 0 ? ', ' + so(d.kg) + ' kg' : '') + (d.moc ? '\n  Mốc giá: ' + d.moc + ' (niêm yết ' + tien(tongNhom[d.nhom]) + ' đ)' : '') + '\n  ' + (nm && coNgoi ? 'Đơn giá nhận nhà máy: ' : hoiCh ? 'Đơn giá gửi chành: ' : 'Đơn giá nhận hàng: ') + tien(d.tt / d.sl) + ' | ' + tien(d.ts / d.sl) + ' ' + d.dv + gt(d, d.tt, d.ts) + (hoiCh ? '' : '\n  Đơn giá giao: ' + tien((d.tt + d.phi) / d.sl) + ' | ' + tien((d.ts + d.phi) / d.sl) + ' ' + d.dv + gt(d, d.tt + d.phi, d.ts + d.phi)) + (dong.length > 1 ? '\n  Thành tiền' + (hoiCh ? '' : ' giao') + ': ' + tien(d.tt + (hoiCh ? 0 : d.phi)) + ' | ' + tien(d.ts + (hoiCh ? 0 : d.phi)) + ' đ' : '');
   }).join('\n') + '\n  (trả trước | trả sau)\n\n';
   if (dong.length > 1) t += 'CẢ ĐƠN ' + dong.length + ' MÓN\n';
   if (hoiCh) t += kg ? 'Tổng ' + so(kg) + ' kg\n\n' : '';
   else t += (kg ? 'Tổng ' + so(kg) + ' kg: ' + mucKg(m, im).toLowerCase() : 'Chưa có số kg, tạm lấy mức cao nhất (' + mucKg(m, im).toLowerCase() + ')') + ', phí giao ' + m[1] + '% giá niêm yết = ' + tien(phi) + ' đ\n\n';
-  if (hoiCh) t += 'GỬI CHÀNH = GIÁ NHẬN KHO\nTrả trước: ' + tien(tt) + ' đ (chưa VAT: ' + tien(tt / vat) + ' đ)\nTrả sau: ' + tien(ts) + ' đ (chưa VAT: ' + tien(ts / vat) + ' đ)\n\n';
+  if (hoiCh) t += (nm ? 'NHẬN TẠI NHÀ MÁY' : 'GỬI CHÀNH = GIÁ NHẬN KHO') + '\nTrả trước: ' + tien(tt) + ' đ (chưa VAT: ' + tien(tt / vat) + ' đ)\nTrả sau: ' + tien(ts) + ' đ (chưa VAT: ' + tien(ts / vat) + ' đ)\n\n';
   else t += 'TRẢ TRƯỚC\nNhận hàng: ' + tien(tt) + ' đ\nGiao tận nơi: ' + tien(tt + phi) + ' đ\n(chưa VAT: ' + tien((tt + phi) / (1 + D.vat / 100)) + ' đ)\n\nTRẢ SAU\nNhận hàng: ' + tien(ts) + ' đ\nGiao tận nơi: ' + tien(ts + phi) + ' đ\n(chưa VAT: ' + tien((ts + phi) / (1 + D.vat / 100)) + ' đ)\n\n';
   if (ch && !hoiCh) t += 'Gửi chành (bằng giá nhận kho): trả trước ' + tien(tt) + ' đ, trả sau ' + tien(ts) + ' đ\n\n';
-  t += (m[2] || D.chu.giaoKhong) + '. ' + (hoiCh ? '\n' + ch.phi + '\n' + ch.dk : D.giao.dk);
+  if (!(nm && coNgoi)) t += (m[2] || D.chu.giaoKhong) + '. ' + (hoiCh ? '\n' + ch.phi + '\n' + ch.dk : D.giao.dk);
   if (chuaKg.length) ghi.unshift('Bảng chưa ghi số kg của ' + chuaKg.join(', ') + ', nên tổng kg còn thiếu, mức phí giao có thể thấp hơn.');
-  if (coNgoi) ghi.push(dc ? 'Ngói em đã cộng ' + tien(dc.them) + ' đ/viên vì nhận tại kho ' + dc.ten + '.' : 'Ngói đang tính giá nhận tại nhà máy. ' + chuNgoiDC() + ' Ghi thêm tên kho là em cộng vào luôn.');
+  if (coNgoi) ghi.push(chuKho(kn, nm));
   if (Object.keys(tongNhom).filter(function (k) { return k !== 'bong' && k !== 'patch' && k !== 'vs'; }).length > 1) ghi.push('Mốc giá em tính riêng cho từng nhóm hàng.');
   if (thieu.length) ghi.push('Chưa có số lượng của ' + thieu.map(function (x) { return x.g ? x.g[0].ma : x.r[0]; }).join(', ') + ' nên em chưa cộng vào.');
   if (ds.sot) ghi.push('Trong câu còn keo, ron, ngói hoặc sơn em chưa cộng vào. Bạn ghi mỗi món cách nhau bằng dấu phẩy giúp em nha.');
