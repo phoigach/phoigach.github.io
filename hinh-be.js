@@ -28,7 +28,7 @@ function laChu(s) { return s.replace(/0/g, 'O').replace(/1/g, 'I').replace(/5/g,
 function lech(a, b) { if (Math.abs(a.length - b.length) > 1) return 9; var d = [], i, j; for (i = 0; i <= a.length; i++) { d.push([i]); for (j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return d[a.length][b.length]; }
 // Một cụm chữ số đọc được thành mã: số đầu, tên, 3 số cuối; chữ O với số 0, S với 5, I với 1 hay đọc lẫn nên thử đủ độ dài phần số đầu, khớp mã có trong app thì lấy
 function doan(w, co, ten) {
-  var m = w.match(/^(.*?[A-Z].*[\dOILSBZ|]{3})/), i, t, thu = []; if (!m) return '';
+  var m = w.match(/^(.*?[A-Z].*[\dOQILSBZ|]{3})/), i, t, thu = []; if (!m) return '';
   for (var e = w.length; e >= 7; e--) for (i = 3; i <= 6; i++) { t = laSo(w.slice(0, i)) + laChu(w.slice(i, e - 3)) + laSo(w.slice(e - 3, e)); if (co[t]) return t; if (/^\d{3,6}[A-Z]{2,}\d{3}$/.test(t)) thu.push(t); }
   // Ba số cuối 00x hay bị đọc dư, thành O0O7, OOQ7
   var w2 = w.replace(/[O0Q]{2,}([\dILSB|])(?![A-Z])/, '00$1'); if (w2 !== w) { t = doan(w2, co, ten); if (t) return t; }
