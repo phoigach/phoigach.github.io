@@ -96,7 +96,7 @@ function nutBaoCao() {
   C.nut(w, 'Doanh số theo tháng, ngành, KV', function () { lam({ kieu: 'doanhso' }); });
   C.nut(w, 'Mã gạch bán chạy', function () { lam({ kieu: 'banchay' }); });
   C.nut(w, 'Theo khách hàng và mã hàng', function () { lam({ kieu: 'khach' }); });
-  if (F.ct.length) C.nut(w, 'Chương trình bán hàng', chonCT);
+  if (F.ct.length || C.ctR && C.ctR().length) C.nut(w, 'Chương trình bán hàng', chonCT);
   C.nut(w, KY ? 'Kỳ: ' + KY.ten : 'Chọn kỳ báo cáo', chonKy, 1);
   C.nut(w, b.length ? 'Đang loại trừ ' + b.length + ' nhân viên' : 'Loại trừ nhân viên', chonNV, 1);
   C.nut(w, 'Gửi file khác', C.chon, 1); C.nut(w, 'Quên file này', quen, 1); C.cuon();
@@ -105,16 +105,54 @@ function nutBaoCao() {
 function hopDM(khoa) { return DM && (!DM.tb || khoa.indexOf(DM.tb.toLowerCase().split('/')[0]) === 0) ? 1 : 0; }
 function chonCT() {
   var moKhoa = C.ctR && C.ctR().length; C.tin('Bạn chọn chương trình nha.' + (moKhoa === 0 ? ' Chương trình theo thông báo đại lý C2 thì bạn gõ "mở khóa" trước rồi hỏi lại mình.' : '') + (DM ? '' : ' Muốn báo cáo đủ cả mã chưa bán thì gửi thêm file danh sách mã của chương trình trước.'));
-  var w = C.hang(), ds = C.ctR ? C.ctR() : []; ds.forEach(function (x) { C.nut(w, x.ten, function () { C.viet(x.ten, true); hoiCT(x, ''); }, 1); }); F.ct.slice(0, 12).forEach(function (x) { C.nut(w, x.ten + ' (' + so(x.so) + ' dòng)', function () { lam({ kieu: 'ct', ct: x.khoa, dungDM: hopDM(x.khoa) }); }, 1); }); C.cuon();
+  var w = C.hang(), ds = C.ctR ? C.ctR() : []; ds.forEach(function (x) { C.nut(w, x.ten, function () { C.viet(x.ten, true); hoiCT(x, ''); }, 1); }); F.ct.slice(0, 12).forEach(function (x) { C.nut(w, x.ten + (x.mo ? ' ' + x.mo : '') + ' (' + so(x.so) + ' dòng)', function () { lam({ kieu: 'ct', ct: x.khoa, dungDM: hopDM(x.khoa) }); }, 1); }); C.cuon();
 }
 
-// Chương trình theo thông báo đại lý (danh mục, ngày, số thùng do phần mở khóa đưa sang): trả lời số ngay, có nút xuất Excel (Yến 02/01/2027)
-var CT_CUOI = null;
-function hoiCT(x, cau) {
-  if (dang) return; dang = true;
-  var q = bo(cau).replace(/\b(tb|thong bao) ?\d{1,3}( ?\/ ?20\d\d)?\b/g, ' '); x.khoa.forEach(function (k) { q = q.replace(new RegExp('\\b' + k + '\\b( 20\\d\\d)?', 'g'), ' '); });
-  q = q.replace(/\bchuong trinh\b/g, ' ').replace(/ +/g, ' ').trim(); var k = kyTrong(q), p = C.viet('Đang tính…'); C.cuon();
-  var y = { kieu: 'ct', ctR: x, cau: q, tu: k ? k.tu : 0, den: k ? k.den : 0, thang: k ? k.thang : null };
+// Doanh số theo chương trình khuyến mãi (Yến 02/01/2027): mọi chương trình đang chạy và chương trình sau này.
+// Hai nguồn: chương trình hóa đơn có ghi số thông báo (F.ct, đọc từ file), và chương trình do phần mở khóa đưa sang (C.ctR: danh mục, ngày, số thùng; giỏ hàng lấy theo số thông báo trong bảng sale).
+var CT_CUOI = null, LA_CT = /\b(chuong trinh|ctbh|ctkm|khuyen mai|kich cau|gio hang|gio tiem nang|gio co ban)\b/;
+function tuFile(f) { return { ten: f.ten + (f.mo ? ' ' + f.mo : ''), tb: f.ten, ct: f.khoa, khoa: [], tu: f.tu, den: f.den, toiThieu: 0, sap: [], ghiChu: 1 }; }
+function gopCT(rieng, file) { var co = rieng.map(function (x) { return bo(x.tb).replace(/ /g, ''); }); return rieng.concat(file.filter(function (f) { return !rieng.some(function (x, i) { return f.khoa.split('/')[0] === co[i] && f.den >= x.tu && f.tu <= x.den; }); }).map(tuFile)); }
+// Chương trình được nhắc trong câu: số thông báo, hoặc tên (từ 3 chữ liền nhau; 2 chữ nếu câu có chữ "chương trình", "khuyến mãi")
+function timCTF(c) {
+  var m = c.match(/\b(?:tb|thong bao) ?(\d{1,3})\b(?: ?[\/.-] ?(20\d\d))?/), ds;
+  if (m) { ds = F.ct.filter(function (f) { return f.khoa.split('/')[0] === 'tb' + +m[1] && (!m[2] || f.khoa.split('/')[1] === m[2]); }); return { so: m[1], ds: ds.slice(0, 1), cum: [] }; }
+  var can = LA_CT.test(c) ? 2 : 3, dai = 0, cum = {}, diem = F.ct.map(function (f) {
+    var w = bo(f.mo || f.ten).replace(/\b(ctbh|ctkm|chuong trinh|khuyen mai)\b/g, ' ').trim().split(/ +/), hay = 0;
+    for (var i = 0; i < w.length; i++) for (var j = w.length; j - i >= can && j - i > hay; j--) { var t = w.slice(i, j).join(' '); if ((' ' + c + ' ').indexOf(' ' + t + ' ') >= 0) { hay = j - i; cum[t] = 1; } }
+    if (hay > dai) dai = hay; return hay;
+  });
+  return { ds: dai ? F.ct.filter(function (f, i) { return diem[i] === dai; }) : [], cum: Object.keys(cum) };
+}
+function boTenCT(cau, ds, cum) {
+  var q = bo(cau).replace(/\b(tb|thong bao) ?\d{1,3}( ?[\/.-] ?20\d\d)?\b/g, ' ');
+  ds.forEach(function (x) { x.khoa.forEach(function (k) { q = q.replace(new RegExp('\\b' + k + '\\b( 20\\d\\d)?', 'g'), ' '); }); }); (cum || []).sort(function (a, b) { return b.length - a.length; }).forEach(function (k) { q = (' ' + q + ' ').split(' ' + k + ' ').join('  '); });
+  return q.replace(/\b(chuong trinh|ctbh|ctkm|khuyen mai|kich cau|gio hang|dang (trien khai|chay|ap dung|dien ra)|thuc hien)\b/g, ' ').replace(/ +/g, ' ').trim();
+}
+// Trả true khi câu hỏi về chương trình và đã nhận trả lời
+function hoiCTs(cau, c) {
+  var rieng = C.ctR ? C.ctR(cau) : [], f = timCTF(c); if (!rieng.length && !f.ds.length && !LA_CT.test(c) && !f.so) return false;
+  var ds = gopCT(rieng, f.ds), q = boTenCT(cau, ds, f.cum), k = kyTrong(q);
+  if (ds.length === 1) { hoiCT(ds[0], q); return true; }
+  if (!ds.length) {
+    if (f.so) C.tin('Dữ liệu bán hàng chưa có hóa đơn nào ghi TB ' + f.so + '. Đây là các chương trình có số:');
+    else if (C.ctR && !C.ctR().length) C.viet('Chương trình theo thông báo đại lý C2 thì gõ "mở khóa" trước rồi hỏi lại.');
+    // Không nói kỳ: chương trình đang chạy hôm nay, cộng chương trình còn hóa đơn trong tháng cuối của dữ liệu
+    var t = new Date((F.den - 25569) * 864e5), dauThang = soN(t.getUTCFullYear(), t.getUTCMonth() + 1, 1), nay = Math.floor((Date.now() + 252e5) / 864e5) + 25569;
+    ds = gopCT((C.ctR ? C.ctR() : []).filter(function (x) { return k || x.tu <= nay && x.den >= nay; }), F.ct.filter(function (x) { return k || x.den >= dauThang; }));
+    if (!ds.length) { C.tin('Trong file không có cột ghi chú nào nhắc tới chương trình bán hàng nên mình chưa lọc được.'); C.cuon(); return true; }
+  } else if (!k && ds.length > 2) { var nam = Math.max.apply(0, ds.map(function (x) { return x.den; })) - 200; ds = ds.filter(function (x) { return x.den >= nam; }); }
+  if (dang) return true; dang = true; var p = C.viet('Đang tính…'); C.cuon();
+  goi('hoi', { y: { cau: q, kys: k ? [k] : [], nhieu: ds } }).then(function (r) {
+    dang = false; p.remove(); C.tin(r.dau); if (r.chu.length) C.viet(r.chu.join('\n')); CT_CUOI = null;
+    if (r.chon && r.chon.length) { var w = C.hang(); r.chon.forEach(function (i) { C.nut(w, ds[i].ten, function () { C.viet(ds[i].ten, true); hoiCT(ds[i], q); }, 1); }); } C.cuon();
+  }, hong(p));
+  return true;
+}
+// Một chương trình: số chi tiết kèm nút xuất Excel. q: câu đã bỏ tên chương trình, còn kỳ, khu vực, khách
+function hoiCT(x, q) {
+  if (dang) return; dang = true; var k = kyTrong(q), p = C.viet('Đang tính…'); C.cuon();
+  var y = { kieu: 'ct', ctR: x, cau: q, tu: k ? k.tu : 0, den: k ? k.den : 0, thang: k ? k.thang : null }; if (x.ct) y.dungDM = hopDM(x.ct);
   if (/\bxuat\b|\bexcel\b/.test(q)) { dang = false; p.remove(); lam(y, 1); return; }
   goi('hoi', { y: { cau: q, kys: k ? [k] : [], ctR: x } }).then(function (r) {
     dang = false; p.remove(); C.tin(r.dau); if (r.chu.length) C.viet(r.chu.join('\n')); CT_CUOI = r.kieu ? { y: y, luc: Date.now() } : null;
@@ -154,14 +192,12 @@ function kyTrong(cau) {
 var VE = { test: function (c) { return C.ve(c); } }; // câu nào là hỏi báo cáo, hỏi số trong file: hoiBC trong tro-ly.js
 function hoi(cau) {
   var c = bo(cau); if (khach() || !F || !C || CHU !== taiKhoan() || !VE.test(c)) return false;
-  var rieng = C.ctR ? C.ctR(cau)[0] : null; if (rieng) { hoiCT(rieng, cau); return true; }
   if (CT_CUOI && Date.now() - CT_CUOI.luc < 6e5 && /\bxuat\b|\bexcel\b/.test(c) && c.split(' ').length < 6 && !/doanh|ban chay|khach|thang|nam|quy/.test(c)) { lam(Object.assign({}, CT_CUOI.y), 1); return true; }
-  CT_CUOI = null;
-  if (!/\bbao cao\b|\bxuat\b|\bexcel\b|\b(ctbh|ctkm|chuong trinh)\b/.test(c)) { hoiSo(cau); return true; }
+  CT_CUOI = null; var tb = c.match(/\b(?:tb|thong bao) ?(\d{1,3})\b/);
+  if (!(DM && DM.coGia && /\bbao cao\b/.test(c) && (tb ? !DM.tb || DM.tb.indexOf('TB' + tb[1]) === 0 : /thong bao/.test(c))) && hoiCTs(cau, c)) return true;
+  if (!/\bbao cao\b|\bxuat\b|\bexcel\b/.test(c)) { hoiSo(cau); return true; }
   var k = kyTrong(cau); if (k) KY = k; else if (/\b(ca file|tat ca|toan bo)\b/.test(c)) KY = null;
-  var tb = c.match(/\b(?:tb|thong bao) ?(\d{1,3})\b/), ct = /\b(ctbh|ctkm|chuong trinh|khuyen mai)\b/.test(c) || tb;
   if (DM && DM.coGia && (tb ? !DM.tb || DM.tb.indexOf('TB' + tb[1]) === 0 : /thong bao/.test(c))) lam({ kieu: 'khach', theoTB: 1 });
-  else if (ct) { var x = F.ct.filter(function (t) { return tb ? t.khoa.indexOf('tb' + tb[1]) === 0 : c.indexOf(t.khoa) >= 0; })[0]; if (x) lam({ kieu: 'ct', ct: x.khoa, dungDM: hopDM(x.khoa) }); else if (F.ct.length) chonCT(); else { C.tin('Trong file không có cột ghi chú nào nhắc tới chương trình bán hàng nên mình chưa lọc được.'); C.cuon(); } }
   else if (/ban chay|ma gach|xep hang|\btop\b/.test(c)) lam({ kieu: 'banchay', cau: cau });
   else if (/khach|dai ly|ma hang/.test(c)) lam({ kieu: 'khach', cau: cau });
   else if (/doanh so|doanh thu|nganh|khu vuc|\bkv\b/.test(c)) lam({ kieu: 'doanhso', cau: cau });

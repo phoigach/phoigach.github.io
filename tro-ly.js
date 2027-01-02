@@ -21,6 +21,8 @@ function nvTk() {
 // Câu hỏi về file doanh thu đã gửi (báo cáo, doanh số, ai mua nhiều...), không lẫn với hỏi giá, tồn kho
 function hoiBC(c) {
   if (/\bbao cao\b|\bxuat (file )?(ex|excel)\b|\bdoanh (so|thu)\b|\bban chay\b/.test(c)) return true;
+  // "chương trình ... thực hiện được bao nhiêu", "kết quả giỏ hàng tiềm năng"
+  if (/\b(chuong trinh|khuyen mai|kich cau|gio hang|gio tiem nang|gio co ban|ctbh|ctkm)\b/.test(c) && /\bket qua\b|\bthuc hien\b|\b(ban|dat|chay|lam) (ra |duoc )+(bao nhieu|nhieu|may|toi dau)\b/.test(c) && !/\bgia\b/.test(c)) return true;
   if (/con hang|ton kho|\bcon bao nhieu|gia ban|gia niem yet|bao gia|\bsale\b|san xuat|nhap kho|phieu giao/.test(c)) return false;
   return /\bsan luong\b|\bda ban\b|\bban duoc\b|\bcung ky\b|\bhoa don (so )?\d{4,}|\b(may|bao nhieu) (hoa don|khach|dai ly|nhan vien)\b|\b(khach|khach hang|dai ly|nhan vien|nganh|khu vuc|kv)\b.*\b(mua|ban) (nhieu|it|bao nhieu|duoc)\b|\bmua (nhieu|it) nhat\b|\b(ma|gach|mau|san pham)\b.*\bban (nhieu|it) nhat\b|\bgia (binh quan|trung binh)\b.*\b(kv|khu vuc|khach|thang|nam|file)\b/.test(c);
 }
@@ -1483,7 +1485,7 @@ function dung() {
     // Hỏi báo cáo, doanh số: có file đã gửi (hôm nay hay lần trước, bé nhớ theo tài khoản) thì làm luôn, chưa có thì trả lời cách gửi file
     if (!boQua && !laKhach() && (h ? h.tep : hoiBC(bo(cau)))) {
       var tiep = function () { hoi(cau, h, true, true); };
-      moBaoCao(function (c) { BaoCao.nhoLai(c).then(function (co) { if (!co) tiep(); else if (h) { tin('Bạn cần báo cáo nào?'); BaoCao.chon(); } else if (!BaoCao.hoi(cau)) tiep(); }, tiep); }, tiep); cuon(); return;
+      moBaoCao(function (c) { Promise.all([BaoCao.nhoLai(c), window.MoKhoa && MoKhoa.dang() && /\b(chuong trinh|khuyen mai|kich cau|gio|ctbh|ctkm|tb ?\d+|thong bao)\b/.test(bo(cau)) ? MoKhoa.sanGio() : 0]).then(function (x) { var co = x[0]; if (!co) tiep(); else if (h) { tin('Bạn cần báo cáo nào?'); BaoCao.chon(); } else if (!BaoCao.hoi(cau)) tiep(); }, tiep); }, tiep); cuon(); return;
     }
     var chon = !!h, cauGoc = cau; CAU_GOC = cau; daHoi = true; daNoiCuoi = false; if (!chon) cau = suaGo(cau); h = h || tim(cau);
     setTimeout(function () {
