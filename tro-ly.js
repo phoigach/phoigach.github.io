@@ -780,7 +780,7 @@ function dung() {
     if (navigator.clipboard && navigator.clipboard.read) nutBam(w, 'Dán hình vừa chép', function () { navigator.clipboard.read().then(function (l) { var x = null; l.forEach(function (i) { var t = i.types.filter(function (t) { return /^image\//.test(t); })[0]; if (t && !x) x = i.getType(t); }); if (!x) { tin('Mình chưa thấy hình nào vừa chép. Bạn chép hình bên Zalo rồi bấm lại nha.'); cuon(); return; } return x.then(nhanHinh); }).catch(function () { tin('Máy chưa cho mình lấy hình vừa chép. Bạn bấm "Chụp hoặc chọn hình" nha.'); cuon(); }); }, 1);
   }
   function moBaoCao(xong, hong) {
-    var c = { tin: tin, viet: viet, hang: hangNut, nut: nutBam, cuon: cuon, taiTep: taiTep, laDT: laDT, chon: function () { chonTep(); }, ve: hoiBC, may: goiKho };
+    var c = { tin: tin, viet: viet, hang: hangNut, nut: nutBam, cuon: cuon, taiTep: taiTep, laDT: laDT, chon: function () { chonTep(); }, ve: hoiBC, may: goiKho, ctR: function (cau) { return window.MoKhoa && MoKhoa.dang() ? MoKhoa.ctBC(cau) : []; } };
     if (window.BaoCao) { xong(c); return; }
     var s = document.createElement('script'); s.src = 'bao-cao.js'; s.onload = function () { xong(c); }; s.onerror = function () { s.remove(); hong(); }; document.head.appendChild(s);
   }
@@ -789,7 +789,7 @@ function dung() {
   function coTheMK() { try { var t = JSON.parse(localStorage.getItem('pg_mk')); return !laKhach() && !!t && !!t.t && t.u === tkTon(); } catch (e) { return false; } }
   function moMK() {
     if (MK_CHO) return MK_CHO;
-    var c = { tin: tin, viet: viet, hang: hangNut, nut: nutBam, cuon: cuon, goiKho: goiKho, laySale: laySale, taiTep: taiTep, bo: bo, boGiu: boGiu, hoi: function (t) { hoi(t); }, hoiTon: hoiTon, tk: tkTon, khach: laKhach, khung: k, ds: ds };
+    var c = { tin: tin, viet: viet, hang: hangNut, nut: nutBam, cuon: cuon, goiKho: goiKho, laySale: laySale, ve: hoiBC, taiTep: taiTep, bo: bo, boGiu: boGiu, hoi: function (t) { hoi(t); }, hoiTon: hoiTon, tk: tkTon, khach: laKhach, khung: k, ds: ds };
     MK_CHO = new Promise(function (ok, loi) {
       if (window.MoKhoa) { ok(MoKhoa.nap(c)); return; }
       var s = document.createElement('script'); s.src = 'mo-khoa.js'; s.onload = function () { ok(MoKhoa.nap(c)); }; s.onerror = function () { s.remove(); MK_CHO = null; loi(new Error('MANG')); }; document.head.appendChild(s);

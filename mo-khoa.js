@@ -546,10 +546,18 @@ var MON = null;
 var RE_NHAN = /\b(nhan|lay)( hang)?( o| tai| tu| ngoai| trong)? (kho|nha may)\b(?! nao)|\bgia\b.*\b(kho|nha may)\b(?! nao)|\b(tai|o) kho (bao )?nhieu( tien)?\b/;
 function boSl(t) { return t.replace(RE_SL, ' ').replace(RE_KG, ' ').replace(/\b(gia|giao|di|nhieu|bao nhieu|tien|sao)\b/g, ' ').replace(/ +/g, ' ').trim(); }
 // Gọi trước khi bé trả lời như bình thường. Trả 1 = đã trả lời xong; 2 = đã tính giá, để bé báo thêm tồn kho; 0 = bé trả lời như thường
+// Chương trình đại lý được hỏi doanh số (Yến 02/01/2027): đưa danh mục mã, ngày, số thùng sang phần báo cáo. Không có câu thì trả hết các chương trình.
+function ctBC(cau) {
+  var c = cau == null ? null : bo(cau), so = function (t) { return Date.UTC(+t.slice(0, 4), t.slice(4, 6) - 1, +t.slice(6)) / 864e5 + 25569; };
+  return (D && D.km || []).filter(function (k) { return c == null || k.khoa.concat(bo(k.tb)).some(function (x) { return new RegExp('\\b' + x + '\\b').test(c.replace(/\bthong bao (?=\d)|\btb(?=\d)/g, 'tb ')); }); }).map(function (k) {
+    return { ten: k.ten, tb: k.tb, khoa: k.khoa, tu: so(k.tu), den: so(k.den), toiThieu: k.toiThieu, sap: [].concat.apply([], k.nhom.map(function (n) { return n.sap; })).map(function (s) { return [String(s), D.sap[s] || String(s)]; }) };
+  });
+}
 function truoc(cau0, cau, noi) {
   if (!D) return 0;
   var c = bo(cau0), td = laTieuDe(cau0); if (td) { C.viet(td[2]); return 1; }
   if (/^(em |be )?khoa lai( di| nha| nhe)?$/.test(c)) { khoa(); return 1; }
+  if (C.ve && C.ve(c) && !/thuong|chinh sach|\bgia\b/.test(c) && (ctBC(cau0).length || /\b(chuong trinh|ctbh|ctkm)\b/.test(c))) { XLS = null; return 0; }
   if (XLS && /\b(xuat|lam|tai|cho|gui|ra)\b.*\b(ex|excel|xlsx)\b|^(ex|excel)$/.test(c) && !/bao cao|doanh (so|thu)|\bfile sap\b/.test(c) && !/\d{4}/.test(c)) { xuatXls(XLS); return 1; }
   var ctGia = /\bchi tiet\b|\btung buoc\b|\bcac (muc )?gia\b|\b(2|hai) gia\b/.test(c) && /\bgia\b|\btinh\b|\btien\b|\bnhan kho\b|\d ?(thung|th|thg|m2|vien|v)\b/.test(c) && !/\bgiao\b|\bship|van chuyen|thong so|ky thuat/.test(c) && !RE_CHANH.test(c) && doc(cau0, 'd').concat(doc(cau, 'd')).some(function (x) { return x.g; }); // "tính chi tiết giá": ra đủ các giá của mã
   if ((ctGia || reKM().test(c)) && !/khach le|cong trinh|du an|showroom|\bsale\b|\b(hinh|anh|zalo)\b|con hang|ton kho/.test(c)) {
@@ -584,5 +592,5 @@ function sau(cau0, cau) {
   var gs = [].concat.apply([], doc(cau, 'd').map(function (x) { return x.g || []; })).slice(0, 6);
   if (gs.length) vietGia(gs);
 }
-window.MoKhoa = { nap: function (c) { if (!C) { C = c; } ve(); return window.MoKhoa; }, form: form, lay: lay, dang: function () { return !!D; }, the: the, truoc: truoc, sau: sau, hoiDG: hoiDG, quyCach: quyCach };
+window.MoKhoa = { nap: function (c) { if (!C) { C = c; } ve(); return window.MoKhoa; }, form: form, lay: lay, dang: function () { return !!D; }, the: the, truoc: truoc, ctBC: ctBC, sau: sau, hoiDG: hoiDG, quyCach: quyCach };
 })();

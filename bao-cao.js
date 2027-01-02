@@ -104,8 +104,22 @@ function nutBaoCao() {
 // Danh sách mã đã gửi có dùng được cho chương trình này không (danh sách của TB17 thì không ghép vào TB18)
 function hopDM(khoa) { return DM && (!DM.tb || khoa.indexOf(DM.tb.toLowerCase().split('/')[0]) === 0) ? 1 : 0; }
 function chonCT() {
-  C.tin('Bạn chọn chương trình nha.' + (DM ? '' : ' Muốn báo cáo đủ cả mã chưa bán thì gửi thêm file danh sách mã của chương trình trước.'));
-  var w = C.hang(); F.ct.slice(0, 12).forEach(function (x) { C.nut(w, x.ten + ' (' + so(x.so) + ' dòng)', function () { lam({ kieu: 'ct', ct: x.khoa, dungDM: hopDM(x.khoa) }); }, 1); }); C.cuon();
+  var moKhoa = C.ctR && C.ctR().length; C.tin('Bạn chọn chương trình nha.' + (moKhoa === 0 ? ' Chương trình theo thông báo đại lý C2 thì bạn gõ "mở khóa" trước rồi hỏi lại mình.' : '') + (DM ? '' : ' Muốn báo cáo đủ cả mã chưa bán thì gửi thêm file danh sách mã của chương trình trước.'));
+  var w = C.hang(), ds = C.ctR ? C.ctR() : []; ds.forEach(function (x) { C.nut(w, x.ten, function () { C.viet(x.ten, true); hoiCT(x, ''); }, 1); }); F.ct.slice(0, 12).forEach(function (x) { C.nut(w, x.ten + ' (' + so(x.so) + ' dòng)', function () { lam({ kieu: 'ct', ct: x.khoa, dungDM: hopDM(x.khoa) }); }, 1); }); C.cuon();
+}
+
+// Chương trình theo thông báo đại lý (danh mục, ngày, số thùng do phần mở khóa đưa sang): trả lời số ngay, có nút xuất Excel (Yến 02/01/2027)
+var CT_CUOI = null;
+function hoiCT(x, cau) {
+  if (dang) return; dang = true;
+  var q = bo(cau).replace(/\b(tb|thong bao) ?\d{1,3}( ?\/ ?20\d\d)?\b/g, ' '); x.khoa.forEach(function (k) { q = q.replace(new RegExp('\\b' + k + '\\b( 20\\d\\d)?', 'g'), ' '); });
+  q = q.replace(/\bchuong trinh\b/g, ' ').replace(/ +/g, ' ').trim(); var k = kyTrong(q), p = C.viet('Đang tính…'); C.cuon();
+  var y = { kieu: 'ct', ctR: x, cau: q, tu: k ? k.tu : 0, den: k ? k.den : 0, thang: k ? k.thang : null };
+  if (/\bxuat\b|\bexcel\b/.test(q)) { dang = false; p.remove(); lam(y, 1); return; }
+  goi('hoi', { y: { cau: q, kys: k ? [k] : [], ctR: x } }).then(function (r) {
+    dang = false; p.remove(); C.tin(r.dau); if (r.chu.length) C.viet(r.chu.join('\n')); CT_CUOI = r.kieu ? { y: y, luc: Date.now() } : null;
+    if (r.kieu) { var w = C.hang(); C.nut(w, 'Xuất Excel', function () { lam(Object.assign({}, y), 1); }); C.nut(w, 'Làm báo cáo khác', nutBaoCao, 1); } C.cuon();
+  }, hong(p));
 }
 
 /* ---------- kỳ báo cáo ---------- */
@@ -140,7 +154,10 @@ function kyTrong(cau) {
 var VE = { test: function (c) { return C.ve(c); } }; // câu nào là hỏi báo cáo, hỏi số trong file: hoiBC trong tro-ly.js
 function hoi(cau) {
   var c = bo(cau); if (khach() || !F || !C || CHU !== taiKhoan() || !VE.test(c)) return false;
-  if (!/\bbao cao\b|\bxuat\b|\bexcel\b/.test(c)) { hoiSo(cau); return true; }
+  var rieng = C.ctR ? C.ctR(cau)[0] : null; if (rieng) { hoiCT(rieng, cau); return true; }
+  if (CT_CUOI && Date.now() - CT_CUOI.luc < 6e5 && /\bxuat\b|\bexcel\b/.test(c) && c.split(' ').length < 6 && !/doanh|ban chay|khach|thang|nam|quy/.test(c)) { lam(Object.assign({}, CT_CUOI.y), 1); return true; }
+  CT_CUOI = null;
+  if (!/\bbao cao\b|\bxuat\b|\bexcel\b|\b(ctbh|ctkm|chuong trinh)\b/.test(c)) { hoiSo(cau); return true; }
   var k = kyTrong(cau); if (k) KY = k; else if (/\b(ca file|tat ca|toan bo)\b/.test(c)) KY = null;
   var tb = c.match(/\b(?:tb|thong bao) ?(\d{1,3})\b/), ct = /\b(ctbh|ctkm|chuong trinh|khuyen mai)\b/.test(c) || tb;
   if (DM && DM.coGia && (tb ? !DM.tb || DM.tb.indexOf('TB' + tb[1]) === 0 : /thong bao/.test(c))) lam({ kieu: 'khach', theoTB: 1 });
@@ -168,10 +185,10 @@ function chonNV() {
 }
 
 /* ---------- lập báo cáo, giao file ---------- */
-function lam(y) {
+function lam(y, riengKy) {
   if (dang) return; dang = true;
   var p = C.viet('Đang làm báo cáo…'), t = window.CAU_HINH && CAU_HINH.thue; C.cuon();
-  if (KY) { y.tu = KY.tu; y.den = KY.den; y.thang = KY.thang; } if (y.kieu === 'doanhso') y.boNV = boNV(); y.tenDT = F.cot.dt; if (t) y.thue = { tu: Date.parse(t.tu) / 864e5 + 25569, cu: t.cu, moi: t.moi };
+  if (KY && !riengKy) { y.tu = KY.tu; y.den = KY.den; y.thang = KY.thang; } if (y.kieu === 'doanhso') y.boNV = boNV(); y.tenDT = F.cot.dt; if (t) y.thue = { tu: Date.parse(t.tu) / 864e5 + 25569, cu: t.cu, moi: t.moi };
   goi('lap', { y: y }).then(function (k) {
     dang = false; p.remove(); C.tin(k.lech ? 'Báo cáo xong nhưng tổng còn lệch, bạn kiểm tra lại trước khi dùng nha.' : 'Mình làm xong báo cáo rồi, số đã khớp với file.');
     C.viet(k.tua + '\n\n' + (k.lech ? 'Lệch với file: ' + so(k.lech) + ' đ\n' : '') + k.chu.map(function (x) { return '• ' + x.replace(/: 1\. /, ':\n   1. ').replace(/; (\d\. )/g, '\n   $1'); }).join('\n') + (k.kyGon ? '\n\nFile có nhiều năm nên báo cáo lấy kỳ mới nhất (' + k.kyGon + '). Bấm "Chọn kỳ báo cáo" nếu cần kỳ khác.' : ''));
