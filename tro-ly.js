@@ -1485,7 +1485,7 @@ function dung() {
     // Hỏi báo cáo, doanh số: có file đã gửi (hôm nay hay lần trước, bé nhớ theo tài khoản) thì làm luôn, chưa có thì trả lời cách gửi file
     if (!boQua && !laKhach() && (h ? h.tep : hoiBC(bo(cau)))) {
       var tiep = function () { hoi(cau, h, true, true); };
-      moBaoCao(function (c) { Promise.all([BaoCao.nhoLai(c), window.MoKhoa && MoKhoa.dang() && /\b(chuong trinh|khuyen mai|kich cau|gio|ctbh|ctkm|tb ?\d+|thong bao)\b/.test(bo(cau)) ? MoKhoa.sanGio() : 0]).then(function (x) { var co = x[0]; if (!co) tiep(); else if (h) { tin('Bạn cần báo cáo nào?'); BaoCao.chon(); } else if (!BaoCao.hoi(cau)) tiep(); }, tiep); }, tiep); cuon(); return;
+      moBaoCao(function (c) { Promise.all([BaoCao.nhoLai(c), window.MoKhoa && MoKhoa.dang() && /\b(chuong trinh|khuyen mai|giam gia|sale|kich cau|gio|ctbh|ctkm|tb ?\d+|thong bao)\b/.test(bo(cau)) ? MoKhoa.sanGio() : 0]).then(function (x) { var co = x[0]; if (!co) tiep(); else if (h) { tin('Bạn cần báo cáo nào?'); BaoCao.chon(); } else if (!BaoCao.hoi(cau)) tiep(); }, tiep); }, tiep); cuon(); return;
     }
     var chon = !!h, cauGoc = cau; CAU_GOC = cau; daHoi = true; daNoiCuoi = false; if (!chon) cau = suaGo(cau); h = h || tim(cau);
     setTimeout(function () {

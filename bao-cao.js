@@ -111,6 +111,8 @@ function chonCT() {
 // Doanh số theo chương trình khuyến mãi (Yến 02/01/2027): mọi chương trình đang chạy và chương trình sau này.
 // Hai nguồn: chương trình hóa đơn có ghi số thông báo (F.ct, đọc từ file), và chương trình do phần mở khóa đưa sang (C.ctR: danh mục, ngày, số thùng; giỏ hàng lấy theo số thông báo trong bảng sale).
 var CT_CUOI = null, LA_CT = /\b(chuong trinh|ctbh|ctkm|khuyen mai|kich cau|gio hang|gio tiem nang|gio co ban)\b/;
+// "doanh số hàng sale"; "sale" đứng riêng hay kèm tên người là nhân viên sale
+var LA_SALE = /\b(hang|gach|ma|mau|ban|san pham) (dang )?(ban )?(sale|sales|giam gia)\b|\bdoanh (so|thu) (sale|sales|giam gia)(?= (thang|quy|nam|tuan|ngay|tu|hom|cua|o|kv|khu vuc|t\d)\b|$)/;
 function tuFile(f) { return { ten: f.ten + (f.mo ? ' ' + f.mo : ''), tb: f.ten, ct: f.khoa, khoa: [], tu: f.tu, den: f.den, toiThieu: 0, sap: [], ghiChu: 1 }; }
 function gopCT(rieng, file) { var co = rieng.map(function (x) { return bo(x.tb).replace(/ /g, ''); }); return rieng.concat(file.filter(function (f) { return !rieng.some(function (x, i) { return (f.khoa.split('/')[0] === co[i] || f.khoa.indexOf('ld ') === 0 && x.khoa.some(function (t) { return new RegExp('\\b' + t + '\\b').test(f.khoa); })) && f.den >= x.tu && f.tu <= x.den; }); }).map(tuFile)); }
 // Chương trình được nhắc trong câu: số thông báo, hoặc tên (từ 3 chữ liền nhau; 2 chữ nếu câu có chữ "chương trình", "khuyến mãi")
@@ -127,12 +129,13 @@ function timCTF(c) {
 function boTenCT(cau, ds, cum) {
   var q = bo(cau).replace(/\b(tb|thong bao) ?\d{1,3}( ?[\/.-] ?20\d\d)?\b/g, ' ');
   ds.forEach(function (x) { x.khoa.forEach(function (k) { q = q.replace(new RegExp('\\b' + k + '\\b( 20\\d\\d)?', 'g'), ' '); }); }); (cum || []).sort(function (a, b) { return b.length - a.length; }).forEach(function (k) { q = (' ' + q + ' ').split(' ' + k + ' ').join('  '); });
-  return q.replace(/\b(chuong trinh|ctbh|ctkm|khuyen mai|kich cau|gio hang|dang (trien khai|chay|ap dung|dien ra)|thuc hien)\b/g, ' ').replace(/ +/g, ' ').trim();
+  return q.replace(LA_SALE, ' ').replace(/\b(chuong trinh|ctbh|ctkm|khuyen mai|kich cau|gio hang|dang (trien khai|chay|ap dung|dien ra)|thuc hien)\b/g, ' ').replace(/ +/g, ' ').trim();
 }
 // Trả true khi câu hỏi về chương trình và đã nhận trả lời
 function hoiCTs(cau, c) {
-  var rieng = C.ctR ? C.ctR(cau) : [], f = timCTF(c); if (!rieng.length && !f.ds.length && !LA_CT.test(c) && !f.so) return false;
+  var rieng = C.ctR ? C.ctR(cau) : [], f = timCTF(c); if (!rieng.length && !f.ds.length && !LA_CT.test(c) && !LA_SALE.test(c) && !f.so) return false;
   var ds = gopCT(rieng, f.ds), q = boTenCT(cau, ds, f.cum), k = kyTrong(q);
+  if (!ds.length && !f.so && LA_SALE.test(c) && !/\b(cac|tung|moi|nhung) chuong trinh\b|\bchuong trinh nao\b/.test(c)) { var s = hangSale(k); if (s) { hoiCT(s, q); return true; } C.tin('Kỳ này hóa đơn không có dòng nào ghi giỏ hàng hay Kích cầu, nên em chưa tính được hàng sale. Các chương trình có ghi trên hóa đơn:'); }
   if (ds.length === 1) { hoiCT(ds[0], q); return true; }
   if (!ds.length) {
     if (f.so) C.tin('Dữ liệu bán hàng chưa có hóa đơn nào ghi TB ' + f.so + '. Đây là các chương trình có số:');
@@ -148,6 +151,12 @@ function hoiCTs(cau, c) {
     if (r.chon && r.chon.length) { var w = C.hang(); r.chon.forEach(function (i) { C.nut(w, ds[i].ten, function () { C.viet(ds[i].ten, true); hoiCT(ds[i], q); }, 1); }); } C.cuon();
   }, hong(p));
   return true;
+}
+// Hàng sale (Yến chốt 02/01/2027): giỏ hàng và Kích cầu; dòng chỉ có chương trình khác thì không tính. Không nói kỳ thì lấy tháng cuối của dữ liệu
+function hangSale(k) {
+  var t = new Date((F.den - 25569) * 864e5), tu = k ? k.tu : soN(t.getUTCFullYear(), t.getUTCMonth() + 1, 1), den = k ? k.den : F.den, ds = gopCT(C.ctR ? C.ctR() : [], F.ct).filter(function (x) { return x.tu <= den && x.den >= tu; });
+  var la = function (x) { return /\b(gio hang|kich cau)\b/.test(bo(x.ten)); }, khac = ds.filter(function (x) { return !la(x); }); ds = ds.filter(la);
+  return ds.length ? { ten: 'Hàng sale', tb: '', khoa: [], tu: tu, den: den, toiThieu: 0, sap: [], gop: ds, khac: khac } : null;
 }
 // Một chương trình: số chi tiết kèm nút xuất Excel. q: câu đã bỏ tên chương trình, còn kỳ, khu vực, khách
 function hoiCT(x, q) {

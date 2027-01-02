@@ -565,7 +565,7 @@ function truoc(cau0, cau, noi) {
   if (!D) return 0;
   var c = bo(cau0), td = laTieuDe(cau0); if (td) { C.viet(td[2]); return 1; }
   if (/^(em |be )?khoa lai( di| nha| nhe)?$/.test(c)) { khoa(); return 1; }
-  if (C.ve && C.ve(c) && !/thuong|chinh sach|\bgia\b/.test(c) && (ctBC(cau0).length || /\b(chuong trinh|ctbh|ctkm|khuyen mai|kich cau|gio hang|gio (tiem nang|co ban)|(tb|thong bao) ?\d+)\b/.test(c))) { XLS = null; return 0; }
+  if (C.ve && C.ve(c) && !/thuong|chinh sach|\bgia\b/.test(c) && (ctBC(cau0).length || /\b(chuong trinh|ctbh|ctkm|khuyen mai|kich cau|giam gia|hang sale|gio hang|gio (tiem nang|co ban)|(tb|thong bao) ?\d+)\b/.test(c))) { XLS = null; return 0; }
   if (XLS && /\b(xuat|lam|tai|cho|gui|ra)\b.*\b(ex|excel|xlsx)\b|^(ex|excel)$/.test(c) && !/bao cao|doanh (so|thu)|\bfile sap\b/.test(c) && !/\d{4}/.test(c)) { xuatXls(XLS); return 1; }
   var ctGia = /\bchi tiet\b|\btung buoc\b|\bcac (muc )?gia\b|\b(2|hai) gia\b/.test(c) && /\bgia\b|\btinh\b|\btien\b|\bnhan kho\b|\d ?(thung|th|thg|m2|vien|v)\b/.test(c) && !/\bgiao\b|\bship|van chuyen|thong so|ky thuat/.test(c) && !RE_CHANH.test(c) && doc(cau0, 'd').concat(doc(cau, 'd')).some(function (x) { return x.g; }); // "tính chi tiết giá": ra đủ các giá của mã
   if ((ctGia || reKM().test(c)) && !/khach le|cong trinh|du an|showroom|\bsale\b|\b(hinh|anh|zalo)\b|con hang|ton kho/.test(c)) {
