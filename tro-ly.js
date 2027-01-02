@@ -789,7 +789,7 @@ function dung() {
   function coTheMK() { try { var t = JSON.parse(localStorage.getItem('pg_mk')); return !laKhach() && !!t && !!t.t && t.u === tkTon(); } catch (e) { return false; } }
   function moMK() {
     if (MK_CHO) return MK_CHO;
-    var c = { tin: tin, viet: viet, hang: hangNut, nut: nutBam, cuon: cuon, goiKho: goiKho, laySale: laySale, bo: bo, boGiu: boGiu, hoi: function (t) { hoi(t); }, hoiTon: hoiTon, tk: tkTon, khach: laKhach, khung: k, ds: ds };
+    var c = { tin: tin, viet: viet, hang: hangNut, nut: nutBam, cuon: cuon, goiKho: goiKho, laySale: laySale, taiTep: taiTep, bo: bo, boGiu: boGiu, hoi: function (t) { hoi(t); }, hoiTon: hoiTon, tk: tkTon, khach: laKhach, khung: k, ds: ds };
     MK_CHO = new Promise(function (ok, loi) {
       if (window.MoKhoa) { ok(MoKhoa.nap(c)); return; }
       var s = document.createElement('script'); s.src = 'mo-khoa.js'; s.onload = function () { ok(MoKhoa.nap(c)); }; s.onerror = function () { s.remove(); MK_CHO = null; loi(new Error('MANG')); }; document.head.appendChild(s);
