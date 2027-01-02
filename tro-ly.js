@@ -738,6 +738,8 @@ function dung() {
     + '<form id="tl-f"><input id="tl-o" placeholder="Ví dụ: hao hụt bao nhiêu?" autocomplete="off" enterkeyhint="send"><button id="tl-tep" type="button" hidden aria-label="Gửi file doanh thu để làm báo cáo" title="Gửi file doanh thu để làm báo cáo">📎</button><button id="tl-mic" type="button" hidden aria-label="Hỏi bằng giọng nói" title="Bấm rồi nói câu hỏi">🎤</button><button type="submit">Gửi</button></form>';
   document.body.appendChild(nut); document.body.appendChild(k);
   var ds = k.querySelector('#tl-ds'), o = k.querySelector('#tl-o'), daChao = false, giong = null;
+  // Dán đơn nhiều dòng (chép từ Zalo): ô một dòng nuốt mất dấu xuống dòng, đổi thành dấu phẩy để các mã không dính nhau
+  o.addEventListener('paste', function (e) { var s = e.clipboardData && e.clipboardData.getData('text'); if (!s || !/\S[ \t]*\r?\n\s*\S/.test(s)) return; e.preventDefault(); o.setRangeText(s.trim().replace(/[,;]?\s*\r?\n\s*/g, ', '), o.selectionStart, o.selectionEnd, 'end'); o.dispatchEvent(new Event('input', { bubbles: true })); });
 
   function tin(chu, ai, thu) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = ai ? chu : xung(chu.replace(/\{lh\}/g, lienHe()).replace(/\{thue\}/g, DuLieu.mucThue())); ds.appendChild(p); if (!ai && giong) { if (thu) giong.phat(thu, p.textContent); else giong.doc(p.textContent); } return p; }
   // Báo cáo từ file doanh thu (Yến 27/12/2026): chọn file bằng nút kẹp giấy hoặc kéo thả vào khung chat. Phần đọc và làm Excel ở bao-cao.js, chỉ tải khi có file.
