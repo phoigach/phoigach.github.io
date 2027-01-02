@@ -24,7 +24,7 @@ function ve() {
   var k = C.khung, n = k.querySelector('#tl-khoa'), mo = !!the(), b = k.querySelector('header b');
   k.classList.toggle('dac-biet', mo); n.hidden = C.khach(); n.textContent = mo ? '🔓' : '🔒';
   n.title = mo ? 'Đang mở khóa. Bấm để khóa lại' : 'Nhập mật khẩu để mở khóa'; n.setAttribute('aria-label', n.title);
-  if (mo) b.innerHTML = 'Trợ lý đặc biệt của chị Yến<small>Đã mở khóa: giá đại lý, chính sách, giá giao</small>';
+  if (mo) b.innerHTML = 'Trợ lý đặc biệt của Hoàng Yến<small>Đã mở khóa: giá đại lý, chính sách, giá giao</small>';
   else b.innerHTML = 'Hỏi đáp nhanh<small>Chọn câu hỏi hoặc gõ câu của bạn</small>';
 }
 var LOI = { SAI_MK: 'Mật khẩu chưa đúng, thử lại nha.', CHO: 'Nhập sai nhiều lần quá, đợi 10 phút rồi thử lại nha.', CHUA_DAT: 'Chưa có mật khẩu: chị Yến gõ vào ô B1, trang MoKhoa của Sheet sale (từ 6 ký tự).', DAI_LY: 'Tài khoản này không mở khóa được.',
@@ -48,7 +48,7 @@ function form() {
   C.ds.appendChild(f); C.cuon(); o.focus();
 }
 function chao() {
-  C.tin('Mở khóa rồi nè! Từ giờ em là trợ lý đặc biệt của chị Yến. Hỏi em giá đại lý C2, giá sơn C1, chính sách năm nay, hoặc cho em mã với số lượng để em tính giá giao tận nơi.');
+  C.tin('Mở khóa rồi nè! Từ giờ em là trợ lý đặc biệt của Hoàng Yến. Hỏi em giá đại lý C2, giá sơn C1, chính sách năm nay, hoặc cho em mã với số lượng để em tính giá giao tận nơi.');
   goiY(['Giá 6060SNOW002', '6060SNOW002 50 thùng giao bao nhiêu', 'Chính sách giao hàng', 'Thưởng quý 250 triệu được bao nhiêu', 'Đại lý Vĩnh Long nhận hàng ở kho nào', 'Giá ngói TITAN005']);
 }
 function goiY(ds) { var w = C.hang(); ds.forEach(function (t) { C.nut(w, t, function () { C.hoi(t); }, 1); }); C.cuon(); }
