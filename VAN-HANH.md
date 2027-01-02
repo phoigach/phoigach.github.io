@@ -60,7 +60,9 @@ Mở app lên, mỗi tài khoản thấy màn giới thiệu **một lần** cho
 ## Gạch tự chụp (ảnh người dùng thêm)
 - Nút **Thêm ảnh gạch bạn chụp** (`nut-gr`, dưới ô tìm mã) mở màn trong `gach-rieng.js`: chụp hoặc chọn ảnh, kéo 4 góc viên gạch, chọn kích thước, bề mặt, rồi lát lên phòng. Mẫu có mã bắt đầu bằng `TC-`, `g.rieng = 1`, dùng được ở phòng, 360°, Hiệu ứng, mặt tiền.
 - Ảnh nằm trong IndexedDB `pg_rieng` của máy, theo từng tài khoản, tối đa 60 mẫu, không gửi lên mạng và không vào kho mã nguồn. Đổi máy hoặc xoá dữ liệu trình duyệt thì mất.
-- Vì vậy app chặn gửi link (360°, mặt tiền, Hiệu ứng) khi đang dùng gạch này và nhắc gửi ảnh. Gạch này không vào báo giá, phiếu giao, thống kê, bé bot.
+- **Nhận mã từ ảnh** (`gach-nhan.js`, bản 311): đưa ảnh lên là app tự tìm 4 góc, so vân, độ gợn, màu với `van-gach.json` rồi báo mã; không chắc thì hiện tối đa 6 mã giống nhất. Người dùng phải bấm xác nhận, app không tự gán. Xác nhận thì phòng dùng chính mã có sẵn (không lưu ảnh), nên link 360°, giá, tồn kho như mã bình thường. Chạy trên máy người dùng, ảnh không gửi đi đâu.
+- Mẫu mới phải có trong `van-gach.json` thì app mới nhận ra: chạy `python kiem-tra/van-gach.py --thieu` (cần Pillow, numpy). Việc tự thêm mẫu mới trên GitHub đã chạy lệnh này. Sửa cách tính trong `gach-nhan.js` thì sửa y hệt trong `van-gach.py` và làm lại hết.
+- Mẫu không trùng mã nào thì app chặn gửi link (360°, mặt tiền, Hiệu ứng) và nhắc gửi ảnh. Gạch này không vào báo giá, phiếu giao, thống kê, bé bot.
 
 ## Hiệu ứng xây nhà, gạch lát lan, Thử mưa
 - Nút **Hiệu ứng** (`nut-hu`, trên thanh nút của khung phối, cạnh 360°) mở `xay-nha.html?app` trong khung `#hu` và tự chạy, đúng phòng, phong cách, gạch đang phối (`HIEU_UNG` trong `app.js`). Khách mở thẳng `xay-nha.html#phòng.phongcách.nền.tường[.viền.trên[.kiểu dải]]`, không cần đăng nhập, không có giá. Dùng cho khach, ngu, bep, tam, wc, vs (vs không có ảnh phòng trống nên tủ, bồn hiện từ đầu).

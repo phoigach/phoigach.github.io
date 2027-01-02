@@ -387,6 +387,7 @@ const GOC = path.resolve(__dirname, '..');
     const them = async (cho, ten2) => {
       await p.evaluate(() => document.getElementById('nut-gr').click()); await p.setInputFiles('#gr-tep', { name: 'a.jpg', mimeType: 'image/jpeg', buffer: anh }); await p.waitForSelector('#gr-cv', { state: 'visible' });
       can(await p.evaluate(() => { const d = document.getElementById('d-gr'); return document.documentElement.scrollWidth <= innerWidth && d.scrollWidth <= d.clientWidth + 1; }), 'màn thêm ảnh tràn ngang');
+      await p.waitForFunction(() => { const e = document.getElementById('gr-ma'); return !e.hidden && !/Đang nhận/.test(e.innerText); }); await p.evaluate(() => { const b = document.getElementById('gr-khongma'); if (b) b.click(); });
       await p.evaluate(c => [['cho', c], ['kho', '30x60'], ['men', 'MỜ']].forEach(x => document.querySelector('#d-gr [data-k="' + x[0] + '"][data-x="' + x[1] + '"]').click()), cho);
       await p.fill('#gr-ten', ten2); await p.click('#gr-luu'); await p.waitForSelector('#d-gr:not([open])', { state: 'attached' }); await xong(p);
     };
@@ -396,6 +397,18 @@ const GOC = path.resolve(__dirname, '..');
     await p.reload(); await xong(p); can(await p.evaluate(() => GachRieng.ds().length) === 2, 'mở lại app thì mất ảnh gạch');
     can(!/TC-(NEN|OP)-THU/.test(JSON.stringify(daGui)), 'mã gạch tự chụp bị gửi lên máy chủ');
     await p.evaluate(() => document.getElementById('nut-gr').click()); await p.click('#d-gr [data-xoa="0"]'); await p.waitForFunction(() => GachRieng.ds().length === 1); await xong(p); can(!/TC-OP-THU/.test(await xem()), 'xoá rồi mà phòng còn mã đã xoá');
+    await p.context().close();
+  });
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': chụp gạch có sẵn thì nhận ra mã', async () => {
+    const p = await mo(ten + ' nhận mã', kho, true); await p.goto(may.url); await xong(p);
+    // Ảnh giả: mặt gạch thật đặt nghiêng trên nền tối, ngả vàng
+    const chup = async (ma, w, h) => Buffer.from((await p.evaluate(async ([ma, w, h]) => { const i = new Image(); i.src = DS_GACH.find(g => g.ma.startsWith(ma)).anh[0]; await i.decode(); const c = document.createElement('canvas'); c.width = 900; c.height = 1200; const g = c.getContext('2d'); g.fillStyle = '#3a3733'; g.fillRect(0, 0, 900, 1200); g.translate(450, 600); g.rotate(.06); g.drawImage(i, -w / 2, -h / 2, w, h); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#f5e8d0'; g.fillRect(0, 0, 900, 1200); return c.toDataURL('image/jpeg', .9); }, [ma, w, h])).split(',')[1], 'base64');
+    for (const [ma, w, h, v] of [['6060SICILY002', 640, 640, 'nen'], ['3060CLOUD001', 440, 880, 'nhan']]) {
+      const anh = await chup(ma, w, h); await p.evaluate(() => document.getElementById('nut-gr').click()); await p.setInputFiles('#gr-tep', { name: 'a.jpg', mimeType: 'image/jpeg', buffer: anh });
+      await p.waitForSelector('#gr-ma .gr-dung b', { timeout: 15000 }); const ra = await p.innerText('#gr-ma .gr-dung b'); can(ra.startsWith(ma), 'chụp ' + ma + ' mà báo ' + ra);
+      await p.evaluate(v => document.querySelector('#d-gr [data-k="cho"][data-x="' + (v === 'nen' ? 'nen' : 'tuong') + '"]').click(), v); await p.click('#gr-luu'); await p.waitForSelector('#d-gr:not([open])', { state: 'attached' }); await xong(p);
+      can(await p.evaluate(([v, ma]) => PG.BO.khach[v].g.ma.startsWith(ma) && !PG.BO.khach[v].g.rieng && !GachRieng.ds().length, [v, ma]), 'xác nhận ' + ma + ' mà phòng không lát mã có sẵn');
+    }
     await p.context().close();
   });
   await viec('360°: gạch lát lan khi đổi mã, Thử mưa ngoài sân', async () => {

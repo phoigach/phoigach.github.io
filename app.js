@@ -245,7 +245,7 @@ function goiMayChu(p, cach, h) {
   return { p: q, h: q + '.' + cach + '.0_' + btoa(h).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') };
 }
 // Gạch tự chụp (gach-rieng.js) chỉ có trên máy này, người nhận link không thấy được
-function loiRieng(g) { return 'Gạch ' + g.ma + ' là ảnh bạn tự chụp, chỉ có trên máy này nên không gửi link được. Bạn bấm Tải ảnh hoặc Chia sẻ Zalo để gửi hình nha.'; }
+function loiRieng(g) { return 'Gạch ' + g.ma + ' là ảnh bạn tự chụp, chỉ có trên máy này nên không gửi link được. Bạn bấm Tải ảnh hoặc Chia sẻ Zalo để gửi hình. Nếu viên này trùng mã có sẵn, mở Thêm ảnh gạch, bấm Sửa rồi chọn đúng mã là gửi link được.'; }
 function coRieng(p) { return tinh(p).hang.some(function (h) { return h.b.g.rieng; }); }
 // tenDA: tên dự án riêng (nếu có)
 function guiLink360(u, p, B, chup, cach, phoi, hai, tenDA) {
@@ -1258,7 +1258,7 @@ function gan() {
   setTimeout(function () { beChi(['m-da', 'nut-them-dt', 'nut-da'], 'du-an', 'Tạo dự án phối riêng khác biệt mới ở đây nha!'); }, 2500);
   // Đang có lời chỉ khác hay hộp thoại che thì chờ rồi thử lại, mỗi lần mở app chỉ hiện một lần
   setTimeout(function chi(n) { n = n || 0; var ban = document.querySelector('.be-chi'); beChi('nut-hu', 'hieu-ung', 'Chọn gạch, chọn phòng xong bấm đây: phòng tự lát đúng gạch đó cho bạn xem!', 12000); if (n < 20 && (ban || !document.querySelector('.be-chi'))) setTimeout(chi, 4000, n + 1); }, 3500);
-  setTimeout(function chi(n) { n = n || 0; var ban = document.querySelector('.be-chi'); beChi('nut-gr', 'gach-rieng', 'Có gạch mới chưa có trong app? Chụp rồi thêm ở đây, mình lát lên phòng cho bạn xem nha!', 12000); if (n < 20 && (ban || !document.querySelector('.be-chi'))) setTimeout(chi, 4000, n + 1); }, 4500);
+  setTimeout(function chi(n) { n = n || 0; var ban = document.querySelector('.be-chi'); beChi('nut-gr', 'gach-rieng', 'Thấy viên gạch đẹp mà chưa biết mã? Chụp rồi thêm ở đây, mình nhận mã và lát lên phòng cho bạn xem nha!', 12000); if (n < 20 && (ban || !document.querySelector('.be-chi'))) setTimeout(chi, 4000, n + 1); }, 4500);
   $('da-mau').onclick = function (e) { var b = e.target.closest('button'); if (b) { mauDa = b.dataset.p; veMauDa(); $('da-mau').querySelector('[data-p=' + mauDa + ']').focus(); } };
   $('da-tao').onclick = function () { taoDuAn($('da-ten').value); };
   $('da-ten').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); taoDuAn($('da-ten').value); } };
@@ -1315,13 +1315,18 @@ function lay(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if 
 // Gạch tự chụp đứng chung danh sách với mã Đồng Tâm; DS_GACH (bé bot, báo giá) chỉ có mã Đồng Tâm
 function gopRieng() { if (!window.GachRieng) return; var l = GachRieng.ds(); DS = l.concat(DS.filter(function (g) { return !g.rieng; })); l.forEach(function (g) { THEO[g.ma] = g; }); }
 function moRieng() {
-  GachRieng.mo({ cho: loaiGhim(phong, vung) === 'tuong' ? 'tuong' : 'nen', bao: bao, them: gopRieng, xoa: xoaRieng, dung: function (g, k) {
+  GachRieng.mo({ cho: loaiGhim(phong, vung) === 'tuong' ? 'tuong' : 'nen', bao: bao, ds: function () { return DS; }, them: gopRieng, xoa: xoaRieng, thay: thayRieng, dung: function (g, k) {
     var v = k === 'nen' ? 'nen' : TUONG_CHINH[phong], cu = BO[phong][v]; if (cu && cu.g !== g) (TRUOC[phong + v] = TRUOC[phong + v] || []).push(cu);
     demPhoi(g); vung = v; loai = 'tat'; hien = 9; cheDo = 'phong'; if (v === 'nen') vong = 0; $('tim').value = ''; BO[phong][v] = dat(g, v, cu); ghim(phong, v, g);
     if (v === 'duoi') { delete BO[phong].tren; delete BO[phong].nhan; } // phòng tắm: mẫu tường phủ cả tường trên và khu tắm
     doi(v === 'nen'); bao('Đã ' + (k === 'nen' ? 'lát ' : 'ốp ') + g.ma + ' lên ' + (phong === 'vuon' ? (k === 'nen' ? 'sân' : 'tường') : k === 'nen' ? 'nền' : 'tường') + ' ' + tenDay(phong).toLowerCase() + '.'); if (!GoiY.hopVung(g, phong, v)) baoGhim(phong, [[g, v]]);
     if (window.innerWidth < 1100) $('khung').scrollIntoView({ block: 'start', behavior: 'smooth' });
   } });
+}
+// Mẫu tự chụp hoá ra trùng mã có sẵn: chỗ nào đang dùng mẫu đó thì đổi sang mã thật
+function thayRieng(g, that) {
+  ['nen', 'tuong'].forEach(function (k) { if (GHIM[k] === g.ma) { GHIM[k] = that.ma; nho('ghim', GHIM); } });
+  Object.keys(BO).forEach(function (p) { Object.keys(BO[p]).forEach(function (v) { var z = BO[p][v]; if (z && z.g === g) BO[p][v] = v === 'dai' ? Object.assign({}, dat(that, 'vien', null), { cfg: z.cfg }) : dat(that, v, z); }); });
 }
 // Xoá mẫu tự chụp: chỗ nào đang dùng thì trở về gạch có sẵn của phòng
 function xoaRieng(g) {

@@ -13,7 +13,7 @@
 (function () {
 'use strict';
 var DS = [
-  { ban: 310, ten: 'Chụp gạch mới, phối lên phòng ngay', chu: 'Có gạch nền, gạch ốp chưa có trong app? Chụp một tấm, canh 4 góc viên gạch, chọn kích thước là lát lên phòng. Xem 360° được luôn.',
+  { ban: 311, ten: 'Chụp viên gạch, app nhận ra mã liền', chu: 'Chụp một tấm, app báo tên mã rồi lát lên phòng, gửi link 360° cho khách được. Mã chưa có trong app thì lát bằng chính ảnh bạn chụp.',
     hinh: ['gioi-thieu/gach-tu-chup-1.webp', 'gioi-thieu/gach-tu-chup-2.webp'], nut: 'Thêm thử một mẫu', thu: [{ bam: '#buoc-dt [data-b="1"]', dt: 1 }, { bam: '#nut-gr', loi: 'Bấm vào đây rồi chụp viên gạch nha' }] },
   { ban: 306, ten: 'Hỏi bé bot: 1 thùng mấy viên, nặng bao nhiêu?', chu: 'Gõ mã gạch rồi hỏi quy cách đóng gói. Bé trả lời số viên, số m², số kg mỗi thùng, tính luôn cho cả đơn. Có cả ngói, keo, bột chà ron, sơn.',
     hinh: ['gioi-thieu/quy-cach.webp'], nut: 'Hỏi bé thử', thu: [{ bam: '#tl-nut', loi: 'Bấm vào đây rồi gõ: 50 thùng 6060SNOW002 nặng bao nhiêu kg' }] },

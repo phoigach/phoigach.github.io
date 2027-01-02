@@ -30,8 +30,8 @@ jobs:
             GITHUB_OUTPUT="$RUNNER_TEMP/ra" python3 kiem-tra/cap-nhat-mau-moi.py $NGAY
             grep -q '^chay=1' "$RUNNER_TEMP/ra" || exit 0
             doi=$(sed -n 's/^doi=//p' "$RUNNER_TEMP/ra"); tin=$(sed -n 's/^tin=//p' "$RUNNER_TEMP/ra")
-            if [ "$doi" = 1 ]; then python3 kiem-tra/truoc-khi-day.py; node kiem-tra/du-lieu.js; fi
-            git add gach.json anh-gui.json thong-so.json sw.js kiem-tra/mau-moi.json anh-gach anh-gach-hd
+            if [ "$doi" = 1 ]; then python3 kiem-tra/van-gach.py --thieu; python3 kiem-tra/truoc-khi-day.py; node kiem-tra/du-lieu.js; fi
+            git add gach.json van-gach.json anh-gui.json thong-so.json sw.js kiem-tra/mau-moi.json anh-gach anh-gach-hd
             git commit -q -m "$tin"
             if git push -q origin "HEAD:$GITHUB_REF_NAME"; then xong=1; break; fi
             # có người vừa đẩy bản khác: lấy bản mới nhất rồi làm lại từ đầu

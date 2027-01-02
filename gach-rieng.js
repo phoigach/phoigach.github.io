@@ -1,5 +1,6 @@
 // Ảnh gạch tự chụp (Yến 01/01/2027): chụp hoặc chọn ảnh gạch nền, gạch ốp mới, canh 4 góc viên gạch, chọn kích thước rồi phối lên phòng như mã có sẵn.
 // Ảnh chỉ nằm trên máy đang dùng (IndexedDB pg_rieng, theo từng tài khoản), không gửi lên mạng. Vì vậy link 360° và link gửi khách không dùng được gạch này, app.js chặn và nhắc gửi ảnh.
+// Trùng mã có sẵn (Yến 02/01/2027): đưa ảnh lên là gach-nhan.js báo tên mã liền. Người dùng chạm xác nhận thì app lát bằng chính mã đó, không lưu ảnh, nên link 360°, giá, tồn kho dùng bình thường.
 // Mỗi mẫu thành một "mã" TC-TÊN (chữ hoa không dấu, không có _ . ~ ! vì các dấu đó tách phần trong link), g.rieng = 1, chạy chung với các mã Đồng Tâm.
 (function () {
 'use strict';
@@ -123,6 +124,8 @@ function kieu() {
     + '#d-gr .gr-hai{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}#d-gr .gr-khung{position:relative;border-radius:12px;overflow:hidden;background:#111316;display:flex;justify-content:center}#d-gr .gr-khung>canvas{display:block;touch-action:none;cursor:grab;max-width:100%}#d-gr .gr-khung.trang>canvas{cursor:crosshair}#d-gr #gr-kinh{position:absolute;top:8px;width:124px;height:124px;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.5);pointer-events:none}'
     + '#d-gr .gr-mat{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap;align-items:center}#d-gr .gr-mat canvas{display:block;width:48px;height:48px;border-radius:8px;object-fit:cover}#d-gr .gr-mat button[data-mat]{padding:2px;border-radius:10px;border:2px solid transparent}#d-gr .gr-mat button[aria-pressed=true]{border-color:var(--vang)}#d-gr .gr-mat label.chip,#d-gr .gr-mat .chip{min-height:44px;cursor:pointer}'
     + '#d-gr fieldset{border:0;margin:0 0 14px;padding:0;min-width:0}#d-gr legend,#d-gr .gr-nhan{font-size:13px;font-weight:600;margin-bottom:7px;padding:0;display:block}#d-gr .gr-chon{display:flex;flex-wrap:wrap;gap:7px}#d-gr .gr-chon .chip{min-height:42px}#d-gr .gr-chon .chip[aria-pressed=true]{font-weight:600}#d-gr .gr-o{display:flex;gap:8px;align-items:center;margin-top:8px}#d-gr .gr-o[hidden]{display:none}'
+    + '#d-gr .gr-ma{margin:0 0 16px;padding:12px;border-radius:12px;border:1px solid var(--vang);background:var(--the-2,rgba(0,0,0,.2));scroll-margin-top:12px}#d-gr .gr-ma[hidden]{display:none}#d-gr .gr-ma>p{margin:0;font-size:13.5px;line-height:1.5}#d-gr .gr-ma>p+p,#d-gr .gr-ma>.gr-giong{margin-top:10px}#d-gr .gr-ma .gr-dung{display:flex;gap:12px;align-items:center;margin-top:8px}#d-gr .gr-ma i{display:block;flex:none;border-radius:8px;background:center/cover}#d-gr .gr-dung>i{width:84px;height:84px}#d-gr .gr-dung div{min-width:0;flex:1}#d-gr .gr-dung b{display:block;font-size:17px;overflow-wrap:anywhere}#d-gr .gr-dung small{display:block;color:var(--mo);font-size:13px;margin-top:2px}'
+    + '#d-gr .gr-ma details{margin:4px 0 0}#d-gr .gr-ma summary::after{content:"▾";margin-left:6px;color:var(--mo)}#d-gr .gr-ma details[open] summary::after{content:"▴"}#d-gr .gr-ma .gr-ghi{margin:10px 0 0}#d-gr .gr-giong{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}#d-gr .gr-giong button{display:block;min-width:0;padding:5px;border:1.5px solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;font-size:12px;line-height:1.3;text-align:center;cursor:pointer;overflow-wrap:anywhere}#d-gr .gr-giong button[aria-pressed=true]{border-color:var(--vang)}#d-gr .gr-giong i{width:100%;aspect-ratio:1;margin-bottom:5px}'
     + '#d-gr input[type=text],#d-gr input[type=number]{min-height:44px;width:100%;border:1px solid var(--ke-2);border-radius:10px;padding:8px 12px;background:var(--the-2,rgba(0,0,0,.3));color:var(--chu);font-size:16px;min-width:0}#d-gr input[type=range]{width:100%;min-height:36px;accent-color:var(--vang)}#d-gr .gr-keo{display:grid;grid-template-columns:72px 1fr;gap:4px 10px;align-items:center;font-size:13px}#d-gr .gr-tich{display:flex;gap:10px;align-items:center;min-height:44px;font-size:13.5px}#d-gr .gr-tich input{width:20px;height:20px;accent-color:var(--vang);flex:none}'
     + '#d-gr #gr-thu{display:block;width:100%;border-radius:12px;background:#111316;margin-bottom:6px}#d-gr .gr-nhac{font-size:13px;line-height:1.45;margin:8px 0 0;color:var(--vang-sang)}#d-gr .gr-nhac:empty{display:none}#d-gr details{margin-bottom:14px}#d-gr summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13.5px;font-weight:600}#d-gr .gr-cuoi{position:sticky;bottom:-22px;display:flex;gap:10px;padding:12px 22px 22px;margin:0 -22px -22px;background:var(--gr-nen)}.sang #d-gr{--gr-nen:#FAF8F4}.sang #d-gr input{color-scheme:light}#d-gr .gr-cuoi .nut{flex:1}#d-gr .gr-cuoi .nut.phu{flex:0 1 auto}#d-gr .gr-cuoi .nut:disabled{opacity:.6}'
     + '#d-gr.gr-tha{outline:3px dashed var(--vang);outline-offset:-10px}'
@@ -133,9 +136,9 @@ function oTep(id, chup, chu, lop) { return '<input type="file" id="' + id + '" a
 function coMayAnh() { return !!(window.matchMedia && matchMedia('(pointer:coarse)').matches); }
 function veDs() {
   S = null; var may = coMayAnh();
-  $('.gr-than').innerHTML = '<p class="gr-ghi">Chụp viên gạch mới, app lát lên phòng đúng kích thước để bạn xem trước. Ảnh chỉ lưu trên máy này, không gửi đi đâu.</p>'
+  $('.gr-than').innerHTML = '<p class="gr-ghi">Chụp viên gạch, app nhận ra mã có sẵn liền. Mã chưa có trong app thì lát bằng ảnh bạn chụp, đúng kích thước. Ảnh chỉ lưu trên máy này, không gửi đi đâu.</p>'
     + '<div class="gr-nut">' + (may ? oTep('gr-chup', 1, hinh(H_MAY) + 'Chụp ảnh gạch', 'nut') : '') + oTep('gr-tep', 0, hinh(H_ANH) + (may ? 'Chọn ảnh có sẵn' : 'Chọn ảnh gạch'), 'nut' + (may ? ' phu' : '')) + '</div>'
-    + '<ul class="gr-meo"><li><b>Thấy đủ 4 góc</b>Chụp trọn một viên, máy song song với mặt gạch.</li><li><b>Tránh bóng đèn</b>Đứng chỗ sáng đều, không bật flash, không để bóng người đè lên gạch.</li><li><b>Đúng màu hơn</b>Đặt tờ giấy trắng cạnh viên gạch khi chụp để app chỉnh màu theo.</li></ul>'
+    + '<ul class="gr-meo"><li><b>Thấy đủ 4 góc</b>Chụp trọn một viên, máy song song với mặt gạch.</li><li><b>Tránh bóng đèn</b>Đứng chỗ sáng đều, không bật flash, không để bóng người đè lên gạch.</li><li><b>Đúng màu hơn</b>Đặt tờ giấy trắng cạnh viên gạch khi chụp để app chỉnh màu và nhận mã đúng hơn.</li></ul>'
     + '<p class="gr-nhac" role="status" id="gr-tin"></p>'
     + (DS.length ? '<span class="gr-nhan">Gạch bạn đã thêm (' + DS.length + ')</span><div class="gr-ds">' + DS.map(function (g, i) {
       return '<div class="gr-mot"><i style="background-image:url(' + g.nho + ')"></i><div><b>' + esc(g.ten) + '</b><small>' + g.ma + ' · ' + g.rong / 10 + '×' + g.dai / 10 + ' cm</small><p>' + (g.cho !== 'tuong' ? '<button class="chip" data-dung="nen" data-i="' + i + '">Lát nền</button>' : '') + (g.cho !== 'nen' ? '<button class="chip" data-dung="tuong" data-i="' + i + '">Ốp tường</button>' : '') + '<button class="chip" data-sua="' + i + '">Sửa</button><button class="chip" data-xoa="' + i + '" aria-label="Xoá ' + esc(g.ten) + '">Xoá</button></p></div></div>';
@@ -151,7 +154,7 @@ function nhan(f) {
   docAnh(f).then(function (c) {
     if (!d.open) return; var m = { cv: c, goc: gocMac() };
     if (S) { S.mat.push(m); S.i = S.mat.length - 1; veMat(); veKhung(); hen(); tin(''); }
-    else { S = { mat: [m], i: 0, kho: '', men: '', loai: 'da', cho: O.cho === 'tuong' ? 'tuong' : 'nen', ten: '', ch: { deu: 1, sang: 0, am: 0, trang: null }, sua: null }; doan(); veChinh(); }
+    else { S = { mat: [m], i: 0, kho: '', men: '', loai: 'da', cho: O.cho === 'tuong' ? 'tuong' : 'nen', ten: '', ch: { deu: 1, sang: 0, am: 0, trang: null }, sua: null }; doan(); veChinh(); nhanMa(1); }
   }).catch(function (e) { tin(e.message); });
 }
 // Chưa chọn kích thước thì đoán theo hình viên gạch, người dùng chọn lại là thôi đoán
@@ -160,7 +163,7 @@ function datKho(k) { S.kho = k; var a = k.split('x').map(Number); if (a.length =
 function chips(ten, k, ds, dang) { return '<fieldset><legend>' + ten + '</legend><div class="gr-chon">' + ds.map(function (x) { return '<button type="button" class="chip" data-k="' + k + '" data-x="' + x[0] + '" aria-pressed="' + (x[0] === dang) + '">' + x[1] + '</button>'; }).join('') + '</div></fieldset>'; }
 function veChinh() {
   var khac = S.kho && KHO_GACH.indexOf(S.kho) < 0;
-  $('.gr-than').innerHTML = '<div class="gr-hai"><div><p class="gr-ghi"><b>Kéo 4 chấm vàng vào đúng 4 góc viên gạch.</b> Canh sát mép viên, không lấy ron hay nền xung quanh.</p>'
+  $('.gr-than').innerHTML = '<div class="gr-ma" id="gr-ma" aria-live="polite" hidden></div><div class="gr-hai"><div><p class="gr-ghi"><b>Kéo 4 chấm vàng vào đúng 4 góc viên gạch.</b> Canh sát mép viên, không lấy ron hay nền xung quanh.</p>'
     + '<div class="gr-khung"><canvas id="gr-cv" aria-label="Ảnh gạch, kéo bốn góc cho khớp viên gạch"></canvas><canvas id="gr-kinh" width="248" height="248" hidden></canvas></div><div class="gr-mat"></div><p class="gr-nhac" id="gr-nhac"></p></div>'
     + '<div><span class="gr-nhan">Xem thử khi lát</span><canvas id="gr-thu" width="720" height="400" aria-label="Xem thử gạch khi lát"></canvas><p class="gr-ghi">Màu trên màn hình chỉ gần đúng, gạch thật vẫn nên xem tận mắt.</p>'
     + chips('Dùng cho', 'cho', Object.keys(CHO).map(function (k) { return [k, CHO[k][0]]; }), S.cho)
@@ -169,13 +172,49 @@ function veChinh() {
     + '<fieldset><label class="gr-nhan" for="gr-ten">Tên mẫu</label><input type="text" id="gr-ten" maxlength="40" autocomplete="off" placeholder="Ví dụ: Đá xám kho Long An" value="' + esc(S.ten) + '"' + (S.sua ? ' disabled' : '') + '></fieldset>'
     + '<details' + (S.ch.sang || S.ch.am || S.ch.trang ? ' open' : '') + '><summary>Chỉnh màu cho giống gạch thật</summary><div class="gr-chon" style="margin-bottom:8px"><button type="button" class="chip" id="gr-trang" aria-pressed="false">Lấy màu theo giấy trắng</button><button type="button" class="chip" id="gr-lai">Về màu gốc</button></div><div class="gr-keo"><label for="gr-sang">Sáng tối</label><input type="range" id="gr-sang" min="-35" max="35" value="' + S.ch.sang + '"><label for="gr-am">Lạnh ấm</label><input type="range" id="gr-am" min="-30" max="30" value="' + S.ch.am + '"></div><label class="gr-tich"><input type="checkbox" id="gr-deu"' + (S.ch.deu ? ' checked' : '') + '>Làm sáng đều cả viên (nên bật)</label></details>'
     + '<p class="gr-nhac" role="status" id="gr-tin"></p></div></div><div class="gr-cuoi"><button type="button" class="nut phu" id="gr-lui">Quay lại</button><button type="button" class="nut" id="gr-luu"></button></div>';
-  $('#gr-rong').oninput = $('#gr-dai').oninput = khoKhac; $('#gr-ten').oninput = function () { S.ten = this.value; };
+  $('#gr-rong').oninput = $('#gr-dai').oninput = khoKhac; $('#gr-ten').oninput = function () { S.ten = this.value; goMa(); };
   $('#gr-sang').oninput = function () { S.ch.sang = +this.value; hen(); }; $('#gr-am').oninput = function () { S.ch.am = +this.value; hen(); }; $('#gr-deu').onchange = function () { S.ch.deu = this.checked ? 1 : 0; hen(); };
   $('#gr-lai').onclick = function () { S.ch.trang = null; S.ch.sang = S.ch.am = 0; $('#gr-sang').value = $('#gr-am').value = 0; layTrang(false); hen(); };
-  $('#gr-trang').onclick = function () { layTrang(!S.trang); }; $('#gr-lui').onclick = lui; $('#gr-luu').onclick = luu;
+  $('#gr-trang').onclick = function () { layTrang(!S.trang); }; $('#gr-lui').onclick = lui; $('#gr-luu').onclick = function () { if (S.ma && !S.khongTrung) dungMa(); else luu(); };
   ganKhung(); veNutLuu(); veMat(); veKhung(); hen(); d.scrollTop = 0;
 }
-function veNutLuu() { $('#gr-luu').textContent = S.cho === 'tuong' ? 'Lưu và ốp lên tường' : S.cho === 'nen' ? 'Lưu và lát lên nền' : O.cho === 'tuong' ? 'Lưu và ốp lên tường' : 'Lưu và lát lên nền'; }
+/* ---------- nhận mã có sẵn từ ảnh ---------- */
+function napNhan() { return window.GachNhan ? Promise.resolve() : new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'gach-nhan.js'; s.onload = ok; s.onerror = function () { s.remove(); loi(new Error('mạng')); }; document.head.appendChild(s); }); }
+function dsMa() { return O.ds().filter(function (g) { return !g.rieng && !g.chuaAnh && g.anh && g.anh.length; }); }
+function soMa(m) { var c = coVien(m), t = Math.max(c[0], c[1]) / Math.min(c[0], c[1]), ch = { deu: 0, sang: S.ch.sang, am: S.ch.am, trang: S.ch.trang }; return GachNhan.tim(nan(m, 100, Math.max(100, Math.round(100 * t)), 384, ch), dsMa(), t, S.tuChon && S.kho ? [S.rong, S.dai] : null); }
+// dau: ảnh vừa đưa lên, tự tìm 4 góc trước. Không tách được viên gạch khỏi nền thì thử coi cả tấm ảnh là viên gạch
+function nhanMa(dau) {
+  if (!S) return; var s = S, m = s.mat[0], luot = s.luot = (s.luot || 0) + 1, con = function () { return S === s && s.luot === luot && d.open; };
+  if (!s.nm) veMa('<p>Đang nhận mã gạch…</p>');
+  napNhan().then(function () { return GachNhan.nap(); }).then(function () {
+    if (!con()) return; if (!loi4(diem(m))) return; if (!dau) return soMa(m);
+    var l = GachNhan.goc(m.cv), tim = l.length, mac = m.goc, tot = null; if (tim) { m.goc = l[0]; doiGoc(); } l = l.concat([[[0, 0], [1, 0], [1, 1], [0, 1]]]); if (!tim) l.push(mac);
+    return l.reduce(function (p, g, i) { return p.then(function () { if (!con()) return; var z = { cv: m.cv, dl: m.dl, goc: g }; return soMa(z).then(function (r) { m.dl = z.dl; var d = r.chac ? 9 + r.ds[0].diem : i || !tim ? -9 : 0; if (!tot || d > tot.d) tot = { d: d, r: r, g: g }; }); }); }, Promise.resolve()).then(function () {
+      if (!con() || !tot) return; if (tot.d > 0) { m.goc = tot.g; doiGoc(); } return tot.d > 0 || tim ? tot.r : { chac: false, ds: [], keo: 1 };
+    });
+  }).then(function (r) { if (!r || !con()) return; s.nm = r; if (!s.goMa) s.ma = r.chac ? r.ds[0].g : null; veNhan(); }, function () { if (con()) { s.nm = null; veMa('<p>Chưa nhận mã được vì mạng yếu. Bạn vẫn lưu ảnh để phối như thường.</p>'); } });
+}
+function doiGoc() { var cu = S.kho; doan(); if (S.kho !== cu) bamChip('kho', S.kho); veKhung(); hen(); }
+var henMa; function henNhan() { clearTimeout(henMa); henMa = setTimeout(function () { nhanMa(); }, 250); }
+function veMa(h) { var e = d && $('#gr-ma'); if (e) { e.innerHTML = h; e.hidden = !h; } }
+function coMa(g) { return g.rong / 10 + '×' + g.dai / 10 + ' cm' + (g.men ? ' · ' + (/BÓNG/.test(g.men) ? 'Bóng' : 'Mờ, nhám') : ''); }
+function nenMa(g) { return '<i style="background-color:rgb(' + g.rgb + ');background-image:url(\'' + VePhong.anhNho(g) + '\')"></i>'; }
+function veNhan() {
+  veNutLuu();
+  var r = S.nm, g = S.ma, l = (r ? r.ds.map(function (x) { return x.g; }) : []); if (g && l.indexOf(g) < 0) l = [g].concat(l); l = l.slice(0, 6);
+  if (S.khongTrung) return veMa('<p>Đang dùng ảnh bạn chụp, mẫu này gửi khách bằng hình. <button type="button" class="chip" id="gr-xemma">Xem lại mã giống</button></p>');
+  if (!l.length) return veMa(r && r.keo ? '<p>Bạn kéo 4 chấm vàng vào đúng 4 góc viên gạch, app sẽ nhận mã ngay.</p>' : '<p>Chưa thấy mã nào trong app giống viên này. Bạn đặt tên rồi lưu để phối, gửi khách bằng hình.</p>');
+  veMa((g ? '<p>' + (S.goMa ? 'Mã bạn gõ có sẵn trong app:' : r && r.chac && g === r.ds[0].g ? 'Nhận ra mã gạch:' : 'Mã bạn chọn:') + '</p><div class="gr-dung">' + nenMa(g) + '<div><b>' + esc(g.ma) + '</b><small>' + coMa(g) + '</small></div></div><p class="gr-ghi">Mã có sẵn trong app nên gửi link 360° cho khách được. Bạn so lại màu và vân trước khi bấm.</p>' : '<p><b>Viên này giống các mã sau.</b> Bạn chạm vào mã đúng nha.</p>')
+    + (l.length > 1 || !g ? (g ? '<details><summary>Mã khác cũng giống</summary>' : '') + '<div class="gr-giong">' + l.filter(function (x) { return x !== g; }).map(function (x) { return '<button type="button" data-ma="' + esc(x.ma) + '">' + nenMa(x) + esc(x.ma) + '<br>' + x.rong / 10 + '×' + x.dai / 10 + '</button>'; }).join('') + '</div>' + (g ? '</details>' : '') : '')
+    + '<p><button type="button" class="chip" id="gr-khongma">Không phải, dùng ảnh mình chụp</button></p>');
+}
+// Gõ tên mẫu trúng một mã có sẵn thì cũng nhận
+function goMa() {
+  var t = S.ten.toUpperCase().replace(/[^A-Z0-9]/g, ''), g = t.length >= 7 && /\d{3}/.test(t) ? dsMa().filter(function (x) { var m = x.ma.toUpperCase().replace(/[^A-Z0-9]/g, ''); return m === t || m.replace(/(FP)?H?$/, '') === t; })[0] : null;
+  if (!g && !S.goMa) return; S.goMa = !!g; if (g) S.khongTrung = 0; S.ma = g || (S.nm && S.nm.chac ? S.nm.ds[0].g : null); veNhan();
+}
+function dungMa() { var g = S.ma, s = S, k = s.cho === 'ca' ? (O.cho === 'tuong' ? 'tuong' : 'nen') : s.cho; S = null; d.close(); if (s.sua) O.thay(s.sua, g); O.dung(g, k); }
+function veNutLuu() { var n = $('#gr-luu'), t = S.cho === 'tuong' || S.cho === 'ca' && O.cho === 'tuong'; if (S.ma && !S.khongTrung) { n.textContent = 'Đúng mã này, ' + (t ? 'ốp lên tường' : 'lát lên nền'); return; } n.textContent = S.cho === 'tuong' ? 'Lưu và ốp lên tường' : S.cho === 'nen' ? 'Lưu và lát lên nền' : O.cho === 'tuong' ? 'Lưu và ốp lên tường' : 'Lưu và lát lên nền'; }
 function khoKhac() { S.chonKho = 1; var a = +$('#gr-rong').value, b = +$('#gr-dai').value; if (a >= 5 && b >= 5 && a <= 320 && b <= 320) { S.kho = a + 'x' + b; S.rong = Math.round(Math.min(a, b) * 10); S.dai = Math.round(Math.max(a, b) * 10); } else S.kho = ''; hen(); }
 function layTrang(b) { S.trang = b; $('#gr-trang').setAttribute('aria-pressed', !!b); $('.gr-khung').classList.toggle('trang', !!b); tin(b ? 'Chạm vào tờ giấy trắng trong ảnh.' : ''); if (b) $('.gr-khung').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 function veMat() {
@@ -213,7 +252,7 @@ function ganKhung() {
     if (keo == null) return; var m = S.mat[S.i], p = cho(e), gh = function (v) { return Math.max(0, Math.min(1, v)); };
     m.goc[keo] = [gh((p[0] + lech[0] - LE) / (m.cv.width * S.k)), gh((p[1] + lech[1] - LE) / (m.cv.height * S.k))]; veKhung(keo); kinh(keo, p[0]); hen();
   };
-  c.onpointerup = c.onpointercancel = function () { if (keo == null) return; keo = null; kinh(null); veKhung(); if (!S.chonKho) { var cu = S.kho; doan(); if (S.kho !== cu) bamChip('kho', S.kho); } hen(); };
+  c.onpointerup = c.onpointercancel = function () { if (keo == null) return; keo = null; kinh(null); veKhung(); if (!S.chonKho) { var cu = S.kho; doan(); if (S.kho !== cu) bamChip('kho', S.kho); } hen(); if (!S.i) henNhan(); };
 }
 function chamTrang(m, x, y) {
   x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= m.cv.width || y >= m.cv.height) return; var n = Math.max(3, Math.round(m.cv.width / 160)), I = m.cv.getContext('2d').getImageData(Math.max(0, x - n), Math.max(0, y - n), n * 2, n * 2).data, t = [0, 0, 0], k = 0;
@@ -222,7 +261,7 @@ function chamTrang(m, x, y) {
   // Giấy trắng cho biết sắc đèn (ngả vàng, ngả xanh). Độ sáng: theo giấy, nhưng giấy hay nằm chỗ tối hơn viên gạch nên không để viên gạch cháy trắng
   var tb = (t[0] + t[1] + t[2]) / 3, sac = t.map(function (v) { return tb / v; }), c = nan(m, S.rong || 600, S.dai || 600, 160, { deu: S.ch.deu, sang: 0, am: 0, trang: sac }), J = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, L = [];
   for (i = 0; i < J.length; i += 4) L.push(Math.max(J[i], J[i + 1], J[i + 2])); L.sort(function (a, b) { return a - b; });
-  var s = Math.max(0.7, Math.min(2.2, 242 / tb, 244 / Math.max(1, L[Math.floor(L.length * 0.97)]))); S.ch.trang = sac.map(function (v) { return v * s; }); S.ch.sang = S.ch.am = 0; $('#gr-sang').value = $('#gr-am').value = 0; layTrang(false); tin('Đã chỉnh màu theo giấy trắng.'); hen();
+  var s = Math.max(0.7, Math.min(2.2, 242 / tb, 244 / Math.max(1, L[Math.floor(L.length * 0.97)]))); S.ch.trang = sac.map(function (v) { return v * s; }); S.ch.sang = S.ch.am = 0; $('#gr-sang').value = $('#gr-am').value = 0; layTrang(false); tin('Đã chỉnh màu theo giấy trắng.'); hen(); henNhan();
 }
 function bamChip(k, x) { d.querySelectorAll('[data-k="' + k + '"]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.x === x); }); }
 var henVe; function hen() { clearTimeout(henVe); henVe = setTimeout(xemThu, 60); }
@@ -263,14 +302,15 @@ function luu() {
 function suaMau(g) {
   var r = g.banGhi; tin('Đang mở ảnh…');
   Promise.all(r.mat.map(function (m) { return docAnh(m.src).then(function (c) { return { cv: c, goc: m.goc.map(function (p) { return p.slice(); }), tep: m.src }; }); })).then(function (l) {
-    if (!d.open) return; var k = r.rong / 10 + 'x' + r.dai / 10; S = { mat: l, i: 0, kho: k, rong: r.rong, dai: r.dai, chonKho: 1, men: r.men, loai: r.loai, cho: r.cho, ten: r.ten, ch: Object.assign({}, r.ch), sua: g }; veChinh();
+    if (!d.open) return; var k = r.rong / 10 + 'x' + r.dai / 10; S = { mat: l, i: 0, kho: k, rong: r.rong, dai: r.dai, chonKho: 1, men: r.men, loai: r.loai, cho: r.cho, ten: r.ten, ch: Object.assign({}, r.ch), sua: g }; veChinh(); nhanMa();
   }).catch(function (e) { tin(e.message); });
 }
 function xoaMau(g) {
   if (!confirm('Xoá mẫu "' + g.ten + '" khỏi máy này? Phòng đang dùng mẫu này sẽ trở về gạch có sẵn.')) return;
   lam('readwrite', function (t) { return t.delete(g.banGhi.id); }).then(function () { DS = DS.filter(function (x) { return x !== g; }); O.xoa(g); veDs(); }, function () { tin('Chưa xoá được, bạn thử lại nha.'); });
 }
-// o: { cho: 'nen' | 'tuong' (vùng đang chọn trong phòng), dung(g, 'nen' | 'tuong'), them(g), xoa(g), bao(chữ) }
+function maSan(m) { return O.ds().filter(function (g) { return g.ma === m; })[0]; }
+// o: { cho: 'nen' | 'tuong' (vùng đang chọn trong phòng), ds(): mọi mã trong app, dung(g, 'nen' | 'tuong'), thay(mẫu tự chụp, mã có sẵn), them(g), xoa(g), bao(chữ) }
 function mo(o) {
   O = o; kieu();
   if (!d) {
@@ -281,8 +321,9 @@ function mo(o) {
       if (e.target.closest('.dong')) return dong(); if (e.target === d && !S) { var q = d.getBoundingClientRect(); if (e.clientX < q.left || e.clientX > q.right || e.clientY < q.top || e.clientY > q.bottom) d.close(); return; }
       var b = e.target.closest('button'); if (!b) return; var t = b.dataset;
       if (t.dung) { var g = DS[+t.i]; d.close(); return O.dung(g, t.dung); } if (t.sua) return suaMau(DS[+t.sua]); if (t.xoa) return xoaMau(DS[+t.xoa]);
-      if (!S) return; if (t.mat) { S.i = +t.mat; veMat(); veKhung(); return hen(); } if (b.id === 'gr-bo') { S.mat.splice(S.i, 1); S.i = 0; veMat(); veKhung(); return hen(); }
-      if (t.k) { bamChip(t.k, t.x); if (t.k === 'kho') { S.chonKho = 1; $('#gr-khac').hidden = t.x !== 'khac'; if (t.x === 'khac') { khoKhac(); $('#gr-rong').focus(); } else datKho(t.x); } else S[t.k] = t.x; if (t.k === 'cho') veNutLuu(); tin(''); hen(); }
+      if (!S) return; if (t.mat) { S.i = +t.mat; veMat(); veKhung(); return hen(); } if (b.id === 'gr-bo') { S.mat.splice(S.i, 1); S.i = 0; veMat(); veKhung(); henNhan(); return hen(); }
+      if (t.ma) { S.ma = maSan(t.ma); S.goMa = false; veNhan(); return $('#gr-ma').scrollIntoView({ block: 'nearest' }); } if (b.id === 'gr-khongma' || b.id === 'gr-xemma') { S.khongTrung = b.id === 'gr-khongma'; return veNhan(); }
+      if (t.k) { bamChip(t.k, t.x); if (t.k === 'kho') { S.chonKho = 1; $('#gr-khac').hidden = t.x !== 'khac'; if (t.x === 'khac') { khoKhac(); $('#gr-rong').focus(); } else datKho(t.x); S.tuChon = t.x !== 'khac'; henNhan(); } else S[t.k] = t.x; if (t.k === 'cho') veNutLuu(); tin(''); hen(); }
     };
     // Máy tính: kéo thả hoặc dán ảnh thẳng vào khung
     d.addEventListener('dragover', function (e) { e.preventDefault(); d.classList.add('gr-tha'); }); d.addEventListener('dragleave', function () { d.classList.remove('gr-tha'); });
