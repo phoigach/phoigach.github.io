@@ -13,6 +13,8 @@
 (function () {
 'use strict';
 var DS = [
+  { ban: 313, ten: 'Dán hình vào bé bot, hỏi mã gì', chu: 'Chép hình viên gạch bên Zalo, Ctrl+V vào khung chat (điện thoại bấm kẹp giấy) rồi hỏi mã gì, giá, còn hàng không. Chưa chắc thì bé đưa vài mã giống nhất để bạn chọn.',
+    hinh: ['gioi-thieu/dan-hinh.webp'], nut: 'Hỏi bé thử', thu: [{ bam: '#tl-nut', loi: 'Bấm vào đây rồi dán hình, hoặc bấm kẹp giấy để chọn hình nha' }] },
   { ban: 312, ten: 'Chụp viên gạch, app nhận ra mã liền', chu: 'Chụp một tấm, app báo tên mã rồi lát lên phòng, gửi link 360° cho khách được. Mã chưa có trong app thì lát bằng chính ảnh bạn chụp.',
     hinh: ['gioi-thieu/gach-tu-chup-1.webp', 'gioi-thieu/gach-tu-chup-2.webp'], nut: 'Thêm thử một mẫu', thu: [{ bam: '#buoc-dt [data-b="1"]', dt: 1 }, { bam: '#nut-gr', loi: 'Bấm vào đây rồi chụp viên gạch nha' }] },
   { ban: 306, ten: 'Hỏi bé bot: 1 thùng mấy viên, nặng bao nhiêu?', chu: 'Gõ mã gạch rồi hỏi quy cách đóng gói. Bé trả lời số viên, số m², số kg mỗi thùng, tính luôn cho cả đơn. Có cả ngói, keo, bột chà ron, sơn.',

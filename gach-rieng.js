@@ -333,5 +333,15 @@ function mo(o) {
   }
   veDs(); if (!d.open) d.showModal();
 }
-window.GachRieng = { nap: nap, ds: function () { return DS; }, mo: mo };
+// Bé bot hỏi mã từ hình (hinh-be.js): thử từng khung tìm được rồi cả tấm, đúng tỉ lệ trước. Không chắc thì bỏ qua tỉ lệ, vì ảnh chụp xiên hay mất một mép thì dài rộng không còn đúng
+function hoiMa(cv) {
+  var ds = (window.DS_GACH || []).filter(function (g) { return !g.rieng && !g.chuaAnh && g.anh && g.anh.length; }), dl = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), ch = { deu: 0, sang: 0, am: 0, trang: null }, chac = null, dau = null;
+  return napNhan().then(function () { return GachNhan.nap(); }).then(function () {
+    return GachNhan.goc(cv).concat([[[0, 0], [1, 0], [1, 1], [0, 1]]]).reduce(function (p, g) { return p.then(function () {
+      var m = { cv: cv, dl: dl, goc: g }, c = coVien(m), t = Math.max(c[0], c[1]) / Math.min(c[0], c[1]), v = nan(m, 100, Math.max(100, Math.round(100 * Math.min(t, 6))), 384, ch);
+      return GachNhan.tim(v, ds, t).then(function (r) { if (r.chac && (!chac || r.ds[0].diem > chac.ds[0].diem)) chac = r; return GachNhan.tim(v, ds, 0, null, 16); }).then(function (r) { if (r.chac && !chac) chac = r; if (!dau) dau = r; });
+    }); }, Promise.resolve());
+  }).then(function () { return chac || dau; });
+}
+window.GachRieng = { docAnh: docAnh, hoiMa: hoiMa, nap: nap, ds: function () { return DS; }, mo: mo };
 })();

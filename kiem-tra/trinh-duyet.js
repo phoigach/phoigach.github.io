@@ -411,6 +411,25 @@ const GOC = path.resolve(__dirname, '..');
     }
     await p.context().close();
   });
+  for (const [ten, kho] of [['Điện thoại', dt], ['Máy tính', mt]]) await viec(ten + ': dán hình hỏi bé bot', async () => {
+    const p = await mo(ten + ' dán hình', kho, true); await p.goto(may.url); await xong(p); await moBe(p);
+    // Ba hình giả: viên gạch rõ vân, một khúc viên xám trơn (không chắc), tin nhắn có danh sách mã
+    const dan = async (loai, cau) => { const n = await p.evaluate(async loai => {
+      const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 900; c.height = 1000;
+      if (loai === 'chu') { c.width = 620; c.height = 260; g.fillStyle = '#fff'; g.fillRect(0, 0, 620, 260); g.fillStyle = '#111'; g.font = '24px Arial'; ['Báo giá giúp em', '3060SNOW001 50 m2', '6060SICILY002 120 m2'].forEach((t, i) => g.fillText(t, 30, 60 + i * 60)); }
+      else { const i = new Image(); i.src = DS_GACH.find(x => x.ma.startsWith(loai)).anh[0]; await i.decode(); g.fillStyle = '#cfd2d6'; g.fillRect(0, 0, 900, 1000); g.translate(450, 500); g.rotate(.05); const w = i.width, x = loai === '8080THIENTHACH006' ? .3 : 1; g.drawImage(i, w * (1 - x) / 2, w * (1 - x) / 2, w * x, w * x, -330, -330, 660, 660); }
+      const b = await new Promise(k => c.toBlob(k, 'image/png')), d = new DataTransfer(); d.items.add(new File([b], 'image.png', { type: 'image/png' })); const n = document.querySelectorAll('#tl-ds>*').length;
+      document.getElementById('tl-o').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); return n; }, loai);
+      await p.waitForSelector('#tl-dinh:not([hidden])'); if (cau) await p.fill('#tl-o', cau); await p.click('#tl-f [type=submit]'); await p.waitForTimeout(200); await p.waitForFunction(() => !/Đợi mình|Đợi em/.test(document.getElementById('tl-ds').innerText), null, { timeout: 60000 }); await p.waitForTimeout(400);
+      return p.evaluate(n => [...document.querySelectorAll('#tl-ds>*')].slice(n).map(e => e.innerText).join('\n'), n); };
+    await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+    let t = await dan('6060SICILY002', 'mã gì'); can(/là mã 6060SICILY002/.test(t) && await p.evaluate(() => !!document.querySelector('#tl-ds .tl-the')), 'dán hình 6060SICILY002 mà bé trả lời: ' + t.slice(0, 200));
+    t = await dan('8080THIENTHACH006', 'mã gì'); can(await p.evaluate(() => document.querySelectorAll('.tl-giong button').length > 2), 'hình không rõ mà không hiện các mã giống nhất: ' + t.slice(0, 300));
+    const chon = await p.evaluate(() => { const b = document.querySelector('.tl-giong button'); b.click(); return b.querySelector('b').innerText; }); await p.waitForFunction(m => [...document.querySelectorAll('#tl-ds .tl-the')].pop().innerText.includes(m), chon);
+    t = await dan('chu', ''); can(/3060SNOW001 50 m2/.test(t) && /6060SICILY002 120 m2/.test(t), 'đọc chữ trong hình sai: ' + t.slice(0, 300));
+    can(await p.evaluate(() => { const d = document.getElementById('tl-ds'); return d.scrollWidth <= d.clientWidth; }), 'khung chat tràn ngang');
+    await p.context().close();
+  });
   await viec('360°: gạch lát lan khi đổi mã, Thử mưa ngoài sân', async () => {
     const p = await mo('Lát lan', mt, true); await p.goto(may.url); await xong(p); await p.evaluate(() => document.getElementById('nut-360').click()); const san = () => p.waitForFunction(() => window.Xem360 && Xem360.dang() && Xem360.dang().x && Xem360.dang().x.san); await san();
     await p.evaluate(() => { const X = Object.getPrototypeOf(Xem360.dang().x), c = X.chayLan; X.chayLan = function () { c.call(this); if (this.lan) window.DA_LAN = 1; }; document.querySelector('#x360 .x-ds [data-ma][aria-pressed=false]').click(); });
@@ -450,7 +469,7 @@ const GOC = path.resolve(__dirname, '..');
     const hoi = async cau => { const n = await p.evaluate(() => document.getElementById('tl-ds').children.length); await p.fill('#tl-o', cau); await p.press('#tl-o', 'Enter'); await p.waitForFunction(n => document.getElementById('tl-ds').children.length > n + 1, n); await p.waitForTimeout(500); return p.evaluate(n => [...document.getElementById('tl-ds').children].slice(n + 1).map(e => e.innerText).join('\n'), n); };
     for (const c of [BA[0].ma + ' còn hàng không', 'giá ' + BA[0].ma, '6060 sale', 'tồn kho 6060', 'ngói lợp ALPHA002 còn hàng không', 'giá keo wall', 'tính tiền thế nào', 'lập báo giá', 'gửi hết hình 6060 còn hàng qua zalo', BA[0].ma + ' khi nào có hàng', 'chiết khấu bao nhiêu']) { const t = await hoi(c); can(/không có thông tin giá và tồn kho/.test(t), 'bé bot không từ chối "' + c + '": ' + t.slice(0, 200)); can(!/\d (thùng|đ)|\d đ\//.test(t), 'bé bot lộ số: ' + t); }
     for (const [c, co] of [[BA[0].ma, BA[0].ma.replace(/-.*$/, '')], ['ngói TITAN005', 'TITAN005'], ['keo dán gạch', 'GECKO'], ['cần bao nhiêu thùng', 'Tính số lượng gạch'], ['cần 50 m2 ' + BA[0].ma, BA[0].ma.replace(/-.*$/, '')], ['thông số ' + BA[0].ma, 'Thông số|thông số'], ['xoay 360 thế nào', '360']]) { const t = await hoi(c); can(new RegExp(co).test(t), 'bé bot không trả lời "' + c + '": ' + t.slice(0, 200)); can(!GIA.test(t), 'bé bot lộ giá ở "' + c + '": ' + t.slice(0, 300)); }
-    can(!/doanh thu|doanh số/i.test(await hoi('làm báo cáo doanh thu')) && await p.evaluate(() => !document.getElementById('tl-tep').getClientRects().length && !window.BaoCao && !/báo cáo/i.test(document.querySelector('#tl-ds .tl-goi').innerText)), 'khách đại lý thấy phần báo cáo');
+    can(!/doanh thu|doanh số/i.test(await hoi('làm báo cáo doanh thu')) && await p.evaluate(() => { document.getElementById('tl-tep').click(); const i = document.getElementById('tl-chon'), chi = i.accept === 'image/*'; i.remove(); return chi; }) && await p.evaluate(() => !window.BaoCao && !/báo cáo/i.test(document.querySelector('#tl-ds .tl-goi').innerText)), 'khách đại lý thấy phần báo cáo');
     can(await p.evaluate(() => !document.getElementById('tl-khoa').getClientRects().length), 'khách đại lý thấy ổ khóa'); await p.fill('#tl-o', 'mở khóa abcdef'); await p.press('#tl-o', 'Enter'); await p.waitForTimeout(400); can(await p.evaluate(() => !document.querySelector('.tl-mk') && !/abcdef/.test(document.getElementById('tl-ds').innerText)), 'khách đại lý mở được ô mật khẩu');
     await chup('bebot'); await p.evaluate(() => document.getElementById('tl-dong').click());
     can(!daGui.slice(dau).some(k => k.q || k.sale || k.keHoach || k.moKhoa || k.theKhoa), 'app vẫn hỏi máy chủ tồn kho, sale');

@@ -39,20 +39,21 @@ function dacDiem(cv) {
   return { d: d, s: s, t: t, c: mauC(c), rgb: c };
 }
 function xoay(d) { var r = new Float32Array(N * N); for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) r[j * N + i] = d[i * N + N - 1 - j]; return r; }
-function kcT(a, b, doi) { var s = 0; for (var i = 0; i < 8; i++) s += Math.abs(a[i] - b[doi ? i ^ 1 : i]); return s / 8; }
-// ds: các mã trong app. tiLe: dài / rộng viên trong ảnh. kho: [rộng, dài] khi người dùng đã tự chọn kích thước. Trả { chac, ds: [{ g, diem, giong }] } xếp giống nhất trước
-function tim(cv, ds, tiLe, kho) {
+// a: mặt gạch trong app, b: ảnh chụp. Ảnh chụp mờ, xa thì mất hạt mịn đều ở mọi cỡ, nên cho ảnh kém gợn hơn một mức chung và chỉ phạt nhẹ mức đó
+function kcT(a, b, doi) { var s = 0, l = 0, i, e = []; for (i = 0; i < 8; i++) { e.push(a[i] - b[doi ? i ^ 1 : i]); l += e[i] / 8; } l = Math.max(0, Math.min(1.2, l)); for (i = 0; i < 8; i++) s += Math.abs(e[i] - l); return s / 8 + l * 0.2; }
+// ds: các mã trong app. tiLe: dài / rộng viên trong ảnh, 0 khi ảnh xiên hoặc mất mép nên không biết chắc (thử mọi kích thước). so: số mã trả về. kho: [rộng, dài] khi người dùng đã tự chọn kích thước. Trả { chac, ds: [{ g, diem, giong }] } xếp giống nhất trước
+function tim(cv, ds, tiLe, kho, so) {
   return nap().then(function (K) {
     var q = dacDiem(cv), vuong = tiLe < 1.15, h = [q.d]; for (var i = 1; i < 4; i++) h.push(xoay(h[i - 1])); if (!vuong) h = [h[0], h[2]];
     var r = []; ds.forEach(function (g) {
-      var l = K[g.ma], tot = null; if (!l || (kho ? g.rong !== kho[0] || g.dai !== kho[1] : Math.abs(Math.log(g.dai / g.rong / tiLe)) > 0.16)) return;
+      var l = K[g.ma], tot = null; if (!l || (kho ? g.rong !== kho[0] || g.dai !== kho[1] : tiLe && Math.abs(Math.log(g.dai / g.rong / tiLe)) > 0.16)) return;
       l.forEach(function (m) {
         var co = -1; h.forEach(function (d) { var s = 0; for (var k = 0; k < d.length; k++) s += d[k] * m.d[k]; if (s > co) co = s; });
         var tt = kcT(m.t, q.t); if (vuong) tt = Math.min(tt, kcT(m.t, q.t, 1)); var cc = Math.hypot(m.c[0] - q.c[0], m.c[1] - q.c[1], m.c[2] - q.c[2], m.c[3] - q.c[3]), d = 3 * Math.max(0, co - 0.35) * Math.max(Math.min(1, q.s / 0.02), Math.min(1, (co - 0.7) / 0.2)) - 1.2 * tt - 1.6 * cc;
         if (!tot || d > tot.diem) tot = { g: g, diem: d, giong: co, van: tt, mau: cc };
       }); r.push(tot);
     });
-    r.sort(function (a, b) { return b.diem - a.diem; }); r = r.filter(function (x) { return x.diem > -1.1; }).slice(0, 6);
+    r.sort(function (a, b) { return b.diem - a.diem; }); r = r.filter(function (x) { return x.diem > -1.1; }).slice(0, so || 6);
     return { chac: !!r.length && r[0].giong > 0.65 && q.s > 0.003 && (r.length < 2 || r[0].diem - r[1].diem > 0.3), ds: r };
   });
 }

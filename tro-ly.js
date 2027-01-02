@@ -83,8 +83,10 @@ var HOI_DAP = [
     dap: 'Vào 360° của phòng, trên đầu màn hình có hàng nút:\n• Đủ đồ: phòng đầy đủ nội thất.\n• Tối giản: bớt thảm, đèn cây, ghế phụ, tranh, kệ; giữ đồ chính như sofa, giường, bàn ăn, bồn rửa. Nhìn rõ gạch hơn. Bấm vào thì hiện thêm hàng Bớt đồ để chỉnh: Vừa, Nhiều hơn (mất bình hoa, chai lọ, khăn, đồ nhỏ), Tối đa (chỉ còn đồ chính).\n• Phòng trống: chỉ còn gạch.\nĐang ở Tối giản mà bấm "Gửi link 360°" thì người nhận mở ra cũng thấy đúng mức đó.', lien: [4, 15] },
   { id: 37, hoi: 'Xem phòng lúc trời mưa, buổi tối thế nào?', tu: ['anh sang', 'doi anh sang', 'thoi tiet', 'troi mua', 'buoi toi', 'ban dem', 'chieu vang', 'nang sang', 'bat den', 'mau gach chuan'],
     dap: 'Vào 360° phòng khách, phòng ngủ, phòng bếp hoặc phòng tắm, mẫu Sang trọng ấm, chế độ Đủ đồ, rồi bấm nút "Ánh sáng" trên đầu màn hình. Có 5 kiểu: Ban ngày, Nắng sáng, Chiều vàng, Trời mưa, Buổi tối.\nMàu gạch chuẩn là lúc Ban ngày. Các kiểu còn lại là hình minh họa ánh sáng, gạch sẽ sáng tối theo trời.', lien: [4, 36] },
-  { id: 38, hoi: 'Thêm ảnh gạch mình chụp để phối thế nào?', tu: ['them anh', 'them anh gach', 'add anh', 'chup gach', 'chup anh gach', 'anh minh chup', 'gach moi chup', 'tu chup', 'gach tu chup', 'gach ngoai', 'them gach', 'them mau gach', 'gach chua co trong app', 'nhan ma', 'nhan ma gach', 'nhan dien gach', 'chup hinh tim ma', 'tim ma bang hinh', 'gach nay ma gi', 'tai anh gach len', 'up anh'],
+  { id: 38, hoi: 'Thêm ảnh gạch mình chụp để phối thế nào?', tu: ['them anh', 'them anh gach', 'add anh', 'chup gach', 'chup anh gach', 'anh minh chup', 'gach moi chup', 'tu chup', 'gach tu chup', 'gach ngoai', 'them gach', 'them mau gach', 'gach chua co trong app', 'nhan ma', 'nhan ma gach', 'nhan dien gach', 'tai anh gach len', 'up anh'],
     dap: 'Ở mục Phối gạch, bấm nút "Thêm ảnh gạch bạn chụp" ngay dưới ô tìm mã:\n1. Chụp viên gạch hoặc chọn ảnh có sẵn. Chụp thấy đủ 4 góc, chỗ sáng đều, đừng bật flash.\n2. App tự canh 4 góc và báo tên mã liền. Đúng mã thì bấm Đúng mã này, app lát bằng mã có sẵn nên gửi link 360° cho khách được. Chưa chắc thì app hiện vài mã giống nhất để bạn chạm chọn.\n3. Mã chưa có trong app: canh lại 4 góc nếu cần, chọn gạch nền hay gạch ốp, kích thước, bề mặt rồi bấm Lưu.\nĐặt tờ giấy trắng cạnh viên gạch khi chụp thì app chỉnh màu và nhận mã đúng hơn.\nẢnh chỉ lưu trên máy bạn đang dùng, nên mẫu chưa có trong app không gửi link 360° được. Bạn bấm Tải ảnh để gửi hình.', lien: [2, 4, 14] },
+  { id: 39, hinh: 1, hoi: 'Dán hình viên gạch để hỏi mã được không?', tu: ['dan hinh', 'gui hinh', 'hoi bang hinh', 'hinh nay ma gi', 'gach nay ma gi', 'vien nay ma gi', 'ma gi', 'chup hinh tim ma', 'tim ma bang hinh', 'dan anh', 'hoi ma bang hinh', 'chup man hinh'],
+    dap: 'Được nha! Bạn đưa hình vào đây:\n• Máy tính: chép hình bên Zalo, bấm Ctrl+V ngay trong khung chat này.\n• Điện thoại: bấm nút kẹp giấy để chụp hoặc chọn hình.\nRồi gõ câu hỏi, ví dụ "mã gì", "giá bao nhiêu", "còn hàng không", và bấm Gửi. Mình nhận ra mã thì trả lời liền, chưa chắc thì mình đưa vài mã giống nhất để bạn chạm chọn.\nHình chụp màn hình có danh sách mã mình cũng đọc được. Hình chỉ xem ngay trên máy bạn, không gửi đi đâu.', lien: [38] },
   { id: 5, hoi: 'Xem ảnh thực tế của mã gạch ở đâu?', tu: ['anh thuc te', 'anh that', 'cong trinh', 'hinh that', 'thuc te'],
     dap: 'Bấm nút "Ảnh thật của từng mã" trên khung hình phòng. Khi chọn gạch, bạn bật ô "Có ảnh thực tế" để chỉ hiện những mã đã có ảnh công trình thật.', lien: [17, 1] },
   { id: 6, giong: 'phong', hoi: 'Có những phòng nào để phối?', tu: ['phong khach', 'phong ngu', 'phong bep', 'bep', 'phong tam', 'nha tam', 've sinh', 'wc', 'khong gian', 'doi phong', 'mat tien', 'san vuon', 'san', 'loi di'],
@@ -148,7 +150,7 @@ var HOI_DAP = [
   { id: 35, tep: 1, hoi: 'Làm báo cáo từ file doanh thu?', tu: ['bao cao', 'lam bao cao', 'file doanh thu', 'doanh thu', 'doanh so', 'xuat excel', 'file excel', 'file sap', 'tai file', 'gui file', 'bao cao thang'],
     dap: 'Bạn bấm nút kẹp giấy cạnh ô gõ, chọn file doanh thu chi tiết hóa đơn xuất từ SAP (đuôi .xlsx). Mình đọc rồi làm 4 dạng báo cáo Excel:\n1. Doanh số theo tháng, ngành hàng, KV con.\n2. Mã gạch bán chạy.\n3. Theo khách hàng và mã hàng, gửi thêm bảng giá của thông báo thì mình phân đúng giá hay khác giá.\n4. Chương trình bán hàng.\nBạn cũng hỏi thẳng được số trong file, ví dụ "doanh thu tổng của kv27 là bao nhiêu", "khách nào mua nhiều nhất tháng 11", hoặc gõ "báo cáo mã bán chạy tháng 11". File chỉ đọc trên máy của bạn, không gửi đi đâu.', lien: [] }
 ];
-var GOI_Y_DAU = [1, 4, 35, 10, 15, 24, 26, 19]; // 26: kế hoạch sản xuất (Yến 24/12/2026)
+var GOI_Y_DAU = [1, 39, 4, 35, 10, 15, 24, 26, 19]; // 26: kế hoạch sản xuất (Yến 24/12/2026)
 // Yến bỏ câu 16 (mua gạch, liên hệ) khỏi gợi ý đầu, thay bằng thông số kỹ thuật (23/12/2026)
 function goiDau() { return THEM.map(function (h) { return h.id; }).concat(GOI_Y_DAU).filter(function (id) { var h = lay(id); return h && choXem(h); }).slice(0, 9); }
 
@@ -718,6 +720,9 @@ var css = '#tl-nut{position:fixed;--cao:22px;right:24px;bottom:16px;z-index:45;w
   + '#tl-f button{background:var(--kim,#D7B57B);border:0;border-radius:12px;padding:0 14px;color:#10201A;font:inherit;font-weight:600;cursor:pointer}'
   + '#tl-f #tl-mic,#tl-f #tl-tep{background:none;border:1px solid var(--ke-2,#c29a5b);color:var(--vang-sang,#F0D9A4);padding:0 11px;font-size:20px;min-width:44px;min-height:44px;line-height:1}#tl-f #tl-mic[hidden],#tl-f #tl-tep[hidden]{display:none}'
   + '.bc-o{flex-direction:column;align-items:flex-start;font-size:13.5px}.bc-o label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bc-o select,.bc-o input[type=date]{max-width:100%;background:rgba(255,255,255,.06);border:1px solid var(--ke,rgba(215,181,123,.45));color:inherit;border-radius:10px;padding:8px 10px;font:inherit}.bc-o option{color:#10201A;background:#fff}.bc-nv{max-height:240px;overflow-y:auto;flex-wrap:nowrap}.bc-nv label{min-height:32px;flex:none}.bc-nv input{width:18px;height:18px}.bc-nv button{position:sticky;bottom:0;flex:none}'
+  + '#tl-dinh{display:flex;align-items:center;gap:10px;padding:8px 12px 0}#tl-dinh[hidden]{display:none}#tl-dinh img{width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid var(--ke-2,#c29a5b)}#tl-dinh span{flex:1;font-size:13px;line-height:1.4;color:var(--mo,#A39B87)}#tl-dinh button{background:none;border:0;color:inherit;font-size:22px;min-width:44px;min-height:44px;cursor:pointer}'
+  + '.tl-tin.tl-hinh{padding:5px}.tl-hinh img{display:block;max-width:190px;max-height:190px;border-radius:10px}.tl-hinh span{display:block;padding:6px 8px 3px}'
+  + '.tl-giong{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-self:stretch}.tl-giong button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;padding:5px 5px 7px;background:rgba(255,255,255,.06);border:1px solid var(--ke,rgba(215,181,123,.45));border-radius:12px;color:inherit;font:inherit;cursor:pointer;text-align:center}.tl-giong img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;margin-bottom:5px}.tl-giong b{display:block;font-size:11.5px;line-height:1.25;overflow-wrap:anywhere;color:var(--vang-sang,#F0D9A4)}.tl-giong small{display:block;margin-top:2px;font-size:11.5px;color:var(--mo,#A39B87)}'
   + '#tl-mic.nghe{background:#c0392b;border-color:#c0392b;color:#fff;animation:tl-nghe 1s ease-in-out infinite}@keyframes tl-nghe{50%{box-shadow:0 0 0 6px rgba(192,57,43,.25)}}'
   + '#tl-loa{background:none;border:0;color:var(--chu,#EEE6D3);font-size:18px;line-height:1;cursor:pointer;padding:4px 6px;opacity:.55}#tl-loa.bat{opacity:1}#tl-loa[hidden]{display:none}'
   // Mở khóa trợ lý đặc biệt (mo-khoa.js): ổ khóa ở đầu khung chat, ô mật khẩu, khung viền vàng khi đang mở
@@ -735,7 +740,7 @@ function dung() {
   k.id = 'tl-khung'; k.hidden = true; k.setAttribute('aria-label', 'Hỏi đáp nhanh');
   k.innerHTML = '<header><img src="tro-ly.webp" alt=""><b>Hỏi đáp nhanh<small>Chọn câu hỏi hoặc gõ câu của bạn</small></b><button id="tl-loa" type="button" hidden aria-label="Bé đọc câu trả lời" title="Bé đọc câu trả lời">🔈</button><button id="tl-khoa" type="button" hidden>🔒</button><button id="tl-dong" type="button" aria-label="Đóng">×</button></header>'
     + '<div id="tl-ds" aria-live="polite"></div>'
-    + '<form id="tl-f"><input id="tl-o" placeholder="Ví dụ: hao hụt bao nhiêu?" autocomplete="off" enterkeyhint="send"><button id="tl-tep" type="button" hidden aria-label="Gửi file doanh thu để làm báo cáo" title="Gửi file doanh thu để làm báo cáo">📎</button><button id="tl-mic" type="button" hidden aria-label="Hỏi bằng giọng nói" title="Bấm rồi nói câu hỏi">🎤</button><button type="submit">Gửi</button></form>';
+    + '<div id="tl-dinh" hidden><img alt=""><span></span><button type="button" aria-label="Bỏ hình">×</button></div><form id="tl-f"><input id="tl-o" placeholder="Ví dụ: hao hụt bao nhiêu?" autocomplete="off" enterkeyhint="send"><button id="tl-tep" type="button" hidden aria-label="Gửi hình" title="Gửi hình">📎</button><button id="tl-mic" type="button" hidden aria-label="Hỏi bằng giọng nói" title="Bấm rồi nói câu hỏi">🎤</button><button type="submit">Gửi</button></form>';
   document.body.appendChild(nut); document.body.appendChild(k);
   var ds = k.querySelector('#tl-ds'), o = k.querySelector('#tl-o'), daChao = false, giong = null;
   // Dán đơn nhiều dòng (chép từ Zalo): ô một dòng nuốt mất dấu xuống dòng, đổi thành dấu phẩy để các mã không dính nhau
@@ -744,13 +749,38 @@ function dung() {
   function tin(chu, ai, thu) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = ai ? chu : xung(chu.replace(/\{lh\}/g, lienHe()).replace(/\{thue\}/g, DuLieu.mucThue())); ds.appendChild(p); if (!ai && giong) { if (thu) giong.phat(thu, p.textContent); else giong.doc(p.textContent); } return p; }
   // Báo cáo từ file doanh thu (Yến 27/12/2026): chọn file bằng nút kẹp giấy hoặc kéo thả vào khung chat. Phần đọc và làm Excel ở bao-cao.js, chỉ tải khi có file.
   function viet(chu, ai) { var p = document.createElement('div'); p.className = 'tl-tin ' + (ai ? 'tl-ban' : 'tl-bot'); p.textContent = chu; ds.appendChild(p); return p; } // bảng số liệu: giữ nguyên chữ, không đọc thành tiếng
-  function chonTep() { if (laKhach()) return; var i = document.createElement('input'); i.type = 'file'; i.id = 'tl-chon'; i.hidden = true; i.accept = '.xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; var cu = document.getElementById('tl-chon'); if (cu) cu.remove(); document.body.appendChild(i); i.onchange = function () { nhanTep(i.files[0]); i.remove(); }; i.click(); }
+  function chonTep(tep) { var i = document.createElement('input'); i.type = 'file'; i.id = 'tl-chon'; i.hidden = true; i.accept = 'image/*' + (laKhach() || tep ? '' : ',.xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); var cu = document.getElementById('tl-chon'); if (cu) cu.remove(); document.body.appendChild(i); i.onchange = function () { nhanTep(i.files[0]); i.remove(); }; i.click(); }
   function nhanTep(f) {
-    if (!f || laKhach()) return; daHoi = true; if (giong) giong.im();
+    if (f && laHinh(f)) { nhanHinh(f); return; } if (!f || laKhach()) return; daHoi = true; if (giong) giong.im();
     moBaoCao(function (c) { BaoCao.nhan(f, c); }, function () { tin('Mạng chập chờn nên mình chưa mở được phần báo cáo, bạn gửi lại file nha.'); cuon(); });
   }
+  // Hỏi bằng hình (Yến 02/01/2027): dán, kéo thả hoặc chọn hình, hình nằm chờ trên ô chat, bấm Gửi thì hỏi cùng câu đang gõ. Nhận mã và đọc chữ ở hinh-be.js, chạy trên máy, không gửi hình đi đâu.
+  var DINH = null, HINH = null;
+  function laHinh(f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|bmp|gif|hei[cf])$/i.test(f.name || ''); }
+  function nhanHinh(f) {
+    if (giong) giong.im(); GachRieng.docAnh(f).then(function (cv) {
+      var k = Math.min(1, 420 / Math.max(cv.width, cv.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(cv.width * k)); c.height = Math.max(1, Math.round(cv.height * k)); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height);
+      veDinh(DINH = { cv: cv, url: c.toDataURL('image/jpeg', .85), luc: Date.now() }); var H = DINH; H.kq = GachRieng.hoiMa(cv); H.kq.catch(function () { H.kq = null; }); if (matchMedia('(min-width:521px)').matches) o.focus();
+    }).catch(function (e) { tin(e && e.message || 'Không mở được hình này.'); cuon(); });
+  }
+  function veDinh(H) { var w = k.querySelector('#tl-dinh'); w.hidden = !H; o.placeholder = H ? 'Ví dụ: mã gì, giá bao nhiêu?' : 'Ví dụ: hao hụt bao nhiêu?'; if (H) { w.querySelector('img').src = H.url; w.querySelector('span').textContent = 'Gõ câu hỏi về hình này, hoặc bấm Gửi để hỏi mã gì.'; w.querySelector('button').onclick = function () { DINH = null; veDinh(null); }; cuon(); } }
+  function hoiHinh(H, cau) {
+    daHoi = true; daNoiCuoi = false; HINH = H; H.luc = Date.now(); H.chon = 0; var c = { tin: tin, hang: hangNut, nut: nutBam, cuon: cuon, bo: bo, them: function (e) { ds.appendChild(e); }, hoi: function (t) { hoi(t, null, true); } };
+    var lam = function () { HinhBe.traLoi(H, cau, c); }; if (window.HinhBe) { lam(); return; }
+    var s = document.createElement('script'); s.src = 'hinh-be.js'; s.onload = lam; s.onerror = function () { s.remove(); tin('Mạng yếu nên mình chưa xem được hình. Bạn thử lại nha.'); nutBam(hangNut(), 'Xem lại hình', function () { hoiHinh(H, cau); }); cuon(); }; document.head.appendChild(s);
+  }
+  function guiHinh(cau) { var H = DINH, p = document.createElement('div'), i = document.createElement('img'); DINH = null; veDinh(null); if (giong) giong.im(); p.className = 'tl-tin tl-ban tl-hinh'; i.src = H.url; i.alt = 'Hình bạn gửi'; i.onload = cuon; p.appendChild(i); if (cau) { var s = document.createElement('span'); s.textContent = cau; p.appendChild(s); } ds.appendChild(p); hoiHinh(H, cau); cuon(); }
+  // Vừa gửi hình rồi hỏi tiếp "mã gì", hoặc hỏi giá, tồn kho khi chưa chọn mã nào trong các mã giống nhất
+  function hoiTiepHinh(cau) {
+    if (!HINH || Date.now() - HINH.luc > 900000) return false; var c = bo(cau), r = timMa(boSoKho(cau)); if (r.ma.length || r.co || r.khong || c.split(' ').length > 8 || doanCo(cau).length) return false;
+    return /\b(ma|ten|gach) (so |hang |gach )?(gi|nao)\b/.test(c) || !HINH.chon && (hoiTon(cau) || hoiSale(cau) || /\b(gia|thong so|quy cach|bao nhieu tien)\b/.test(c));
+  }
+  function nutHinh() {
+    var w = hangNut(); nutBam(w, 'Chụp hoặc chọn hình', function () { chonTep(1); });
+    if (navigator.clipboard && navigator.clipboard.read) nutBam(w, 'Dán hình vừa chép', function () { navigator.clipboard.read().then(function (l) { var x = null; l.forEach(function (i) { var t = i.types.filter(function (t) { return /^image\//.test(t); })[0]; if (t && !x) x = i.getType(t); }); if (!x) { tin('Mình chưa thấy hình nào vừa chép. Bạn chép hình bên Zalo rồi bấm lại nha.'); cuon(); return; } return x.then(nhanHinh); }).catch(function () { tin('Máy chưa cho mình lấy hình vừa chép. Bạn bấm "Chụp hoặc chọn hình" nha.'); cuon(); }); }, 1);
+  }
   function moBaoCao(xong, hong) {
-    var c = { tin: tin, viet: viet, hang: hangNut, nut: nutBam, cuon: cuon, taiTep: taiTep, laDT: laDT, chon: chonTep, ve: hoiBC, may: goiKho };
+    var c = { tin: tin, viet: viet, hang: hangNut, nut: nutBam, cuon: cuon, taiTep: taiTep, laDT: laDT, chon: function () { chonTep(); }, ve: hoiBC, may: goiKho };
     if (window.BaoCao) { xong(c); return; }
     var s = document.createElement('script'); s.src = 'bao-cao.js'; s.onload = function () { xong(c); }; s.onerror = function () { s.remove(); hong(); }; document.head.appendChild(s);
   }
@@ -1428,6 +1458,7 @@ function dung() {
     // "mở khóa": hiện ô mật khẩu, không in câu vừa gõ (phòng khi gõ luôn mật khẩu phía sau)
     if (!h && /^(em |be |bot )?mo khoa\b/.test(bo(cau)) && !/360|tai khoan/.test(bo(cau))) { if (laKhach()) { tin('Mình chưa hỗ trợ phần này cho tài khoản của bạn.'); cuon(); } else moForm(); return; }
     if (!daIn) { if (giong) giong.im(); tin(cau, true); }
+    if (!h && !daIn && hoiTiepHinh(cau)) { hoiHinh(HINH, cau); return; }
     // Mã chưa có trong app (vd 3060BINHAN001): đợi đọc xong kế hoạch sản xuất (tối đa 5 giây) để phần sửa lỗi gõ không đổi thành mã khác
     if (!h && !laKhach() && !KH_XONG && maLa(cau)) { Promise.race([layKH().catch(function () {}), new Promise(function (r) { setTimeout(r, 5000); })]).then(function () { KH_XONG = 1; hoi(cau, h, true); }); return; }
     // Hỏi tiếp sau câu số thông báo: "bắt đầu từ ngày mấy", "tới ngày nào" (trong 15 phút)
@@ -1458,7 +1489,7 @@ function dung() {
     setTimeout(function () {
       if (!chon && laChaoCuoi(cau)) { daNoiCuoi = true; tin(CHAO_CUOI, 0, 'cam-on'); cuon(); return; }
       if (!chon && traMa(cau)) { if (themGia) themGia(); cuon(); return; }
-      if (h) { tin(dapCua(h), 0, h.giong); if (h.vd && (!laKhach() || h.vdKhach)) video(h.vd); /* video có hiện giá thì không chiếu cho tài khoản khách */ if (h.tep) nutBam(hangNut(), 'Chọn file doanh thu', chonTep); goi(h.lien || [], h.zalo); }
+      if (h) { tin(dapCua(h), 0, h.giong); if (h.vd && (!laKhach() || h.vdKhach)) video(h.vd); /* video có hiện giá thì không chiếu cho tài khoản khách */ if (h.tep) nutBam(hangNut(), 'Chọn file doanh thu', function () { chonTep(); }); if (h.hinh) nutHinh(); goi(h.lien || [], h.zalo); }
       else if (doanCo(cau).length) {
         var dc = doanCo(cau), w = document.createElement('div'); w.className = 'tl-goi';
         tin(dc.length === 1 ? 'Bạn muốn xem cỡ ' + tenCo(dc[0]) + ' phải không?' : 'Bạn muốn xem cỡ nào?');
@@ -1472,7 +1503,7 @@ function dung() {
   }
   function mo() {
     napSheet(); hamNong(); k.querySelector('#tl-khoa').hidden = laKhach(); k.querySelector('#tl-khoa').textContent = coTheMK() ? '🔓' : '🔒';
-    if (coTheMK()) moMK().then(function (m) { return m.lay(); }).catch(function () {}); k.querySelector('#tl-tep').hidden = laKhach();
+    if (coTheMK()) moMK().then(function (m) { return m.lay(); }).catch(function () {}); var nk = k.querySelector('#tl-tep'); nk.hidden = false; nk.title = laKhach() ? 'Gửi hình để hỏi mã gạch' : 'Gửi hình để hỏi mã gạch, hoặc file doanh thu để làm báo cáo'; nk.setAttribute('aria-label', nk.title);
     k.hidden = false; nut.hidden = true;
     if (!daChao) { daChao = true; tin('Chào bạn! Mình là trợ lý của app Phối Gạch. Bạn cần hỏi gì?'); /* câu chào: giọng máy (Yến 27/12) */ goi(goiDau()); }
     else if (giong) giong.phat('nghe', ''); // mở lại khung chat: "Dạ, em nghe nè!" (giọng Yến)
@@ -1486,10 +1517,12 @@ function dung() {
   nut.addEventListener('pointerenter', hamNong, { once: true }); nut.addEventListener('pointerdown', hamNong, { once: true });
   setTimeout(function () { if (document.documentElement.classList.contains('da-vao')) hamNong(); }, 4000);
   nhun(nut, k);
-  k.querySelector('#tl-dong').onclick = dong; k.querySelector('#tl-tep').onclick = chonTep; k.querySelector('#tl-khoa').onclick = moForm; k.querySelector('#tl-khoa').setAttribute('aria-label', 'Mở khóa trợ lý đặc biệt'); k.querySelector('#tl-khoa').title = 'Mở khóa trợ lý đặc biệt';
-  k.addEventListener('dragover', function (e) { if (!laKhach()) e.preventDefault(); }); k.addEventListener('drop', function (e) { if (laKhach() || !e.dataTransfer.files.length) return; e.preventDefault(); nhanTep(e.dataTransfer.files[0]); });
+  k.querySelector('#tl-dong').onclick = dong; k.querySelector('#tl-tep').onclick = function () { chonTep(); }; k.querySelector('#tl-khoa').onclick = moForm; k.querySelector('#tl-khoa').setAttribute('aria-label', 'Mở khóa trợ lý đặc biệt'); k.querySelector('#tl-khoa').title = 'Mở khóa trợ lý đặc biệt';
+  k.addEventListener('dragover', function (e) { e.preventDefault(); }); k.addEventListener('drop', function (e) { if (!e.dataTransfer.files.length) return; e.preventDefault(); nhanTep(e.dataTransfer.files[0]); });
+  // Ctrl+V hình khi khung chat đang mở, không cần bấm vào ô chữ trước. Chép từ Excel có cả chữ lẫn hình thì lấy chữ
+  document.addEventListener('paste', function (e) { var d = e.clipboardData; if (k.hidden || !d || document.querySelector('dialog[open]') || e.target !== o && /^(INPUT|TEXTAREA)$/.test(e.target.tagName || '') || /\S/.test(d.getData('text') || '')) return; var f = [].find.call(d.files || [], laHinh); if (!f) return; e.preventDefault(); nhanHinh(f); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !k.hidden) dong(); });
-  k.querySelector('#tl-f').onsubmit = function (e) { e.preventDefault(); var c = o.value.trim(); if (!c) return; o.value = ''; giong.go(); hoi(c); };
+  k.querySelector('#tl-f').onsubmit = function (e) { e.preventDefault(); var c = o.value.trim(); if (!c && !DINH) return; o.value = ''; giong.go(); if (DINH) guiHinh(c); else hoi(c); };
   giong = Giong(k, o, function (c) { hoi(c); });
 }
 // Tên mã nói thành nhiều chữ hoặc nghe sai ("3060 vàm cỏ tây 002", "4080 phêm 005", "an pha 001"): bỏ dấu, ghép chữ,
