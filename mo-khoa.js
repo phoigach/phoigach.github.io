@@ -13,7 +13,7 @@ function thuong(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 // ===== Thẻ mở khóa và dữ liệu =====
 function the() { try { var t = JSON.parse(localStorage.getItem('pg_mk')); return t && t.u === C.tk() && !C.khach() ? t.t : ''; } catch (e) { return ''; } }
 function boThe() { D = null; CHO = null; delete BANG.d; try { localStorage.removeItem('pg_mk'); } catch (e) {} ve(); }
-function nhan(k) { if (!k.c2) throw new Error('CHUA_CAP_NHAT'); D = k.c2; delete BANG.d; ve(); return D; }
+function nhan(k) { if (!k.c2) throw new Error('CHUA_CAP_NHAT'); D = k.c2; delete BANG.d; ve(); layGio(); return D; }
 function lay() {
   if (D) return Promise.resolve(D);
   if (!the()) return Promise.resolve(null);
@@ -246,13 +246,70 @@ function tenTB(cap) { return cap === 'C1' ? 'đại lý C1 (TB 233, ngành sơn)
 function giaGach(gs) {
   return gs.map(function (g) {
     var r = g.r;
-    return g.ma + ' (' + r[2] + ', ' + r[10].toLowerCase() + ')\n• Nhận kho, trả trước: ' + tien(r[6]) + ' đ/m² (' + tien(r[7]) + ' đ/thùng)\n• Nhận kho, trả sau: ' + tien(r[8]) + ' đ/m² (' + tien(r[9]) + ' đ/thùng)\n• Niêm yết: ' + tien(r[11]) + ' đ/m²\n• Thùng ' + g.v + ' viên, ' + so(g.m2) + ' m²' + (g.kg ? ', ' + so(g.kg) + ' kg' : '');
+    return g.ma + ' (' + r[2] + ', ' + r[10].toLowerCase() + ')\n• Nhận kho, trả trước: ' + tien(r[6]) + ' đ/m² (' + tien(r[7]) + ' đ/thùng)\n• Nhận kho, trả sau: ' + tien(r[8]) + ' đ/m² (' + tien(r[9]) + ' đ/thùng)\n• Niêm yết: ' + tien(r[11]) + ' đ/m²\n• Thùng ' + g.v + ' viên, ' + so(g.m2) + ' m²' + (g.kg ? ', ' + so(g.kg) + ' kg' : '') + dongKM(g);
   }).join('\n\n');
 }
 function mucKg(m, i) { var t = D.giao.muc[i - 1]; return m[0] === null ? 'Trên ' + t[0] + ' kg' : i ? 'Từ ' + t[0] + ' đến ' + m[0] + ' kg' : 'Dưới ' + m[0] + ' kg'; }
 function giaoGach(gs) {
   return gs.map(function (g) { return 'Giao tận nơi ' + g.ma + ' (trả trước | trả sau):\n' + D.giao.muc.map(function (m, i) { var p = g.r[11] * m[1] / 100; return '• ' + mucKg(m, i) + ':\n  ' + tien(g.r[6] + p) + ' | ' + tien(g.r[8] + p) + ' đ/m²\n  ' + tien(g.r[7] + p * g.m2) + ' | ' + tien(g.r[9] + p * g.m2) + ' đ/thùng'; }).join('\n'); }).join('\n\n') + '\n' + dongChanh() + '\nCho em số lượng là em tính ra tổng tiền liền.';
 }
+// ===== Chương trình khuyến mãi của một mã (Yến 02/01/2027) =====
+// Giá giỏ hàng (Tiềm năng, Cơ bản) lấy từ bảng sale của máy chủ, chương trình giảm thêm trên giá niêm yết lấy từ D.km. k.chong: chương trình được trừ chồng lên giá giỏ hàng.
+var GIO = null;
+function layGio() { return C.laySale().then(function (x) { GIO = x; return x; }); }
+function homNay() { return new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10).replace(/-/g, ''); }
+function ngay(d) { d = String(d); return d.slice(6) + '/' + d.slice(4, 6) + '/' + d.slice(0, 4); }
+function chuanFP(m) { return boDuoi(m).replace(/-?FP$/, 'FP'); }
+function sapCua(ma) { var k = chuanFP(ma); return Object.keys(D.sap).filter(function (s) { return chuanFP(D.sap[s]) === k; }); }
+function gioCua(g) { var sap = sapCua(g.ma); return (GIO && GIO.sale || []).filter(function (r) { return sap.indexOf(String(r[0])) >= 0 && +r[7] > 0; }); }
+function kmCua(g) { var sap = sapCua(g.ma), nay = homNay(), ra = []; (D.km || []).forEach(function (k) { k.nhom.forEach(function (n) { if (nay >= k.tu && nay <= k.den && n.sap.some(function (s) { return sap.indexOf(s) >= 0; })) ra.push({ k: k, n: n }); }); }); return ra; }
+function laCoBan(r) { return /co ban/.test(bo(r[4])); }
+function tenGio(r) { return 'Giỏ hàng ' + (laCoBan(r) ? 'Cơ bản' : 'Tiềm năng') + (r[19] && r[19] !== 'AA' ? ', loại ' + r[19] : ''); }
+function dongKM(g) { // một dòng nhắc trong câu trả lời giá thường
+  var km = kmCua(g), v = gioCua(g).map(function (r) { return tenGio(r).toLowerCase().replace('tiềm', 'Tiềm').replace('cơ', 'Cơ') + ' ' + (+r[11] ? 'vét kho ' + tien(r[11]) + ', không vét ' : '') + tien(r[7]) + ' đ/m²' + km.filter(function (x) { return x.k.chong; }).map(function (x) { var p = g.r[11] * x.n.kho / 100; return ', thêm ' + x.k.ten + ' còn ' + (+r[11] ? tien(r[11] - p) + ' | ' : '') + tien(r[7] - p) + ' đ/m² (đơn từ ' + x.k.toiThieu + ' thùng)'; }).join(''); }).concat(km.map(function (x) { return x.k.ten + ' ' + tien(g.r[6] - g.r[11] * x.n.kho / 100) + ' đ/m² (đơn từ ' + x.k.toiThieu + ' thùng)'; }));
+  return v.length ? '\n• Khuyến mãi, nhận kho, trả trước: ' + v.join('; ') : '';
+}
+function reKM() { return new RegExp('\\b(gio hang|gio (tiem nang|co ban)|tiem nang|khuyen mai|kich cau|vet kho|giam gia|chuong trinh' + [].concat.apply([], (D.km || []).map(function (k) { return k.khoa; })).map(function (x) { return '|' + x; }).join('') + ')\\b'); }
+function tinhKM(ds) {
+  var gs = [], tong = {}, t = [], luuY = [];
+  ds.forEach(function (x) { (x.g || []).forEach(function (g) { gs.push({ g: g, th: x.sl ? soThung(g, x.sl) : 0, sl: x.sl }); }); });
+  gs = gs.slice(0, 8);
+  gs.forEach(function (y) { y.km = kmCua(y.g); y.km.forEach(function (x) { tong[x.k.ten] = (tong[x.k.ten] || 0) + y.th; }); });
+  gs.forEach(function (y) {
+    var g = y.g, r = g.r, ny = r[11], i = 1, re = null, s = g.ma + ', niêm yết ' + tien(ny) + ' đ/m² (thùng ' + so(g.m2) + ' m²)' + (y.th ? '\nSố lượng: ' + doiThung(y.sl, y.th) : '');
+    function gia(ten, p) { return '\n' + ten + ': ' + tien(p) + ' đ/m², ' + tien(p * g.m2) + ' đ/thùng' + (y.th ? '\n  ' + so(y.th) + ' thùng = ' + tien(p * g.m2 * y.th) + ' đ' : ''); }
+    var rd = null; function xet(ten, p, k) { if (k && !y.th) { if (!rd || p < rd.p) rd = { ten: ten, p: p, k: k }; } else if (!re || p < re.p) re = { ten: ten, p: p }; } // chưa biết số lượng thì giá có điều kiện để riêng
+    s += '\n\n' + i++ + '. Giá C2 thường' + gia('Trả trước', r[6]) + gia('Trả sau', r[8]); xet('giá C2 thường', r[6]);
+    y.km.forEach(function (x) {
+      var p = ny * x.n.kho / 100, du = !y.th || tong[x.k.ten] >= x.k.toiThieu, pn = ny * x.n.nhaMay / 100;
+      s += '\n\n' + i++ + '. ' + x.k.ten + ' (' + x.k.tb + '), đến hết ' + ngay(x.k.den) + '\nGiảm thêm ' + x.n.kho + '% giá niêm yết: ' + tien(ny) + ' × ' + x.n.kho + '% = ' + tien(p) + ' đ/m²' +
+        gia('Trả trước: ' + tien(r[6]) + ' - ' + tien(p) + ' =', r[6] - p).replace('=:', '=') + gia('Trả sau: ' + tien(r[8]) + ' - ' + tien(p) + ' =', r[8] - p).replace('=:', '=') +
+        (pn !== p ? '\nNhận tại nhà máy ' + x.n.nm + ' giảm ' + x.n.nhaMay + '%: trả trước ' + tien(r[6] - pn) + ' đ/m², trả sau ' + tien(r[8] - pn) + ' đ/m²' : '') +
+        '\nĐiều kiện: đơn từ ' + x.k.toiThieu + ' thùng, cộng chung các mã trong danh mục.' + (du ? '' : ' Đơn này mới ' + so(tong[x.k.ten]) + ' thùng, CHƯA ĐỦ điều kiện, còn thiếu ' + so(x.k.toiThieu - tong[x.k.ten]) + ' thùng.');
+      if (du) xet(x.k.ten, r[6] - p, x.k);
+      if (luuY.indexOf(x.k.luuY) < 0) luuY.push(x.k.luuY);
+    });
+    var gio = gioCua(g);
+    gio.forEach(function (q) {
+      s += '\n\n' + i++ + '. ' + tenGio(q) + (q[16] ? ' (' + q[16] + ')' : '') + ', đến hết ' + ngay(q[18]);
+      if (+q[11]) { s += gia('Vét kho, trả trước', +q[11]) + gia('Không vét kho, trả trước', +q[7]) + '\nVét kho là lấy hết hàng của mã này trong miền. Chỉ bán trả trước.'; xet(tenGio(q) + ' vét kho', +q[11]); }
+      else { s += gia('Trả trước', +q[7]) + '\nMua bao nhiêu cũng được. Chỉ bán trả trước.'; xet(tenGio(q), +q[7]); }
+      y.km.filter(function (x) { return x.k.chong; }).forEach(function (x) {
+        var p = ny * x.n.kho / 100, pn = ny * x.n.nhaMay / 100, du = !y.th || tong[x.k.ten] >= x.k.toiThieu;
+        function tru(ten, a) { a = +a; if (du) xet(tenGio(q) + ten + ' + ' + x.k.ten, a - p, x.k); return gia((ten ? thuong(ten.trim()) + ', trả trước: ' : 'Trả trước: ') + tien(a) + ' - ' + tien(p) + ' =', a - p).replace('=:', '='); }
+        s += '\n\n' + i++ + '. Trừ chồng: ' + tenGio(q) + ' + ' + x.k.ten + (+q[11] ? tru(' vét kho', q[11]) + tru(' không vét kho', q[7]) : tru('', q[7])) + (pn !== p ? '\nNhận tại nhà máy ' + x.n.nm + ': ' + tien((+q[11] || +q[7]) - pn) + ' đ/m²' + (+q[11] ? ' (vét kho), ' + tien(q[7] - pn) + ' đ/m² (không vét kho)' : '') : '') + '\n' + (du ? 'Áp dụng khi đơn từ ' + x.k.toiThieu + ' thùng, đến hết ' + ngay(Math.min(x.k.den, q[18])) + '.' : 'CHƯA áp dụng được: đơn còn thiếu ' + so(x.k.toiThieu - tong[x.k.ten]) + ' thùng. Đơn này lấy theo giá giỏ hàng ở trên.');
+      });
+    });
+    var ko = []; if (GIO && GIO.sale && GIO.xem !== 'LE' && !gio.length) ko.push('không có trong giỏ hàng Tiềm năng, Cơ bản đang chạy'); (D.km || []).forEach(function (k) { if (!y.km.some(function (x) { return x.k === k; })) ko.push(homNay() > k.den ? 'chương trình ' + k.ten + ' đã hết hạn ' + ngay(k.den) : 'không có trong danh mục ' + k.ten); });
+    if (ko.length) s += '\n\nMã này ' + ko.join('; ') + '.';
+    if (i > 2) s += '\n\nThấp nhất khi trả trước: ' + (rd && rd.p < re.p ? '\n• Đơn từ ' + rd.k.toiThieu + ' thùng: ' + tien(rd.p) + ' đ/m² (' + rd.ten + ')\n• Ít hơn: ' + tien(re.p) + ' đ/m² (' + re.ten + ')' : tien(re.p) + ' đ/m² (' + re.ten + ')' + (y.th ? ', ' + so(y.th) + ' thùng = ' + tien(re.p * g.m2 * y.th) + ' đ' : ''));
+    t.push(s);
+  });
+  if (!GIO || !GIO.sale || GIO.xem === 'LE') luuY.push('Em chưa đọc được giá giỏ hàng cho đại lý C2 nên chưa tính phần này.');
+  if (!D.km) luuY.push('Máy chủ chưa có dữ liệu chương trình khuyến mãi mới, cần dán lại tệp be-bot-ton-kho.gs.');
+  C.viet('Giá nhận kho ' + tenTB('C2') + ', gồm VAT ' + D.vat + '%\n\n' + t.join('\n\n──────────\n\n') + (luuY.length ? '\n\nLưu ý:\n• ' + luuY.join('\n• ') : '')); C.cuon();
+}
+function traKM(ds) { layGio().then(null, function () { GIO = null; }).then(function () { tinhKM(ds); }); }
 function khongCo(r) { return 'Bảng giá không có ' + r.la + '. ' + r[0] + ' có: ' + r[1] + '.'; }
 function giaKhac(x, cau) {
   var n = x.nhom, cap = capGia(cau), t = [], giao = /\bgiao\b|\bship|van chuyen|\bchanh\b|\bnha xe\b/.test(bo(cau)), ng = /^(men|xm)$/.test(n.k), nm = ng && hoiNM(cau), kn = ng ? khoNgoi(cau) : null, cong = ng && !nm ? kn.them : 0;
@@ -407,6 +464,13 @@ function truoc(cau0, cau, noi) {
   if (!D) return 0;
   var c = bo(cau0), td = laTieuDe(cau0); if (td) { C.viet(td[2]); return 1; }
   if (/^(em |be )?khoa lai( di| nha| nhe)?$/.test(c)) { khoa(); return 1; }
+  if (reKM().test(c) && !/khach le|cong trinh|du an|showroom|\bsale\b|\b(hinh|anh|zalo)\b|con hang|ton kho/.test(c)) {
+    var dk = doc(cau0, 'd').filter(function (x) { return x.g; }); if (!dk.length) dk = doc(cau, 'd').filter(function (x) { return x.g; });
+    if (!dk.length && MON && MON.g && Date.now() - MON.luc < 6e5 && /\bgia\b|\btinh\b|ap dung|\btien\b|nhieu|\bthi sao\b/.test(c) && !/la gi|dieu kien|danh muc|ma nao|nhung ma/.test(c)) dk = doc(MON.cau, 'd').filter(function (x) { return x.g; });
+    if (dk.length) { MON = { g: true, ten: dk[0].g[0].ma, cau: dk.map(function (x) { return x.g[0].ma + (x.sl ? ' ' + x.sl.n + ' ' + x.sl.dv : ''); }).join(', '), luc: Date.now() }; traKM(dk); return 1; }
+    if ((!SALE.test(c) || timCS(cau0) && timCS(cau0)[3]) && traCS(cau0)) return 1;
+    var ct = D.cs.filter(function (y) { return y[3]; }); if (/chuong trinh/.test(c) && ct.length && !/\d{4}/.test(c)) { C.tin('Chương trình đang có cho đại lý C2, bạn bấm để xem. Hỏi kèm mã thì mình tính giá chi tiết.'); goiY(ct.map(function (y) { return y[0]; })); return 1; }
+  }
   if (SALE.test(c) || /thong so|ky thuat|\b(hinh|anh|zalo)\b|phoi voi|bao cao/.test(c)) return 0;
   var ds = doc(cau0, 'd'); if (!ds.length) ds = doc(cau, 'd');
   // Hỏi tiếp món vừa hỏi (keo, ron, ngói, sơn): "giá đi giao sao", "10 bao"
