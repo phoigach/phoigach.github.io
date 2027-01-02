@@ -124,7 +124,7 @@ var COT = {
   dvt: ['dvt', 'don vi tinh', 'sales unit', 'don vi ban', 'don vi'],
   vt: ['vien thung', 'so vien thung', 'vien tren thung', 'quy cach thung'],
   tt: ['dieu khoan thanh toan', 'thanh toan', 'payment terms', 'phuong thuc thanh toan'],
-  nhomKH: ['nhom khach hang', 'customer group']
+  nhomKH: ['nhom khach hang', 'customer group'], lyDo: ['order reason', 'ly do don hang', 'ly do dat hang']
 };
 var COT_DS = { stt: ['stt trong tb', 'stt', 'tt'], maSP: COT.maSP, tenSP: COT.tenSP, kt: ['kich co', 'kich thuoc', 'size'], gia1: ['gia tu 1 thung', 'gia 1 thung'], gia2: ['gia tu 200 thung', 'gia 200 thung'], net: ['gia net m2 co vat', 'gia net m2', 'gia net'], giam: ['ty le giam', 'giam gia', 'chiet khau', 'giam'] };
 var TEN_COT = { ngay: 'Ngày hóa đơn', dt: 'Doanh thu trước thuế', dts: 'Doanh thu sau thuế', loai: 'Loại hóa đơn', so: 'Số hóa đơn', don: 'Số đơn hàng', kenh: 'Kênh', maKH: 'Mã khách hàng', tenKH: 'Tên khách hàng', maNV: 'Mã nhân viên', nv: 'Nhân viên bán hàng', mang: 'Mảng', nganh: 'Ngành hàng', kvc: 'Khu vực con', kv: 'Khu vực', maSP: 'Mã sản phẩm (SAP)', tenSP: 'Tên sản phẩm', m2: 'Số lượng m²', sl: 'Số lượng bán', dvt: 'Đơn vị tính', vt: 'Viên/thùng', tt: 'Thanh toán' };
@@ -163,7 +163,7 @@ function dongHD(o, c, cotGC) {
   return { ngay: n, nam: t.y, thang: t.m, loai: loai, nhom: nhom, so: lay('so'), don: lay('don'), kenh: cung('kenh', lay('kenh') || '(trống)'), maKH: lay('maKH') || lay('tenKH') || '(trống)', tenKH: lay('tenKH'),
     nv: cung('nv', (lay('nv') || lay('maNV') || '(trống)').toUpperCase()), mang: cung('mang', mang || '(trống)'), nganh: cung('nganh', nganh), doan: doan, kv: lay('kv'), kvc: cung('kvc', lay('kvc').replace(/\*+$/, '').trim() || '(trống)'),
     maSP: lay('maSP') || sp.maDu || '(trống)', tenSP: ten, sp: sp, kt: sp.kt, m2: m2, sl: so(o[c.sl]), dvt: lay('dvt').toUpperCase(), vt: c.vt == null ? 0 : so(o[c.vt]), dt: dt, dts: c.dts == null ? null : so(o[c.dts]),
-    gc: cotGC.map(function (i) { return gon(o[i]); }).filter(Boolean).join(' | '), tt: lay('tt'), nhomKH: lay('nhomKH').toUpperCase() };
+    gc: cotGC.map(function (i) { return gon(o[i]); }).filter(Boolean).join(' | '), tt: lay('tt'), nhomKH: lay('nhomKH').toUpperCase(), lyDo: lay('lyDo') };
 }
 
 var D = null, DM = null; // D: file doanh thu đang mở; DM: danh sách mã kèm giá (thông báo, chương trình)
@@ -245,11 +245,13 @@ function ctCua(gc) {
   });
   return ra;
 }
+// Cột "Order Reason" của SAP: có đơn ghi tên chương trình ở đây, có đơn ghi lý do trả hàng, hàng mẫu (bỏ qua). Một dòng có thể thuộc hai chương trình.
+function ctDong(r) { var ra = ctCua(r.gc), l = bo(r.lyDo); if (l && !/^(khach|hang|loi|giao|sai|nham|doi|tra|huy|khac)\b/.test(l)) ra['ld ' + l] = r.lyDo; return ra; }
 function moTaCT(gc, khoa) { // phần tên đi sau số thông báo
   var ra = ''; gc.split(/[|;,\n]/).forEach(function (p) { if (!ra && soTB(p).toLowerCase() === khoa) ra = gon(p.replace(/["“”]/g, '').replace(/^.*?(?:\/\s*TB\b[^_]*?(?:TM\S?T)\s*[-_]?|TB\s*\d+(?:\s*\/\s*20\d\d)?\s*[-_]?)/i, '').replace(/_/g, ' ')); }); return ra;
 }
 function timCT(ds) {
-  var dem = {}; ds.forEach(function (r) { if (r.nhom === 'foc' || !r.gc) return; var c = ctCua(r.gc); r.ct = c; Object.keys(c).forEach(function (k) { var x = dem[k] || (dem[k] = { khoa: k, ten: c[k], mo: moTaCT(r.gc, k), so: 0, dt: 0, tu: r.ngay, den: r.ngay }); x.so++; x.dt += r.dt; if (r.ngay < x.tu) x.tu = r.ngay; if (r.ngay > x.den) x.den = r.ngay; }); });
+  var dem = {}; ds.forEach(function (r) { if (r.nhom === 'foc' || !r.gc && !r.lyDo) return; var c = ctDong(r); r.ct = c; Object.keys(c).forEach(function (k) { var x = dem[k] || (dem[k] = { khoa: k, ten: c[k], mo: moTaCT(r.gc, k), so: 0, dt: 0, tu: r.ngay, den: r.ngay }); x.so++; x.dt += r.dt; if (r.ngay < x.tu) x.tu = r.ngay; if (r.ngay > x.den) x.den = r.ngay; }); });
   return Object.keys(dem).map(function (k) { return dem[k]; }).sort(function (a, b) { return b.den - a.den || b.dt - a.dt; }).slice(0, 80);
 }
 
@@ -546,31 +548,36 @@ function bcKhach(ds, y) {
 // Chương trình mà hóa đơn có ghi số thông báo thì x.ghiChu = 1 (x.ct: đúng khóa trong file), lấy theo ghi chú, không xét danh mục hay số thùng.
 // Đơn được tính: kênh đại lý (trừ C1), trong thời gian chương trình, cộng các mã trong danh mục đủ số thùng tối thiểu (hoặc file có ghi đúng số thông báo). con: hàng trong danh mục nhưng đơn chưa đủ.
 function locCT(goc, x) {
-  if (x.ghiChu) { var k1 = bo(x.tb).replace(/ /g, ''), cuaNo = function (r) { return Object.keys(ctCua(r.gc)).some(function (k) { return x.ct ? k === x.ct : k.split('/')[0] === k1; }); }; return { du: goc.filter(function (r) { return r.nhom !== 'foc' && r.ngay >= x.tu && r.ngay <= x.den && cuaNo(r); }), con: [], khoa: function (r) { return r.don || r.so || r.maKH + r.ngay; } }; }
+  if (x.ghiChu) { var k1 = bo(x.tb).replace(/ /g, ''), cuaNo = function (r) { return Object.keys(ctDong(r)).some(function (k) { return x.ct ? k === x.ct : k.split('/')[0] === k1; }); }; return { du: goc.filter(function (r) { return r.nhom !== 'foc' && r.ngay >= x.tu && r.ngay <= x.den && cuaNo(r); }), con: [], khoa: function (r) { return r.don || r.so || r.maKH + r.ngay; } }; }
   var s = new Set(x.sap.map(function (a) { return a[0]; })), don = {}, tb = bo(x.tb).replace(/ /g, ''), khoa = function (r) { return r.don || r.so || r.maKH + r.ngay; };
   var d = goc.filter(function (r) { return r.nhom !== 'foc' && r.ngay >= x.tu && r.ngay <= x.den && s.has(r.maSP.replace(/^0+/, '')) && (r.kenh === '(trống)' || /dai ly/.test(bo(r.kenh))) && r.nhomKH !== 'C1'; });
+  // File có ghi tên chương trình trên đơn thì theo đúng đơn đó, không suy theo số thùng
+  var ten = (x.khoa || []).concat(bo(x.ten)), ghi = goc.filter(function (r) { return r.nhom !== 'foc' && r.ngay >= x.tu && r.ngay <= x.den && Object.keys(ctDong(r)).some(function (k) { return k.indexOf('ld ') === 0 && ten.some(function (t) { return chen(k, t); }); }); });
+  if (ghi.length) { var co = new Set(ghi); return { du: ghi, con: d.filter(function (r) { return !co.has(r); }), khoa: khoa, ghi: 1 }; }
   d.forEach(function (r) { don[khoa(r)] = (don[khoa(r)] || 0) + thungCua(r); });
-  function du(r) { return !x.toiThieu || don[khoa(r)] >= x.toiThieu - 1e-6 || !!tb && Object.keys(ctCua(r.gc)).some(function (k) { return k.split('/')[0] === tb; }); }
+  function du(r) { return !x.toiThieu || don[khoa(r)] >= x.toiThieu - 1e-6 || !!tb && Object.keys(ctDong(r)).some(function (k) { return k.split('/')[0] === tb; }); }
   return { du: d.filter(du), con: d.filter(function (r) { return !du(r); }), khoa: khoa };
 }
 function thungCua(r) { return r.dvt === 'TH' ? r.sl : r.dvt === 'VIE' && r.vt ? r.sl / r.vt : 0; }
 function dmCT(x) { var co = {}; D.ds.forEach(function (r) { var m = r.maSP.replace(/^0+/, ''); if (!co[m]) co[m] = r; }); return { ten: x.tb, ds: x.sap.map(function (a) { var r = co[a[0]]; return { ma: r ? r.maSP : a[0], ten: r ? r.sp.maDu : a[1], kt: r ? r.kt : '' }; }) }; }
-function cachTinh(x) { return x.ghiChu ? 'lấy các dòng hóa đơn có ghi ' + x.tb : 'file bán hàng không ghi tên chương trình này, nên lấy các đơn đại lý' + (x.toiThieu ? ' từ ' + x.toiThieu + ' thùng' : '') + ' thuộc danh mục ' + x.tb; }
+function cachTinh(x) { return x.ghiChu || x.ghi ? 'lấy các dòng hóa đơn SAP có ghi ' + (x.ghi ? '"' + x.ten + '"' : x.tb) : 'file bán hàng không ghi tên chương trình này, nên lấy các đơn đại lý' + (x.toiThieu ? ' từ ' + x.toiThieu + ' thùng' : '') + ' thuộc danh mục ' + x.tb; }
 // Nhiều chương trình một lúc ("các chương trình đang triển khai"): mỗi chương trình một dòng
 function traNhieuCT(y) {
-  var goc = D.ds, kyFile = kyCua(goc), k = (y.kys || [])[0] || null, t = timLoc(goc, y.cau), chu = [], chua = [], rieng = 0;
+  var goc = D.ds, kyFile = kyCua(goc), k = (y.kys || [])[0] || null, t = timLoc(goc, y.cau), chu = [], chua = [];
   if (t.thieu.length) return { dau: t.thieu.join('. ') + '.', chu: ['File có số liệu ' + khoang(kyFile[0], kyFile[1])] };
   var ten = t.loc.map(function (z) { return z.ten; }).join(', ') || tenKV(goc), ra = y.nhieu.map(function (x) { var l = locCT(goc, x), d = l.du.filter(function (r) { return trongKy(r, k) && t.loc.every(function (z) { return z.f(r); }); }); return { x: x, d: d, dt: tong(d, dtCua), don: khac(d, l.khoa), kh: khac(d, function (r) { return r.maKH; }) }; });
   ra.forEach(function (z, i) { z.i = i; }); var co = ra.filter(function (z) { return z.d.length; }).sort(function (a, b) { return b.dt - a.dt; });
-  co.slice(0, 12).forEach(function (z) { var q = kyCua(z.d); if (!z.x.ghiChu) rieng = 1; chu.push('• ' + z.x.ten + ': ' + tienChu(z.dt) + ', ' + nghin(z.don) + ' đơn, ' + nghin(z.kh) + ' khách (hóa đơn ' + khoang(q[0], q[1]) + ')'); });
+  co.slice(0, 12).forEach(function (z) { var q = kyCua(z.d); chu.push('• ' + z.x.ten + ': ' + tienChu(z.dt) + ', ' + nghin(z.don) + ' đơn, ' + nghin(z.kh) + ' khách (hóa đơn ' + khoang(q[0], q[1]) + ')'); });
   if (!k) ra.forEach(function (z) { if (!z.d.length && !z.x.ct) chua.push(z.x.ten + (z.x.tu > kyFile[1] ? ' (bắt đầu ' + vietNgay(z.x.tu) + ')' : '')); });
   if (chua.length) chu.push((co.length ? '\n' : '') + 'Chưa có số: ' + chua.join('; '));
-  if (rieng && co.length > 1) chu.push('\nMột đơn có thể hưởng hai chương trình cùng lúc nên các dòng trên không cộng lại với nhau.');
+  var da = new Set(), trung = 0; co.forEach(function (z) { z.d.forEach(function (r) { if (da.has(r)) trung = 1; da.add(r); }); });
+  if (trung) chu.push('\nCó đơn hưởng hai chương trình cùng lúc nên các dòng trên không cộng lại với nhau.');
   chu.push((chu.length ? '\n' : '') + 'Dữ liệu bán hàng có tới ' + vietNgay(kyFile[1]) + '.');
   return { dau: co.length ? 'Doanh số trước thuế theo chương trình' + (ten ? ' của ' + ten : '') + (k ? ', ' + k.ten : '') + ':' : 'Chưa có doanh số chương trình nào' + (ten ? ' của ' + ten : '') + (k ? ', ' + k.ten : '') + '.', chu: chu, chon: co.slice(0, 12).map(function (z) { return z.i; }) };
 }
 function traCT(y) {
   var x = y.ctR, goc = D.ds, kyFile = kyCua(goc), k = (y.kys || [])[0] || null, t = timLoc(goc, y.cau), l = locCT(goc, x), het = Math.min(x.den, kyFile[1], k ? k.den : 1e9), dau = Math.max(x.tu, k ? k.tu : 0);
+  x.ghi = l.ghi;
   if (t.thieu.length) return { dau: t.thieu.join('. ') + '.', chu: ['File có số liệu ' + khoang(kyFile[0], kyFile[1])] };
   if (dau > het) return { dau: 'Chương trình ' + x.ten + ' chạy ' + khoang(x.tu, x.den) + ', dữ liệu bán hàng có tới ' + vietNgay(kyFile[1]) + ' nên chưa có số cho kỳ này.', chu: [] };
   function loc(ds) { return ds.filter(function (r) { return trongKy(r, k) && t.loc.every(function (z) { return z.f(r); }); }); }
@@ -582,15 +589,15 @@ function traCT(y) {
     if (khac(d, function (r) { return r.kvc; }) > 1) bang('Theo khu vực con', function (r) { return r.kvc; }, function (r) { return r.kvc; }, 9);
     bang('Theo khách', function (r) { return r.maKH; }, function (r) { return r.tenKH || r.maKH; }, 5); bang('Theo mã', function (r) { return r.maSP; }, function (r) { return r.sp.maDu || r.maSP; }, 5);
   }
-  if (con.length) chu.push((d.length ? '\n' : '') + 'Mã trong danh mục nhưng đơn dưới ' + x.toiThieu + ' thùng, không tính vào: ' + tienChu(tong(con, dtCua)));
+  if (con.length) chu.push((d.length ? '\n' : '') + 'Mã trong danh mục nhưng đơn ' + (x.ghi ? 'không ghi chương trình' : 'dưới ' + x.toiThieu + ' thùng') + ', không tính vào: ' + tienChu(tong(con, dtCua)));
   chu.push((d.length || con.length ? '\n' : '') + 'Cách tính: ' + cachTinh(x) + '.');
   return { dau: d.length ? 'Doanh số ' + x.ten + cua + ' là ' + nghin(T_) + ' đ trước thuế.' : 'Chưa có đơn nào đủ điều kiện ' + x.ten + cua + '.', chu: chu, kieu: d.length ? 'ct' : '' };
 }
 function bcChuongTrinh(ds, y) {
   var kyFile = kyCua(ds), kv = tenKV(ds), dm = y.ctR && y.ctR.sap.length ? dmCT(y.ctR) : y.dungDM && DM ? DM : null, trongDM = {}; if (dm) dm.ds.forEach(function (x) { trongDM[x.ma] = x; });
-  var x_ = y.ctR, ten = x_ ? x_.ten : '', d = x_ ? ds : ds.filter(function (r) { if (r.nhom === 'foc') return false; var c = ctCua(r.gc); if (!c[y.ct]) return false; ten = ten || c[y.ct]; return true; }); if (!d.length) throw loi('khong', 'Kỳ này không có hóa đơn nào ghi chú chương trình đó.');
+  var x_ = y.ctR, ten = x_ ? x_.ten : '', d = x_ ? ds : ds.filter(function (r) { if (r.nhom === 'foc') return false; var c = ctDong(r); if (!c[y.ct]) return false; ten = ten || c[y.ct]; return true; }); if (!d.length) throw loi('khong', 'Kỳ này không có hóa đơn nào ghi chú chương trình đó.');
   d = d.slice().sort(function (a, b) { return a.ngay - b.ngay || (a.so < b.so ? -1 : a.so > b.so ? 1 : 0); }); ten = ten.toUpperCase(); var ky = kyCua(d), nhieuNam = tach(ky[0]).y !== tach(ky[1]).y, thg = function (r) { return 'T' + r.thang + (nhieuNam ? '/' + r.nam : ''); };
-  var s = new So(), D1 = 5, D2 = 4 + d.length, vg = function (c) { return "'Chi tiết HĐ'!$" + c + '$' + D1 + ':$' + c + '$' + D2; }, phu = 'Nguồn: ' + D.ten + (x_ ? ' • ' + (x_.ghiChu ? 'Chỉ lấy HĐ có ghi ' + x_.tb : 'Đơn đại lý' + (x_.toiThieu ? ' từ ' + x_.toiThieu + ' thùng' : '') + ' thuộc danh mục ' + x_.tb) : ' • Chỉ lấy HĐ có ghi chú "' + ten + '"') + (dm && !(x_ && x_.sap.length) ? ' • ' + dm.ds.length + ' SKU theo danh sách ' + dm.ten : '') + ' • Hóa đơn ' + khoang(ky[0], ky[1]) + ' • DT trước thuế', kvT = kv ? ' – ' + (/^KV\d+$/.test(kv) ? 'KHU VỰC ' + kv.slice(2) : kv) : '', kyT = hai(tach(ky[0]).d) + '/' + hai(tach(ky[0]).m) + '–' + vietNgay(ky[1]);
+  var s = new So(), D1 = 5, D2 = 4 + d.length, vg = function (c) { return "'Chi tiết HĐ'!$" + c + '$' + D1 + ':$' + c + '$' + D2; }, phu = 'Nguồn: ' + D.ten + (x_ ? ' • ' + (x_.ghiChu || x_.ghi ? 'Chỉ lấy HĐ có ghi ' + (x_.ghi ? '"' + x_.ten + '"' : x_.tb) : 'Đơn đại lý' + (x_.toiThieu ? ' từ ' + x_.toiThieu + ' thùng' : '') + ' thuộc danh mục ' + x_.tb) : ' • Chỉ lấy HĐ có ghi chú "' + ten + '"') + (dm && !(x_ && x_.sap.length) ? ' • ' + dm.ds.length + ' SKU theo danh sách ' + dm.ten : '') + ' • Hóa đơn ' + khoang(ky[0], ky[1]) + ' • DT trước thuế', kvT = kv ? ' – ' + (/^KV\d+$/.test(kv) ? 'KHU VỰC ' + kv.slice(2) : kv) : '', kyT = hai(tach(ky[0]).d) + '/' + hai(tach(ky[0]).m) + '–' + vietNgay(ky[1]);
   var tm = tong(d, m2Cua), td = tong(d, dtCua), hd = khac(d, function (r) { return r.so; }), oC = o(), oT = o(T4), oM = o(M4), oP = o('0.0%'), dD = { b: 1, nen: NHAT }, eC = o('', dD), eT = o(T4, dD), eM = o(M4, dD), eP = o('0.0%', dD), e0 = o('0', dD), o0 = o('0');
   function sum(c, dk) { return 'SUMIFS(' + vg(c) + dk.map(function (x) { return ',' + vg(x[0]) + ',' + x[1]; }).join('') + ')'; }
   var kh = [...gop(d, function (r) { return r.maKH; })].map(function (x) { return { ma: x[0], ds: x[1], ten: x[1][x[1].length - 1].tenKH, dt: tong(x[1], dtCua) }; }).sort(function (a, b) { return b.dt - a.dt; }), theoSP = gop(d, function (r) { return r.maSP; });
@@ -726,7 +733,7 @@ async function lap_(y) {
   var ds = D.ds, ky = kyCua(ds), kyTuChon = !!(y.tu || y.den);
   // Báo cáo mã bán chạy và theo khách hàng: file nhiều năm thì lấy năm mới nhất, trừ khi người dùng nói kỳ khác
   if (!kyTuChon && (y.kieu === 'banchay' || (y.kieu === 'khach' && !y.theoTB))) { var nam = tach(ky[1]).y; if (tach(ky[0]).y !== nam) y.tu = soNgay(nam, 1, 1); }
-  if (y.ctR) { ds = locCT(ds, y.ctR).du; if (!ds.length) throw loi('khong', 'Chưa có đơn nào đủ điều kiện ' + y.ctR.ten + '.'); }
+  if (y.ctR) { var lc = locCT(ds, y.ctR); ds = lc.du; y.ctR.ghi = lc.ghi; if (!ds.length) throw loi('khong', 'Chưa có đơn nào đủ điều kiện ' + y.ctR.ten + '.'); }
   if (y.tu || y.den) ds = ds.filter(function (r) { return (!y.tu || r.ngay >= y.tu) && (!y.den || r.ngay <= y.den) && (!y.thang || y.thang.indexOf(r.thang) >= 0); });
   if (!ds.length) throw loi('khong', 'File này có hóa đơn từ ' + khoang(ky[0], ky[1]) + ', không có dòng nào trong kỳ bạn chọn.');
   // "báo cáo doanh số kv27-02": chỉ lấy phần được nhắc tới, ghi rõ trên từng trang

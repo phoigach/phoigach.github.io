@@ -112,13 +112,13 @@ function chonCT() {
 // Hai nguồn: chương trình hóa đơn có ghi số thông báo (F.ct, đọc từ file), và chương trình do phần mở khóa đưa sang (C.ctR: danh mục, ngày, số thùng; giỏ hàng lấy theo số thông báo trong bảng sale).
 var CT_CUOI = null, LA_CT = /\b(chuong trinh|ctbh|ctkm|khuyen mai|kich cau|gio hang|gio tiem nang|gio co ban)\b/;
 function tuFile(f) { return { ten: f.ten + (f.mo ? ' ' + f.mo : ''), tb: f.ten, ct: f.khoa, khoa: [], tu: f.tu, den: f.den, toiThieu: 0, sap: [], ghiChu: 1 }; }
-function gopCT(rieng, file) { var co = rieng.map(function (x) { return bo(x.tb).replace(/ /g, ''); }); return rieng.concat(file.filter(function (f) { return !rieng.some(function (x, i) { return f.khoa.split('/')[0] === co[i] && f.den >= x.tu && f.tu <= x.den; }); }).map(tuFile)); }
+function gopCT(rieng, file) { var co = rieng.map(function (x) { return bo(x.tb).replace(/ /g, ''); }); return rieng.concat(file.filter(function (f) { return !rieng.some(function (x, i) { return (f.khoa.split('/')[0] === co[i] || f.khoa.indexOf('ld ') === 0 && x.khoa.some(function (t) { return new RegExp('\\b' + t + '\\b').test(f.khoa); })) && f.den >= x.tu && f.tu <= x.den; }); }).map(tuFile)); }
 // Chương trình được nhắc trong câu: số thông báo, hoặc tên (từ 3 chữ liền nhau; 2 chữ nếu câu có chữ "chương trình", "khuyến mãi")
 function timCTF(c) {
   var m = c.match(/\b(?:tb|thong bao) ?(\d{1,3})\b(?: ?[\/.-] ?(20\d\d))?/), ds;
   if (m) { ds = F.ct.filter(function (f) { return f.khoa.split('/')[0] === 'tb' + +m[1] && (!m[2] || f.khoa.split('/')[1] === m[2]); }); return { so: m[1], ds: ds.slice(0, 1), cum: [] }; }
   var can = LA_CT.test(c) ? 2 : 3, dai = 0, cum = {}, diem = F.ct.map(function (f) {
-    var w = bo(f.mo || f.ten).replace(/\b(ctbh|ctkm|chuong trinh|khuyen mai)\b/g, ' ').trim().split(/ +/), hay = 0;
+    var w = bo(f.mo || f.ten).replace(/\b(ctbh|ctkm|chuong trinh|khuyen mai)\b/g, ' ').trim().split(/ +/), hay = 0, ca = bo(f.ten); if (ca.length > 5 && (' ' + c + ' ').indexOf(' ' + ca + ' ') >= 0) { hay = 9; cum[ca] = 1; }
     for (var i = 0; i < w.length; i++) for (var j = w.length; j - i >= can && j - i > hay; j--) { var t = w.slice(i, j).join(' '); if ((' ' + c + ' ').indexOf(' ' + t + ' ') >= 0) { hay = j - i; cum[t] = 1; } }
     if (hay > dai) dai = hay; return hay;
   });
